@@ -1,0 +1,120 @@
+# CHANGELOG — lxtaz-ctrl
+
+All notable changes to `lxtaz-ctrl` (package + binary).
+
+## [Unreleased]
+- Fix: desktop.conf sNet/ThemeName and sNet/IconThemeName were re-appended
+  at the end of the file, i.e. in the last section, so lxsession's xsettings
+  never changed (XSETTINGS kept the login theme: every GTK app and lxpanel
+  stayed on the dark icons in light mode). Keys are now rewritten inside
+  [GTK], stray copies dropped.
+- Theme switch: reload order is now lxsession -r, 1 s, openbox, lxpanel, so
+  the panel restarts with the new icon theme already published.
+- Bluetooth: live switch via `trame bluetooth` (`status --json` for state,
+  `sudo … power on/off` for the toggle). Shows the controller address when
+  on; switch frozen 12 s while the backend settles (bluetoothd takes ~10 s).
+  Without trame: display-only from kernel rfkill. Proven round-trip
+  (hci0 soft-blocked → UP RUNNING → back).
+- Bluetooth row gains a « Devices… » button (like Wi-Fi « Networks… »):
+  opens `sudo trame-tui` in the terminal for scan/pair/connect (needs root).
+- Bluetooth freeze lifts early once the backend reports the wanted state,
+  so the address shows up within seconds instead of after the full 12 s.
+- Polish: stock theme slider (16px in a 20px trough) left stray orange
+  pixels past the knob on ON toggles. Switches now use a full-bleed
+  22px slider + 1px ring, knob flush right when ON
+  (`switch:checked slider { margin-right: 0 }`) — verified by screenshot
+  pixel stats (clean run 1836..1884, no specks after).
+- Polish 2: ON knob looked smaller than OFF (dark knob lost in the orange
+  trough). Checked slider is now 24px full-height with 2px left margin:
+  orange shows only as the left track, knob spans the full trough height
+  (verified: no orange at knob x over the whole trough height).
+- Polish 3: mixer button looked bigger than the 32px row icons (raised
+  frame + padding). Now flat with a fixed 24px glyph (measured 23px vs
+  30px row icon).
+- Icon redrawn for panel sizes (22-24 px): thick tracks filled in SliTaz
+  orange from the left, big white knobs with an orange ring; PNG fallbacks
+  regenerated from the SVG.
+- Sound: slider now unmutes (`set-sink-mute 0` before `set-sink-volume`,
+  one `sh -c` line) + optimistic icon/label and 500 ms resync. Before, a
+  muted sink stayed silent whatever the slider showed (PA keeps mute
+  independent from volume).
+- Sound button now opens `alsamixer` in the configured terminal (`TERMINAL`
+  from `~/.config/slitaz/applications.conf`, else system
+  `applications.conf`, else sakura, xterm fallback) — deliberately NOT
+  via the `terminal` wrapper: it forces `sakura --sync`, which current
+  sakura rejects ("Unknown option --sync", fatal), so the stock
+  `alsamixer.desktop` entry itself opens nothing (slitaz-tools bug,
+  out of scope). Right-click toggles mute.
+  Tooltip: "Open mixer (right-click: mute)".
+- Fix: `run_async()` goes through g_shell_parse_argv, not a shell, so the
+  `2>/dev/null` / `|| true` tails were passed as *arguments*: pactl rejected
+  every mute/volume call ("You have to specify a sink name/index and a mute
+  action"), wifi-box, tazbox logout and pcmanfm --set-wallpaper got junk
+  arguments. Redirections removed (stderr lands in the daemon log).
+- Hotkey: Ctrl+Super is now *observed* with XRecord (libXtst) instead of
+  grabbed with XGrabKey; nothing is grabbed any more, so Openbox keeps every
+  Ctrl+Super+key binding. New deps: xorg-libXtst (+ -dev to build).
+- Fix: `on_mute_clicked` / `on_dark_toggled` scheduled `on_poll` (which
+  returns CONTINUE) and leaked one permanent timer per click; they now use a
+  one-shot wrapper.
+- Theme switch: light target is the new `SliTaz-Light` / `SliTaz-Light-Icons`
+  (slitaz-configs r330-331). Both modes write known values for sakura and the
+  pcmanfm desktop text (the snapshot/restore scheme could not work when the
+  system already boots dark); panel colors and battery bar flipped pairwise;
+  dark wallpaper taken from /usr/share/images/slitaz-dark.jpg when packaged,
+  ~/.themes copy as fallback. rc.xml classic `SliTaz` also maps to dark.
+- `LXTAZ_CTRL_TEST_THEME` staging no longer runs pcmanfm/openbox/lxsession/
+  lxpanelctl (they hit the live session whatever $HOME says).
+- `bt_tools()`: compute the result before g_free.
+- 1-click lxpanel trigger: far-right `launchbar` Button with explicit
+  `image=lxtaz-ctrl`, `tooltip`, `action=lxtaz-ctrl --toggle` (replaces the
+  v1 2-click user-menu item). Proven via XTest click + EWMH `xlist`.
+  Helper `stuff/lxtaz-ctrl-panel-setup` installs this form;
+  `data/lxpanel-launchbar-snippet.txt` is the reference block.
+  Live backup: `~/.config/lxpanel/slitaz/panel.bak-lxtaz-ctrl-1click`.
+- lxpanel MUST be relaunched with its profile:
+  `setsid lxpanel -p slitaz ...` (system autostart is `Exec=lxpanel
+  -p slitaz`). Bare `lxpanel` loads the wrong profile (bottom bar h=24,
+  no style); correct is top h=26. (`lxpanelctl restart` no-ops;
+  kill-by-PID + poll `pidof` + single-instance check.)
+- Daemon Ctrl+Super: hotkey needs a running `lxtaz-ctrl --daemon`
+  (a `--toggle` leftover primary can't grab the combo; autostart only
+  applies at next login). Launch env needs `DBUS_SESSION_BUS_ADDRESS` +
+  `DISPLAY`; form:
+  `setsid /usr/bin/lxtaz-ctrl --daemon >/tmp/ctrl-d2.log 2>&1 </dev/null`
+  (never pass the log path as an argument). If the hotkey dies, check
+  `ps` for the daemon first — the user closes the window themselves
+  sometimes. Debug daemon (`LXTAZ_CTRL_DEBUG=1`) logs `armed → toggle →
+  show`.
+- Dark-mode icon: home-made 32x32 crescent PNG
+  (`data/icons/hicolor/32x32/apps/lxtaz-ctrl-dark.png`, cairo-generated,
+  light gray + dark outline, visible on both themes), used as
+  `lxtaz-ctrl-dark`. Reason: no moon/night icon in SliTaz themes, and
+  `weather-clear-night` only exists as an Adwaita `-symbolic` SVG
+  (unresolvable → broken-image glitch). Other row icons verified as
+  SliTaz PNGs (network-wireless, bluetooth, audio-volume-high).
+- Battery applet gray: stock lxpanel-0.10.1 `batt` honors
+  `ChargingColor1/2` + `DischargingColor1/2` config keys — all four set
+  to `#cfcfcf`/`#b5b5b5` in the live panel Config, no rebuild.
+  Red-when-low (<20%) still needs code: `stuff/lxpanel-batt-gray.patch`
+  (wok `cook lxpanel` TODO).
+- BUGFIX: theme writers appended +1 blank line per apply (`g_strsplit`
+  trailing-empty token re-emitted with `\n`). Fixed in all 6 loops
+  (`file_ensure_key`, GTK2 rewrite, desktop.conf, pcmanfm wallpaper,
+  sakura, pcmanfm colors) by skipping the trailing empty token.
+- `ctrl/screenshot.png`: 643x397 crop of the live window for social posts.
+
+## [1.0] — 2026-09-15
+- Dropdown quick-settings panel (Wi-Fi, Bluetooth placeholder, dark mode,
+  sound, stats, session), toggled with Ctrl+Super.
+- Single-instance via GtkApplication (`--toggle/--show/--hide/--quit`,
+  `--daemon` + XGrabKey Ctrl+Super).
+- Backends: stock SliTaz commands async (ifconfig/network.sh, pactl,
+  tazbox logout, sysfs BAT0). Volume slider debounced 400 ms.
+- Theme flip with apply.sh parity in C (GTK2/GTK3, icons, lxsession,
+  Openbox, panel colors, wallpaper if exists, sakura/pcmanfm snapshot
+  in `~/.cache/lxtaz-ctrl/`).
+- gettext: English sources + `po/fr.po` (25 messages), `.desktop` inline
+  `[fr]`, `receipt` with `gettext-tools` + `po install`.
+- Panel helper `stuff/lxtaz-ctrl-panel-setup` (backup outside `panels/`,
+  kill-by-PID + poll + setsid relaunch).

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lxtaz Ctrl: two quick-settings sliders, SliTaz orange fill and
+       knobs on the dark tile shared with lxtaz-dash. Two rows only so it
+       stays readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <g stroke-linecap="round" stroke-width="7" fill="none">
+    <line x1="13" y1="23" x2="51" y2="23" stroke="#585c66"/>
+    <line x1="13" y1="41" x2="51" y2="41" stroke="#585c66"/>
+    <line x1="13" y1="23" x2="40" y2="23" stroke="#f09609"/>
+    <line x1="13" y1="41" x2="26" y2="41" stroke="#f09609"/>
+  </g>
+  <g fill="#ffffff" stroke="#f09609" stroke-width="3.5">
+    <circle cx="40" cy="23" r="7"/>
+    <circle cx="26" cy="41" r="7"/>
+  </g>
+</svg>

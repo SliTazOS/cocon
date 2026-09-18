@@ -1,0 +1,89 @@
+--- /tmp/batt.c.orig
++++ /tmp/lxp/lxpanel-0.10.1/plugins/batt/batt.c
+@@ -65,7 +65,9 @@
+         charging1,
+         charging2,
+         discharging1,
+-        discharging2;
++        discharging2,
++        low1,
++        low2;
+     cairo_surface_t *pixmap;
+     GtkContainer *box;
+     GtkWidget *drawingArea;
+@@ -253,10 +255,17 @@
+ 
+     rate = lx_b->b->current_now;
+     if (lx_b->b->percentage == 100)
+-        isCharging = TRUE; /* if battery is fully charged then draw it green */
++        isCharging = TRUE; /* if battery is fully charged then draw it gray */
+     else
+         isCharging = battery_is_charging ( b );
+ 
++    /* SliTaz: light gray bar, red when the battery runs low */
++    gboolean lowBatt = lx_b->b->percentage < 20;
++    GdkColor *col1 = lowBatt ? &lx_b->low1 :
++        (isCharging ? &lx_b->charging1 : &lx_b->discharging1);
++    GdkColor *col2 = lowBatt ? &lx_b->low2 :
++        (isCharging ? &lx_b->charging2 : &lx_b->discharging2);
++
+     /* Consider running the alarm command */
+     if ( !isCharging &&
+         ( ( battery_get_remaining( b ) / 60 ) < (int)lx_b->alarmTime ) )
+@@ -290,13 +299,11 @@
+ 
+         /* Draw the battery bar vertically, using color 1 for the left half and
+            color 2 for the right half */
+-        gdk_cairo_set_source_color(cr,
+-                isCharging ? &lx_b->charging1 : &lx_b->discharging1);
++        gdk_cairo_set_source_color(cr, col1);
+         cairo_rectangle(cr, 0, lx_b->height - chargeLevel,
+                         lx_b->width / 2, chargeLevel);
+         cairo_fill(cr);
+-        gdk_cairo_set_source_color(cr,
+-                isCharging ? &lx_b->charging2 : &lx_b->discharging2);
++        gdk_cairo_set_source_color(cr, col2);
+         cairo_rectangle(cr, lx_b->width / 2, lx_b->height - chargeLevel,
+                         (lx_b->width + 1) / 2, chargeLevel);
+         cairo_fill(cr);
+@@ -306,12 +313,10 @@
+ 
+         /* Draw the battery bar horizontally, using color 1 for the top half and
+            color 2 for the bottom half */
+-        gdk_cairo_set_source_color(cr,
+-                isCharging ? &lx_b->charging1 : &lx_b->discharging1);
++        gdk_cairo_set_source_color(cr, col1);
+         cairo_rectangle(cr, 0, 0, chargeLevel, lx_b->height / 2);
+         cairo_fill(cr);
+-        gdk_cairo_set_source_color(cr,
+-                isCharging ? &lx_b->charging2 : &lx_b->discharging2);
++        gdk_cairo_set_source_color(cr, col2);
+         cairo_rectangle(cr, 0, (lx_b->height + 1) / 2,
+                         chargeLevel, lx_b->height / 2);
+         cairo_fill(cr);
+@@ -547,19 +552,21 @@
+     if (! lx_b->backgroundColor)
+         lx_b->backgroundColor = g_strdup("black");
+     if (! lx_b->chargingColor1)
+-        lx_b->chargingColor1 = g_strdup("#28f200");
++        lx_b->chargingColor1 = g_strdup("#cfcfcf");
+     if (! lx_b->chargingColor2)
+-        lx_b->chargingColor2 = g_strdup("#22cc00");
++        lx_b->chargingColor2 = g_strdup("#b5b5b5");
+     if (! lx_b->dischargingColor1)
+-        lx_b->dischargingColor1 = g_strdup("#ffee00");
++        lx_b->dischargingColor1 = g_strdup("#cfcfcf");
+     if (! lx_b->dischargingColor2)
+-        lx_b->dischargingColor2 = g_strdup("#d9ca00");
++        lx_b->dischargingColor2 = g_strdup("#b5b5b5");
+ 
+     gdk_color_parse(lx_b->backgroundColor, &lx_b->background);
+     gdk_color_parse(lx_b->chargingColor1, &lx_b->charging1);
+     gdk_color_parse(lx_b->chargingColor2, &lx_b->charging2);
+     gdk_color_parse(lx_b->dischargingColor1, &lx_b->discharging1);
+     gdk_color_parse(lx_b->dischargingColor2, &lx_b->discharging2);
++    gdk_color_parse("#ff4444", &lx_b->low1);
++    gdk_color_parse("#cc2222", &lx_b->low2);
+ 
+     /* Start the update loop */
+     lx_b->timer = g_timeout_add_seconds( 9, (GSourceFunc) update_timout, (gpointer) lx_b);

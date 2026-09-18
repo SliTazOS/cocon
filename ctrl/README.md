@@ -1,0 +1,110 @@
+# lxtaz-ctrl
+
+GNOME-style **quick-settings dropdown** for SliTaz LXDE/Openbox. Small panel
+anchored top-right: Wi-Fi, Bluetooth, dark mode, sound, live stats, session
+actions — toggled with **Ctrl+Super**. Second tool of the
+[lxtaz](../README.md) monorepo ("Modern tools from SliTaz for LXDE").
+
+```
+ctrl/                    <- this tool (package + binary: lxtaz-ctrl)
+├── receipt              <- SliTaz package (cookutils/tazpkg)
+├── src/
+│   ├── lxtaz-ctrl.c     <- the whole program (C, ~1200 lines, 0 exotic deps)
+│   └── Makefile
+├── po/                  <- translations (gettext .po -> .mo)
+│   ├── LINGUAS, POTFILES.in, Makefile
+│   └── fr.po            <- French translation
+├── CHANGELOG.md         <- change log (read before modifying)
+├── TODO.md              <- active task list
+├── screenshot.png       <- live window crop (social posts)
+├── data/
+│   ├── lxtaz-ctrl.desktop
+│   ├── lxtaz-ctrl-daemon.desktop
+│   ├── lxpanel-launchbar-snippet.txt  <- far-right 1-click panel button
+│   └── icons/hicolor/
+│       ├── scalable/apps/lxtaz-ctrl.svg
+│       ├── 22x22,24x24,32x32,48x48/apps/lxtaz-ctrl.png  <- PNG fallbacks
+│       └── 32x32/apps/lxtaz-ctrl-dark.png  <- dark-mode crescent (own art)
+└── stuff/
+    ├── lxtaz-ctrl-panel-setup    <- adds the 1-click launchbar button
+    └── lxpanel-batt-gray.patch   <- batt gray + red-low (needs wok cook)
+```
+
+## Build
+
+```sh
+# SliTaz: build dependencies
+sudo tazpkg get-install gtk+3-dev pkg-config gettext-tools
+cd src && make
+cd ../po && make   # .po -> .mo (msgfmt --check validates format strings)
+```
+
+Runtime deps: `gtk+3`, X11 — already present on SliTaz LXDE.
+
+## Use
+
+```sh
+./src/lxtaz-ctrl            # toggle the panel (single-instance)
+./src/lxtaz-ctrl --toggle   # same
+./src/lxtaz-ctrl --show     # force show
+./src/lxtaz-ctrl --hide     # hide
+./src/lxtaz-ctrl --daemon   # background + Ctrl+Super (default via autostart)
+./src/lxtaz-ctrl --quit     # quit the instance
+./stuff/lxtaz-ctrl-panel-setup   # add the 1-click launchbar button (far right)
+```
+
+The panel closes on focus-out, **Escape** or **Ctrl+Super**.
+
+## Backends (all stock SliTaz commands, run async)
+
+| Row | Status source (2 s poll) | Action |
+|-----|--------------------------|--------|
+| Wi-Fi | `/sys/.../wlan0/operstate` + `iwconfig` (ESSID, quality) | `sudo ifconfig wlan0 up/down` + `/etc/init.d/network.sh start/stop` (+ `WIFI=` in `/etc/network.conf`); « Networks… » opens `wifi-box` |
+| Bluetooth | `trame bluetooth status --json` (`BT_TIMEOUT=2`, 2 s poll; kernel rfkill if no trame) | `sudo trame bluetooth power on/off` (on-demand bluetoothd, rfkill unblock); switch frozen until backend confirms (12 s max), address shown when on; « Devices… » opens `sudo trame-tui` (scan/pair UI) in the terminal |
+| Dark mode | `gtk-theme-name` in `settings.ini` | Full `slitaz-darkmode/apply.sh` parity in C: GTK2/GTK3, icons, lxsession, Openbox, panel colors, wallpaper, sakura/pcmanfm (snapshot in `~/.cache/lxtaz-ctrl/`, restored on light); live reload |
+| Sound | `pactl info` + `pactl list sinks` | slider sets volume + unmutes (debounced 400 ms, `set-sink-mute 0` first); speaker button opens `alsamixer` in the configured terminal (`TERMINAL` from `applications.conf`, sakura default, xterm fallback — deliberately NOT via the `terminal` wrapper, whose forced `sakura --sync` is rejected by current sakura, so the stock `alsamixer.desktop` entry itself opens nothing); right-click toggles mute |
+| Battery/Network/Volume | sysfs `BAT0`, wifi, sink | display only (battery box hidden if no `BAT0`) |
+| Log Out / Restart / Shut Down | — | `tazbox logout exit|reboot|halt` (direct, no confirm) |
+
+Privileged bits use `sudo` (`tux` has NOPASSWD on live SliTaz).
+
+## Debug
+
+```sh
+LXTAZ_CTRL_DEBUG=1 ./src/lxtaz-ctrl --quit   # backend states, no window shown
+LC_ALL=C LXTAZ_CTRL_DEBUG=1 ./src/lxtaz-ctrl --quit   # forced English locale
+# Theme staging (keeps the real $HOME untouched):
+mkdir -p /tmp/stage && cp -r ~/.config ~/.gtkrc-2.0 /tmp/stage/ 2>/dev/null
+HOME=/tmp/stage LXTAZ_CTRL_TEST_THEME=dark ./src/lxtaz-ctrl --quit
+diff -r ~/.config/gtk-3.0 /tmp/stage/.config/gtk-3.0
+```
+
+## Translate
+
+Source strings are **English** (`_()`, `N_()`, domain `lxtaz-ctrl`); `.desktop`
+files carry inline `[fr]` keys. See `dash/README.md` for the workflow
+(`make update-pot/check/install`, add codes to `LINGUAS`).
+
+## Known issues (v1)
+
+- **lxpanel trigger = single-click launchbar button**: explicit
+  `image`/`tooltip`/`action` keys, installed by
+  `stuff/lxtaz-ctrl-panel-setup`. Note: lxpanel logs `launchbar: desktop
+  entry does not exist` for the id lookup (even though menu-cache has the
+  entry) — non-fatal, the button fires.
+  Always relaunch with `lxpanel -p slitaz` (bare `lxpanel` loads the
+  wrong profile).
+- **lxpanel batt colors via panel config, no rebuild**: the stock 0.10.1
+  `batt` plugin already honors `ChargingColor1/2`, `DischargingColor1/2`,
+  `BackgroundColor` keys — set all four to theme grays (`#cfcfcf`,
+  `#b5b5b5`) in the `batt` Config block. Red-when-low still needs a code
+  patch + recook (see `stuff/lxpanel-batt-gray.patch`, TODO).
+- **Never leave backup/clone files inside `panels/`**: lxpanel loads every
+  file there as a panel, so a `.bak` spawns a ghost duplicate bar
+  overlapping the real one (clicks/screenshots then hit the wrong
+  instance — hours lost on this). The helper backs up to
+  `~/.config/lxpanel/slitaz/panel.bak-lxtaz-ctrl`, outside `panels/`.
+
+## License
+
+MIT (see ../LICENSE).

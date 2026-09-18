@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Lxtaz Ctrl (Ctrl+Super daemon)
+GenericName=Lxtaz Ctrl daemon
+GenericName[fr]=Démon Lxtaz Ctrl
+Comment=Grabs Ctrl+Super and opens Lxtaz Ctrl (SliTaz quick settings)
+Comment[fr]=Intercepte Ctrl+Super et ouvre Lxtaz Ctrl (réglages rapides SliTaz)
+Exec=lxtaz-ctrl --daemon
+Icon=lxtaz-ctrl
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-LXDE-Autostart-enabled=true

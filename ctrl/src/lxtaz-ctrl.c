@@ -1,0 +1,1499 @@
+/* lxtaz-ctrl — GNOME-style quick-settings dropdown for SliTaz + LXDE/Openbox.
+ *
+ * - Small top-right panel: Wi-Fi, Bluetooth, dark mode, sound, stats, session.
+ * - Single-instance via GtkApplication: `lxtaz-ctrl --toggle` shows/hides it.
+ * - `lxtaz-ctrl --daemon`: stays in background and watches the key stream
+ *   with XRecord (no grab); a lone Ctrl+Super press toggles the panel.
+ * - Optional lxpanel launchbar button (stuff/lxtaz-ctrl-panel-setup).
+ * - Backends are stock SliTaz commands (wpa/ifconfig, pactl, tazbox logout…),
+ *   run async so the UI never blocks; privileged bits go through sudo
+ *   (tux has NOPASSWD on live SliTaz).
+ *
+ * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz).
+ * Copyright (C) 2026 SliTaz GNU/Linux - MIT License
+ * Author: Christophe Lincoln <pankso@slitaz.org>
+ * AI assistant: OpenCode
+ * Reviewer: Claude (Anthropic)
+ */
+#include <gtk/gtk.h>
+#include <gdk/gdkx.h>
+#include <glib/gi18n.h>
+#include <glib/gstdio.h>
+#include <locale.h>
+#include <X11/Xlib.h>
+#include <X11/keysym.h>
+#include <X11/Xproto.h>
+#include <X11/extensions/record.h>
+#include <pthread.h>
+#include <dirent.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+#ifndef GETTEXT_PACKAGE
+#define GETTEXT_PACKAGE "lxtaz-ctrl"
+#endif
+#ifndef LOCALEDIR
+#define LOCALEDIR "/usr/share/locale"
+#endif
+
+#define APP_ID "org.slitaz.lxtaz.ctrl"
+
+#define WIFI_IF "wlan0"
+#define THEME_DARK "SliTaz-Dark"
+#define THEME_LIGHT "SliTaz-Light"
+#define ICONS_DARK "SliTaz-Dark-Icons"
+#define ICONS_LIGHT "SliTaz-Light-Icons"
+#define PANEL_W 384
+#define POLL_S 2                /* stats refresh interval */
+#define VOL_DEBOUNCE_MS 400
+
+static GtkApplication *g_app;
+static GtkWidget *g_win;
+static GtkWidget *g_sw_wifi, *g_sw_dark, *g_sw_bt;
+static GtkWidget *g_wifi_sub, *g_bt_sub, *g_vol_label;
+static GtkWidget *g_bt_dev_btn;
+static GtkWidget *g_mute_btn, *g_vol_scale;
+static GtkWidget *g_st_bat, *g_st_net, *g_st_vol;
+static GtkWidget *g_box_bat;
+static gboolean g_daemon = FALSE;
+static gboolean g_syncing = FALSE;      /* programmatic widget updates */
+static int g_pending_vol = -1;
+static guint g_vol_timer = 0;
+static volatile gboolean g_combo_armed = FALSE;
+static volatile gboolean g_other_key = FALSE;
+static gint64 g_bt_settle_until = 0; /* skip BT resync right after a toggle */
+static gint g_bt_want = -1;          /* wanted BT state while settling */
+
+static gboolean dbg(void) {
+    return getenv("LXTAZ_CTRL_DEBUG") != NULL;
+}
+
+#define DBG(...) do { \
+    if (dbg()) { g_printerr("lxtaz-ctrl-hk: " __VA_ARGS__); } \
+} while (0)
+
+static void refresh_stats(void);
+static gboolean on_poll(gpointer u);
+
+/* ---------- small helpers ---------- */
+
+/* Run argv, capture stdout (caller frees). NULL on error. */
+static char *run_capture(const char *argv[]) {
+    char *out = NULL;
+    int st = 0;
+    GError *err = NULL;
+    if (!g_spawn_sync(NULL, (char **)argv, NULL,
+            G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL,
+            NULL, NULL, &out, NULL, &st, &err)) {
+        g_clear_error(&err);
+        return NULL;
+    }
+    if (st != 0) {
+        g_free(out);
+        return NULL;
+    }
+    return out;
+}
+
+/* Fire and forget a command line. NOTE: parsed by g_shell_parse_argv, not
+ * by a shell: no redirections or "||" here (they would become arguments),
+ * wrap in `sh -c '...'` when shell syntax is needed. */
+static void run_async(const char *cmdline) {
+    GError *err = NULL;
+    if (!g_spawn_command_line_async(cmdline, &err)) {
+        g_warning("lxtaz-ctrl: spawn failed '%s': %s", cmdline,
+            err ? err->message : "?");
+        g_clear_error(&err);
+    }
+}
+
+/* First line of a sysfs/proc file, stripped. Caller frees, NULL if unreadable. */
+static char *read_first_line(const char *path) {
+    char *c = NULL;
+    gsize len = 0;
+    if (!g_file_get_contents(path, &c, &len, NULL) || !c)
+        return NULL;
+    g_strstrip(c);
+    return c;
+}
+
+static char *home_path(const char *rel) {
+    return g_build_filename(g_get_home_dir(), rel, NULL);
+}
+
+/* Replace every occurrence of `from` with `to` inside file `path`. No-op if
+ * the file is missing or `from` is absent. */
+static void file_replace(const char *path, const char *from, const char *to) {
+    char *c = NULL;
+    gsize len = 0;
+    if (!g_file_get_contents(path, &c, &len, NULL) || !c)
+        return;
+    if (!strstr(c, from)) {
+        g_free(c);
+        return;
+    }
+    GString *gs = g_string_new(NULL);
+    const char *p = c;
+    size_t fl = strlen(from);
+    while (*p) {
+        const char *hit = strstr(p, from);
+        if (!hit) {
+            g_string_append(gs, p);
+            break;
+        }
+        g_string_append_len(gs, p, hit - p);
+        g_string_append(gs, to);
+        p = hit + fl;
+    }
+    g_file_set_contents(path, gs->str, -1, NULL);
+    g_string_free(gs, TRUE);
+    g_free(c);
+}
+
+/* Set KEY=VAL in a shell/ini-style file: replace the line if the key exists,
+ * else append. Creates the file (with [Settings] header for settings.ini). */
+static void file_ensure_key(const char *path, const char *key, const char *val,
+        gboolean ini_header) {
+    char *c = NULL;
+    gsize len = 0;
+    char *line = g_strdup_printf("%s=%s\n", key, val);
+    if (!g_file_get_contents(path, &c, &len, NULL) || !c) {
+        GString *gs = g_string_new(NULL);
+        if (ini_header)
+            g_string_append(gs, "[Settings]\n");
+        g_string_append(gs, line);
+        g_file_set_contents(path, gs->str, -1, NULL);
+        g_string_free(gs, TRUE);
+        g_free(line);
+        return;
+    }
+    GString *gs = g_string_new(NULL);
+    gboolean found = FALSE;
+    size_t kl = strlen(key);
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        if (!lines[i][0] && !lines[i + 1])
+            continue; /* trailing empty from final newline: no extra blank */
+        if (!strncmp(lines[i], key, kl) && lines[i][kl] == '=') {
+            g_string_append(gs, key);
+            g_string_append_c(gs, '=');
+            g_string_append(gs, val);
+            g_string_append_c(gs, '\n');
+            found = TRUE;
+        } else {
+            g_string_append(gs, lines[i]);
+            g_string_append_c(gs, '\n');
+        }
+    }
+    if (!found)
+        g_string_append(gs, line);
+    g_file_set_contents(path, gs->str, -1, NULL);
+    g_strfreev(lines);
+    g_string_free(gs, TRUE);
+    g_free(c);
+    g_free(line);
+}
+
+/* ---------- Wi-Fi backend (stock SliTaz: ifconfig + /etc/init.d/network.sh) ---------- */
+
+typedef struct {
+    gboolean up;
+    char essid[64];
+    int qual, qual_max;         /* -1 if unknown */
+} WifiInfo;
+
+static WifiInfo wifi_info(void) {
+    WifiInfo w;
+    memset(&w, 0, sizeof w);
+    w.qual = w.qual_max = -1;
+    char *op = read_first_line("/sys/class/net/" WIFI_IF "/operstate");
+    w.up = op && !strcmp(op, "up");
+    g_free(op);
+    const char *argv[] = { "iwconfig", WIFI_IF, NULL };
+    char *out = run_capture(argv);
+    if (!out)
+        return w;
+    /* ESSID:"name" (elsewhere: off/any = not associated) */
+    const char *e = strstr(out, "ESSID:\"");
+    if (e) {
+        e += 7;
+        size_t i = 0;
+        while (*e && *e != '"' && i < sizeof(w.essid) - 1)
+            w.essid[i++] = *e++;
+        w.essid[i] = 0;
+        if (!strcmp(w.essid, "off") || !strcmp(w.essid, "any"))
+            w.essid[0] = 0;
+    }
+    /* Link Quality=56/70 (older tools: Quality:56/70) */
+    const char *q = strstr(out, "Quality=");
+    if (!q)
+        q = strstr(out, "Quality:");
+    if (q) {
+        q = strchr(q, '=') ? strchr(q, '=') + 1 : strchr(q, ':') + 1;
+        if (q)
+            sscanf(q, "%d/%d", &w.qual, &w.qual_max);
+    }
+    g_free(out);
+    return w;
+}
+
+static void wifi_set(gboolean on) {
+    if (on)
+        run_async("sudo sh -c 'sed -i s/^WIFI=.*/WIFI=\"yes\"/ /etc/network.conf"
+            "; ifconfig " WIFI_IF " up"
+            "; /etc/init.d/network.sh start 2>/dev/null'");
+    else
+        run_async("sudo sh -c '/etc/init.d/network.sh stop 2>/dev/null"
+            "; ifconfig " WIFI_IF " down"
+            "; sed -i s/^WIFI=.*/WIFI=\"no\"/ /etc/network.conf'");
+}
+
+/* ---------- Bluetooth (trame backend, tested Sep 2026) ----------
+ *
+ * Full control goes through `trame bluetooth` (power on/off/status,
+ * on-demand bluetoothd, rfkill handling, bluetoothctl timeout guards).
+ * Without trame the row is display-only from the kernel rfkill state.
+ * Status queries run `bluetoothctl show` under $BT_TIMEOUT (set to 2 s
+ * in main() so the 2 s GUI poll can never block long on a hung daemon). */
+
+static gboolean bt_adapter(void) {
+    DIR *d = opendir("/sys/class/bluetooth");
+    if (!d)
+        return FALSE;
+    int n = 0;
+    struct dirent *e;
+    while ((e = readdir(d)))
+        if (strcmp(e->d_name, ".") && strcmp(e->d_name, ".."))
+            n++;
+    closedir(d);
+    return n > 0;
+}
+
+static gboolean bt_trame(void) {
+    char *p = g_find_program_in_path("trame");
+    gboolean found = (p != NULL);
+    g_free(p);
+    return found;
+}
+
+/* Any bluetooth rfkill entry hard- or soft-blocked? (kernel side only) */
+static gboolean bt_rfkill_blocked(void) {
+    DIR *d = opendir("/sys/class/rfkill");
+    if (!d)
+        return FALSE;
+    gboolean blocked = FALSE;
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
+            continue;
+        char *base = g_build_filename("/sys/class/rfkill", e->d_name, NULL);
+        char *type = g_build_filename(base, "type", NULL);
+        char *t = read_first_line(type);
+        g_free(type);
+        if (!t || strcmp(t, "bluetooth")) {
+            g_free(t);
+            g_free(base);
+            continue;
+        }
+        g_free(t);
+        char *hp = g_build_filename(base, "hard", NULL);
+        char *sp = g_build_filename(base, "soft", NULL);
+        char *h = read_first_line(hp);
+        char *s = read_first_line(sp);
+        g_free(hp);
+        g_free(sp);
+        if ((h && !strcmp(h, "1")) || (s && !strcmp(s, "1")))
+            blocked = TRUE;
+        g_free(h);
+        g_free(s);
+        g_free(base);
+        if (blocked)
+            break;
+    }
+    closedir(d);
+    return blocked;
+}
+
+typedef struct {
+    gboolean usable;              /* trame + adapter: switch enabled */
+    gboolean present;             /* kernel adapter exists */
+    gboolean on;
+    char addr[32];
+} BtInfo;
+
+static BtInfo bt_info(void) {
+    BtInfo b;
+    memset(&b, 0, sizeof b);
+    b.present = bt_adapter();
+    if (!b.present)
+        return b;
+    if (!bt_trame()) {
+        b.on = !bt_rfkill_blocked(); /* kernel side only, display-only */
+        return b;
+    }
+    b.usable = TRUE;
+    const char *argv[] = {
+        "sh", "-c", "BT_TIMEOUT=2 trame bluetooth status --json", NULL };
+    char *out = run_capture(argv);
+    if (!out)
+        return b;
+    b.on = !!strstr(out, "\"powered\":true");
+    const char *a = strstr(out, "\"address\":\"");
+    if (a) {
+        a += 11;
+        size_t i = 0;
+        while (*a && *a != '"' && i < sizeof(b.addr) - 1)
+            b.addr[i++] = *a++;
+        b.addr[i] = 0;
+    }
+    g_free(out);
+    return b;
+}
+
+static void bt_set(gboolean on) {
+    /* trame_require_root inside: needs sudo (tux has NOPASSWD, same
+     * pattern as wifi_set). No shell features: plain argv, no redirect. */
+    run_async(on ? "sudo trame bluetooth power on"
+                 : "sudo trame bluetooth power off");
+}
+
+/* ---------- Sound backend (PulseAudio on demand, pactl CLI) ---------- */
+
+typedef struct {
+    gboolean ok;
+    char sink[128];
+    int vol;                    /* -1 if unknown */
+    gboolean mute;
+} SndInfo;
+
+static SndInfo snd_info(void) {
+    SndInfo s;
+    memset(&s, 0, sizeof s);
+    s.vol = -1;
+    const char *info_argv[] = { "pactl", "info", NULL };
+    char *info = run_capture(info_argv);
+    if (!info)
+        return s;
+    const char *ds = strstr(info, "Default Sink:");
+    if (ds) {
+        ds += 13;
+        while (*ds == ' ' || *ds == '\t')
+            ds++;
+        size_t i = 0;
+        while (*ds && *ds != '\n' && i < sizeof(s.sink) - 1)
+            s.sink[i++] = *ds++;
+        s.sink[i] = 0;
+    }
+    g_free(info);
+    if (!s.sink[0])
+        return s;
+    const char *list_argv[] = { "pactl", "list", "sinks", NULL };
+    char *list = run_capture(list_argv);
+    if (!list)
+        return s;
+    gboolean in_sink = FALSE;
+    char **lines = g_strsplit(list, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        if (!strncmp(lines[i], "Sink #", 6)) {
+            in_sink = FALSE;
+        } else if (!strncmp(lines[i], "\tName: ", 7)) {
+            in_sink = !strcmp(lines[i] + 7, s.sink);
+        } else if (in_sink) {
+            if (!strncmp(lines[i], "\tMute: ", 7))
+                s.mute = !!strstr(lines[i], "yes");
+            else if (!strncmp(lines[i], "\tVolume: ", 9)) {
+                const char *pct = strchr(lines[i] + 9, '%');
+                if (pct) {
+                    const char *p = pct;
+                    while (p > lines[i] && (*(p - 1) >= '0' && *(p - 1) <= '9'))
+                        p--;
+                    s.vol = atoi(p);
+                    s.ok = TRUE;
+                }
+            }
+        }
+    }
+    g_strfreev(lines);
+    g_free(list);
+    return s;
+}
+
+static void snd_set_vol(int pct) {
+    /* Unmute first: PA keeps mute independent from volume, so a bare
+     * set-sink-volume on a muted sink changes the slider but stays silent. */
+    char *cmd = g_strdup_printf(
+        "sh -c 'pactl set-sink-mute @DEFAULT_SINK@ 0 2>/dev/null; "
+        "pactl set-sink-volume @DEFAULT_SINK@ %d%% 2>/dev/null'",
+        CLAMP(pct, 0, 100));
+    run_async(cmd);
+    g_free(cmd);
+}
+
+static void snd_mute_toggle(void) {
+    /* No shell here (g_spawn_command_line_async): no redirection. */
+    run_async("pactl set-sink-mute @DEFAULT_SINK@ toggle");
+}
+
+/* ---------- Battery (sysfs, no acpi needed) ---------- */
+
+typedef struct {
+    gboolean present;
+    int pct;                    /* -1 if unknown */
+    char status[32];
+} BatInfo;
+
+static BatInfo bat_info(void) {
+    BatInfo b;
+    memset(&b, 0, sizeof b);
+    b.pct = -1;
+    char *cap = read_first_line("/sys/class/power_supply/BAT0/capacity");
+    if (!cap)
+        return b;
+    b.present = TRUE;
+    b.pct = atoi(cap);
+    g_free(cap);
+    char *st = read_first_line("/sys/class/power_supply/BAT0/status");
+    if (st) {
+        g_strlcpy(b.status, st, sizeof b.status);
+        g_free(st);
+    } else {
+        strcpy(b.status, "Unknown");
+    }
+    return b;
+}
+
+/* ---------- Dark/light theme (ports slitaz-darkmode/apply.sh logic) ---------- */
+
+/* Both modes write known values (the SliTaz-Dark / SliTaz-Light palettes):
+ * a snapshot-and-restore scheme cannot work when the system already boots
+ * in dark mode (nothing to restore). Panel colors are flipped pairwise. */
+#define DARK_BG      "#1c1e22"
+#define DARK_FG      "#e6e8ed"
+#define DARK_BASE    "#15171b"
+#define DARK_DESK_BG "#0b0d10"
+#define LIGHT_BG     "#f2f3f5"
+#define LIGHT_FG     "#2b2f36"
+#define LIGHT_BASE   "#ffffff"
+#define WALL_DARK    "/usr/share/images/slitaz-dark.jpg"
+#define WALL_LIGHT   "/usr/share/images/slitaz-background.jpg"
+
+static gboolean theme_available(void) {
+    char *u = home_path(".themes/" THEME_DARK);
+    gboolean ok = g_file_test(u, G_FILE_TEST_IS_DIR)
+        || g_file_test("/usr/share/themes/" THEME_DARK, G_FILE_TEST_IS_DIR);
+    g_free(u);
+    return ok;
+}
+
+static gboolean theme_is_dark(void) {
+    char *ini = home_path(".config/gtk-3.0/settings.ini");
+    char *c = NULL;
+    gsize len = 0;
+    gboolean dark = FALSE;
+    if (g_file_get_contents(ini, &c, &len, NULL) && c)
+        dark = !!strstr(c, "gtk-theme-name=" THEME_DARK);
+    g_free(c);
+    g_free(ini);
+    return dark;
+}
+
+static void theme_apply(gboolean dark) {
+    const char *T = dark ? THEME_DARK : THEME_LIGHT;
+    const char *I = dark ? ICONS_DARK : ICONS_LIGHT;
+
+    /* GTK2 */
+    char *gtk2 = home_path(".gtkrc-2.0");
+    {
+        /* rewrite both keys deterministically via ensure-style edit */
+        char *c = NULL;
+        gsize len = 0;
+        if (g_file_get_contents(gtk2, &c, &len, NULL) && c) {
+            GString *gs = g_string_new(NULL);
+            gboolean has_t = FALSE, has_i = FALSE;
+            char **lines = g_strsplit(c, "\n", -1);
+            for (int i = 0; lines[i]; i++) {
+                if (!lines[i][0] && !lines[i + 1])
+                    continue; /* trailing empty from final newline */
+                if (!strncmp(lines[i], "gtk-theme-name=", 15)) {
+                    g_string_append_printf(gs, "gtk-theme-name=\"%s\"\n", T);
+                    has_t = TRUE;
+                } else if (!strncmp(lines[i], "gtk-icon-theme-name=", 20)) {
+                    g_string_append_printf(gs, "gtk-icon-theme-name=\"%s\"\n", I);
+                    has_i = TRUE;
+                } else {
+                    g_string_append(gs, lines[i]);
+                    g_string_append_c(gs, '\n');
+                }
+            }
+            if (!has_t)
+                g_string_append_printf(gs, "gtk-theme-name=\"%s\"\n", T);
+            if (!has_i)
+                g_string_append_printf(gs, "gtk-icon-theme-name=\"%s\"\n", I);
+            g_file_set_contents(gtk2, gs->str, -1, NULL);
+            g_strfreev(lines);
+            g_string_free(gs, TRUE);
+        } else {
+            char *init = g_strdup_printf(
+                "gtk-theme-name=\"%s\"\ngtk-icon-theme-name=\"%s\"\n", T, I);
+            g_file_set_contents(gtk2, init, -1, NULL);
+            g_free(init);
+        }
+        g_free(c);
+    }
+    g_free(gtk2);
+
+    /* GTK3 */
+    char *ini = home_path(".config/gtk-3.0/settings.ini");
+    file_ensure_key(ini, "gtk-theme-name", T, TRUE);
+    file_ensure_key(ini, "gtk-icon-theme-name", I, FALSE);
+    file_ensure_key(ini, "gtk-application-prefer-dark-theme",
+        dark ? "1" : "0", FALSE);
+    g_free(ini);
+
+    /* LXDE xsettings: lxsession reads the sNet keys from [GTK] only,
+     * so the keys are rewritten in place there (and any stray copy in
+     * another section dropped); appended at the end of the file they
+     * would land in the last section and be ignored by `lxsession -r`. */
+    char *desk = home_path(".config/lxsession/LXDE/desktop.conf");
+    if (g_file_test(desk, G_FILE_TEST_EXISTS)) {
+        char *tn = g_strdup_printf("sNet/ThemeName=%s", T);
+        char *in = g_strdup_printf("sNet/IconThemeName=%s", I);
+        char *c = NULL;
+        gsize len = 0;
+        if (g_file_get_contents(desk, &c, &len, NULL) && c) {
+            GString *gs = g_string_new(NULL);
+            char **lines = g_strsplit(c, "\n", -1);
+            gboolean in_gtk = FALSE, has_gtk = FALSE, done_t = FALSE, done_i = FALSE;
+            for (int i = 0; lines[i]; i++) {
+                const char *l = lines[i];
+                if (!l[0] && !lines[i + 1])
+                    continue; /* trailing empty from final newline */
+                if (l[0] == '[') {
+                    if (in_gtk) { /* leaving [GTK]: add what was missing */
+                        if (!done_t) { g_string_append(gs, tn); g_string_append_c(gs, '\n'); done_t = TRUE; }
+                        if (!done_i) { g_string_append(gs, in); g_string_append_c(gs, '\n'); done_i = TRUE; }
+                    }
+                    in_gtk = !strcmp(l, "[GTK]");
+                    if (in_gtk) has_gtk = TRUE;
+                    g_string_append(gs, l);
+                    g_string_append_c(gs, '\n');
+                    continue;
+                }
+                if (!strncmp(l, "sNet/ThemeName=", 15)) {
+                    if (in_gtk && !done_t) { g_string_append(gs, tn); g_string_append_c(gs, '\n'); done_t = TRUE; }
+                    continue; /* stray copies elsewhere are dropped */
+                }
+                if (!strncmp(l, "sNet/IconThemeName=", 19)) {
+                    if (in_gtk && !done_i) { g_string_append(gs, in); g_string_append_c(gs, '\n'); done_i = TRUE; }
+                    continue;
+                }
+                g_string_append(gs, l);
+                g_string_append_c(gs, '\n');
+            }
+            if (in_gtk) { /* [GTK] was the last section */
+                if (!done_t) { g_string_append(gs, tn); g_string_append_c(gs, '\n'); done_t = TRUE; }
+                if (!done_i) { g_string_append(gs, in); g_string_append_c(gs, '\n'); done_i = TRUE; }
+            }
+            if (!has_gtk) {
+                g_string_append(gs, "\n[GTK]\n");
+                g_string_append(gs, tn); g_string_append_c(gs, '\n');
+                g_string_append(gs, in); g_string_append_c(gs, '\n');
+            }
+            g_file_set_contents(desk, gs->str, -1, NULL);
+            g_strfreev(lines);
+            g_string_free(gs, TRUE);
+        }
+        g_free(c);
+        g_free(tn);
+        g_free(in);
+    }
+    g_free(desk);
+
+    /* Openbox window theme */
+    char *ob = home_path(".config/openbox/rc.xml");
+    if (dark) {
+        file_replace(ob, "<name>" THEME_LIGHT "</name>", "<name>" THEME_DARK "</name>");
+        file_replace(ob, "<name>SliTaz</name>", "<name>" THEME_DARK "</name>"); /* classic theme */
+    } else {
+        file_replace(ob, "<name>" THEME_DARK "</name>", "<name>" THEME_LIGHT "</name>");
+    }
+    g_free(ob);
+
+    /* lxpanel colors (flip exact known values both ways, touch nothing else) */
+    char *panel = home_path(".config/lxpanel/slitaz/panels/panel");
+    if (dark) {
+        file_replace(panel, "tintcolor=#222222", "tintcolor=" DARK_BG);
+        file_replace(panel, "tintcolor=#33230D", "tintcolor=" DARK_BG);
+        file_replace(panel, "tintcolor=#14161a", "tintcolor=" DARK_BG);
+        file_replace(panel, "tintcolor=" LIGHT_BG, "tintcolor=" DARK_BG);
+        file_replace(panel, "fontcolor=#cfcfcf", "fontcolor=" DARK_FG);
+        file_replace(panel, "fontcolor=" LIGHT_FG, "fontcolor=" DARK_FG);
+        file_replace(panel, "Color1=#6d7380", "Color1=#cfcfcf");
+        file_replace(panel, "Color2=#4a5060", "Color2=#b5b5b5");
+        file_replace(panel, "  background=1", "  background=0");
+    } else {
+        file_replace(panel, "tintcolor=" DARK_BG, "tintcolor=" LIGHT_BG);
+        file_replace(panel, "fontcolor=" DARK_FG, "fontcolor=" LIGHT_FG);
+        file_replace(panel, "Color1=#cfcfcf", "Color1=#6d7380");
+        file_replace(panel, "Color2=#b5b5b5", "Color2=#4a5060");
+    }
+    g_free(panel);
+
+    /* Wallpaper (only when the target file exists): packaged image first,
+     * the user theme copy as a fallback for hand-installed themes */
+    char *dark_wall = home_path(".themes/" THEME_DARK "/wallpaper/slitaz-dark.jpg");
+    const char *wall = dark
+        ? (g_file_test(WALL_DARK, G_FILE_TEST_EXISTS) ? WALL_DARK : dark_wall)
+        : WALL_LIGHT;
+    if (g_file_test(wall, G_FILE_TEST_EXISTS)) {
+        /* pcmanfm --desktop of the live session answers this, even with a
+         * staged $HOME: only the config files are rewritten in test mode. */
+        if (!getenv("LXTAZ_CTRL_TEST_THEME")) {
+            char *cmd = g_strdup_printf(
+                "pcmanfm --set-wallpaper=\"%s\" --wallpaper-mode=crop", wall);
+            run_async(cmd);
+            g_free(cmd);
+        }
+        /* keep pcmanfm configs in sync */
+        const char *confs[] = {
+            ".config/pcmanfm/default/desktop-items-0.conf",
+            ".config/pcmanfm/main.lxde",
+            NULL
+        };
+        for (int i = 0; confs[i]; i++) {
+            char *p = home_path(confs[i]);
+            if (g_file_test(p, G_FILE_TEST_EXISTS)) {
+                char *c = NULL;
+                gsize len = 0;
+                if (g_file_get_contents(p, &c, &len, NULL) && c) {
+                    GString *gs = g_string_new(NULL);
+                    char **lines = g_strsplit(c, "\n", -1);
+                    for (int j = 0; lines[j]; j++) {
+                        if (!lines[j][0] && !lines[j + 1])
+                            continue; /* trailing empty from final newline */
+                        if (!strncmp(lines[j], "wallpaper=", 10))
+                            g_string_append_printf(gs, "wallpaper=%s\n", wall);
+                        else {
+                            g_string_append(gs, lines[j]);
+                            g_string_append_c(gs, '\n');
+                        }
+                    }
+                    g_file_set_contents(p, gs->str, -1, NULL);
+                    g_strfreev(lines);
+                    g_string_free(gs, TRUE);
+                }
+                g_free(c);
+            }
+            g_free(p);
+        }
+    }
+    g_free(dark_wall);
+
+    /* Sakura + pcmanfm desktop text: known values for both modes */
+    {
+        const char *sak_fore = dark ? DARK_FG : LIGHT_FG;
+        const char *sak_back = dark ? DARK_BASE : LIGHT_BASE;
+        /* on a photo wallpaper (light) white text with a shadow stays
+         * readable; on the dark wallpaper use the theme palette */
+        const char *desk_bg = dark ? DARK_DESK_BG : "#000000";
+        const char *desk_fg = dark ? DARK_FG : "#ffffff";
+        char *sak = home_path(".config/sakura/sakura.conf");
+        if (g_file_test(sak, G_FILE_TEST_EXISTS)) {
+            char *c = NULL;
+            gsize len = 0;
+            if (g_file_get_contents(sak, &c, &len, NULL) && c) {
+                GString *gs = g_string_new(NULL);
+                char **lines = g_strsplit(c, "\n", -1);
+                for (int j = 0; lines[j]; j++) {
+                    if (!lines[j][0] && !lines[j + 1])
+                        continue; /* trailing empty from final newline */
+                    if (!strncmp(lines[j], "forecolor=", 10))
+                        g_string_append_printf(gs, "forecolor=%s\n", sak_fore);
+                    else if (!strncmp(lines[j], "backcolor=", 10))
+                        g_string_append_printf(gs, "backcolor=%s\n", sak_back);
+                    else {
+                        g_string_append(gs, lines[j]);
+                        g_string_append_c(gs, '\n');
+                    }
+                }
+                g_file_set_contents(sak, gs->str, -1, NULL);
+                g_strfreev(lines);
+                g_string_free(gs, TRUE);
+            }
+            g_free(c);
+        }
+        g_free(sak);
+        char *pc = home_path(".config/pcmanfm/default/desktop-items-0.conf");
+        if (g_file_test(pc, G_FILE_TEST_EXISTS)) {
+            char *c = NULL;
+            gsize len = 0;
+            if (g_file_get_contents(pc, &c, &len, NULL) && c) {
+                GString *gs = g_string_new(NULL);
+                char **lines = g_strsplit(c, "\n", -1);
+                for (int j = 0; lines[j]; j++) {
+                    if (!lines[j][0] && !lines[j + 1])
+                        continue; /* trailing empty from final newline */
+                    if (!strncmp(lines[j], "desktop_bg=", 11))
+                        g_string_append_printf(gs, "desktop_bg=%s\n", desk_bg);
+                    else if (!strncmp(lines[j], "desktop_fg=", 11))
+                        g_string_append_printf(gs, "desktop_fg=%s\n", desk_fg);
+                    else if (!strncmp(lines[j], "desktop_shadow=", 15))
+                        g_string_append_printf(gs, "desktop_shadow=%s\n", desk_bg);
+                    else {
+                        g_string_append(gs, lines[j]);
+                        g_string_append_c(gs, '\n');
+                    }
+                }
+                g_file_set_contents(pc, gs->str, -1, NULL);
+                g_strfreev(lines);
+                g_string_free(gs, TRUE);
+            }
+            g_free(c);
+        }
+        g_free(pc);
+    }
+
+    /* Live reload (best effort, like apply.sh). Skipped in staging mode:
+     * these talk to the real session whatever $HOME says. */
+    if (getenv("LXTAZ_CTRL_TEST_THEME"))
+        return;
+    /* xsettings first (theme + icon theme), give GTK clients a moment to
+     * pick them up, then the window manager and the panel */
+    run_async("sh -c 'lxsession -r 2>/dev/null || true"
+        "; sleep 1"
+        "; openbox --reconfigure 2>/dev/null || true"
+        "; lxpanelctl restart 2>/dev/null || true'");
+}
+
+/* ---------- show / hide / toggle ---------- */
+
+static void ctrl_hide(void) {
+    DBG("hide\n");
+    if (g_win && gtk_widget_is_visible(g_win))
+        gtk_widget_hide(g_win);
+}
+
+static void ctrl_position(void) {
+    GdkDisplay *dpy = gdk_display_get_default();
+    GdkMonitor *mon = dpy ? gdk_display_get_primary_monitor(dpy) : NULL;
+    GdkRectangle geo = { 0, 0, 1920, 1080 };
+    if (mon)
+        gdk_monitor_get_geometry(mon, &geo);
+    int w = PANEL_W, h = 100;
+    gtk_window_get_size(GTK_WINDOW(g_win), &w, &h);
+    if (w < 200)
+        w = PANEL_W;
+    gtk_window_move(GTK_WINDOW(g_win),
+        geo.x + geo.width - w - 8, geo.y + 34);
+}
+
+static void ctrl_show(void) {
+    DBG("show\n");
+    refresh_stats();
+    if (!gtk_widget_is_visible(g_win)) {
+        gtk_widget_show_all(g_win);
+        ctrl_position();
+        gtk_window_present(GTK_WINDOW(g_win));
+    }
+    gtk_widget_grab_focus(g_win);
+}
+
+static void ctrl_toggle(void) {
+    if (g_win && gtk_widget_is_visible(g_win))
+        ctrl_hide();
+    else
+        ctrl_show();
+}
+
+/* thread-safe callback from the X11 thread */
+static gboolean toggle_in_main(gpointer u) {
+    (void)u;
+    DBG("toggle\n");
+    ctrl_toggle();
+    return G_SOURCE_REMOVE;
+}
+
+/* ---------- stats refresh (2 s poll, fast local commands only) ---------- */
+
+static void set_switch_blocked(GtkSwitch *sw, gboolean active) {
+    g_syncing = TRUE;
+    gtk_switch_set_active(sw, active);
+    g_syncing = FALSE;
+}
+
+static void refresh_stats(void) {
+    /* Wi-Fi */
+    WifiInfo w = wifi_info();
+    if (w.up && w.essid[0]) {
+        int pct = (w.qual_max > 0) ? w.qual * 100 / w.qual_max : -1;
+        char *s = (pct >= 0)
+            ? g_strdup_printf(_("%s · %d%%"), w.essid, pct)
+            : g_strdup(w.essid);
+        gtk_label_set_text(GTK_LABEL(g_wifi_sub), s);
+        gtk_label_set_text(GTK_LABEL(g_st_net), s);
+        g_free(s);
+    } else if (w.up) {
+        gtk_label_set_text(GTK_LABEL(g_wifi_sub), _("On"));
+        gtk_label_set_text(GTK_LABEL(g_st_net), _("On"));
+    } else {
+        gtk_label_set_text(GTK_LABEL(g_wifi_sub), _("Off"));
+        gtk_label_set_text(GTK_LABEL(g_st_net), _("Off"));
+    }
+    set_switch_blocked(GTK_SWITCH(g_sw_wifi), w.up);
+
+    /* Bluetooth: freeze lifts early once the backend reports the
+     * wanted state, 12 s max (bluetoothd startup). */
+    {
+        BtInfo bi = bt_info();
+        gboolean settled = g_get_monotonic_time() >= g_bt_settle_until;
+        if (!settled && bi.usable && (bi.on == (gboolean)g_bt_want))
+            settled = TRUE;
+        if (settled) {
+            g_bt_want = -1;
+            if (!bi.present) {
+                gtk_widget_set_sensitive(g_sw_bt, FALSE);
+                gtk_widget_set_sensitive(g_bt_dev_btn, FALSE);
+                set_switch_blocked(GTK_SWITCH(g_sw_bt), FALSE);
+                gtk_label_set_text(GTK_LABEL(g_bt_sub), _("No Bluetooth adapter"));
+            } else if (!bi.usable) {
+                gtk_widget_set_sensitive(g_sw_bt, FALSE);
+                gtk_widget_set_sensitive(g_bt_dev_btn, FALSE);
+                set_switch_blocked(GTK_SWITCH(g_sw_bt), bi.on);
+                gtk_label_set_text(GTK_LABEL(g_bt_sub),
+                    bi.on ? _("On") : _("Off"));
+            } else {
+                gtk_widget_set_sensitive(g_sw_bt, TRUE);
+                gtk_widget_set_sensitive(g_bt_dev_btn, TRUE);
+                set_switch_blocked(GTK_SWITCH(g_sw_bt), bi.on);
+                if (bi.on && bi.addr[0])
+                    gtk_label_set_text(GTK_LABEL(g_bt_sub), bi.addr);
+                else
+                    gtk_label_set_text(GTK_LABEL(g_bt_sub),
+                        bi.on ? _("On") : _("Off"));
+            }
+        }
+    }
+
+    /* Sound */
+    SndInfo s = snd_info();
+    if (s.ok) {
+        char *t = s.mute ? g_strdup(_("Muted"))
+            : g_strdup_printf(_("%d%%"), s.vol);
+        gtk_label_set_text(GTK_LABEL(g_vol_label), t);
+        gtk_label_set_text(GTK_LABEL(g_st_vol), t);
+        g_free(t);
+        GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
+        if (img) {
+            gtk_image_set_from_icon_name(GTK_IMAGE(img),
+                s.mute ? "audio-volume-muted" : "audio-volume-high",
+                GTK_ICON_SIZE_BUTTON);
+        }
+        g_syncing = TRUE;
+        gtk_range_set_value(GTK_RANGE(g_vol_scale), s.vol);
+        g_syncing = FALSE;
+    }
+
+    /* Battery */
+    BatInfo b = bat_info();
+    gtk_widget_set_visible(g_box_bat, b.present);
+    if (b.present) {
+        const char *st = !strcmp(b.status, "Charging") ? _("Charging")
+            : !strcmp(b.status, "Discharging") ? _("Discharging")
+            : !strcmp(b.status, "Full") ? _("Full") : _("Unknown");
+        char *t = (b.pct >= 0)
+            ? g_strdup_printf(_("%d%% · %s"), b.pct, st)
+            : g_strdup(st);
+        gtk_label_set_text(GTK_LABEL(g_st_bat), t);
+        g_free(t);
+    }
+
+    /* Theme switch follows reality */
+    set_switch_blocked(GTK_SWITCH(g_sw_dark), theme_is_dark());
+}
+
+static gboolean on_poll(gpointer u) {
+    (void)u;
+    if (g_win && gtk_widget_is_visible(g_win))
+        refresh_stats();
+    return G_SOURCE_CONTINUE;
+}
+
+/* One-shot variant for delayed resyncs: on_poll() returns CONTINUE, so
+ * scheduling it directly leaves a permanent extra timer per call. */
+static gboolean on_poll_once(gpointer u) {
+    on_poll(u);
+    return G_SOURCE_REMOVE;
+}
+
+/* ---------- UI actions ---------- */
+
+static void on_wifi_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
+    (void)ps;
+    (void)u;
+    if (g_syncing)
+        return;
+    wifi_set(gtk_switch_get_active(GTK_SWITCH(sw)));
+}
+
+static void on_networks_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    (void)u;
+    run_async("wifi-box");
+    ctrl_hide();
+}
+
+static void on_bt_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
+    (void)ps;
+    (void)u;
+    if (g_syncing)
+        return;
+    gboolean on = gtk_switch_get_active(GTK_SWITCH(sw));
+    bt_set(on);
+    /* power on starts bluetoothd: backend needs up to ~10 s. Freeze the
+     * BT row meanwhile so the 2 s poll doesn't flicker the switch back,
+     * and show the intent optimistically. The freeze lifts as soon as
+     * the backend reports the wanted state (address shows up then). */
+    g_bt_want = on;
+    g_bt_settle_until = g_get_monotonic_time() + 12 * G_TIME_SPAN_SECOND;
+    gtk_label_set_text(GTK_LABEL(g_bt_sub), on ? _("On") : _("Off"));
+}
+
+static void on_dark_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
+    (void)ps;
+    (void)u;
+    if (g_syncing)
+        return;
+    theme_apply(gtk_switch_get_active(GTK_SWITCH(sw)));
+    /* panel restart steals focus; resync after it settles */
+    g_timeout_add_seconds(3, on_poll_once, NULL);
+}
+
+static gboolean apply_pending_vol(gpointer u) {
+    (void)u;
+    g_vol_timer = 0;
+    if (g_pending_vol >= 0) {
+        /* Dragging the slider always unmutes first: otherwise a muted
+         * sink stays silent whatever the slider shows (PA keeps mute
+         * independent from volume). */
+        snd_set_vol(g_pending_vol);
+        g_pending_vol = -1;
+        /* resync icon/label once PA applied it */
+        g_timeout_add(500, on_poll_once, NULL);
+    }
+    return G_SOURCE_REMOVE;
+}
+
+static void on_vol_changed(GtkRange *r, gpointer u) {
+    (void)u;
+    if (g_syncing)
+        return;
+    g_pending_vol = (int)gtk_range_get_value(r);
+    char *t = g_strdup_printf(_("%d%%"), g_pending_vol);
+    gtk_label_set_text(GTK_LABEL(g_vol_label), t);
+    gtk_label_set_text(GTK_LABEL(g_st_vol), t);
+    g_free(t);
+    /* optimistic unmute icon (confirmed by the 500 ms resync) */
+    GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
+    if (img)
+        gtk_image_set_from_icon_name(GTK_IMAGE(img), "audio-volume-high",
+            GTK_ICON_SIZE_BUTTON);
+    if (g_vol_timer)
+        g_source_remove(g_vol_timer);
+    g_vol_timer = g_timeout_add(VOL_DEBOUNCE_MS, apply_pending_vol, NULL);
+}
+
+/* TERMINAL= value from a slitaz applications.conf (last wins).
+ * Caller frees, NULL if missing/unreadable. */
+static char *conf_terminal_value(const char *path) {
+    char *c = NULL;
+    gsize len = 0;
+    char *val = NULL;
+    if (!g_file_get_contents(path, &c, &len, NULL) || !c)
+        return NULL;
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        char *l = lines[i];
+        while (*l == ' ' || *l == '\t')
+            l++;
+        if (*l == '#' || strncmp(l, "TERMINAL=", 9))
+            continue;
+        l += 9;
+        while (*l == ' ' || *l == '\t')
+            l++;
+        g_free(val);
+        val = g_strdup(l);
+        g_strstrip(val);
+        gsize vl = strlen(val);
+        if (vl >= 2 && ((*val == '"' && val[vl - 1] == '"')
+                || (*val == '\'' && val[vl - 1] == '\''))) {
+            val[vl - 1] = 0;
+            memmove(val, val + 1, vl - 1);
+        }
+    }
+    g_strfreev(lines);
+    g_free(c);
+    return val;
+}
+
+/* Run `cmd` (a plain command line, no shell metas) in the user's terminal.
+ * NOT via the `terminal` wrapper: it forces `sakura --sync`, which current
+ * sakura rejects ("Unknown option --sync", fatal). Honor TERMINAL from the
+ * slitaz applications.conf files directly (user config wins, then system,
+ * then sakura default, xterm fallback). */
+static void open_in_terminal(const char *cmd) {
+    char *user = home_path(".config/slitaz/applications.conf");
+    char *uv = conf_terminal_value(user);
+    g_free(user);
+    char *sv = uv ? NULL : conf_terminal_value("/etc/slitaz/applications.conf");
+    const char *want = uv ? uv : (sv ? sv : "sakura");
+    char *prog = g_find_program_in_path(want);
+    if (!prog && strcmp(want, "xterm"))
+        prog = g_find_program_in_path("xterm");
+    if (!prog && strcmp(want, "sakura"))
+        prog = g_find_program_in_path("sakura");
+    if (prog) {
+        char *line = g_strdup_printf("%s -e %s", prog, cmd);
+        run_async(line);
+        g_free(line);
+        g_free(prog);
+    } else {
+        g_warning("lxtaz-ctrl: no terminal found for '%s'", cmd);
+    }
+    g_free(uv);
+    g_free(sv);
+}
+
+static void on_mixer_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    (void)u;
+    if (!g_find_program_in_path("alsamixer")) {
+        g_warning("lxtaz-ctrl: alsamixer not found");
+        return;
+    }
+    open_in_terminal("alsamixer");
+    ctrl_hide();
+}
+
+static void on_bt_devices_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    (void)u;
+    /* Pairing UI: trame-tui (ncurses) needs a terminal, and its
+     * pair/connect verbs need root. Same TERMINAL resolution as above. */
+    if (!g_find_program_in_path("trame-tui")) {
+        g_warning("lxtaz-ctrl: trame-tui not found");
+        return;
+    }
+    open_in_terminal("sudo trame-tui");
+    ctrl_hide();
+}
+
+static gboolean on_mixer_button_press(GtkWidget *w, GdkEventButton *e,
+        gpointer u) {
+    (void)w;
+    (void)u;
+    if (e->type == GDK_BUTTON_PRESS && e->button == 3) {
+        snd_mute_toggle();
+        g_timeout_add(300, on_poll_once, NULL);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void on_session_clicked(GtkButton *b, gpointer u) {
+    const char *action = (const char *)u;
+    char *cmd = g_strdup_printf("tazbox logout %s", action);
+    (void)b;
+    run_async(cmd);
+    g_free(cmd);
+    ctrl_hide();
+}
+
+static gboolean on_win_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
+    (void)w;
+    (void)u;
+    if (e->keyval == GDK_KEY_Escape) {
+        ctrl_hide();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static gboolean on_win_focus_out(GtkWidget *w, GdkEventFocus *e, gpointer u) {
+    (void)w;
+    (void)e;
+    (void)u;
+    DBG("focus-out\n");
+    ctrl_hide();
+    return FALSE;
+}
+
+/* One settings row: icon + title/sub stacked left, control right. */
+static GtkWidget *setting_row(const char *icon, const char *title,
+        GtkWidget **sub_out, GtkWidget *control) {
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *img = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_DND);
+    /* force a uniform size: theme icons have mixed intrinsic sizes */
+    gtk_image_set_pixel_size(GTK_IMAGE(img), 32);
+    gtk_widget_set_size_request(img, 36, 36);
+    gtk_widget_set_halign(img, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(img, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(row), img, FALSE, FALSE, 0);
+    GtkWidget *txt = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    GtkWidget *t = gtk_label_new(title);
+    gtk_widget_set_halign(t, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(t), "title");
+    gtk_box_pack_start(GTK_BOX(txt), t, FALSE, FALSE, 0);
+    GtkWidget *sub = gtk_label_new("");
+    gtk_widget_set_halign(sub, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(sub), "sub");
+    gtk_box_pack_start(GTK_BOX(txt), sub, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), txt, TRUE, TRUE, 0);
+    gtk_box_pack_end(GTK_BOX(row), control, FALSE, FALSE, 0);
+    if (sub_out)
+        *sub_out = sub;
+    return row;
+}
+
+static GtkWidget *stat_box(const char *name, GtkWidget **val_out) {
+    GtkWidget *f = gtk_frame_new(NULL);
+    gtk_style_context_add_class(gtk_widget_get_style_context(f), "stat");
+    GtkWidget *v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_container_set_border_width(GTK_CONTAINER(v), 8);
+    GtkWidget *n = gtk_label_new(name);
+    gtk_style_context_add_class(gtk_widget_get_style_context(n), "statname");
+    gtk_box_pack_start(GTK_BOX(v), n, FALSE, FALSE, 0);
+    GtkWidget *val = gtk_label_new("—");
+    gtk_style_context_add_class(gtk_widget_get_style_context(val), "statval");
+    gtk_box_pack_start(GTK_BOX(v), val, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(f), v);
+    if (val_out)
+        *val_out = val;
+    return f;
+}
+
+static void build_ui(void) {
+    g_win = gtk_application_window_new(g_app);
+    gtk_window_set_title(GTK_WINDOW(g_win), "Lxtaz Ctrl");
+    gtk_window_set_icon_name(GTK_WINDOW(g_win), "lxtaz-ctrl");
+    gtk_window_set_decorated(GTK_WINDOW(g_win), FALSE);
+    gtk_window_set_skip_taskbar_hint(GTK_WINDOW(g_win), TRUE);
+    gtk_window_set_skip_pager_hint(GTK_WINDOW(g_win), TRUE);
+    gtk_window_set_keep_above(GTK_WINDOW(g_win), TRUE);
+    gtk_window_stick(GTK_WINDOW(g_win));
+    gtk_window_set_type_hint(GTK_WINDOW(g_win), GDK_WINDOW_TYPE_HINT_NORMAL);
+    gtk_window_set_default_size(GTK_WINDOW(g_win), PANEL_W, -1);
+    gtk_window_set_resizable(GTK_WINDOW(g_win), FALSE);
+
+    GtkCssProvider *css = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(css,
+        "#lxtaz-ctrl { background: rgba(20,22,26,0.96); }"
+        "#lxtaz-ctrl .title { color: #fff; font-size: 14px; }"
+        "#lxtaz-ctrl .sub { color: #888; font-size: 11px; }"
+        "#lxtaz-ctrl separator { background: rgba(255,255,255,0.10); }"
+        "#lxtaz-ctrl .stat { background: rgba(255,255,255,0.06); border-radius: 10px; }"
+        "#lxtaz-ctrl .statname { color: #888; font-size: 11px; }"
+        "#lxtaz-ctrl .statval { color: #eee; font-size: 13px; }"
+        "#lxtaz-ctrl button.sess { padding: 8px; }"
+        "#lxtaz-ctrl button.power { color: #ff9a9a; }"
+        /* Switches: stock theme slider (16px in a 20px trough) leaves an
+         * uneven orange sliver at the knob end when ON. A full-bleed
+         * slider + 1px margin gives a deliberate uniform ring instead. */
+        "#lxtaz-ctrl switch { min-width: 46px; min-height: 24px; "
+        "border-radius: 12px; padding: 0; border: none; }"
+        "#lxtaz-ctrl switch slider { min-width: 22px; min-height: 22px; "
+        "border-radius: 11px; margin: 1px; padding: 0; border: none; }"
+        /* ON: substantial knob that fills the trough height (the stock
+         * 16px knob looked lost inside the orange trough) + flush right
+         * so no orange sliver sticks out past it. OFF knob untouched. */
+        "#lxtaz-ctrl switch:checked slider { min-width: 24px; min-height: 24px; "
+        "margin: 0; margin-left: 2px; }", -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    gtk_widget_set_name(g_win, "lxtaz-ctrl");
+
+    GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_container_set_border_width(GTK_CONTAINER(vbox), 16);
+    gtk_container_add(GTK_CONTAINER(g_win), vbox);
+
+    /* Wi-Fi row */
+    g_sw_wifi = gtk_switch_new();
+    gtk_widget_set_valign(g_sw_wifi, GTK_ALIGN_CENTER);
+    GtkWidget *wifi_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    GtkWidget *net_btn = gtk_button_new_with_label(_("Networks…"));
+    gtk_box_pack_start(GTK_BOX(wifi_box), net_btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(wifi_box), g_sw_wifi, FALSE, FALSE, 0);
+    g_signal_connect(net_btn, "clicked", G_CALLBACK(on_networks_clicked), NULL);
+    g_signal_connect(g_sw_wifi, "notify::active", G_CALLBACK(on_wifi_toggled), NULL);
+    gtk_box_pack_start(GTK_BOX(vbox),
+        setting_row("network-wireless", _("Wi-Fi"), &g_wifi_sub, wifi_box),
+        FALSE, FALSE, 0);
+
+    /* Bluetooth row: switch + Devices… (trame-tui pairing UI) */
+    g_sw_bt = gtk_switch_new();
+    gtk_widget_set_valign(g_sw_bt, GTK_ALIGN_CENTER);
+    GtkWidget *bt_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    g_bt_dev_btn = gtk_button_new_with_label(_("Devices…"));
+    gtk_box_pack_start(GTK_BOX(bt_box), g_bt_dev_btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(bt_box), g_sw_bt, FALSE, FALSE, 0);
+    g_signal_connect(g_bt_dev_btn, "clicked", G_CALLBACK(on_bt_devices_clicked), NULL);
+    g_signal_connect(g_sw_bt, "notify::active", G_CALLBACK(on_bt_toggled), NULL);
+    GtkWidget *bt_row = setting_row("bluetooth", _("Bluetooth"), &g_bt_sub, bt_box);
+    gtk_box_pack_start(GTK_BOX(vbox), bt_row, FALSE, FALSE, 0);
+
+    /* Dark mode row */
+    g_sw_dark = gtk_switch_new();
+    gtk_widget_set_valign(g_sw_dark, GTK_ALIGN_CENTER);
+    g_signal_connect(g_sw_dark, "notify::active", G_CALLBACK(on_dark_toggled), NULL);
+    GtkWidget *dark_row = setting_row("lxtaz-ctrl-dark", _("Dark mode"),
+        NULL, g_sw_dark);
+    gtk_box_pack_start(GTK_BOX(vbox), dark_row, FALSE, FALSE, 0);
+    if (!theme_available()) {
+        gtk_widget_set_sensitive(g_sw_dark, FALSE);
+        gtk_widget_set_tooltip_text(dark_row, _("Theme not installed"));
+    }
+
+    /* Sound row: mute button + slider + % */
+    g_vol_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);
+    gtk_widget_set_size_request(g_vol_scale, 150, -1);
+    gtk_scale_set_draw_value(GTK_SCALE(g_vol_scale), FALSE);
+    g_signal_connect(g_vol_scale, "value-changed", G_CALLBACK(on_vol_changed), NULL);
+    g_mute_btn = gtk_button_new();
+    /* Flat icon-style button: a raised frame + theme padding made the
+     * glyph look bigger than the 32px row icons. Fixed 24px glyph. */
+    gtk_button_set_relief(GTK_BUTTON(g_mute_btn), GTK_RELIEF_NONE);
+    GtkWidget *mimg = gtk_image_new_from_icon_name("audio-volume-high",
+        GTK_ICON_SIZE_BUTTON);
+    gtk_image_set_pixel_size(GTK_IMAGE(mimg), 24);
+    gtk_container_add(GTK_CONTAINER(g_mute_btn), mimg);
+    gtk_widget_set_tooltip_text(g_mute_btn, _("Open mixer (right-click: mute)"));
+    g_signal_connect(g_mute_btn, "clicked", G_CALLBACK(on_mixer_clicked), NULL);
+    g_signal_connect(g_mute_btn, "button-press-event",
+        G_CALLBACK(on_mixer_button_press), NULL);
+    GtkWidget *vol_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_box_pack_start(GTK_BOX(vol_box), g_mute_btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vol_box), g_vol_scale, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox),
+        setting_row("audio-volume-high", _("Sound"), &g_vol_label, vol_box),
+        FALSE, FALSE, 0);
+
+    gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
+        FALSE, FALSE, 2);
+
+    /* Stats */
+    GtkWidget *stats = gtk_grid_new();
+    gtk_grid_set_column_spacing(GTK_GRID(stats), 8);
+    gtk_grid_set_column_homogeneous(GTK_GRID(stats), TRUE);
+    g_box_bat = stat_box(_("Battery"), &g_st_bat);
+    gtk_grid_attach(GTK_GRID(stats), g_box_bat, 0, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(stats), stat_box(_("Network"), &g_st_net), 1, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(stats), stat_box(_("Volume"), &g_st_vol), 2, 0, 1, 1);
+    gtk_box_pack_start(GTK_BOX(vbox), stats, FALSE, FALSE, 0);
+
+    gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
+        FALSE, FALSE, 2);
+
+    /* Session row */
+    GtkWidget *sess = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_box_set_homogeneous(GTK_BOX(sess), TRUE);
+    struct {
+        const char *label;
+        const char *icon;
+        const char *action;
+        gboolean danger;
+    } buttons[] = {
+        { N_("Log Out"), "system-log-out", "exit", FALSE },
+        { N_("Restart"), "system-reboot", "reboot", FALSE },
+        { N_("Shut Down"), "system-shutdown", "halt", TRUE },
+    };
+    for (unsigned i = 0; i < 3; i++) {
+        GtkWidget *b = gtk_button_new_with_label(_(buttons[i].label));
+        GtkWidget *bi = gtk_image_new_from_icon_name(buttons[i].icon,
+            GTK_ICON_SIZE_BUTTON);
+        gtk_button_set_image(GTK_BUTTON(b), bi);
+        gtk_style_context_add_class(gtk_widget_get_style_context(b), "sess");
+        if (buttons[i].danger)
+            gtk_style_context_add_class(gtk_widget_get_style_context(b), "power");
+        g_signal_connect(b, "clicked", G_CALLBACK(on_session_clicked),
+            (gpointer)buttons[i].action);
+        gtk_box_pack_start(GTK_BOX(sess), b, TRUE, TRUE, 0);
+    }
+    gtk_box_pack_start(GTK_BOX(vbox), sess, FALSE, FALSE, 0);
+
+    g_signal_connect(g_win, "key-press-event", G_CALLBACK(on_win_key), NULL);
+    g_signal_connect(g_win, "focus-out-event", G_CALLBACK(on_win_focus_out), NULL);
+}
+
+/* ---------- Ctrl+Super observer (XRecord observer thread, no grab) ----------
+ * XRecord only *watches* the key stream: nothing is grabbed, so Openbox
+ * keeps every Ctrl+Super+key binding. A lone press/release of Super toggles. */
+
+typedef struct {
+    int kc_l, kc_r;
+} HkKeys;
+
+static void hk_record_cb(XPointer priv, XRecordInterceptData *d) {
+    HkKeys *k = (HkKeys *)priv;
+    if (d->category == XRecordFromServer && d->data) {
+        const xEvent *ev = (const xEvent *)d->data;
+        int type = ev->u.u.type & 0x7f;
+        int kc = ev->u.u.detail;
+        unsigned state = ev->u.keyButtonPointer.state;
+        gboolean is_super = (kc == k->kc_l || kc == k->kc_r);
+        if (type == KeyPress) {
+            if (is_super && (state & ControlMask)) {
+                DBG("armed\n");
+                g_combo_armed = TRUE;
+                g_other_key = FALSE;
+            } else if (g_combo_armed) {
+                g_other_key = TRUE; /* Super + another key: not a toggle */
+            }
+        } else if (type == KeyRelease) {
+            if (is_super && g_combo_armed) {
+                g_combo_armed = FALSE;
+                if (!g_other_key)
+                    g_main_context_invoke(NULL, toggle_in_main, NULL);
+                g_other_key = FALSE;
+            }
+        }
+    }
+    XRecordFreeData(d);
+}
+
+static void *combo_thread(void *unused) {
+    (void)unused;
+    static HkKeys keys;
+    Display *ctl = XOpenDisplay(NULL);
+    Display *data = XOpenDisplay(NULL);
+    int major, minor;
+    if (!ctl || !data || !XRecordQueryVersion(ctl, &major, &minor)) {
+        g_warning("lxtaz-ctrl: XRecord extension unavailable, no Ctrl+Super hotkey");
+        return NULL;
+    }
+    XSynchronize(ctl, True);
+    keys.kc_l = XKeysymToKeycode(ctl, XK_Super_L);
+    keys.kc_r = XKeysymToKeycode(ctl, XK_Super_R);
+    XRecordRange *range = XRecordAllocRange();
+    range->device_events.first = KeyPress;
+    range->device_events.last = KeyRelease;
+    XRecordClientSpec spec = XRecordAllClients;
+    XRecordContext rc = XRecordCreateContext(ctl, 0, &spec, 1, &range, 1);
+    XFree(range);
+    if (!rc || !XRecordEnableContext(data, rc, hk_record_cb, (XPointer)&keys))
+        g_warning("lxtaz-ctrl: XRecord context failed, no Ctrl+Super hotkey");
+    /* only reached on failure: EnableContext blocks while recording */
+    XCloseDisplay(data);
+    XCloseDisplay(ctl);
+    return NULL;
+}
+
+/* ---------- test probe: states without touching the system ---------- */
+
+static void debug_dump(void) {
+    if (!getenv("LXTAZ_CTRL_DEBUG"))
+        return;
+    WifiInfo w = wifi_info();
+    g_printerr("lxtaz-ctrl-debug: wifi up=%d essid='%s' qual=%d/%d\n",
+        w.up, w.essid, w.qual, w.qual_max);
+    BtInfo bi = bt_info();
+    g_printerr("lxtaz-ctrl-debug: bt present=%d usable=%d on=%d addr='%s'\n",
+        bi.present, bi.usable, bi.on, bi.addr);
+    SndInfo s = snd_info();
+    g_printerr("lxtaz-ctrl-debug: snd ok=%d sink='%s' vol=%d mute=%d\n",
+        s.ok, s.sink, s.vol, s.mute);
+    BatInfo b = bat_info();
+    g_printerr("lxtaz-ctrl-debug: bat present=%d pct=%d status='%s'\n",
+        b.present, b.pct, b.status);
+    g_printerr("lxtaz-ctrl-debug: theme dark=%d available=%d\n",
+        theme_is_dark(), theme_available());
+}
+
+/* ---------- application ---------- */
+
+static void on_activate(GApplication *app, gpointer u) {
+    (void)app;
+    (void)u;
+    if (g_daemon && g_win && !gtk_widget_is_visible(g_win))
+        return; /* daemon: stay hidden until Ctrl+Super */
+    ctrl_toggle();
+}
+
+static void on_startup(GApplication *app, gpointer u) {
+    (void)app;
+    (void)u;
+    build_ui();
+    refresh_stats();
+    debug_dump();
+    /* staging test: LXTAZ_CTRL_TEST_THEME=dark|light applies the theme
+     * (honors $HOME, so HOME=/tmp/stage keeps the real home untouched). */
+    const char *tt = getenv("LXTAZ_CTRL_TEST_THEME");
+    if (tt && (!strcmp(tt, "dark") || !strcmp(tt, "light")))
+        theme_apply(!strcmp(tt, "dark"));
+    g_timeout_add_seconds(POLL_S, on_poll, NULL);
+    if (g_daemon) {
+        pthread_t th;
+        pthread_attr_t at;
+        pthread_attr_init(&at);
+        pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
+        pthread_create(&th, &at, combo_thread, NULL);
+        pthread_attr_destroy(&at);
+        g_application_hold(G_APPLICATION(g_app)); /* stay alive while hidden */
+    }
+}
+
+static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
+    (void)u;
+    int argc;
+    char **argv = g_application_command_line_get_arguments(cl, &argc);
+    gboolean do_toggle = FALSE, do_show = FALSE, do_hide = FALSE, do_quit = FALSE;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--toggle"))
+            do_toggle = TRUE;
+        else if (!strcmp(argv[i], "--show"))
+            do_show = TRUE;
+        else if (!strcmp(argv[i], "--hide"))
+            do_hide = TRUE;
+        else if (!strcmp(argv[i], "--quit") || !strcmp(argv[i], "-q"))
+            do_quit = TRUE;
+        else if (!strcmp(argv[i], "--daemon"))
+            g_daemon = TRUE;
+    }
+    g_strfreev(argv);
+    if (do_quit) {
+        g_application_quit(app);
+        return 0;
+    }
+    if (do_hide)
+        ctrl_hide();
+    else if (do_show)
+        ctrl_show();
+    else if (do_toggle)
+        ctrl_toggle();
+    else
+        g_application_activate(app);
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    /* No accessibility bus on SliTaz: cut the atk bridge before GTK init. */
+    g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    /* Bound trame status queries (bluetoothctl under the hood): the 2 s
+     * GUI poll must never block long on a hung bluetoothd. */
+    g_setenv("BT_TIMEOUT", "2", TRUE);
+    /* i18n: source strings are English, translations ship as .mo (see po/). */
+    setlocale(LC_ALL, "");
+    bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
+    bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+    textdomain(GETTEXT_PACKAGE);
+    for (int i = 1; i < argc; i++)
+        if (!strcmp(argv[i], "--daemon"))
+            g_daemon = TRUE;
+
+    g_app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
+    g_signal_connect(g_app, "startup", G_CALLBACK(on_startup), NULL);
+    g_signal_connect(g_app, "activate", G_CALLBACK(on_activate), NULL);
+    g_signal_connect(g_app, "command-line", G_CALLBACK(on_cmdline), NULL);
+    int st = g_application_run(G_APPLICATION(g_app), argc, argv);
+    g_object_unref(g_app);
+    return st;
+}
