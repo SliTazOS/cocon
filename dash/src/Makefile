@@ -1,6 +1,6 @@
 # Makefile for lxtaz-dash (see ../README.md).
 #
-# Copyright (C) 2026 SliTaz GNU/Linux - MIT License
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
 # AI assistant: OpenCode
 # Reviewer: Claude (Anthropic)

@@ -103,4 +103,4 @@ New language: copy `fr.po` to `<lang>.po`, fill in `msgstr`, add `<lang>`
 
 ## License
 
-MIT (see ../LICENSE).
+BSD (see ../LICENSE).

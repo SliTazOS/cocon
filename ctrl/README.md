@@ -107,4 +107,4 @@ files carry inline `[fr]` keys. See `dash/README.md` for the workflow
 
 ## License
 
-MIT (see ../LICENSE).
+BSD (see ../LICENSE).

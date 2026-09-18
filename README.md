@@ -6,7 +6,7 @@ own SliTaz `receipt`, and is packaged as `lxtaz-<tool>`.
 
 ```
 lxtaz/
-├── LICENSE             <- MIT
+├── LICENSE             <- BSD
 ├── README.md           <- this file
 ├── dash/               <- lxtaz-dash: fullscreen app menu/launcher (Super key)
 ├── ctrl/               <- lxtaz-ctrl: quick-settings dropdown (Ctrl+Super)
@@ -78,4 +78,4 @@ sudo cook lxtaz-dash
 
 ## License
 
-MIT (see LICENSE).
+BSD (see LICENSE).

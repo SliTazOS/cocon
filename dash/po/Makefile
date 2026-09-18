@@ -8,7 +8,7 @@
 #
 # New language: copy fr.po -> <lang>.po, translate msgstr, add <lang> to LINGUAS.
 #
-# Copyright (C) 2026 SliTaz GNU/Linux - MIT License
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
 # AI assistant: OpenCode
 # Reviewer: Claude (Anthropic)

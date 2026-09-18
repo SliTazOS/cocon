@@ -1,5 +1,5 @@
 # French translation of lxtaz-dash.
-# Copyright (C) 2026 SliTaz GNU/Linux - MIT License
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # This file is distributed under the same license as the lxtaz-dash package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #

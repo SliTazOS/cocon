@@ -12,7 +12,7 @@
  * - `lxtaz-dock --prefs`: favorites list + icon size.
  *
  * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz).
- * Copyright (C) 2026 SliTaz GNU/Linux - MIT License
+ * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
  * Author: Christophe Lincoln <pankso@slitaz.org>
  * AI assistant: OpenCode
  * Reviewer: Claude (Anthropic)
