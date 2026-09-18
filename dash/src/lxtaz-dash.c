@@ -1,0 +1,882 @@
+/* lxtaz-dash — lightweight GNOME-style GTK3 menu/launcher for SliTaz + LXDE/Openbox.
+ *
+ * - Fullscreen overlay, instant search, .desktop app grid.
+ * - Single-instance via GtkApplication: `lxtaz-dash --toggle` toggles the menu.
+ * - `lxtaz-dash --daemon`: stays in background and watches the key stream with
+ *   XRecord (no grab: Openbox keeps its Super+key bindings); a lone Super
+ *   press/release toggles the menu (like GNOME).
+ * - Fallback without the daemon: Openbox keybind Super_L -> `lxtaz-dash --toggle`
+ *   (cold start is ~60 ms, the instance then stays resident).
+ *
+ * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz LXDE).
+ * Copyright (C) 2026 SliTaz GNU/Linux - MIT License
+ * Author: Christophe Lincoln <pankso@slitaz.org>
+ * AI assistant: OpenCode
+ * Reviewer: Claude (Anthropic)
+ */
+#include <gtk/gtk.h>
+#include <gio/gdesktopappinfo.h>
+#include <gdk/gdkx.h>
+#include <glib/gi18n.h>
+#include <glib/gstdio.h>
+#include <locale.h>
+#include <X11/Xlib.h>
+#include <X11/keysym.h>
+#include <X11/Xproto.h>
+#include <X11/extensions/record.h>
+#include <pthread.h>
+#include <string.h>
+#include <stdlib.h>
+
+#ifndef GETTEXT_PACKAGE
+#define GETTEXT_PACKAGE "lxtaz-dash"
+#endif
+#ifndef LOCALEDIR
+#define LOCALEDIR "/usr/share/locale"
+#endif
+
+#define APP_ID "org.slitaz.lxtaz.dash"
+
+typedef struct {
+    GAppInfo   *info;        /* owned ref */
+    char       *name;        /* display name */
+    char       *comment;     /* description */
+    char       *folded;      /* name+comment+keywords+exec, casefolded, for search */
+    char       *cats;        /* .desktop Categories=, ";" separated */
+    GIcon      *icon;        /* owned ref (may be NULL) */
+    GtkWidget  *tile;        /* grid button (detached when filtered out) */
+} LxtazApp;
+
+static GtkApplication *g_app;
+static GtkWidget *g_win, *g_search, *g_grid, *g_sidebar, *g_count;
+static GPtrArray *g_apps;            /* LxtazApp* */
+static char *g_cat = NULL;           /* active category, NULL = All */
+static char **g_words = NULL;        /* searched words (folded), NULL = no filter */
+/* Favorites, shared with lxtaz-dock (~/.config/lxtaz/favorites). */
+static const char FAV_KEY[] = "__favorites__";
+static GHashTable *g_favs = NULL;    /* set of desktop-ids */
+static GFileMonitor *g_fav_mon = NULL, *g_fav_dirmon = NULL;
+static gboolean g_daemon = FALSE;
+static volatile gboolean g_super_armed = FALSE;
+static volatile gboolean g_other_key = FALSE;
+
+/* ---------- categories (labels are translatable, keys are freedesktop spec) ---------- */
+static const char *CATS[][2] = {
+    { NULL,            N_("All") },
+    { "__favorites__", N_("Favorites") },
+    { "AudioVideo",    N_("Multimedia") },
+    { "Network",       N_("Internet") },
+    { "Office",        N_("Office") },
+    { "Graphics",      N_("Graphics") },
+    { "Game",          N_("Games") },
+    { "Utility",       N_("Accessories") },
+    { "System",        N_("System") },
+    { "Settings",      N_("Preferences") },
+    { "Development",   N_("Development") },
+    { NULL, NULL }
+};
+
+/* Search normalization: plain casefold (cheap, good enough for SliTaz). */
+static char *fold_str(const char *s) {
+    if (!s) return g_strdup("");
+    return g_utf8_casefold(s, -1);
+}
+
+/* Build the search string of an app. */
+static char *build_folded(GAppInfo *info, const char *cats) {
+    GString *gs = g_string_new(NULL);
+    char *n = fold_str(g_app_info_get_name(info));
+    char *d = fold_str(g_app_info_get_description(info));
+    char *e = fold_str(g_app_info_get_executable(info));
+    g_string_append(gs, n); g_string_append_c(gs, ' ');
+    g_string_append(gs, d); g_string_append_c(gs, ' ');
+    g_string_append(gs, e); g_string_append_c(gs, ' ');
+    if (cats) { char *c = fold_str(cats); g_string_append(gs, c); g_free(c); }
+    /* Keywords= via GDesktopAppInfo */
+    if (G_IS_DESKTOP_APP_INFO(info)) {
+        const char *kw = g_desktop_app_info_get_string(
+            G_DESKTOP_APP_INFO(info), "Keywords");
+        if (kw) { char *k = fold_str(kw); g_string_append_c(gs, ' '); g_string_append(gs, k); g_free(k); }
+        const char *gn = g_desktop_app_info_get_string(
+            G_DESKTOP_APP_INFO(info), "GenericName");
+        if (gn) { char *k = fold_str(gn); g_string_append_c(gs, ' '); g_string_append(gs, k); g_free(k); }
+    }
+    g_free(n); g_free(d); g_free(e);
+    return g_string_free(gs, FALSE);
+}
+
+static void lxtaz_app_free(LxtazApp *a) {
+    if (!a) return;
+    g_clear_object(&a->info);
+    g_clear_object(&a->icon);
+    if (a->tile) g_object_unref(a->tile); /* our ref (remove/re-attach) */
+    g_free(a->name); g_free(a->comment); g_free(a->folded); g_free(a->cats);
+    g_free(a);
+}
+
+/* Load all visible apps from .desktop files. */
+static void load_apps(void) {
+    g_apps = g_ptr_array_new_with_free_func((GDestroyNotify)lxtaz_app_free);
+    GList *all = g_app_info_get_all(), *l;
+    for (l = all; l; l = l->next) {
+        GAppInfo *info = l->data;
+        if (!G_IS_DESKTOP_APP_INFO(info)) { g_object_unref(info); continue; }
+        GDesktopAppInfo *dinfo = G_DESKTOP_APP_INFO(info);
+        if (g_desktop_app_info_get_nodisplay(dinfo)) { g_object_unref(info); continue; }
+        if (!g_app_info_should_show(info)) { g_object_unref(info); continue; }
+        const char *id = g_app_info_get_id(info);
+        if (!id) { g_object_unref(info); continue; }
+
+        LxtazApp *a = g_new0(LxtazApp, 1);
+        a->info = info; /* keep the list's ref */
+        a->name = g_strdup(g_app_info_get_name(info));
+        const char *c = g_app_info_get_description(info);
+        a->comment = g_strdup(c ? c : "");
+        a->cats = g_strdup(g_desktop_app_info_get_categories(dinfo));
+        a->folded = build_folded(info, a->cats);
+        a->icon = g_app_info_get_icon(info);
+        if (a->icon) g_object_ref(a->icon);
+        g_ptr_array_add(g_apps, a);
+    }
+    g_list_free(all);
+}
+
+/* plain comparator (defined outside macros for clean -Wall) */
+static gint app_cmp(gconstpointer p1, gconstpointer p2) {
+    const LxtazApp *a = *(LxtazApp *const *)p1, *b = *(LxtazApp *const *)p2;
+    char *fa = g_utf8_casefold(a->name, -1), *fb = g_utf8_casefold(b->name, -1);
+    gint r = g_utf8_collate(fa, fb);
+    g_free(fa); g_free(fb);
+    return r;
+}
+
+/* ---------- favorites (shared file with lxtaz-dock) ---------- */
+
+static char *fav_path(void) {
+    return g_build_filename(g_get_user_config_dir(), "lxtaz", "favorites", NULL);
+}
+
+/* Reload the set from the file. Missing file = dock defaults (in-memory). */
+static void fav_reload(void) {
+    static const char *defs[] = {
+        "pcmanfm.desktop", "midori.desktop", "leafpad.desktop",
+        "sakura.desktop", "tazpanel.desktop", NULL
+    };
+    if (!g_favs)
+        g_favs = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    else
+        g_hash_table_remove_all(g_favs);
+    char *p = fav_path();
+    char *c = NULL;
+    if (!g_file_get_contents(p, &c, NULL, NULL)) {
+        for (int i = 0; defs[i]; i++)
+            g_hash_table_add(g_favs, g_strdup(defs[i]));
+        g_free(p);
+        return;
+    }
+    g_free(p);
+    char **lines = g_strsplit(c, "\n", -1);
+    g_free(c);
+    for (int i = 0; lines[i]; i++) {
+        g_strstrip(lines[i]);
+        if (!lines[i][0] || lines[i][0] == '#') continue;
+        char *base = g_path_get_basename(lines[i]);
+        if (g_str_has_suffix(base, ".desktop"))
+            g_hash_table_add(g_favs, base);
+        else
+            g_free(base);
+    }
+    g_strfreev(lines);
+}
+
+static void fav_write(void) {
+    char *p = fav_path();
+    char *dir = g_path_get_dirname(p);
+    g_mkdir_with_parents(dir, 0700);
+    g_free(dir);
+    GList *keys = g_list_sort(g_hash_table_get_keys(g_favs),
+        (GCompareFunc)strcmp);
+    GString *gs = g_string_new(NULL);
+    for (GList *l = keys; l; l = l->next)
+        g_string_append_printf(gs, "%s\n", (char *)l->data);
+    g_list_free(keys);
+    g_file_set_contents(p, gs->str, -1, NULL);
+    g_string_free(gs, TRUE);
+    g_free(p);
+}
+
+static gboolean fav_has(const char *id) {
+    return id && g_favs && g_hash_table_contains(g_favs, id);
+}
+
+static void fav_add(const char *id) {
+    if (!fav_has(id)) {
+        g_hash_table_add(g_favs, g_strdup(id));
+        fav_write(); /* the monitors (here + dock) rebuild on change */
+    }
+}
+
+static void fav_remove(const char *id) {
+    if (fav_has(id)) {
+        g_hash_table_remove(g_favs, id);
+        fav_write();
+    }
+}
+
+static void refilter(void); /* defined with the grid, below */
+
+static void on_fav_changed(GFileMonitor *m, GFile *f, GFile *o,
+        GFileMonitorEvent e, gpointer u) {
+    (void)m; (void)f; (void)o; (void)u;
+    if (e == G_FILE_MONITOR_EVENT_CHANGED ||
+        e == G_FILE_MONITOR_EVENT_CREATED ||
+        e == G_FILE_MONITOR_EVENT_DELETED ||
+        e == G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT) {
+        fav_reload();
+        refilter();
+    }
+}
+
+static void fav_watch(void) {
+    char *fp = fav_path();
+    GFile *f = g_file_new_for_path(fp);
+    g_fav_mon = g_file_monitor_file(f, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (g_fav_mon)
+        g_signal_connect(g_fav_mon, "changed", G_CALLBACK(on_fav_changed), NULL);
+    g_object_unref(f);
+    g_free(fp);
+    char *dp = g_build_filename(g_get_user_config_dir(), "lxtaz", NULL);
+    GFile *d = g_file_new_for_path(dp);
+    g_free(dp);
+    g_fav_dirmon = g_file_monitor_directory(d, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (g_fav_dirmon)
+        g_signal_connect(g_fav_dirmon, "changed", G_CALLBACK(on_fav_changed), NULL);
+    g_object_unref(d);
+}
+
+/* ---------- show / hide / toggle ---------- */
+
+static gboolean show_sync(gpointer u); /* defined with the grid, below */
+
+static void dash_hide(void) {
+    if (g_win && gtk_widget_is_visible(g_win))
+        gtk_widget_hide(g_win);
+}
+
+static void dash_show(void) {
+    /* GNOME-style search reset on every open */
+    if (g_search) gtk_entry_set_text(GTK_ENTRY(g_search), "");
+    if (!gtk_widget_is_visible(g_win)) {
+        gtk_widget_show_all(g_win);
+        gtk_window_fullscreen(GTK_WINDOW(g_win));
+        gtk_window_present(GTK_WINDOW(g_win));
+        /* Real (fullscreen) allocation only exists AFTER map:
+         * resync columns outside the allocation cycle (idle + catch-up),
+         * otherwise rebuilding during size-allocate = wedged layout (race). */
+        g_idle_add(show_sync, NULL);
+        g_timeout_add(300, show_sync, NULL);
+    }
+    if (g_search) gtk_widget_grab_focus(g_search);
+}
+
+static void dash_toggle(void) {
+    if (g_win && gtk_widget_is_visible(g_win)) dash_hide();
+    else dash_show();
+}
+
+/* thread-safe callback from the X11 thread */
+static gboolean toggle_in_main(gpointer u) {
+    (void)u;
+    dash_toggle();
+    return G_SOURCE_REMOVE;
+}
+
+/* ---------- launching ---------- */
+
+static void launch_app(LxtazApp *a) {
+    GError *err = NULL;
+    GdkAppLaunchContext *ctx = gdk_display_get_app_launch_context(
+        gtk_widget_get_display(g_win));
+    if (!g_app_info_launch(a->info, NULL, G_APP_LAUNCH_CONTEXT(ctx), &err)) {
+        g_warning("lxtaz-dash: failed to launch '%s': %s", a->name,
+            err ? err->message : "?");
+        GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(g_win),
+            GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
+            _("Unable to launch '%s':\n%s"), a->name,
+            err ? err->message : "?");
+        gtk_dialog_run(GTK_DIALOG(d));
+        gtk_widget_destroy(d);
+        g_clear_error(&err);
+    } else {
+        dash_hide();
+    }
+    g_object_unref(ctx);
+}
+
+static void on_tile_clicked(GtkButton *b, gpointer u) {
+    launch_app((LxtazApp *)u);
+    (void)b;
+}
+
+/* Right-click a tile: add/remove favorites (shared with lxtaz-dock). */
+static void on_fav_activate(GtkMenuItem *item, gpointer u) {
+    (void)item;
+    LxtazApp *a = (LxtazApp *)u;
+    const char *id = g_app_info_get_id(a->info);
+    if (!id) return;
+    if (fav_has(id)) fav_remove(id);
+    else fav_add(id);
+}
+
+static gboolean on_tile_press(GtkWidget *w, GdkEventButton *e, gpointer u) {
+    (void)w;
+    if (e->type != GDK_BUTTON_PRESS || e->button != 3) return FALSE;
+    LxtazApp *a = (LxtazApp *)u;
+    const char *id = g_app_info_get_id(a->info);
+    GtkWidget *menu = gtk_menu_new();
+    GtkWidget *item = gtk_menu_item_new_with_label(
+        fav_has(id) ? _("Remove from favorites") : _("Add to favorites"));
+    g_signal_connect(item, "activate", G_CALLBACK(on_fav_activate), a);
+    gtk_container_add(GTK_CONTAINER(menu), item);
+    gtk_widget_show_all(menu);
+    /* One-shot menu: destroy it once dismissed (chosen or cancelled). */
+    g_signal_connect(menu, "selection-done", G_CALLBACK(gtk_widget_destroy), NULL);
+    gtk_menu_popup_at_pointer(GTK_MENU(menu), (GdkEvent *)e);
+    if (g_search) gtk_widget_grab_focus(g_search);
+    return TRUE;
+}
+
+/* Drag a tile onto the dock: desktop-id as plain text. */
+static void on_tile_drag_data(GtkWidget *w, GdkDragContext *ctx,
+        GtkSelectionData *sel, guint info, guint time, gpointer u) {
+    (void)w; (void)ctx; (void)info; (void)time;
+    LxtazApp *a = (LxtazApp *)u;
+    const char *id = g_app_info_get_id(a->info);
+    if (id) gtk_selection_data_set_text(sel, id, -1);
+}
+
+/* ---------- filtering ---------- */
+
+static gboolean app_match_cat(LxtazApp *a) {
+    if (!g_cat) return TRUE;
+    if (!strcmp(g_cat, FAV_KEY)) {
+        const char *id = g_app_info_get_id(a->info);
+        return fav_has(id);
+    }
+    if (!a->cats) return (strcmp(g_cat, "Utility") == 0); /* no category -> accessories */
+    return strstr(a->cats, g_cat) != NULL;
+}
+
+/* Model test: does the app pass the current filters (category + words)?
+ * Used by the grid rebuild, the counter and "Enter".
+ * Touches no widget: no visibility issue. */
+static gboolean app_matches(LxtazApp *a) {
+    if (!app_match_cat(a)) return FALSE;
+    if (g_words) {
+        for (int w = 0; g_words[w]; w++) {
+            if (!g_words[w][0]) continue;
+            if (!strstr(a->folded, g_words[w])) return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+#define TILE_W 128      /* tile: fixed size, never stretched */
+#define TILE_H 120
+#define TILE_STRIDE 136 /* TILE_W + column spacing */
+
+/* GtkGrid grid: tiles keep their fixed size and the grid is
+ * rebuilt on every filter (row by row, no gaps). A FlowBox
+ * justifies every row to full width -> stretched tiles when
+ * few apps match, hence this choice. */
+static int g_cols = 6; /* recomputed from real width, see sync_cols */
+static GtkWidget *g_scroll = NULL; /* scrolled viewport, used to measure width */
+static void rebuild_grid(void); /* defined just below */
+
+/* NEVER rebuild during size-allocate: mutating the container mid-
+ * allocation freezes the layout (wedged, non-deterministic state). Measure
+ * only here; rebuilds go through refilter() or show_sync(), off-cycle. */
+static void sync_cols(void) {
+    if (!g_scroll || !gtk_widget_get_mapped(g_scroll)) return;
+    int w = gtk_widget_get_allocated_width(g_scroll);
+    if (w < 200) return; /* not allocated yet */
+    int cols = CLAMP(w / TILE_STRIDE, 1, 12);
+    if (cols != g_cols) {
+        if (getenv("LXTAZ_DASH_DEBUG"))
+            g_printerr("lxtaz-dash-debug: cols %d -> %d (scroll %dpx)\n",
+                g_cols, cols, w);
+        g_cols = cols;
+    }
+}
+
+/* Post-show catch-up (idle + timeout): guarantees full width from the
+ * 1st display, whatever the Openbox map/fullscreen order. */
+static gboolean show_sync(gpointer u) {
+    (void)u;
+    if (!g_win || !gtk_widget_is_visible(g_win)) return G_SOURCE_REMOVE;
+    int before = g_cols;
+    sync_cols();
+    if (g_cols != before) rebuild_grid();
+    return G_SOURCE_REMOVE;
+}
+
+static void rebuild_grid(void) {
+    if (!g_grid || g_cols < 1) return;
+    GList *kids = gtk_container_get_children(GTK_CONTAINER(g_grid));
+    for (GList *l = kids; l; l = l->next)
+        gtk_container_remove(GTK_CONTAINER(g_grid), GTK_WIDGET(l->data));
+    g_list_free(kids);
+    int n = 0;
+    for (guint i = 0; i < g_apps->len; i++) {
+        LxtazApp *a = g_apps->pdata[i];
+        if (!app_matches(a)) continue;
+        gtk_grid_attach(GTK_GRID(g_grid), a->tile, n % g_cols, n / g_cols, 1, 1);
+        n++;
+    }
+}
+
+static void refilter(void) {
+    const char *q = g_search ? gtk_entry_get_text(GTK_ENTRY(g_search)) : "";
+    char *fq = fold_str(q);
+    /* split the query into words: all must match (AND logic) */
+    g_strfreev(g_words);
+    g_words = g_strsplit_set(fq, " \t", -1);
+    g_free(fq);
+    sync_cols(); /* real width if mapped, else keep g_cols */
+
+    int visible = 0;
+    for (guint i = 0; i < g_apps->len; i++)
+        if (app_matches(g_apps->pdata[i])) visible++;
+
+    rebuild_grid(); /* re-attach matching tiles, fixed size */
+
+    char *txt = g_strdup_printf(
+        ngettext("%d application", "%d applications", visible), visible);
+    if (g_count) gtk_label_set_text(GTK_LABEL(g_count), txt);
+    g_free(txt);
+}
+
+static void on_search_changed(GtkSearchEntry *e, gpointer u) {
+    (void)e; (void)u;
+    refilter();
+}
+
+/* Enter: launch the 1st matching app (like GNOME). */
+static void on_search_activate(GtkEntry *e, gpointer u) {
+    (void)e; (void)u;
+    for (guint i = 0; i < g_apps->len; i++) {
+        LxtazApp *a = g_apps->pdata[i];
+        if (app_matches(a)) { launch_app(a); return; }
+    }
+}
+
+/* Return/KP_Enter caught closest to the field: GtkSearchEntry's
+ * "activate" signal is not always enough (focus, IM, theme). */
+static gboolean on_search_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
+    (void)u;
+    if (e->keyval == GDK_KEY_Return || e->keyval == GDK_KEY_KP_Enter) {
+        on_search_activate(GTK_ENTRY(w), NULL);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void on_cat_clicked(GtkToggleButton *b, gpointer u) {
+    if (!gtk_toggle_button_get_active(b)) return; /* radio group */
+    g_free(g_cat);
+    g_cat = g_strdup((const char *)u); /* NULL = All */
+    refilter();
+    /* click stole focus: give it back to the field for typing + Enter */
+    if (g_search) gtk_widget_grab_focus(g_search);
+}
+
+static gboolean on_win_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
+    (void)w; (void)u;
+    if (e->keyval == GDK_KEY_Escape) { dash_hide(); return TRUE; }
+    /* lone Super seen by GTK: toggle too, but only without the daemon
+     * (its XRecord observer already handles the release; with no grab the
+     * focused window sees the same press and would toggle twice) */
+    if (!g_daemon && (e->keyval == GDK_KEY_Super_L || e->keyval == GDK_KEY_Super_R)) {
+        dash_toggle();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static gboolean on_win_click(GtkWidget *w, GdkEventButton *e, gpointer u) {
+    (void)w; (void)u;
+    GtkWidget *t = gtk_get_event_widget((GdkEvent *)e);
+    /* if the click is not in a tile nor the search, close */
+    for (GtkWidget *p = t; p && p != w; p = gtk_widget_get_parent(p))
+        if (GTK_IS_BUTTON(p) || p == g_search) return FALSE;
+    dash_hide();
+    return TRUE;
+}
+
+#define TILE_ICON 48 /* normalized icons: all exactly 48x48 */
+
+/* Normalize any pixbuf to 48x48: scale (keep ratio)
+ * + center on transparent background. Without this, icons of mixed
+ * origins (theme, PNG, XPM…) render at different sizes in the grid. */
+static GdkPixbuf *icon_normalized(GdkPixbuf *src) {
+    if (!src) return NULL;
+    int w = gdk_pixbuf_get_width(src), h = gdk_pixbuf_get_height(src);
+    if (w <= 0 || h <= 0) return NULL;
+    double s = (double)TILE_ICON / (w > h ? w : h);
+    int nw = MAX(1, (int)(w * s + 0.5)), nh = MAX(1, (int)(h * s + 0.5));
+    GdkPixbuf *dst = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8,
+        TILE_ICON, TILE_ICON);
+    gdk_pixbuf_fill(dst, 0x00000000);
+    GdkPixbuf *sc = (nw == w && nh == h) ? g_object_ref(src)
+        : gdk_pixbuf_scale_simple(src, nw, nh, GDK_INTERP_BILINEAR);
+    if (sc) {
+        gdk_pixbuf_copy_area(sc, 0, 0, nw, nh, dst,
+            (TILE_ICON - nw) / 2, (TILE_ICON - nh) / 2);
+        g_object_unref(sc);
+    }
+    return dst;
+}
+
+static GtkWidget *make_tile(LxtazApp *a) {
+    GtkWidget *btn = gtk_button_new();
+    gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
+    gtk_widget_set_size_request(btn, TILE_W, TILE_H);
+    GtkWidget *v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+    gtk_container_set_border_width(GTK_CONTAINER(v), 8);
+    GtkWidget *img = gtk_image_new();
+    gtk_widget_set_size_request(img, TILE_ICON, TILE_ICON);
+    gtk_widget_set_halign(img, GTK_ALIGN_CENTER);
+    /* load raw (theme / file / fallback) then normalize to 48x48 */
+    GdkPixbuf *raw = NULL;
+    GtkIconTheme *th = gtk_icon_theme_get_default();
+    if (a->icon) {
+        if (G_IS_THEMED_ICON(a->icon)) {
+            const char *const *names = g_themed_icon_get_names(G_THEMED_ICON(a->icon));
+            GtkIconInfo *ii = names ? gtk_icon_theme_choose_icon(th,
+                (const char **)names, TILE_ICON, 0) : NULL;
+            if (ii) { raw = gtk_icon_info_load_icon(ii, NULL); g_object_unref(ii); }
+        } else if (G_IS_FILE_ICON(a->icon)) {
+            GFile *f = g_file_icon_get_file(G_FILE_ICON(a->icon));
+            char *p = g_file_get_path(f);
+            if (p) { raw = gdk_pixbuf_new_from_file(p, NULL); g_free(p); }
+        }
+    }
+    if (!raw) /* uniform fallback, normalized too */
+        raw = gtk_icon_theme_load_icon(th, "application-x-executable",
+            TILE_ICON, 0, NULL);
+    GdkPixbuf *norm = icon_normalized(raw);
+    if (norm) {
+        gtk_image_set_from_pixbuf(GTK_IMAGE(img), norm);
+        g_object_unref(norm);
+    } else {
+        gtk_image_set_from_icon_name(GTK_IMAGE(img),
+            "application-x-executable", GTK_ICON_SIZE_DIALOG);
+        gtk_image_set_pixel_size(GTK_IMAGE(img), TILE_ICON);
+    }
+    if (raw) g_object_unref(raw);
+    GtkWidget *lab = gtk_label_new(a->name);
+    gtk_label_set_ellipsize(GTK_LABEL(lab), PANGO_ELLIPSIZE_END);
+    gtk_label_set_max_width_chars(GTK_LABEL(lab), 14);
+    gtk_label_set_line_wrap(GTK_LABEL(lab), TRUE);
+    gtk_label_set_justify(GTK_LABEL(lab), GTK_JUSTIFY_CENTER);
+    gtk_box_pack_start(GTK_BOX(v), img, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), lab, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(btn), v);
+    gtk_widget_set_tooltip_text(btn, a->comment[0] ? a->comment : a->name);
+    /* no keyboard focus on tiles: typing stays in search,
+     * mouse still clicks. Avoids "typing into the void". */
+    gtk_widget_set_can_focus(btn, FALSE);
+    g_signal_connect(btn, "clicked", G_CALLBACK(on_tile_clicked), a);
+    g_signal_connect(btn, "button-press-event", G_CALLBACK(on_tile_press), a);
+    static const GtkTargetEntry drag_targets[] = { { "text/plain", 0, 0 } };
+    gtk_drag_source_set(btn, GDK_BUTTON1_MASK, drag_targets, 1, GDK_ACTION_COPY);
+    g_signal_connect(btn, "drag-data-get", G_CALLBACK(on_tile_drag_data), a);
+    return btn;
+}
+
+static void build_ui(void) {
+    g_win = gtk_application_window_new(g_app);
+    gtk_window_set_title(GTK_WINDOW(g_win), "Lxtaz Dash");
+    gtk_window_set_icon_name(GTK_WINDOW(g_win), "lxtaz-dash");
+    gtk_window_set_decorated(GTK_WINDOW(g_win), FALSE);
+    gtk_window_set_skip_taskbar_hint(GTK_WINDOW(g_win), TRUE);
+    gtk_window_set_skip_pager_hint(GTK_WINDOW(g_win), TRUE);
+    gtk_window_set_keep_above(GTK_WINDOW(g_win), TRUE);
+    gtk_window_stick(GTK_WINDOW(g_win));
+    /* Fullscreen overlay: NORMAL (Openbox honors fullscreen on it,
+     * unlike SPLASHSCREEN which it treats as a centered floating window),
+     * undecorated, off taskbar, always on top, sticky. */
+    gtk_window_set_type_hint(GTK_WINDOW(g_win), GDK_WINDOW_TYPE_HINT_NORMAL);
+    gtk_window_set_default_size(GTK_WINDOW(g_win), 800, 600);
+    gtk_window_fullscreen(GTK_WINDOW(g_win));
+
+    /* dark GNOME-overview style, lightweight (embedded CSS) */
+    GtkCssProvider *css = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(css,
+        "#lxtaz-dash { background: rgba(20,22,26,0.96); }"
+        "#lxtaz-dash entry { font-size: 18px; padding: 10px 16px; border-radius: 24px; }"
+        /* the magnifier (image.left) stuck to the text: pad both sides */
+        "#lxtaz-dash entry image.left { margin-left: 6px; margin-right: 8px; }"
+        "#lxtaz-dash button.tile { border-radius: 12px; color: #eee; }"
+        "#lxtaz-dash button.tile:hover { background: rgba(255,255,255,0.12); }"
+        "#lxtaz-dash button.tile label { color: #eee; font-size: 12px; }"
+        "#lxtaz-dash .cat { color: #ccc; padding: 8px 14px; border-radius: 8px; }"
+        "#lxtaz-dash .cat:checked { background: rgba(255,255,255,0.16); color: #fff; }"
+        "#lxtaz-dash .hint { color: #888; font-size: 11px; }"
+        "#lxtaz-dash .count { color: #888; font-size: 11px; }", -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    gtk_widget_set_name(g_win, "lxtaz-dash");
+
+    GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_container_set_border_width(GTK_CONTAINER(vbox), 24);
+    gtk_container_add(GTK_CONTAINER(g_win), vbox);
+
+    /* centered search bar */
+    GtkWidget *center = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), center, FALSE, FALSE, 10);
+    g_search = gtk_search_entry_new();
+    gtk_widget_set_size_request(g_search, 480, -1);
+    gtk_entry_set_placeholder_text(GTK_ENTRY(g_search),
+        _("Type to search for an application…"));
+    gtk_box_pack_start(GTK_BOX(center), g_search, TRUE, TRUE, 0);
+    /* centering: springs around */
+    gtk_box_pack_start(GTK_BOX(center), gtk_label_new(NULL), FALSE, FALSE, 0);
+    gtk_box_reorder_child(GTK_BOX(center), g_search, 1);
+    g_signal_connect(g_search, "search-changed", G_CALLBACK(on_search_changed), NULL);
+    g_signal_connect(g_search, "activate", G_CALLBACK(on_search_activate), NULL);
+    g_signal_connect(g_search, "key-press-event", G_CALLBACK(on_search_key), NULL);
+
+    GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
+    gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
+
+    /* category sidebar */
+    g_sidebar = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_size_request(g_sidebar, 170, -1);
+    gtk_box_pack_start(GTK_BOX(hbox), g_sidebar, FALSE, FALSE, 0);
+    GtkRadioButton *group = NULL;
+    for (int i = 0; CATS[i][1]; i++) {
+        GtkWidget *r = gtk_radio_button_new_with_label(
+            group ? gtk_radio_button_get_group(group) : NULL, _(CATS[i][1]));
+        group = GTK_RADIO_BUTTON(r);
+        gtk_button_set_relief(GTK_BUTTON(r), GTK_RELIEF_NONE);
+        gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(r), FALSE);
+        gtk_style_context_add_class(gtk_widget_get_style_context(r), "cat");
+        gtk_box_pack_start(GTK_BOX(g_sidebar), r, FALSE, FALSE, 0);
+        g_signal_connect(r, "toggled", G_CALLBACK(on_cat_clicked), (gpointer)CATS[i][0]);
+        if (i == 0) gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(r), TRUE);
+    }
+
+    /* app grid: fixed GtkGrid, never stretched, left-aligned.
+     * Columns = real width (sync_cols), never during size-allocate. */
+    GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
+    g_scroll = scroll;
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll),
+        GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_box_pack_start(GTK_BOX(hbox), scroll, TRUE, TRUE, 0);
+    g_grid = gtk_grid_new();
+    gtk_grid_set_column_spacing(GTK_GRID(g_grid), TILE_STRIDE - TILE_W);
+    gtk_grid_set_row_spacing(GTK_GRID(g_grid), 8);
+    gtk_widget_set_halign(g_grid, GTK_ALIGN_START);
+    gtk_widget_set_valign(g_grid, GTK_ALIGN_START);
+    gtk_container_add(GTK_CONTAINER(scroll), g_grid);
+
+    for (guint i = 0; i < g_apps->len; i++) {
+        LxtazApp *a = g_apps->pdata[i];
+        a->tile = make_tile(a);
+        g_object_ref_sink(a->tile); /* our ref: survives remove/re-attach */
+        gtk_style_context_add_class(gtk_widget_get_style_context(a->tile), "tile");
+        gtk_container_add(GTK_CONTAINER(g_grid), a->tile);
+    }
+
+    /* bottom bar: counter + help */
+    GtkWidget *bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_box_pack_start(GTK_BOX(vbox), bottom, FALSE, FALSE, 0);
+    g_count = gtk_label_new("");
+    gtk_style_context_add_class(gtk_widget_get_style_context(g_count), "count");
+    gtk_box_pack_start(GTK_BOX(bottom), g_count, FALSE, FALSE, 0);
+    GtkWidget *hint = gtk_label_new(
+        _("Super: open/close   •   Esc: close   •   Enter: launch 1st result"));
+    gtk_style_context_add_class(gtk_widget_get_style_context(hint), "hint");
+    gtk_box_pack_end(GTK_BOX(bottom), hint, FALSE, FALSE, 0);
+
+    /* Esc/Super close; no hide-on-focus-out (deliberate: with the
+     * Super hotkey + fullscreen it would flicker). */
+    g_signal_connect(g_win, "key-press-event", G_CALLBACK(on_win_key), NULL);
+    /* click on background (not on a tile): close */
+    g_signal_connect(g_win, "button-press-event", G_CALLBACK(on_win_click), NULL);
+}
+
+/* ---------- Super key observer (XRecord observer thread, no grab) ----------
+ * XRecord only *watches* the key stream: nothing is grabbed, so Openbox
+ * keeps every Super+key binding. A lone press/release of Super toggles. */
+
+typedef struct {
+    int kc_l, kc_r;
+} HkKeys;
+
+static void hk_record_cb(XPointer priv, XRecordInterceptData *d) {
+    HkKeys *k = (HkKeys *)priv;
+    if (d->category == XRecordFromServer && d->data) {
+        const xEvent *ev = (const xEvent *)d->data;
+        int type = ev->u.u.type & 0x7f;
+        int kc = ev->u.u.detail;
+        unsigned state = ev->u.keyButtonPointer.state;
+        gboolean is_super = (kc == k->kc_l || kc == k->kc_r);
+        /* Super pressed while Ctrl/Alt/Shift are held belongs to someone
+         * else (lxtaz-ctrl's Ctrl+Super, WM chords): never a toggle. */
+        gboolean plain = !(state & (ControlMask | ShiftMask | Mod1Mask));
+        if (type == KeyPress) {
+            if (is_super && plain) {
+                g_super_armed = TRUE;
+                g_other_key = FALSE;
+            } else if (g_super_armed) {
+                g_other_key = TRUE; /* Super + another key: not a toggle */
+            }
+        } else if (type == KeyRelease) {
+            if (is_super && g_super_armed) {
+                g_super_armed = FALSE;
+                if (!g_other_key)
+                    g_main_context_invoke(NULL, toggle_in_main, NULL);
+                g_other_key = FALSE;
+            }
+        }
+    }
+    XRecordFreeData(d);
+}
+
+static void *super_thread(void *unused) {
+    (void)unused;
+    static HkKeys keys;
+    Display *ctl = XOpenDisplay(NULL);
+    Display *data = XOpenDisplay(NULL);
+    int major, minor;
+    if (!ctl || !data || !XRecordQueryVersion(ctl, &major, &minor)) {
+        g_warning("lxtaz-dash: XRecord extension unavailable, no Super hotkey");
+        return NULL;
+    }
+    XSynchronize(ctl, True);
+    keys.kc_l = XKeysymToKeycode(ctl, XK_Super_L);
+    keys.kc_r = XKeysymToKeycode(ctl, XK_Super_R);
+    XRecordRange *range = XRecordAllocRange();
+    range->device_events.first = KeyPress;
+    range->device_events.last = KeyRelease;
+    XRecordClientSpec spec = XRecordAllClients;
+    XRecordContext rc = XRecordCreateContext(ctl, 0, &spec, 1, &range, 1);
+    XFree(range);
+    if (!rc || !XRecordEnableContext(data, rc, hk_record_cb, (XPointer)&keys))
+        g_warning("lxtaz-dash: XRecord context failed, no Super hotkey");
+    /* only reached on failure: EnableContext blocks while recording */
+    XCloseDisplay(data);
+    XCloseDisplay(ctl);
+    return NULL;
+}
+
+/* Test probe: LXTAZ_DASH_DEBUG=1 prints per-category counts and a few
+ * queries, without opening the window. Verifies end-to-end matching
+ * (.desktop loading + filters) with no GUI driver. */
+static void debug_dump_counts(void) {
+    if (!getenv("LXTAZ_DASH_DEBUG")) return;
+    char *save_cat = g_cat;
+    char **save_words = g_words;
+    g_printerr("lxtaz-dash-debug: %u apps loaded\n", g_apps->len);
+    for (int i = 0; CATS[i][1]; i++) {
+        g_free(g_cat);
+        g_cat = g_strdup(CATS[i][0]);
+        g_words = NULL;
+        int n = 0;
+        for (guint j = 0; j < g_apps->len; j++)
+            if (app_matches(g_apps->pdata[j])) n++;
+        g_printerr("lxtaz-dash-debug: cat %-12s -> %d\n", CATS[i][1], n);
+    }
+    const char *probes[] = { "video", "video player", "fire", "calc", "zzz_no_match_zzz", NULL };
+    g_free(g_cat);
+    g_cat = NULL;
+    for (int p = 0; probes[p]; p++) {
+        char *fq = fold_str(probes[p]);
+        char **w = g_strsplit_set(fq, " \t", -1);
+        g_free(fq);
+        g_words = w;
+        int n = 0;
+        const char *first = NULL;
+        for (guint j = 0; j < g_apps->len; j++)
+            if (app_matches(g_apps->pdata[j])) { n++; if (!first) first = ((LxtazApp *)g_apps->pdata[j])->name; }
+        g_printerr("lxtaz-dash-debug: q \"%s\" -> %d (1st: %s)\n",
+            probes[p], n, first ? first : "-");
+        g_strfreev(w);
+    }
+    g_cat = save_cat;
+    g_words = save_words;
+}
+
+/* ---------- application ---------- */
+
+static void on_activate(GApplication *app, gpointer u) {
+    (void)app; (void)u;
+    if (g_daemon && g_win && !gtk_widget_is_visible(g_win))
+        return; /* daemon: stay hidden until Super */
+    dash_toggle();
+}
+
+static void on_startup(GApplication *app, gpointer u) {
+    (void)app; (void)u;
+    load_apps();
+    g_ptr_array_sort(g_apps, app_cmp); /* case-insensitive alphabetical sort */
+    fav_reload();
+    fav_watch();
+    build_ui();
+    refilter();
+    debug_dump_counts();
+    if (g_daemon) {
+        pthread_t th;
+        pthread_attr_t at;
+        pthread_attr_init(&at);
+        pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
+        pthread_create(&th, &at, super_thread, NULL);
+        pthread_attr_destroy(&at);
+        g_application_hold(G_APPLICATION(g_app)); /* stay alive while hidden */
+    }
+}
+
+static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
+    (void)u;
+    int argc; char **argv = g_application_command_line_get_arguments(cl, &argc);
+    gboolean do_toggle = FALSE, do_show = FALSE, do_hide = FALSE, do_quit = FALSE;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--toggle")) do_toggle = TRUE;
+        else if (!strcmp(argv[i], "--show")) do_show = TRUE;
+        else if (!strcmp(argv[i], "--hide")) do_hide = TRUE;
+        else if (!strcmp(argv[i], "--quit") || !strcmp(argv[i], "-q")) do_quit = TRUE;
+        else if (!strcmp(argv[i], "--daemon")) g_daemon = TRUE;
+    }
+    g_strfreev(argv);
+    if (do_quit) { g_application_quit(app); return 0; }
+    if (do_hide) dash_hide();
+    else if (do_show) dash_show();
+    else if (do_toggle) dash_toggle();
+    else g_application_activate(app);
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    /* No accessibility bus on SliTaz (neither at-spi-bus-launcher nor
+     * gsettings schemas): cut the atk bridge before GTK init, otherwise every
+     * launch logs "Couldn't connect to accessibility bus". No screen
+     * reader involved here (LXDE kiosk). */
+    g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    /* i18n: source strings are English, translations ship as .mo (see po/). */
+    setlocale(LC_ALL, "");
+    bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
+    bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+    textdomain(GETTEXT_PACKAGE);
+    for (int i = 1; i < argc; i++)
+        if (!strcmp(argv[i], "--daemon")) g_daemon = TRUE;
+
+    g_app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
+    g_signal_connect(g_app, "startup", G_CALLBACK(on_startup), NULL);
+    g_signal_connect(g_app, "activate", G_CALLBACK(on_activate), NULL);
+    g_signal_connect(g_app, "command-line", G_CALLBACK(on_cmdline), NULL);
+    int st = g_application_run(G_APPLICATION(g_app), argc, argv);
+    g_object_unref(g_app);
+    return st;
+}
