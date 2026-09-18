@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Lxtaz Dock (daemon)
+GenericName=Lxtaz Dock daemon
+GenericName[fr]=Démon Lxtaz Dock
+Comment=Bottom dock with favorite launchers, autohides when a window is open (SliTaz LXDE)
+Comment[fr]=Barre favorites en bas d'écran, masquée quand une fenêtre est ouverte (SliTaz LXDE)
+Exec=lxtaz-dock --daemon
+Icon=lxtaz-dock
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-LXDE-Autostart-enabled=true

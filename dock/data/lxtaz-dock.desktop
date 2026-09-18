@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Lxtaz Dock
+GenericName=Application dock
+GenericName[fr]=Barre d'applications
+Comment=Bottom dock launcher with big favorite icons for SliTaz LXDE
+Comment[fr]=Barre de lancement en bas d'écran avec grandes icônes favorites pour SliTaz LXDE
+Exec=lxtaz-dock --prefs
+Icon=lxtaz-dock
+Categories=System;Utility;
+NoDisplay=true
