@@ -1,6 +1,10 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Prefs selection persists by favorite id across rebuilds; monitor bursts
+  debounced (150 ms) into a single rebuild.
+- Prefs lists use classic scrollbars (overlay arrows ate [+] clicks) and
+  row affordance CSS (hover/selected) — stock theme renders rows flat.
 - Prefs Add: fullscreen combo replaced by a fixed-height searchable list
   with 24px icons (session cache) + per-row [+] button.
 - Fast hide after launch: click arms a short bridge (600 ms) + hide-as-soon-

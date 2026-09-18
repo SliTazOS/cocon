@@ -81,6 +81,9 @@ static Display *g_xdpy = NULL;
 static GFileMonitor *g_fav_mon = NULL, *g_dir_mon = NULL, *g_conf_mon = NULL;
 static GtkWidget *g_prefs = NULL, *g_prefs_list = NULL, *g_prefs_size = NULL;
 static GtkWidget *g_prefs_search = NULL, *g_prefs_cands = NULL;
+static const char *g_selected_id = NULL; /* fav id selected in prefs (stable
+  across rebuilds; points into LxtazFav.id, valid for app lifetime) */
+static guint g_fav_debounce = 0; /* coalesce monitor event bursts */
 static GHashTable *g_icon24 = NULL; /* id -> 24px GdkPixbuf, prefs session cache */
 static void prefs_refresh(void);
 static void prefs_show(void);
@@ -830,6 +833,8 @@ static gint prefs_selected(void) {
 
 static void prefs_refresh(void) {
     if (!g_prefs) return;
+    /* Snapshot: clearing the rows below fires selected-rows-changed(NULL). */
+    const char *want = g_selected_id;
     GList *rows = gtk_container_get_children(GTK_CONTAINER(g_prefs_list));
     for (GList *l = rows; l; l = l->next)
         gtk_container_remove(GTK_CONTAINER(g_prefs_list), GTK_WIDGET(l->data));
@@ -838,6 +843,7 @@ static void prefs_refresh(void) {
     for (guint i = 0; i < g_order->len; i++) {
         LxtazFav *a = g_order->pdata[i];
         GtkWidget *row = gtk_list_box_row_new();
+        g_object_set_data(G_OBJECT(row), "fid", a->id);
         GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
         gtk_container_add(GTK_CONTAINER(row), h);
         GtkWidget *lab = gtk_label_new(a->name);
@@ -850,7 +856,29 @@ static void prefs_refresh(void) {
         gtk_container_add(GTK_CONTAINER(g_prefs_list), row);
     }
     gtk_widget_show_all(g_prefs_list);
+    /* Restore the selection by id: survives any number of rebuilds
+     * (monitor bursts, external dash edits, moves). */
+    if (want) {
+        GList *rs = gtk_container_get_children(GTK_CONTAINER(g_prefs_list));
+        for (GList *l = rs; l; l = l->next) {
+            const char *fid = g_object_get_data(G_OBJECT(l->data), "fid");
+            if (fid && !strcmp(fid, want)) {
+                gtk_list_box_select_row(GTK_LIST_BOX(g_prefs_list),
+                    GTK_LIST_BOX_ROW(l->data));
+                break;
+            }
+        }
+        g_list_free(rs);
+    }
     prefs_cands_refresh();
+}
+
+/* Track the user's selection (user-driven AND programmatic: same id). */
+static void on_favlist_sel(GtkListBox *box, gpointer u) {
+    (void)u;
+    GtkListBoxRow *sel = gtk_list_box_get_selected_row(box);
+    g_selected_id = sel ?
+        g_object_get_data(G_OBJECT(sel), "fid") : NULL;
 }
 
 /* Candidate rows: non-favorite apps matching the search, icon + [+].
@@ -926,6 +954,13 @@ static void on_prefs_remove(GtkButton *b, gpointer u) {
     (void)b; (void)u;
     gint idx = prefs_selected();
     if (idx < 0 || (guint)idx >= g_order->len) return;
+    /* Pre-select the neighbor: it survives the rebuild by id. */
+    guint n = g_order->len;
+    LxtazFav *next = (guint)(idx + 1) < n ?
+        g_order->pdata[idx + 1] : NULL;
+    if (!next && idx > 0)
+        next = g_order->pdata[idx - 1];
+    g_selected_id = next ? next->id : NULL;
     favorites_remove(((LxtazFav *)g_order->pdata[idx])->id);
 }
 
@@ -991,11 +1026,19 @@ static void prefs_show(void) {
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll),
         GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    /* No overlay scrolling: the floating arrows eat clicks on row buttons. */
+    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(scroll),
+        FALSE);
     gtk_widget_set_vexpand(scroll, TRUE);
     gtk_box_pack_start(GTK_BOX(v), scroll, TRUE, TRUE, 0);
     g_prefs_list = gtk_list_box_new();
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(g_prefs_list),
         GTK_SELECTION_SINGLE);
+    /* NOTE: no show-separators API in GTK 3.22 — row CSS carries affordance */
+    gtk_style_context_add_class(gtk_widget_get_style_context(g_prefs_list),
+        "fav-list");
+    g_signal_connect(g_prefs_list, "selected-rows-changed",
+        G_CALLBACK(on_favlist_sel), NULL);
     gtk_container_add(GTK_CONTAINER(scroll), g_prefs_list);
 
     GtkWidget *alab = gtk_label_new(_("Add an application:"));
@@ -1010,6 +1053,9 @@ static void prefs_show(void) {
     GtkWidget *cscroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(cscroll),
         GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    /* Same: overlay arrows cover the [+] buttons of the first rows. */
+    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(cscroll),
+        FALSE);
     /* Fixed height: the list scrolls inside prefs, no fullscreen popup. */
     gtk_widget_set_size_request(cscroll, -1, 180);
     gtk_box_pack_start(GTK_BOX(v), cscroll, FALSE, FALSE, 0);
@@ -1076,6 +1122,11 @@ static void build_ui(void) {
         "#lxtaz-dock { background: rgba(20,22,26,0.92); border-radius: 16px; }"
         "#lxtaz-dock button { border-radius: 12px; padding: 0; }"
         "#lxtaz-dock button:hover { background: rgba(255,255,255,0.12); }"
+        /* prefs favorites list: stock SliTaz theme renders rows flat,
+         * indistinguishable from labels — give them affordance */
+        ".fav-list row { border-radius: 8px; padding: 3px 6px; }"
+        ".fav-list row:hover { background: rgba(255,255,255,0.10); }"
+        ".fav-list row:selected { background: rgba(240,150,9,0.35); }"
         ".dim-label { color: #888; font-size: 11px; }", -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -1099,6 +1150,14 @@ static void build_ui(void) {
 
 /* ---------- file monitoring (sync with dash) ---------- */
 
+static gboolean fav_debounced(gpointer u) {
+    (void)u;
+    g_fav_debounce = 0;
+    if (dbg()) g_printerr("lxtaz-dock-debug: favorites changed, rebuild\n");
+    rebuild_dock();
+    return G_SOURCE_REMOVE;
+}
+
 static void on_fav_changed(GFileMonitor *m, GFile *f, GFile *o,
         GFileMonitorEvent e, gpointer u) {
     (void)m; (void)f; (void)o; (void)u;
@@ -1106,8 +1165,11 @@ static void on_fav_changed(GFileMonitor *m, GFile *f, GFile *o,
         e == G_FILE_MONITOR_EVENT_CREATED ||
         e == G_FILE_MONITOR_EVENT_DELETED ||
         e == G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT) {
-        if (dbg()) g_printerr("lxtaz-dock-debug: favorites changed, rebuild\n");
-        rebuild_dock();
+        /* One save emits several events (file + dir monitors, hint pairs):
+         * coalesce into a single rebuild, otherwise back-to-back rebuilds
+         * flicker and fight over transient UI state. */
+        if (g_fav_debounce) g_source_remove(g_fav_debounce);
+        g_fav_debounce = g_timeout_add(150, fav_debounced, NULL);
     }
 }
 
