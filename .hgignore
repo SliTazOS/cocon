@@ -1,0 +1,10 @@
+syntax: glob
+*/src/lxtaz-dash
+*/src/lxtaz-ctrl
+*/src/lxtaz-dock
+*/po/*.mo
+*/po/*.pot
+*.pot
+*~
+*.o
+*.pyc
