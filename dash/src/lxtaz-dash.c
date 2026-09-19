@@ -156,11 +156,12 @@ static char *fav_path(void) {
     return g_build_filename(g_get_user_config_dir(), "lxtaz", "favorites", NULL);
 }
 
-/* Reload the set from the file. Missing file = dock defaults (in-memory). */
+/* Reload the set from the user file, else from the system default
+ * /etc/xdg/lxtaz/favorites (shipped by lxtaz-dock, overlaid by the distro
+ * flavors). Neither = built-in defaults (in-memory). */
 static void fav_reload(void) {
     static const char *defs[] = {
-        "pcmanfm.desktop", "midori.desktop", "leafpad.desktop",
-        "sakura.desktop", "tazpanel.desktop", NULL
+        "sakura.desktop", "leafpad.desktop", "pcmanfm.desktop", NULL
     };
     if (!g_favs)
         g_favs = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
@@ -168,13 +169,19 @@ static void fav_reload(void) {
         g_hash_table_remove_all(g_favs);
     char *p = fav_path();
     char *c = NULL;
-    if (!g_file_get_contents(p, &c, NULL, NULL)) {
+    gboolean ok = g_file_get_contents(p, &c, NULL, NULL);
+    g_free(p);
+    const char * const *dirs = g_get_system_config_dirs();
+    for (int i = 0; !ok && dirs[i]; i++) {
+        p = g_build_filename(dirs[i], "lxtaz", "favorites", NULL);
+        ok = g_file_get_contents(p, &c, NULL, NULL);
+        g_free(p);
+    }
+    if (!ok) {
         for (int i = 0; defs[i]; i++)
             g_hash_table_add(g_favs, g_strdup(defs[i]));
-        g_free(p);
         return;
     }
-    g_free(p);
     char **lines = g_strsplit(c, "\n", -1);
     g_free(c);
     for (int i = 0; lines[i]; i++) {

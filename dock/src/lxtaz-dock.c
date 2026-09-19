@@ -56,14 +56,13 @@ typedef struct {
     GtkWidget *btn;         /* dock button (our ref while attached) */
 } LxtazFav;
 
-/* Fallback order when ~/.config/lxtaz/favorites does not exist yet.
- * In-memory only: the file is written on the first user change. */
+/* Last resort when neither ~/.config/lxtaz/favorites nor the system
+ * default /etc/xdg/lxtaz/favorites exists (same list as data/favorites).
+ * In-memory only: the user file is written on the first change. */
 static const char *DEFAULT_FAVS[] = {
-    "pcmanfm.desktop",
-    "midori.desktop",
-    "leafpad.desktop",
     "sakura.desktop",
-    "tazpanel.desktop",
+    "leafpad.desktop",
+    "pcmanfm.desktop",
     NULL
 };
 
@@ -105,13 +104,22 @@ static char *conf_path(void) {
     return g_build_filename(g_get_user_config_dir(), "lxtaz", "dock.conf", NULL);
 }
 
-/* Ordered desktop-ids from the file (dedup, "#" comments + blanks skipped).
- * NULL = file missing (caller falls back to DEFAULT_FAVS). */
+/* Ordered desktop-ids (dedup, "#" comments + blanks skipped) from the user
+ * file, else from the system default /etc/xdg/lxtaz/favorites (shipped by
+ * the package, overlaid by the distro flavors). NULL = neither exists
+ * (caller falls back to DEFAULT_FAVS). */
 static GPtrArray *favorites_read_ids(void) {
     char *p = fav_path();
     char *c = NULL;
-    if (!g_file_get_contents(p, &c, NULL, NULL)) { g_free(p); return NULL; }
+    gboolean ok = g_file_get_contents(p, &c, NULL, NULL);
     g_free(p);
+    const char * const *dirs = g_get_system_config_dirs();
+    for (int i = 0; !ok && dirs[i]; i++) {
+        p = g_build_filename(dirs[i], "lxtaz", "favorites", NULL);
+        ok = g_file_get_contents(p, &c, NULL, NULL);
+        g_free(p);
+    }
+    if (!ok) return NULL;
     GPtrArray *ids = g_ptr_array_new_with_free_func(g_free);
     GHashTable *seen = g_hash_table_new(g_str_hash, g_str_equal);
     char **lines = g_strsplit(c, "\n", -1);

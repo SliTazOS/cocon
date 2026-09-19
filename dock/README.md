@@ -34,8 +34,10 @@ midori.desktop
 pcmanfm.desktop
 ```
 
-Both tools watch the file (`GFileMonitor`) and reload live. First run with
-no file: built-in defaults (pcmanfm, midori, leafpad, sakura, tazpanel).
+Both tools watch the file (`GFileMonitor`) and reload live. No user file
+yet: the system default `/etc/xdg/lxtaz/favorites` (shipped by the package
+as `data/favorites`: sakura, leafpad, pcmanfm; the distro flavors overlay it
+to add their browser), else the same built-in list.
 
 Three ways to manage them:
 

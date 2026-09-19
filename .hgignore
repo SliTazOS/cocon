@@ -4,6 +4,8 @@ syntax: glob
 */src/lxtaz-dock
 */po/*.mo
 */po/*.pot
+*/TODO.md
+*/screenshot.png
 *.pot
 *~
 *.o

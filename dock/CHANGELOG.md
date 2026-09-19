@@ -1,6 +1,10 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- System default favorites in `/etc/xdg/lxtaz/favorites` (`data/favorites`:
+  sakura, leafpad, pcmanfm), read when the user file is missing; the distro
+  flavors overlay it to add their browser. Built-in fallback trimmed to the
+  same three entries.
 - Prefs selection persists by favorite id across rebuilds; monitor bursts
   debounced (150 ms) into a single rebuild.
 - Prefs lists use classic scrollbars (overlay arrows ate [+] clicks) and

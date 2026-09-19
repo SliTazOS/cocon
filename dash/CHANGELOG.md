@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Favorites fall back to the system default `/etc/xdg/lxtaz/favorites`
+  (shipped by lxtaz-dock) when the user file is missing.
 - Favorites shared with lxtaz-dock (`~/.config/lxtaz/favorites`, live
   reload): `Favorites` sidebar entry, right-click add/remove on tiles,
   tiles are drag sources for the dock. fr: Favoris/Ajouter/Retirer.
