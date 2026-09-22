@@ -88,6 +88,7 @@ static void prefs_refresh(void);
 static void prefs_show(void);
 static void prefs_cands_refresh(void);
 static void dock_position(void);
+static gboolean mapped_in_x(void);
 static void dock_shape(void);
 
 static gboolean dbg(void) {
@@ -490,9 +491,13 @@ static void dock_position(void) {
 
 static void dock_show(void) {
     if (!g_win) return;
+    if (gtk_widget_is_visible(g_win) && !mapped_in_x())
+        gtk_widget_hide(g_win); /* GTK is out of sync: hide, then map again */
     if (!gtk_widget_is_visible(g_win)) {
         gtk_widget_show_all(g_win);
         gtk_window_present(GTK_WINDOW(g_win));
+        /* Sticky is set at build time but lost across a WM remap. */
+        gtk_window_stick(GTK_WINDOW(g_win));
     }
     dock_position();
     g_shown = TRUE;
@@ -565,6 +570,17 @@ static Window self_xid(void) {
     if (!g_win || !gtk_widget_get_realized(g_win)) return 0;
     GdkWindow *gw = gtk_widget_get_window(g_win);
     return gw ? (Window)gdk_x11_window_get_xid(gw) : 0;
+}
+
+/* X truth about our own window: the WM can unmap us behind GTK's back
+ * (desktop switch, WM restart) and GTK then still believes the bar is up,
+ * so it never remaps it and the dock is gone for good. */
+static gboolean mapped_in_x(void) {
+    Window w = self_xid();
+    XWindowAttributes at;
+    if (!g_xdpy || !w) return TRUE;
+    if (!XGetWindowAttributes(g_xdpy, w, &at)) return TRUE;
+    return at.map_state == IsViewable;
 }
 
 static unsigned long cur_desktop(void) {
@@ -751,7 +767,7 @@ static gboolean poll_cb(gpointer u) {
     if (!busy) {
         /* Empty desktop: always visible, hold irrelevant. */
         g_hold_until = 0;
-        if (!g_shown) dock_show();
+        if (!g_shown || !mapped_in_x()) dock_show();
         else dock_position(); /* keep centered under layout changes */
     } else if (g_pending_hide && !pointer_in_zone()) {
         /* Launched window mapped while the pointer left for it:
@@ -767,7 +783,7 @@ static gboolean poll_cb(gpointer u) {
         /* Reveal + hold: refresh the grace period while the pointer
          * hovers the bar, so the user can move up and click an icon. */
         g_hold_until = now + (gint64)HOLD_MS * 1000;
-        if (!g_shown) dock_show();
+        if (!g_shown || !mapped_in_x()) dock_show();
     } else if (g_shown && now < g_hold_until) {
         /* Grace period: still visible after the pointer left the zone.
          * Hides on click-elsewhere (pointer far) once expired, or as soon
@@ -1118,11 +1134,15 @@ static void build_ui(void) {
     gtk_window_set_accept_focus(GTK_WINDOW(g_win), FALSE);
     gtk_window_set_focus_on_map(GTK_WINDOW(g_win), FALSE);
     gtk_window_set_resizable(GTK_WINDOW(g_win), FALSE);
-    /* Alpha-capable visual for real translucency when a compositor runs.
-     * Stock SliTaz has none, so dock_shape() (XShape below) carries the
-     * rounded corners; must precede realize/show. */
+    /* Alpha-capable visual for real translucency, but only when a
+     * compositor runs. Stock SliTaz LXDE starts none (xcompmgr autostart
+     * is NotShowIn=LXDE) and drivers without RENDER for 32-bit windows
+     * (vesa, fbdev) then never paint the bar: a plain black rectangle.
+     * dock_shape() (XShape below) carries the rounded corners in both
+     * cases; must precede realize/show. */
     GdkScreen *scr = gtk_widget_get_screen(g_win);
-    GdkVisual *vis = scr ? gdk_screen_get_rgba_visual(scr) : NULL;
+    GdkVisual *vis = (scr && gdk_screen_is_composited(scr))
+        ? gdk_screen_get_rgba_visual(scr) : NULL;
     if (vis) gtk_widget_set_visual(g_win, vis);
 
     GtkCssProvider *css = gtk_css_provider_new();

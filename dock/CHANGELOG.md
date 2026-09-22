@@ -1,6 +1,14 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Black bar fix: the RGBA visual is now taken only when the screen is
+  composited. Stock SliTaz LXDE runs no compositor (xcompmgr autostart is
+  `NotShowIn=LXDE`) and drivers without RENDER for 32-bit windows (vesa,
+  fbdev — every VM, some real hardware) never paint such a window: the dock
+  showed up as a plain black rectangle. XShape keeps the rounded corners.
+- The bar no longer vanishes for good when the window manager unmaps it
+  behind GTK's back (desktop switch, WM restart): the daemon compares the
+  real X map state with what GTK believes and maps again, reapplying sticky.
 - System default favorites in `/etc/xdg/lxtaz/favorites` (`data/favorites`:
   sakura, leafpad, pcmanfm), read when the user file is missing; the distro
   flavors overlay it to add their browser. Built-in fallback trimmed to the
