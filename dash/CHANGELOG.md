@@ -7,6 +7,7 @@
   reload): `Favorites` sidebar entry, right-click add/remove on tiles,
   tiles are drag sources for the dock. fr: Favoris/Ajouter/Retirer.
 - Super hotkey observed with XRecord instead of XGrabKey (see README).
-- Icon simplified to the application grid (four orange tiles), the magnifier
-  was unreadable at panel sizes; PNG 22/24/32/48 fallbacks added (receipt,
-  Makefile).
+- Icon redrawn for panel sizes: 2×2 grid with diagonal SliTaz-orange/white
+  tiles on the dark tile shared with lxtaz-ctrl (white = ctrl knobs); the
+  magnifier was unreadable at 22-24 px. PNG 22/24/32/48 fallbacks
+  regenerated from the SVG (receipt, Makefile).

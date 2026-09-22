@@ -23,8 +23,10 @@ dash/                    <- this tool (package + binary: lxtaz-dash)
     └── lxtaz-dash-openbox-setup    <- installs the keybind into rc.xml
 ```
 
-Icon: white magnifier (search) + SliTaz-orange 2×2 mini-grid (launcher) on a
-dark background. SVG installed as hicolor, no PNG to maintain.
+Icon: 2×2 application grid with diagonal SliTaz-orange/white tiles on the
+dark rounded tile shared with lxtaz-ctrl (white = ctrl knobs). SVG in
+hicolor/scalable + PNG 22/24/32/48 fallbacks (lxpanel/GTK2 render SVG
+black).
 
 ## Build
 
