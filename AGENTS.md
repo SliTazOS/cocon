@@ -210,6 +210,12 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   type (absent = counts; only NORMAL/DIALOG count) + skip HIDDEN and
   SKIP_TASKBAR; exclude own XID (`gdk_x11_window_get_xid`, guard unrealized).
   Reveal: `XQueryPointer` within 4px of the primary monitor bottom, 300ms poll.
+- `gtk_window_stick()` on an UNREALIZED window is lost (dock showed
+  `_NET_WM_DESKTOP=2`, got unmapped on every switch): re-stick AFTER
+  show/present in `dock_show()` (rev 8) → properly `0xFFFFFFFF`. Stale
+  `/usr/bin` without rev 8 reproduced as "dock missing on added desktop":
+  rebuild + `sudo make install` + daemon restart (kill by PID) fixed it,
+  proven live via `/tmp/ewmh.c` (`setdesks`/`goto` + per-window desk dump).
 - Shared favorites: `~/.config/lxtaz/favorites` (1 desktop-id/line, `#`
   comments), `GFileMonitor` on file AND parent dir (creation case), defaults
   in-memory until first write. Size: `--size` > `LXTAZ_DOCK_SIZE` >
