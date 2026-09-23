@@ -1,8 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Lxtaz Ctrl
-GenericName=Quick settings
-GenericName[fr]=Réglages rapides
 Comment=Quick-settings dropdown panel for SliTaz LXDE (Ctrl+Super)
 Comment[fr]=Panneau de réglages rapides pour SliTaz LXDE (Ctrl+Super)
 Exec=lxtaz-ctrl --toggle

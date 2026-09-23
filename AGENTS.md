@@ -79,8 +79,12 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 - No `/var/log/tazpkg.log` here.
 - Receipt format v2 (`PACKAGE/VERSION/CATEGORY/SHORT_DESC/DEPENDS/
   BUILD_DEPENDS/compile_rules/genpkg_rules`). Example: `dash/receipt`
-  (`PACKAGE="lxtaz-dash"`, `WGET_URL=".../sources/packages/l/$TARBALL"` —
-  note the `l/` initial), `/home/slitaz/wok/imlib2/receipt`.
+  (`VERSION` = lxtaz hg rev, `WGET_URL=".../lxtaz/archive/$VERSION.tar.gz"`),
+  `/home/slitaz/wok/imlib2/receipt`. `<tool>/receipt` is a copy of the
+  wok one, which is authoritative: copy it back here after each release.
+- cook strips `GenericName=` from `/usr/share/applications/*.desktop`
+  but leaves `GenericName[xx]=` (sdft), so desktop-file-validate fails:
+  don't ship `GenericName` in those (autostart ones are not touched).
 - Cooker env: `/home/slitaz/{wok,cache,log,packages,src,xml}`.
   **`cook` requires root** → `sudo cook PKG`. Pre-seeding the tarball in
   `/home/slitaz/src/` avoids a re-download. Packages land in
