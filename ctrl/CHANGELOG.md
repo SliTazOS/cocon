@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Session buttons now call `lxtaz-logout exit|reboot|halt` (GTK3, 5 s
+  confirm) instead of `tazbox logout` (yad/GTK2, direct). DEPENDS gains
+  `lxtaz-logout`.
 - Fix: desktop.conf sNet/ThemeName and sNet/IconThemeName were re-appended
   at the end of the file, i.e. in the last section, so lxsession's xsettings
   never changed (XSETTINGS kept the login theme: every GTK app and lxpanel

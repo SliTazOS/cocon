@@ -1,0 +1,13 @@
+# CHANGELOG — lxtaz-logout
+
+## 1.0 (2026-09-22, unreleased)
+
+- New tool: central GTK3 logout/reboot/shutdown dialog + direct verbs
+  (`exit|reboot|halt [--force]`), 5 s auto-confirm like `tazbox logout`.
+- Backends identical to `tazbox logout` (openbox/jwm/lxsession, reboot,
+  poweroff). Response ids 4/3/2 kept for script compat.
+- Menu entry `lxtaz-logout.desktop`, French translation.
+- Undecorated dialogs on a fullscreen dark overlay (freezes the desktop,
+  Escape cancels); tall button column instead of a small yad box.
+- Not yet wired: tazbox/lxde-logout/lxtaz-ctrl still point at the old
+  tools until this one is validated on the live desktop.

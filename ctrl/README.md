@@ -64,7 +64,7 @@ The panel closes on focus-out, **Escape** or **Ctrl+Super**.
 | Dark mode | `gtk-theme-name` in `settings.ini` | Full `slitaz-darkmode/apply.sh` parity in C: GTK2/GTK3, icons, lxsession, Openbox, panel colors, wallpaper, sakura/pcmanfm (snapshot in `~/.cache/lxtaz-ctrl/`, restored on light); live reload |
 | Sound | `pactl info` + `pactl list sinks` | slider sets volume + unmutes (debounced 400 ms, `set-sink-mute 0` first); speaker button opens `alsamixer` in the configured terminal (`TERMINAL` from `applications.conf`, sakura default, xterm fallback — deliberately NOT via the `terminal` wrapper, whose forced `sakura --sync` is rejected by current sakura, so the stock `alsamixer.desktop` entry itself opens nothing); right-click toggles mute |
 | Battery/Network/Volume | sysfs `BAT0`, wifi, sink | display only (battery box hidden if no `BAT0`) |
-| Log Out / Restart / Shut Down | — | `tazbox logout exit|reboot|halt` (direct, no confirm) |
+| Log Out / Restart / Shut Down | — | `lxtaz-logout exit|reboot|halt` (5 s confirm) |
 
 Privileged bits use `sudo` (`tux` has NOPASSWD on live SliTaz).
 

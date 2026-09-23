@@ -2,6 +2,7 @@ syntax: glob
 */src/lxtaz-dash
 */src/lxtaz-ctrl
 */src/lxtaz-dock
+*/src/lxtaz-logout
 */po/*.mo
 */po/*.pot
 */TODO.md

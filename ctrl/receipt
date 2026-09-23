@@ -10,7 +10,7 @@ TARBALL="$PACKAGE-$VERSION.tar.gz"
 WEB_SITE="https://www.slitaz.org/"
 WGET_URL="https://www.slitaz.org/sources/packages/l/$TARBALL"
 
-DEPENDS="gtk+3 xorg-libXtst"
+DEPENDS="gtk+3 xorg-libXtst lxtaz-logout"
 BUILD_DEPENDS="gtk+3-dev xorg-libXtst-dev pkg-config gettext-tools"
 
 # Rules to configure and make the package.

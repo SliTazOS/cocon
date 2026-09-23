@@ -5,7 +5,7 @@
  * - `lxtaz-ctrl --daemon`: stays in background and watches the key stream
  *   with XRecord (no grab); a lone Ctrl+Super press toggles the panel.
  * - Optional lxpanel launchbar button (stuff/lxtaz-ctrl-panel-setup).
- * - Backends are stock SliTaz commands (wpa/ifconfig, pactl, tazbox logout…),
+ * - Backends are stock SliTaz commands (wpa/ifconfig, pactl, lxtaz-logout…),
  *   run async so the UI never blocks; privileged bits go through sudo
  *   (tux has NOPASSWD on live SliTaz).
  *
@@ -1102,7 +1102,7 @@ static gboolean on_mixer_button_press(GtkWidget *w, GdkEventButton *e,
 
 static void on_session_clicked(GtkButton *b, gpointer u) {
     const char *action = (const char *)u;
-    char *cmd = g_strdup_printf("tazbox logout %s", action);
+    char *cmd = g_strdup_printf("lxtaz-logout %s", action);
     (void)b;
     run_async(cmd);
     g_free(cmd);
