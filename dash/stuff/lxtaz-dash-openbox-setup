@@ -20,7 +20,10 @@ if grep -q 'lxtaz-dash --toggle' "$RC"; then
 	echo "lxtaz-dash-openbox-setup: keybind already present in $RC."
 	exit 0
 fi
-cp -a "$RC" "$RC.bak-lxtaz-dash" || exit 1
+# Work on the real file: a symlinked rc.xml (dotfiles) must not be
+# truncated while awk reads it through the backup.
+RC=$(readlink -f "$RC") || exit 1
+cp -p "$RC" "$RC.bak-lxtaz-dash" || exit 1
 # Insert before the </keyboard> closing tag
 awk '
 /<\/keyboard>/ && !done {
@@ -37,7 +40,9 @@ awk '
 	done=1
 }
 { print }
-' "$RC.bak-lxtaz-dash" > "$RC" || exit 1
+' "$RC.bak-lxtaz-dash" > "$RC.tmp-lxtaz-dash" || exit 1
+# Only touch rc.xml once awk succeeded (cat keeps its inode and mode)
+cat "$RC.tmp-lxtaz-dash" > "$RC" && rm -f "$RC.tmp-lxtaz-dash" || exit 1
 echo "lxtaz-dash-openbox-setup: Super keybind installed in $RC (backup: $RC.bak-lxtaz-dash)."
 echo "Reload Openbox: openbox --reconfigure"
 openbox --reconfigure 2>/dev/null

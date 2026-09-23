@@ -304,6 +304,8 @@ static void launch_app(LxtazApp *a) {
     GError *err = NULL;
     GdkAppLaunchContext *ctx = gdk_display_get_app_launch_context(
         gtk_widget_get_display(g_win));
+    /* our NO_AT_BRIDGE (see main) is for us only, not for launched apps */
+    g_app_launch_context_unsetenv(G_APP_LAUNCH_CONTEXT(ctx), "NO_AT_BRIDGE");
     if (!g_app_info_launch(a->info, NULL, G_APP_LAUNCH_CONTEXT(ctx), &err)) {
         g_warning("lxtaz-dash: failed to launch '%s': %s", a->name,
             err ? err->message : "?");
@@ -622,6 +624,8 @@ static void build_ui(void) {
     gtk_css_provider_load_from_data(css,
         "#lxtaz-dash { background: rgba(20,22,26,0.96); }"
         "#lxtaz-dash entry { font-size: 18px; padding: 10px 16px; border-radius: 24px; }"
+        /* themes color the border on :focus only: keep the accent always on */
+        "#lxtaz-dash entry, #lxtaz-dash entry:backdrop { border-color: @selected_bg_color; }"
         /* the magnifier (image.left) stuck to the text: pad both sides */
         "#lxtaz-dash entry image.left { margin-left: 6px; margin-right: 8px; }"
         "#lxtaz-dash button.tile { border-radius: 12px; color: #eee; }"
@@ -668,6 +672,8 @@ static void build_ui(void) {
         group = GTK_RADIO_BUTTON(r);
         gtk_button_set_relief(GTK_BUTTON(r), GTK_RELIEF_NONE);
         gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(r), FALSE);
+        /* a click must not steal focus from the search field */
+        gtk_widget_set_focus_on_click(r, FALSE);
         gtk_style_context_add_class(gtk_widget_get_style_context(r), "cat");
         gtk_box_pack_start(GTK_BOX(g_sidebar), r, FALSE, FALSE, 0);
         g_signal_connect(r, "toggled", G_CALLBACK(on_cat_clicked), (gpointer)CATS[i][0]);
