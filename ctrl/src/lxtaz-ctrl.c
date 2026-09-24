@@ -52,6 +52,7 @@ static GtkApplication *g_app;
 static GtkWidget *g_win;
 static GtkWidget *g_sw_wifi, *g_sw_dark, *g_sw_bt;
 static GtkWidget *g_wifi_sub, *g_bt_sub, *g_vol_label;
+static GtkWidget *g_dark_img, *g_dark_sub;
 static GtkWidget *g_bt_dev_btn;
 static GtkWidget *g_mute_btn, *g_vol_scale;
 static GtkWidget *g_st_bat, *g_st_net, *g_st_vol;
@@ -822,6 +823,21 @@ static void set_switch_blocked(GtkSwitch *sw, gboolean active) {
     g_syncing = FALSE;
 }
 
+/* Dark row follows the mode: moon/sun icon + one-line state blurb. */
+static void dark_row_sync(gboolean dark) {
+    static int last = -1;
+    if (last == (int)dark && g_dark_img)
+        return;
+    last = (int)dark;
+    if (g_dark_img)
+        gtk_image_set_from_icon_name(GTK_IMAGE(g_dark_img),
+            dark ? "weather-clear-night" : "weather-clear",
+            GTK_ICON_SIZE_DND);
+    if (g_dark_sub)
+        gtk_label_set_text(GTK_LABEL(g_dark_sub),
+            dark ? _("Easier on the eyes") : _("Bright and clear"));
+}
+
 static void refresh_stats(void) {
     /* Wi-Fi */
     WifiInfo w = wifi_info();
@@ -909,7 +925,9 @@ static void refresh_stats(void) {
     }
 
     /* Theme switch follows reality */
-    set_switch_blocked(GTK_SWITCH(g_sw_dark), theme_is_dark());
+    gboolean dark = theme_is_dark();
+    set_switch_blocked(GTK_SWITCH(g_sw_dark), dark);
+    dark_row_sync(dark);
 }
 
 static gboolean on_poll(gpointer u) {
@@ -964,7 +982,9 @@ static void on_dark_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
     (void)u;
     if (g_syncing)
         return;
-    theme_apply(gtk_switch_get_active(GTK_SWITCH(sw)));
+    gboolean dark = gtk_switch_get_active(GTK_SWITCH(sw));
+    theme_apply(dark);
+    dark_row_sync(dark);
     /* panel restart steals focus; resync after it settles */
     g_timeout_add_seconds(3, on_poll_once, NULL);
 }
@@ -1130,7 +1150,7 @@ static gboolean on_win_focus_out(GtkWidget *w, GdkEventFocus *e, gpointer u) {
 
 /* One settings row: icon + title/sub stacked left, control right. */
 static GtkWidget *setting_row(const char *icon, const char *title,
-        GtkWidget **sub_out, GtkWidget *control) {
+        GtkWidget **sub_out, GtkWidget **img_out, GtkWidget *control) {
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *img = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_DND);
     /* force a uniform size: theme icons have mixed intrinsic sizes */
@@ -1138,6 +1158,8 @@ static GtkWidget *setting_row(const char *icon, const char *title,
     gtk_widget_set_size_request(img, 36, 36);
     gtk_widget_set_halign(img, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(img, GTK_ALIGN_CENTER);
+    if (img_out)
+        *img_out = img;
     gtk_box_pack_start(GTK_BOX(row), img, FALSE, FALSE, 0);
     GtkWidget *txt = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     GtkWidget *t = gtk_label_new(title);
@@ -1226,7 +1248,8 @@ static void build_ui(void) {
     g_signal_connect(net_btn, "clicked", G_CALLBACK(on_networks_clicked), NULL);
     g_signal_connect(g_sw_wifi, "notify::active", G_CALLBACK(on_wifi_toggled), NULL);
     gtk_box_pack_start(GTK_BOX(vbox),
-        setting_row("network-wireless", _("Wi-Fi"), &g_wifi_sub, wifi_box),
+        setting_row("network-wireless", _("Wi-Fi"), &g_wifi_sub, NULL,
+            wifi_box),
         FALSE, FALSE, 0);
 
     /* Bluetooth row: switch + Devices… (trame-tui pairing UI) */
@@ -1238,16 +1261,18 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(bt_box), g_sw_bt, FALSE, FALSE, 0);
     g_signal_connect(g_bt_dev_btn, "clicked", G_CALLBACK(on_bt_devices_clicked), NULL);
     g_signal_connect(g_sw_bt, "notify::active", G_CALLBACK(on_bt_toggled), NULL);
-    GtkWidget *bt_row = setting_row("bluetooth", _("Bluetooth"), &g_bt_sub, bt_box);
+    GtkWidget *bt_row = setting_row("bluetooth", _("Bluetooth"), &g_bt_sub,
+        NULL, bt_box);
     gtk_box_pack_start(GTK_BOX(vbox), bt_row, FALSE, FALSE, 0);
 
     /* Dark mode row */
     g_sw_dark = gtk_switch_new();
     gtk_widget_set_valign(g_sw_dark, GTK_ALIGN_CENTER);
     g_signal_connect(g_sw_dark, "notify::active", G_CALLBACK(on_dark_toggled), NULL);
-    GtkWidget *dark_row = setting_row("lxtaz-ctrl-dark", _("Dark mode"),
-        NULL, g_sw_dark);
+    GtkWidget *dark_row = setting_row("weather-clear-night", _("Dark mode"),
+        &g_dark_sub, &g_dark_img, g_sw_dark);
     gtk_box_pack_start(GTK_BOX(vbox), dark_row, FALSE, FALSE, 0);
+    dark_row_sync(theme_is_dark());
     if (!theme_available()) {
         gtk_widget_set_sensitive(g_sw_dark, FALSE);
         gtk_widget_set_tooltip_text(dark_row, _("Theme not installed"));
@@ -1274,7 +1299,8 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(vol_box), g_mute_btn, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vol_box), g_vol_scale, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(vbox),
-        setting_row("audio-volume-high", _("Sound"), &g_vol_label, vol_box),
+        setting_row("audio-volume-high", _("Sound"), &g_vol_label, NULL,
+            vol_box),
         FALSE, FALSE, 0);
 
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),

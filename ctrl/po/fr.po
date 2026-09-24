@@ -56,6 +56,12 @@ msgstr "Bluetooth"
 msgid "Dark mode"
 msgstr "Mode sombre"
 
+msgid "Easier on the eyes"
+msgstr "Plus doux pour les yeux"
+
+msgid "Bright and clear"
+msgstr "Écran plus lumineux"
+
 msgid "Theme not installed"
 msgstr "Thème non installé"
 
