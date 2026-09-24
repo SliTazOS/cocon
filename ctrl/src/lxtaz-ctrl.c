@@ -831,7 +831,7 @@ static void dark_row_sync(gboolean dark) {
     last = (int)dark;
     if (g_dark_img)
         gtk_image_set_from_icon_name(GTK_IMAGE(g_dark_img),
-            dark ? "weather-clear-night" : "weather-clear",
+            dark ? "lxtaz-ctrl-dark" : "lxtaz-ctrl-light",
             GTK_ICON_SIZE_DND);
     if (g_dark_sub)
         gtk_label_set_text(GTK_LABEL(g_dark_sub),
@@ -1269,7 +1269,7 @@ static void build_ui(void) {
     g_sw_dark = gtk_switch_new();
     gtk_widget_set_valign(g_sw_dark, GTK_ALIGN_CENTER);
     g_signal_connect(g_sw_dark, "notify::active", G_CALLBACK(on_dark_toggled), NULL);
-    GtkWidget *dark_row = setting_row("weather-clear-night", _("Dark mode"),
+    GtkWidget *dark_row = setting_row("lxtaz-ctrl-dark", _("Dark mode"),
         &g_dark_sub, &g_dark_img, g_sw_dark);
     gtk_box_pack_start(GTK_BOX(vbox), dark_row, FALSE, FALSE, 0);
     dark_row_sync(theme_is_dark());

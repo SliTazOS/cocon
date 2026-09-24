@@ -31,5 +31,6 @@ install: lxtaz-ctrl
 	install -Dm644 ../data/lxtaz-ctrl.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-ctrl.desktop
 	install -Dm644 ../data/lxtaz-ctrl-daemon.desktop $(DESTDIR)/etc/xdg/autostart/lxtaz-ctrl-daemon.desktop
 	install -Dm644 ../data/icons/hicolor/32x32/apps/lxtaz-ctrl-dark.png $(DESTDIR)$(DATADIR)/icons/hicolor/32x32/apps/lxtaz-ctrl-dark.png
+	install -Dm644 ../data/icons/hicolor/32x32/apps/lxtaz-ctrl-light.png $(DESTDIR)$(DATADIR)/icons/hicolor/32x32/apps/lxtaz-ctrl-light.png
 
 .PHONY: all clean install
