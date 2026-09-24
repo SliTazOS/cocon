@@ -29,6 +29,7 @@
 - Real rounded corners without a compositor: XShape mask (row rects, the
   `gdk_cairo_region_create_from_surface` A1 route returns one full rect) +
   RGBA visual when a compositor runs. Needs `-lm`.
+- Default icon size 64 → 48px (`SIZE_DEFAULT`, README + prefs follow).
 
 ## [1.0] — 2026-09-17
 - First release: bottom dock, big icons (64px default, 32–96 via

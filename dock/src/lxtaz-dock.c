@@ -1,6 +1,6 @@
 /* lxtaz-dock — bottom dock launcher for SliTaz + LXDE/Openbox.
  *
- * - Centered bottom bar with big icons (default 64px) for "favorite" apps.
+ * - Centered bottom bar with big icons (default 48px) for "favorite" apps.
  * - Favorites are shared with lxtaz-dash: one desktop-id per line in
  *   ~/.config/lxtaz/favorites, live-reloaded on both sides (GFileMonitor).
  * - Autohide (daemon mode): shown when no normal window is mapped on the
@@ -45,7 +45,7 @@
 #define CLICK_HOLD_MS 600   /* bridge launch flicker after an icon click */
 #define SIZE_MIN 32
 #define SIZE_MAX 96
-#define SIZE_DEFAULT 64
+#define SIZE_DEFAULT 48
 
 typedef struct {
     GAppInfo  *info;        /* owned ref */
@@ -212,7 +212,7 @@ static void favorites_remove(const char *id) {
     g_ptr_array_free(ids, TRUE);
 }
 
-/* ---------- icon size: --size > env > dock.conf > 64 ---------- */
+/* ---------- icon size: --size > env > dock.conf > 48 ---------- */
 
 static int clamp_size(int s) {
     return CLAMP(s, SIZE_MIN, SIZE_MAX);

@@ -1,7 +1,7 @@
 # lxtaz-dock
 
 Bottom **dock launcher** for SliTaz LXDE/Openbox: a centered bar with big
-favorite icons (default 64px). Shown when no window is open on the current
+favorite icons (default 48px). Shown when no window is open on the current
 desktop, hidden otherwise, revealed by touching the bottom edge with the
 pointer. Third tool of the [lxtaz](../README.md) monorepo
 ("Modern tools from SliTaz for LXDE").
@@ -70,7 +70,7 @@ Runtime deps: `gtk+3`, X11 — already present on SliTaz LXDE.
 ```
 
 Icon size: `--size N` > `LXTAZ_DOCK_SIZE` (tests) > `~/.config/lxtaz/dock.conf`
-(`[dock] size=`) > 64. Clamped to 32–96.
+(`[dock] size=`) > 48. Clamped to 32–96.
 
 Behavior: pure overlay, no strut — maximized windows keep their geometry and
 the bar floats above them (`keep_above`). The bar never steals focus
