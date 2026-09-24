@@ -5,6 +5,9 @@ All notable changes to `lxtaz-ctrl` (package + binary).
 ## [Unreleased]
 - Dark mode row: hand-drawn moon/sun PNGs (`lxtaz-ctrl-dark/light`, theme
   SVGs mangle under librsvg 2.40) + one-line state blurb under the label.
+- Row icons normalized by content (28px in a 32px box): theme icons ship
+  mixed intrinsic padding (wifi dense, moon sparse), so the speaker used
+  to dwarf the moon.
 - Session buttons now call `lxtaz-logout exit|reboot|halt` (GTK3, 5 s
   confirm) instead of `tazbox logout` (yad/GTK2, direct). DEPENDS gains
   `lxtaz-logout`.

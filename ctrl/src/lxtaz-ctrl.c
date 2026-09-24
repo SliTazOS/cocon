@@ -823,6 +823,63 @@ static void set_switch_blocked(GtkSwitch *sw, gboolean active) {
     g_syncing = FALSE;
 }
 
+/* Row icons come from mixed sources (theme SVG/PNG, hicolor PNG) with
+ * different intrinsic padding: normalize by content so every row shows
+ * the same visual size (28px content centered in a 32px box). */
+#define ROW_ICON_BOX 32
+#define ROW_ICON_CONTENT 28
+static void row_icon_set(GtkImage *img, const char *name) {
+    GtkIconTheme *th = gtk_icon_theme_get_default();
+    GdkPixbuf *raw = th ? gtk_icon_theme_load_icon(th, name, 48, 0, NULL)
+        : NULL;
+    if (raw) {
+        int w = gdk_pixbuf_get_width(raw);
+        int h = gdk_pixbuf_get_height(raw);
+        int rowstride = gdk_pixbuf_get_rowstride(raw);
+        int ch = gdk_pixbuf_get_n_channels(raw);
+        gboolean has_alpha = gdk_pixbuf_get_has_alpha(raw);
+        guchar *px = gdk_pixbuf_get_pixels(raw);
+        int x, y, x0, y0, x1, y1, bw, bh, nw, nh;
+        double s;
+        GdkPixbuf *dst, *sub, *sc;
+        x0 = w; y0 = h; x1 = -1; y1 = -1;
+        for (y = 0; y < h; y++) {
+            for (x = 0; x < w; x++) {
+                guchar a = has_alpha ? px[y * rowstride + x * ch + 3] : 255;
+                if (a > 16) {
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                    if (y < y0) y0 = y;
+                    if (y > y1) y1 = y;
+                }
+            }
+        }
+        if (x1 >= x0 && y1 >= y0) {
+            bw = x1 - x0 + 1; bh = y1 - y0 + 1;
+            s = (double)ROW_ICON_CONTENT / (bw > bh ? bw : bh);
+            nw = MAX(1, (int)(bw * s + 0.5));
+            nh = MAX(1, (int)(bh * s + 0.5));
+            dst = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8,
+                ROW_ICON_BOX, ROW_ICON_BOX);
+            gdk_pixbuf_fill(dst, 0x00000000);
+            sub = gdk_pixbuf_new_subpixbuf(raw, x0, y0, bw, bh);
+            sc = gdk_pixbuf_scale_simple(sub, nw, nh, GDK_INTERP_BILINEAR);
+            gdk_pixbuf_copy_area(sc, 0, 0, nw, nh, dst,
+                (ROW_ICON_BOX - nw) / 2, (ROW_ICON_BOX - nh) / 2);
+            gtk_image_set_from_pixbuf(img, dst);
+            g_object_unref(sc);
+            g_object_unref(sub);
+            g_object_unref(dst);
+            g_object_unref(raw);
+            return;
+        }
+        g_object_unref(raw);
+    }
+    /* fallback: stock themed image */
+    gtk_image_set_from_icon_name(img, name, GTK_ICON_SIZE_DND);
+    gtk_image_set_pixel_size(img, ROW_ICON_BOX);
+}
+
 /* Dark row follows the mode: moon/sun icon + one-line state blurb. */
 static void dark_row_sync(gboolean dark) {
     static int last = -1;
@@ -830,9 +887,8 @@ static void dark_row_sync(gboolean dark) {
         return;
     last = (int)dark;
     if (g_dark_img)
-        gtk_image_set_from_icon_name(GTK_IMAGE(g_dark_img),
-            dark ? "lxtaz-ctrl-dark" : "lxtaz-ctrl-light",
-            GTK_ICON_SIZE_DND);
+        row_icon_set(GTK_IMAGE(g_dark_img),
+            dark ? "lxtaz-ctrl-dark" : "lxtaz-ctrl-light");
     if (g_dark_sub)
         gtk_label_set_text(GTK_LABEL(g_dark_sub),
             dark ? _("Easier on the eyes") : _("Bright and clear"));
@@ -1152,9 +1208,9 @@ static gboolean on_win_focus_out(GtkWidget *w, GdkEventFocus *e, gpointer u) {
 static GtkWidget *setting_row(const char *icon, const char *title,
         GtkWidget **sub_out, GtkWidget **img_out, GtkWidget *control) {
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
-    GtkWidget *img = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_DND);
-    /* force a uniform size: theme icons have mixed intrinsic sizes */
-    gtk_image_set_pixel_size(GTK_IMAGE(img), 32);
+    GtkWidget *img = gtk_image_new();
+    /* normalized content: theme icons have mixed intrinsic padding */
+    row_icon_set(GTK_IMAGE(img), icon);
     gtk_widget_set_size_request(img, 36, 36);
     gtk_widget_set_halign(img, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(img, GTK_ALIGN_CENTER);
