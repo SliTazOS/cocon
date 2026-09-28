@@ -23,6 +23,20 @@ msgstr "Activé"
 msgid "Off"
 msgstr "Coupé"
 
+msgid "Offline"
+msgstr "Hors ligne"
+
+msgid "Wired"
+msgstr "Filaire"
+
+#, c-format
+msgid "Wired · %d Mb/s"
+msgstr "Filaire · %d Mb/s"
+
+#, c-format
+msgid "Wired · %d Gb/s"
+msgstr "Filaire · %d Gb/s"
+
 msgid "Muted"
 msgstr "Muet"
 
@@ -46,9 +60,6 @@ msgstr "Appareils…"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
-
-msgid "No Bluetooth adapter"
-msgstr "Pas d'adaptateur Bluetooth"
 
 msgid "Bluetooth"
 msgstr "Bluetooth"

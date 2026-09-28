@@ -39,7 +39,16 @@
 
 #define APP_ID "org.slitaz.lxtaz.ctrl"
 
-#define WIFI_IF "wlan0"
+/* Overridable for tests (fake sysfs/proc tree) */
+#ifndef SYS_NET
+#define SYS_NET "/sys/class/net"
+#endif
+#ifndef SYS_BT
+#define SYS_BT "/sys/class/bluetooth"
+#endif
+#ifndef PROC_ROUTE
+#define PROC_ROUTE "/proc/net/route"
+#endif
 #define THEME_DARK "SliTaz-Dark"
 #define THEME_LIGHT "SliTaz-Light"
 #define ICONS_DARK "SliTaz-Dark-Icons"
@@ -54,6 +63,7 @@ static GtkWidget *g_sw_wifi, *g_sw_dark, *g_sw_bt;
 static GtkWidget *g_wifi_sub, *g_bt_sub, *g_vol_label;
 static GtkWidget *g_dark_img, *g_dark_sub;
 static GtkWidget *g_bt_dev_btn;
+static GtkWidget *g_wifi_row, *g_bt_row;
 static GtkWidget *g_mute_btn, *g_vol_scale;
 static GtkWidget *g_st_bat, *g_st_net, *g_st_vol;
 static GtkWidget *g_box_bat;
@@ -198,7 +208,58 @@ static void file_ensure_key(const char *path, const char *key, const char *val,
 
 /* ---------- Wi-Fi backend (stock SliTaz: ifconfig + /etc/init.d/network.sh) ---------- */
 
+/* Is net interface `name` wireless? (cfg80211 exposes phy80211, old wext
+ * drivers a wireless/ dir) */
+static gboolean net_is_wireless(const char *name) {
+    char *p = g_build_filename(SYS_NET, name, "phy80211", NULL);
+    char *q = g_build_filename(SYS_NET, name, "wireless", NULL);
+    gboolean w = g_file_test(p, G_FILE_TEST_EXISTS)
+        || g_file_test(q, G_FILE_TEST_EXISTS);
+    g_free(p);
+    g_free(q);
+    return w;
+}
+
+/* First wireless interface into buf, FALSE if there is no Wi-Fi hardware. */
+static gboolean wifi_iface(char *buf, size_t len) {
+    DIR *d = opendir(SYS_NET);
+    if (!d)
+        return FALSE;
+    gboolean found = FALSE;
+    struct dirent *e;
+    while (!found && (e = readdir(d)))
+        if (e->d_name[0] != '.' && net_is_wireless(e->d_name)) {
+            g_strlcpy(buf, e->d_name, len);
+            found = TRUE;
+        }
+    closedir(d);
+    return found;
+}
+
+/* Interface holding the default route (the one really used), FALSE if
+ * offline. /proc/net/route: "Iface Destination ..." hex, 00000000 = default */
+static gboolean net_default_iface(char *buf, size_t len) {
+    char *c = NULL;
+    if (!g_file_get_contents(PROC_ROUTE, &c, NULL, NULL) || !c)
+        return FALSE;
+    gboolean found = FALSE;
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 1; lines[i] && !found; i++) {
+        char ifn[32], dst[16];
+        if (sscanf(lines[i], "%31s %15s", ifn, dst) == 2
+                && !strcmp(dst, "00000000")) {
+            g_strlcpy(buf, ifn, len);
+            found = TRUE;
+        }
+    }
+    g_strfreev(lines);
+    g_free(c);
+    return found;
+}
+
 typedef struct {
+    gboolean present;           /* Wi-Fi hardware exists */
+    char iface[32];
     gboolean up;
     char essid[64];
     int qual, qual_max;         /* -1 if unknown */
@@ -208,10 +269,15 @@ static WifiInfo wifi_info(void) {
     WifiInfo w;
     memset(&w, 0, sizeof w);
     w.qual = w.qual_max = -1;
-    char *op = read_first_line("/sys/class/net/" WIFI_IF "/operstate");
+    w.present = wifi_iface(w.iface, sizeof w.iface);
+    if (!w.present)
+        return w;
+    char *opp = g_build_filename(SYS_NET, w.iface, "operstate", NULL);
+    char *op = read_first_line(opp);
+    g_free(opp);
     w.up = op && !strcmp(op, "up");
     g_free(op);
-    const char *argv[] = { "iwconfig", WIFI_IF, NULL };
+    const char *argv[] = { "iwconfig", w.iface, NULL };
     char *out = run_capture(argv);
     if (!out)
         return w;
@@ -240,14 +306,18 @@ static WifiInfo wifi_info(void) {
 }
 
 static void wifi_set(gboolean on) {
-    if (on)
-        run_async("sudo sh -c 'sed -i s/^WIFI=.*/WIFI=\"yes\"/ /etc/network.conf"
-            "; ifconfig " WIFI_IF " up"
-            "; /etc/init.d/network.sh start 2>/dev/null'");
-    else
-        run_async("sudo sh -c '/etc/init.d/network.sh stop 2>/dev/null"
-            "; ifconfig " WIFI_IF " down"
-            "; sed -i s/^WIFI=.*/WIFI=\"no\"/ /etc/network.conf'");
+    char ifn[32];
+    if (!wifi_iface(ifn, sizeof ifn))
+        return;
+    char *cmd = on
+        ? g_strdup_printf("sudo sh -c 'sed -i s/^WIFI=.*/WIFI=\"yes\"/ /etc/network.conf"
+            "; ifconfig %s up"
+            "; /etc/init.d/network.sh start 2>/dev/null'", ifn)
+        : g_strdup_printf("sudo sh -c '/etc/init.d/network.sh stop 2>/dev/null"
+            "; ifconfig %s down"
+            "; sed -i s/^WIFI=.*/WIFI=\"no\"/ /etc/network.conf'", ifn);
+    run_async(cmd);
+    g_free(cmd);
 }
 
 /* ---------- Bluetooth (trame backend, tested Sep 2026) ----------
@@ -259,7 +329,7 @@ static void wifi_set(gboolean on) {
  * in main() so the 2 s GUI poll can never block long on a hung daemon). */
 
 static gboolean bt_adapter(void) {
-    DIR *d = opendir("/sys/class/bluetooth");
+    DIR *d = opendir(SYS_BT);
     if (!d)
         return FALSE;
     int n = 0;
@@ -894,25 +964,58 @@ static void dark_row_sync(gboolean dark) {
             dark ? _("Easier on the eyes") : _("Bright and clear"));
 }
 
+/* Show/hide a row or box that depends on hardware. no_show_all keeps
+ * ctrl_show()'s gtk_widget_show_all() from bringing a hidden one back. */
+static void show_if(GtkWidget *w, gboolean on) {
+    gtk_widget_set_no_show_all(w, !on);
+    if (on && !gtk_widget_get_visible(w))
+        gtk_widget_show_all(w);
+    else if (!on)
+        gtk_widget_hide(w);
+}
+
+/* Network stat value, full text in the tooltip (the label ellipsizes) */
+static void net_stat_set(const char *t) {
+    gtk_label_set_text(GTK_LABEL(g_st_net), t);
+    gtk_widget_set_tooltip_text(g_st_net, t);
+}
+
 static void refresh_stats(void) {
-    /* Wi-Fi */
+    /* Wi-Fi row: hidden without Wi-Fi hardware */
     WifiInfo w = wifi_info();
+    char *wtxt = NULL;
     if (w.up && w.essid[0]) {
         int pct = (w.qual_max > 0) ? w.qual * 100 / w.qual_max : -1;
-        char *s = (pct >= 0)
+        wtxt = (pct >= 0)
             ? g_strdup_printf(_("%s · %d%%"), w.essid, pct)
             : g_strdup(w.essid);
-        gtk_label_set_text(GTK_LABEL(g_wifi_sub), s);
-        gtk_label_set_text(GTK_LABEL(g_st_net), s);
-        g_free(s);
-    } else if (w.up) {
-        gtk_label_set_text(GTK_LABEL(g_wifi_sub), _("On"));
-        gtk_label_set_text(GTK_LABEL(g_st_net), _("On"));
     } else {
-        gtk_label_set_text(GTK_LABEL(g_wifi_sub), _("Off"));
-        gtk_label_set_text(GTK_LABEL(g_st_net), _("Off"));
+        wtxt = g_strdup(w.up ? _("On") : _("Off"));
     }
+    show_if(g_wifi_row, w.present);
+    gtk_label_set_text(GTK_LABEL(g_wifi_sub), wtxt);
     set_switch_blocked(GTK_SWITCH(g_sw_wifi), w.up);
+
+    /* Network stat follows the default route: Wi-Fi or wired (eth, usb…) */
+    char rif[32];
+    if (!net_default_iface(rif, sizeof rif)) {
+        net_stat_set(_("Offline"));
+    } else if (w.present && !strcmp(rif, w.iface)) {
+        net_stat_set(wtxt);
+    } else {
+        char *sp = g_build_filename(SYS_NET, rif, "speed", NULL);
+        char *spd = read_first_line(sp);
+        int mbps = spd ? atoi(spd) : -1;
+        char *t = (mbps >= 1000 && mbps % 1000 == 0)
+            ? g_strdup_printf(_("Wired · %d Gb/s"), mbps / 1000)
+            : (mbps > 0) ? g_strdup_printf(_("Wired · %d Mb/s"), mbps)
+            : g_strdup(_("Wired"));
+        net_stat_set(t);
+        g_free(t);
+        g_free(spd);
+        g_free(sp);
+    }
+    g_free(wtxt);
 
     /* Bluetooth: freeze lifts early once the backend reports the
      * wanted state, 12 s max (bluetoothd startup). */
@@ -923,11 +1026,9 @@ static void refresh_stats(void) {
             settled = TRUE;
         if (settled) {
             g_bt_want = -1;
+            show_if(g_bt_row, bi.present);
             if (!bi.present) {
-                gtk_widget_set_sensitive(g_sw_bt, FALSE);
-                gtk_widget_set_sensitive(g_bt_dev_btn, FALSE);
-                set_switch_blocked(GTK_SWITCH(g_sw_bt), FALSE);
-                gtk_label_set_text(GTK_LABEL(g_bt_sub), _("No Bluetooth adapter"));
+                /* no adapter: row hidden */
             } else if (!bi.usable) {
                 gtk_widget_set_sensitive(g_sw_bt, FALSE);
                 gtk_widget_set_sensitive(g_bt_dev_btn, FALSE);
@@ -968,7 +1069,7 @@ static void refresh_stats(void) {
 
     /* Battery */
     BatInfo b = bat_info();
-    gtk_widget_set_visible(g_box_bat, b.present);
+    show_if(g_box_bat, b.present);
     if (b.present) {
         const char *st = !strcmp(b.status, "Charging") ? _("Charging")
             : !strcmp(b.status, "Discharging") ? _("Discharging")
@@ -1242,6 +1343,10 @@ static GtkWidget *stat_box(const char *name, GtkWidget **val_out) {
     gtk_style_context_add_class(gtk_widget_get_style_context(n), "statname");
     gtk_box_pack_start(GTK_BOX(v), n, FALSE, FALSE, 0);
     GtkWidget *val = gtk_label_new("—");
+    /* long values (ESSID, wired speed) ellipsize instead of widening the
+     * panel: the grid is homogeneous, so the widest value counts x3 */
+    gtk_label_set_ellipsize(GTK_LABEL(val), PANGO_ELLIPSIZE_END);
+    gtk_label_set_max_width_chars(GTK_LABEL(val), 1);
     gtk_style_context_add_class(gtk_widget_get_style_context(val), "statval");
     gtk_box_pack_start(GTK_BOX(v), val, FALSE, FALSE, 0);
     gtk_container_add(GTK_CONTAINER(f), v);
@@ -1303,10 +1408,9 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(wifi_box), g_sw_wifi, FALSE, FALSE, 0);
     g_signal_connect(net_btn, "clicked", G_CALLBACK(on_networks_clicked), NULL);
     g_signal_connect(g_sw_wifi, "notify::active", G_CALLBACK(on_wifi_toggled), NULL);
-    gtk_box_pack_start(GTK_BOX(vbox),
-        setting_row("network-wireless", _("Wi-Fi"), &g_wifi_sub, NULL,
-            wifi_box),
-        FALSE, FALSE, 0);
+    g_wifi_row = setting_row("network-wireless", _("Wi-Fi"), &g_wifi_sub,
+        NULL, wifi_box);
+    gtk_box_pack_start(GTK_BOX(vbox), g_wifi_row, FALSE, FALSE, 0);
 
     /* Bluetooth row: switch + Devices… (trame-tui pairing UI) */
     g_sw_bt = gtk_switch_new();
@@ -1317,9 +1421,9 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(bt_box), g_sw_bt, FALSE, FALSE, 0);
     g_signal_connect(g_bt_dev_btn, "clicked", G_CALLBACK(on_bt_devices_clicked), NULL);
     g_signal_connect(g_sw_bt, "notify::active", G_CALLBACK(on_bt_toggled), NULL);
-    GtkWidget *bt_row = setting_row("bluetooth", _("Bluetooth"), &g_bt_sub,
+    g_bt_row = setting_row("bluetooth", _("Bluetooth"), &g_bt_sub,
         NULL, bt_box);
-    gtk_box_pack_start(GTK_BOX(vbox), bt_row, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), g_bt_row, FALSE, FALSE, 0);
 
     /* Dark mode row */
     g_sw_dark = gtk_switch_new();
@@ -1475,8 +1579,11 @@ static void debug_dump(void) {
     if (!getenv("LXTAZ_CTRL_DEBUG"))
         return;
     WifiInfo w = wifi_info();
-    g_printerr("lxtaz-ctrl-debug: wifi up=%d essid='%s' qual=%d/%d\n",
-        w.up, w.essid, w.qual, w.qual_max);
+    char rif[32] = "";
+    net_default_iface(rif, sizeof rif);
+    g_printerr("lxtaz-ctrl-debug: wifi present=%d iface='%s' up=%d essid='%s' "
+        "qual=%d/%d route='%s'\n", w.present, w.iface, w.up, w.essid,
+        w.qual, w.qual_max, rif);
     BtInfo bi = bt_info();
     g_printerr("lxtaz-ctrl-debug: bt present=%d usable=%d on=%d addr='%s'\n",
         bi.present, bi.usable, bi.on, bi.addr);

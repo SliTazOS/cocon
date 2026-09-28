@@ -3,6 +3,13 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Hardware-aware rows: Wi-Fi and Bluetooth rows are hidden when there is
+  no Wi-Fi interface / Bluetooth adapter (Wi-Fi iface found in sysfs, no
+  more hardcoded `wlan0`). Battery box hide now sticks (show_all used to
+  bring hidden boxes back).
+- Network stat follows the default route: Wi-Fi ESSID, or `Wired · 1 Gb/s`
+  for eth/usb, or `Offline`. Stat values ellipsize (full text in tooltip)
+  so a long ESSID no longer widens the panel.
 - Dark mode row: hand-drawn moon/sun PNGs (`lxtaz-ctrl-dark/light`, theme
   SVGs mangle under librsvg 2.40) + one-line state blurb under the label.
 - Row icons normalized by content (28px in a 32px box): theme icons ship

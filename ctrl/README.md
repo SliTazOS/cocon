@@ -59,11 +59,11 @@ The panel closes on focus-out, **Escape** or **Ctrl+Super**.
 
 | Row | Status source (2 s poll) | Action |
 |-----|--------------------------|--------|
-| Wi-Fi | `/sys/.../wlan0/operstate` + `iwconfig` (ESSID, quality) | `sudo ifconfig wlan0 up/down` + `/etc/init.d/network.sh start/stop` (+ `WIFI=` in `/etc/network.conf`); « Networks… » opens `wifi-box` |
-| Bluetooth | `trame bluetooth status --json` (`BT_TIMEOUT=2`, 2 s poll; kernel rfkill if no trame) | `sudo trame bluetooth power on/off` (on-demand bluetoothd, rfkill unblock); switch frozen until backend confirms (12 s max), address shown when on; « Devices… » opens `sudo trame-tui` (scan/pair UI) in the terminal |
+| Wi-Fi | first wireless iface in `/sys/class/net` (`phy80211`/`wireless`; row hidden if none) + `operstate` + `iwconfig` (ESSID, quality) | `sudo ifconfig <iface> up/down` + `/etc/init.d/network.sh start/stop` (+ `WIFI=` in `/etc/network.conf`); « Networks… » opens `wifi-box` |
+| Bluetooth | `/sys/class/bluetooth` (row hidden if no adapter), `trame bluetooth status --json` (`BT_TIMEOUT=2`, 2 s poll; kernel rfkill if no trame) | `sudo trame bluetooth power on/off` (on-demand bluetoothd, rfkill unblock); switch frozen until backend confirms (12 s max), address shown when on; « Devices… » opens `sudo trame-tui` (scan/pair UI) in the terminal |
 | Dark mode | `gtk-theme-name` in `settings.ini` | Full `slitaz-darkmode/apply.sh` parity in C: GTK2/GTK3, icons, lxsession, Openbox, panel colors, wallpaper, sakura/pcmanfm (snapshot in `~/.cache/lxtaz-ctrl/`, restored on light); live reload |
 | Sound | `pactl info` + `pactl list sinks` | slider sets volume + unmutes (debounced 400 ms, `set-sink-mute 0` first); speaker button opens `alsamixer` in the configured terminal (`TERMINAL` from `applications.conf`, sakura default, xterm fallback — deliberately NOT via the `terminal` wrapper, whose forced `sakura --sync` is rejected by current sakura, so the stock `alsamixer.desktop` entry itself opens nothing); right-click toggles mute |
-| Battery/Network/Volume | sysfs `BAT0`, wifi, sink | display only (battery box hidden if no `BAT0`) |
+| Battery/Network/Volume | sysfs `BAT0`, default route (`/proc/net/route`: Wi-Fi ESSID, or `Wired` + sysfs `speed`, or `Offline`), sink | display only (battery box hidden if no `BAT0`) |
 | Log Out / Restart / Shut Down | — | `lxtaz-logout exit|reboot|halt` (5 s confirm) |
 
 Privileged bits use `sudo` (`tux` has NOPASSWD on live SliTaz).
