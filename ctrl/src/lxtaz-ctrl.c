@@ -1,6 +1,7 @@
 /* lxtaz-ctrl — GNOME-style quick-settings dropdown for SliTaz + LXDE/Openbox.
  *
- * - Small top-right panel: Wi-Fi, Bluetooth, dark mode, sound, stats, session.
+ * - Small top-right panel: Wi-Fi, Bluetooth, dark mode, sound, brightness,
+ *   stats, Packages/System launchers, session.
  * - Single-instance via GtkApplication: `lxtaz-ctrl --toggle` shows/hides it.
  * - `lxtaz-ctrl --daemon`: stays in background and watches the key stream
  *   with XRecord (no grab); a lone Ctrl+Super press toggles the panel.
@@ -17,6 +18,7 @@
  */
 #include <gtk/gtk.h>
 #include <gdk/gdkx.h>
+#include <gio/gdesktopappinfo.h>
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <locale.h>
@@ -26,6 +28,12 @@
 #include <X11/extensions/record.h>
 #include <pthread.h>
 #include <dirent.h>
+#include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -46,6 +54,15 @@
 #ifndef SYS_BT
 #define SYS_BT "/sys/class/bluetooth"
 #endif
+#ifndef SYS_USB
+#define SYS_USB "/sys/bus/usb/devices"
+#endif
+#ifndef SYS_BL
+#define SYS_BL "/sys/class/backlight"
+#endif
+#ifndef PROC_MEMINFO
+#define PROC_MEMINFO "/proc/meminfo"
+#endif
 #ifndef PROC_ROUTE
 #define PROC_ROUTE "/proc/net/route"
 #endif
@@ -64,13 +81,16 @@ static GtkWidget *g_wifi_sub, *g_bt_sub, *g_vol_label;
 static GtkWidget *g_dark_img, *g_dark_sub;
 static GtkWidget *g_bt_dev_btn;
 static GtkWidget *g_wifi_row, *g_bt_row;
+static GtkWidget *g_bl_row, *g_bl_scale, *g_bl_label;
 static GtkWidget *g_mute_btn, *g_vol_scale;
-static GtkWidget *g_st_bat, *g_st_net, *g_st_vol;
+static GtkWidget *g_st_bat, *g_st_net, *g_st_mem;
 static GtkWidget *g_box_bat;
 static gboolean g_daemon = FALSE;
 static gboolean g_syncing = FALSE;      /* programmatic widget updates */
 static int g_pending_vol = -1;
 static guint g_vol_timer = 0;
+static int g_pending_bl = -1;
+static guint g_bl_timer = 0;
 static volatile gboolean g_combo_armed = FALSE;
 static volatile gboolean g_other_key = FALSE;
 static gint64 g_bt_settle_until = 0; /* skip BT resync right after a toggle */
@@ -257,6 +277,44 @@ static gboolean net_default_iface(char *buf, size_t len) {
     return found;
 }
 
+/* IPv4 address of interface `name` into buf, FALSE if it has none. */
+static gboolean net_ipv4(const char *name, char *buf, size_t len) {
+    int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (fd < 0)
+        return FALSE;
+    struct ifreq ifr;
+    memset(&ifr, 0, sizeof ifr);
+    g_strlcpy(ifr.ifr_name, name, IFNAMSIZ);
+    gboolean ok = ioctl(fd, SIOCGIFADDR, &ifr) == 0;
+    close(fd);
+    if (ok)
+        g_strlcpy(buf,
+            inet_ntoa(((struct sockaddr_in *)&ifr.ifr_addr)->sin_addr), len);
+    return ok;
+}
+
+/* ---------- Memory (/proc/meminfo, used = total - available) ---------- */
+
+/* RAM used/total in kB, FALSE if unreadable. */
+static gboolean mem_info(long *used, long *total) {
+    char *c = NULL;
+    if (!g_file_get_contents(PROC_MEMINFO, &c, NULL, NULL) || !c)
+        return FALSE;
+    long tot = -1, avail = -1;
+    const char *p = strstr(c, "MemTotal:");
+    if (p)
+        tot = atol(p + 9);
+    p = strstr(c, "MemAvailable:");
+    if (p)
+        avail = atol(p + 13);
+    g_free(c);
+    if (tot <= 0 || avail < 0)
+        return FALSE;
+    *used = tot - avail;
+    *total = tot;
+    return TRUE;
+}
+
 typedef struct {
     gboolean present;           /* Wi-Fi hardware exists */
     char iface[32];
@@ -325,6 +383,8 @@ static void wifi_set(gboolean on) {
  * Full control goes through `trame bluetooth` (power on/off/status,
  * on-demand bluetoothd, rfkill handling, bluetoothctl timeout guards).
  * Without trame the row is display-only from the kernel rfkill state.
+ * The row shows as soon as the chip exists, even with its driver kept
+ * out at boot (modprobe.blacklist=btusb): trame power on loads it.
  * Status queries run `bluetoothctl show` under $BT_TIMEOUT (set to 2 s
  * in main() so the 2 s GUI poll can never block long on a hung daemon). */
 
@@ -339,6 +399,33 @@ static gboolean bt_adapter(void) {
             n++;
     closedir(d);
     return n > 0;
+}
+
+/* A USB bluetooth chip (interface class e0/01/01), driver loaded or not. */
+static gboolean bt_chip(void) {
+    DIR *d = opendir(SYS_USB);
+    if (!d)
+        return FALSE;
+    gboolean found = FALSE;
+    struct dirent *e;
+    while (!found && (e = readdir(d))) {
+        if (e->d_name[0] == '.')
+            continue;
+        const char *attr[] = { "bInterfaceClass", "bInterfaceSubClass",
+            "bInterfaceProtocol" };
+        const char *want[] = { "e0", "01", "01" };
+        gboolean ok = TRUE;
+        for (int i = 0; ok && i < 3; i++) {
+            char *p = g_build_filename(SYS_USB, e->d_name, attr[i], NULL);
+            char *v = read_first_line(p);
+            ok = v && !strcmp(v, want[i]);
+            g_free(p);
+            g_free(v);
+        }
+        found = ok;
+    }
+    closedir(d);
+    return found;
 }
 
 static gboolean bt_trame(void) {
@@ -396,10 +483,13 @@ typedef struct {
 static BtInfo bt_info(void) {
     BtInfo b;
     memset(&b, 0, sizeof b);
-    b.present = bt_adapter();
+    gboolean adapter = bt_adapter();
+    b.present = adapter || bt_chip();
     if (!b.present)
         return b;
     if (!bt_trame()) {
+        if (!adapter)
+            return b; /* no driver: off, nothing to switch without trame */
         b.on = !bt_rfkill_blocked(); /* kernel side only, display-only */
         return b;
     }
@@ -504,6 +594,84 @@ static void snd_set_vol(int pct) {
 static void snd_mute_toggle(void) {
     /* No shell here (g_spawn_command_line_async): no redirection. */
     run_async("pactl set-sink-mute @DEFAULT_SINK@ toggle");
+}
+
+/* ---------- Brightness (sysfs backlight, write through sudo) ---------- */
+
+typedef struct {
+    gboolean present;
+    char dev[64];
+    int pct;                    /* -1 if unknown */
+} BlInfo;
+
+/* Backlight device into buf, FALSE if none (desktop, VM). Any driver
+ * (intel_backlight, amdgpu_bl0, nvidia_0, acpi_video0…); when a laptop
+ * exposes several, pick by sysfs `type` like gnome-settings-daemon:
+ * firmware > platform > raw. */
+static gboolean bl_dev(char *buf, size_t len) {
+    static const char *order[] = { "firmware", "platform", "raw" };
+    DIR *d = opendir(SYS_BL);
+    if (!d)
+        return FALSE;
+    int best = 99;
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        if (e->d_name[0] == '.')
+            continue;
+        char *tp = g_build_filename(SYS_BL, e->d_name, "type", NULL);
+        char *t = read_first_line(tp);
+        int rank = 3;               /* unknown type: last resort */
+        for (int i = 0; t && i < 3; i++)
+            if (!strcmp(t, order[i]))
+                rank = i;
+        if (rank < best) {
+            best = rank;
+            g_strlcpy(buf, e->d_name, len);
+        }
+        g_free(tp);
+        g_free(t);
+    }
+    closedir(d);
+    return best < 99;
+}
+
+/* Read a backlight attribute as int, -1 if unreadable. */
+static int bl_read(const char *dev, const char *attr) {
+    char *p = g_build_filename(SYS_BL, dev, attr, NULL);
+    char *v = read_first_line(p);
+    int n = v ? atoi(v) : -1;
+    g_free(p);
+    g_free(v);
+    return n;
+}
+
+static BlInfo bl_info(void) {
+    BlInfo b;
+    memset(&b, 0, sizeof b);
+    b.pct = -1;
+    b.present = bl_dev(b.dev, sizeof b.dev);
+    if (!b.present)
+        return b;
+    int cur = bl_read(b.dev, "brightness");
+    int max = bl_read(b.dev, "max_brightness");
+    if (cur >= 0 && max > 0)
+        b.pct = (cur * 100 + max / 2) / max;
+    return b;
+}
+
+static void bl_set(int pct) {
+    char dev[64];
+    if (!bl_dev(dev, sizeof dev))
+        return;
+    int max = bl_read(dev, "max_brightness");
+    if (max <= 0)
+        return;
+    /* slider floor is 5%: never write 0 (black screen on most panels) */
+    int v = MAX(1, max * CLAMP(pct, 5, 100) / 100);
+    char *cmd = g_strdup_printf("sudo sh -c 'echo %d > %s/%s/brightness'",
+        v, SYS_BL, dev);
+    run_async(cmd);
+    g_free(cmd);
 }
 
 /* ---------- Battery (sysfs, no acpi needed) ---------- */
@@ -974,10 +1142,10 @@ static void show_if(GtkWidget *w, gboolean on) {
         gtk_widget_hide(w);
 }
 
-/* Network stat value, full text in the tooltip (the label ellipsizes) */
-static void net_stat_set(const char *t) {
+/* Network stat: IP address, link details in the tooltip */
+static void net_stat_set(const char *t, const char *tip) {
     gtk_label_set_text(GTK_LABEL(g_st_net), t);
-    gtk_widget_set_tooltip_text(g_st_net, t);
+    gtk_widget_set_tooltip_text(g_st_net, tip);
 }
 
 static void refresh_stats(void) {
@@ -996,26 +1164,42 @@ static void refresh_stats(void) {
     gtk_label_set_text(GTK_LABEL(g_wifi_sub), wtxt);
     set_switch_blocked(GTK_SWITCH(g_sw_wifi), w.up);
 
-    /* Network stat follows the default route: Wi-Fi or wired (eth, usb…) */
-    char rif[32];
+    /* Network stat: IP of the default route interface (Wi-Fi or wired),
+     * the link itself in the tooltip */
+    char rif[32], ip[INET_ADDRSTRLEN];
     if (!net_default_iface(rif, sizeof rif)) {
-        net_stat_set(_("Offline"));
-    } else if (w.present && !strcmp(rif, w.iface)) {
-        net_stat_set(wtxt);
+        net_stat_set(_("Offline"), NULL);
     } else {
-        char *sp = g_build_filename(SYS_NET, rif, "speed", NULL);
-        char *spd = read_first_line(sp);
-        int mbps = spd ? atoi(spd) : -1;
-        char *t = (mbps >= 1000 && mbps % 1000 == 0)
-            ? g_strdup_printf(_("Wired · %d Gb/s"), mbps / 1000)
-            : (mbps > 0) ? g_strdup_printf(_("Wired · %d Mb/s"), mbps)
-            : g_strdup(_("Wired"));
-        net_stat_set(t);
-        g_free(t);
-        g_free(spd);
-        g_free(sp);
+        char *link;
+        if (w.present && !strcmp(rif, w.iface)) {
+            link = g_strdup(wtxt);
+        } else {
+            char *sp = g_build_filename(SYS_NET, rif, "speed", NULL);
+            char *spd = read_first_line(sp);
+            int mbps = spd ? atoi(spd) : -1;
+            link = (mbps >= 1000 && mbps % 1000 == 0)
+                ? g_strdup_printf(_("Wired · %d Gb/s"), mbps / 1000)
+                : (mbps > 0) ? g_strdup_printf(_("Wired · %d Mb/s"), mbps)
+                : g_strdup(_("Wired"));
+            g_free(spd);
+            g_free(sp);
+        }
+        char *tip = g_strdup_printf("%s · %s", rif, link);
+        net_stat_set(net_ipv4(rif, ip, sizeof ip) ? ip : link, tip);
+        g_free(tip);
+        g_free(link);
     }
     g_free(wtxt);
+
+    /* Memory stat */
+    long used, total;
+    if (mem_info(&used, &total)) {
+        char *t = g_strdup_printf(_("%.1f / %.1f GB"),
+            used / 1048576.0, total / 1048576.0);
+        gtk_label_set_text(GTK_LABEL(g_st_mem), t);
+        gtk_widget_set_tooltip_text(g_st_mem, t);
+        g_free(t);
+    }
 
     /* Bluetooth: freeze lifts early once the backend reports the
      * wanted state, 12 s max (bluetoothd startup). */
@@ -1037,7 +1221,7 @@ static void refresh_stats(void) {
                     bi.on ? _("On") : _("Off"));
             } else {
                 gtk_widget_set_sensitive(g_sw_bt, TRUE);
-                gtk_widget_set_sensitive(g_bt_dev_btn, TRUE);
+                gtk_widget_set_sensitive(g_bt_dev_btn, bi.on);
                 set_switch_blocked(GTK_SWITCH(g_sw_bt), bi.on);
                 if (bi.on && bi.addr[0])
                     gtk_label_set_text(GTK_LABEL(g_bt_sub), bi.addr);
@@ -1054,7 +1238,6 @@ static void refresh_stats(void) {
         char *t = s.mute ? g_strdup(_("Muted"))
             : g_strdup_printf(_("%d%%"), s.vol);
         gtk_label_set_text(GTK_LABEL(g_vol_label), t);
-        gtk_label_set_text(GTK_LABEL(g_st_vol), t);
         g_free(t);
         GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
         if (img) {
@@ -1064,6 +1247,19 @@ static void refresh_stats(void) {
         }
         g_syncing = TRUE;
         gtk_range_set_value(GTK_RANGE(g_vol_scale), s.vol);
+        g_syncing = FALSE;
+    }
+
+    /* Brightness: row hidden without backlight, slider left alone while
+     * a drag is pending */
+    BlInfo l = bl_info();
+    show_if(g_bl_row, l.present);
+    if (l.present && l.pct >= 0 && g_pending_bl < 0) {
+        char *t = g_strdup_printf(_("%d%%"), l.pct);
+        gtk_label_set_text(GTK_LABEL(g_bl_label), t);
+        g_free(t);
+        g_syncing = TRUE;
+        gtk_range_set_value(GTK_RANGE(g_bl_scale), l.pct);
         g_syncing = FALSE;
     }
 
@@ -1161,6 +1357,60 @@ static gboolean apply_pending_vol(gpointer u) {
     return G_SOURCE_REMOVE;
 }
 
+static gboolean apply_pending_bl(gpointer u) {
+    (void)u;
+    g_bl_timer = 0;
+    if (g_pending_bl >= 0) {
+        bl_set(g_pending_bl);
+        g_pending_bl = -1;
+    }
+    return G_SOURCE_REMOVE;
+}
+
+static void on_bl_changed(GtkRange *r, gpointer u) {
+    (void)u;
+    if (g_syncing)
+        return;
+    g_pending_bl = (int)gtk_range_get_value(r);
+    char *t = g_strdup_printf(_("%d%%"), g_pending_bl);
+    gtk_label_set_text(GTK_LABEL(g_bl_label), t);
+    g_free(t);
+    if (g_bl_timer)
+        g_source_remove(g_bl_timer);
+    g_bl_timer = g_timeout_add(VOL_DEBOUNCE_MS, apply_pending_bl, NULL);
+}
+
+/* Packages / System buttons: launch the stock .desktop entry (same Exec
+ * as the menu, e.g. `tazbox su spk-gui`), then close the panel. */
+static void on_app_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    GError *err = NULL;
+    if (!g_app_info_launch(G_APP_INFO(u), NULL, NULL, &err)) {
+        g_warning("lxtaz-ctrl: launch failed: %s", err ? err->message : "?");
+        g_clear_error(&err);
+    }
+    ctrl_hide();
+}
+
+/* Launcher button for a .desktop id, NULL if the app is not installed. */
+static GtkWidget *app_button(const char *desktop_id, const char *label) {
+    GDesktopAppInfo *ai = g_desktop_app_info_new(desktop_id);
+    if (!ai)
+        return NULL;
+    GtkWidget *b = gtk_button_new_with_label(label);
+    GIcon *ic = g_app_info_get_icon(G_APP_INFO(ai));
+    if (ic) {
+        GtkWidget *img = gtk_image_new_from_gicon(ic, GTK_ICON_SIZE_BUTTON);
+        gtk_button_set_image(GTK_BUTTON(b), img);
+        gtk_button_set_always_show_image(GTK_BUTTON(b), TRUE);
+    }
+    gtk_style_context_add_class(gtk_widget_get_style_context(b), "sess");
+    /* ai lives as long as the button */
+    g_object_set_data_full(G_OBJECT(b), "appinfo", ai, g_object_unref);
+    g_signal_connect(b, "clicked", G_CALLBACK(on_app_clicked), ai);
+    return b;
+}
+
 static void on_vol_changed(GtkRange *r, gpointer u) {
     (void)u;
     if (g_syncing)
@@ -1168,7 +1418,6 @@ static void on_vol_changed(GtkRange *r, gpointer u) {
     g_pending_vol = (int)gtk_range_get_value(r);
     char *t = g_strdup_printf(_("%d%%"), g_pending_vol);
     gtk_label_set_text(GTK_LABEL(g_vol_label), t);
-    gtk_label_set_text(GTK_LABEL(g_st_vol), t);
     g_free(t);
     /* optimistic unmute icon (confirmed by the 500 ms resync) */
     GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
@@ -1463,6 +1712,15 @@ static void build_ui(void) {
             vol_box),
         FALSE, FALSE, 0);
 
+    /* Brightness row: same width as the sound slider + its button */
+    g_bl_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 5, 100, 1);
+    gtk_widget_set_size_request(g_bl_scale, 150, -1);
+    gtk_scale_set_draw_value(GTK_SCALE(g_bl_scale), FALSE);
+    g_signal_connect(g_bl_scale, "value-changed", G_CALLBACK(on_bl_changed), NULL);
+    g_bl_row = setting_row("display-brightness", _("Brightness"), &g_bl_label,
+        NULL, g_bl_scale);
+    gtk_box_pack_start(GTK_BOX(vbox), g_bl_row, FALSE, FALSE, 0);
+
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
         FALSE, FALSE, 2);
 
@@ -1473,11 +1731,25 @@ static void build_ui(void) {
     g_box_bat = stat_box(_("Battery"), &g_st_bat);
     gtk_grid_attach(GTK_GRID(stats), g_box_bat, 0, 0, 1, 1);
     gtk_grid_attach(GTK_GRID(stats), stat_box(_("Network"), &g_st_net), 1, 0, 1, 1);
-    gtk_grid_attach(GTK_GRID(stats), stat_box(_("Volume"), &g_st_vol), 2, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(stats), stat_box(_("Memory"), &g_st_mem), 2, 0, 1, 1);
     gtk_box_pack_start(GTK_BOX(vbox), stats, FALSE, FALSE, 0);
 
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
         FALSE, FALSE, 2);
+
+    /* Apps row: Packages / System, each only if installed */
+    GtkWidget *apps = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_box_set_homogeneous(GTK_BOX(apps), TRUE);
+    GtkWidget *pkg_btn = app_button("spk-gui.desktop", _("Packages"));
+    GtkWidget *sys_btn = app_button("trame-gui.desktop", _("System"));
+    if (pkg_btn)
+        gtk_box_pack_start(GTK_BOX(apps), pkg_btn, TRUE, TRUE, 0);
+    if (sys_btn)
+        gtk_box_pack_start(GTK_BOX(apps), sys_btn, TRUE, TRUE, 0);
+    if (pkg_btn || sys_btn)
+        gtk_box_pack_start(GTK_BOX(vbox), apps, FALSE, FALSE, 0);
+    else
+        gtk_widget_destroy(apps);
 
     /* Session row */
     GtkWidget *sess = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
@@ -1587,6 +1859,9 @@ static void debug_dump(void) {
     BtInfo bi = bt_info();
     g_printerr("lxtaz-ctrl-debug: bt present=%d usable=%d on=%d addr='%s'\n",
         bi.present, bi.usable, bi.on, bi.addr);
+    BlInfo l = bl_info();
+    g_printerr("lxtaz-ctrl-debug: backlight present=%d dev='%s' pct=%d\n",
+        l.present, l.dev, l.pct);
     SndInfo s = snd_info();
     g_printerr("lxtaz-ctrl-debug: snd ok=%d sink='%s' vol=%d mute=%d\n",
         s.ok, s.sink, s.vol, s.mute);

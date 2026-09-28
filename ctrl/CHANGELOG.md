@@ -3,13 +3,24 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
-- Hardware-aware rows: Wi-Fi and Bluetooth rows are hidden when there is
-  no Wi-Fi interface / Bluetooth adapter (Wi-Fi iface found in sysfs, no
-  more hardcoded `wlan0`). Battery box hide now sticks (show_all used to
-  bring hidden boxes back).
-- Network stat follows the default route: Wi-Fi ESSID, or `Wired · 1 Gb/s`
-  for eth/usb, or `Offline`. Stat values ellipsize (full text in tooltip)
-  so a long ESSID no longer widens the panel.
+- Brightness row: slider on sysfs backlight (any driver; several devices
+  -> firmware > platform > raw like gnome-settings-daemon), written via
+  sudo, debounced, 5% floor. Hidden without backlight (desktop, VM).
+- Packages / System buttons above the session row: launch the stock
+  `spk-gui.desktop` / `trame-gui.desktop` entries (`tazbox su ...`), each
+  hidden when not installed.
+- Hardware-aware rows: Wi-Fi row hidden without a Wi-Fi interface (found
+  in sysfs, no more hardcoded `wlan0`); Bluetooth row hidden only without
+  a chip: a USB chip (class e0/01/01) whose driver is kept out at boot
+  shows the row off, and the switch loads it (`trame bluetooth power on`,
+  needs trame with on-demand driver loading). Devices… only when on.
+  Battery box hide now sticks (show_all used to bring hidden boxes back).
+- Stat tiles: Battery · Network · Memory. Network shows the IPv4 of the
+  default route interface (Wi-Fi or wired), link in the tooltip
+  (`wlan0 · ESSID · 82%`, `eth0 · Wired · 1 Gb/s`), or `Offline`; it no
+  longer repeats the Wi-Fi row. Memory (used/total from /proc/meminfo)
+  replaces Volume, which repeated the Sound row. Values ellipsize so the
+  panel keeps its width.
 - Dark mode row: hand-drawn moon/sun PNGs (`lxtaz-ctrl-dark/light`, theme
   SVGs mangle under librsvg 2.40) + one-line state blurb under the label.
 - Row icons normalized by content (28px in a 32px box): theme icons ship

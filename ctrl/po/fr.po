@@ -64,6 +64,15 @@ msgstr "Wi-Fi"
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
+msgid "Brightness"
+msgstr "Luminosité"
+
+msgid "Packages"
+msgstr "Paquets"
+
+msgid "System"
+msgstr "Système"
+
 msgid "Dark mode"
 msgstr "Mode sombre"
 
@@ -88,8 +97,12 @@ msgstr "Batterie"
 msgid "Network"
 msgstr "Réseau"
 
-msgid "Volume"
-msgstr "Volume"
+msgid "Memory"
+msgstr "Mémoire"
+
+#, c-format
+msgid "%.1f / %.1f GB"
+msgstr "%.1f / %.1f Go"
 
 msgid "Log Out"
 msgstr "Déconnexion"
