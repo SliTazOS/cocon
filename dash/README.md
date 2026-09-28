@@ -58,6 +58,14 @@ add/remove it from favorites (`Favorites` sidebar entry, shared live with
 `lxtaz-dock` via `~/.config/lxtaz/favorites`); tiles can also be dragged
 onto the dock.
 
+Right of the search bar, two flat icon buttons (hidden when the app is not
+installed): **Packages** opens `spk-gui.desktop` (through `tazbox su`), the
+**power** icon runs `lxtaz-logout` (log out / restart / shut down choice, then
+its own confirmation). When no application matches, the grid offers
+**Search "<text>" in packages…** (Enter does the same): it runs
+`spk-gui <text>` directly as the user, no shell involved; spk-gui relaunches
+itself as root when an install is asked.
+
 > Note: focus always returns to the search field (even after clicking a
 > category), so typing + Enter works at all times.
 > The grid is a `GtkGrid` with fixed tiles (128×120, icons normalized to

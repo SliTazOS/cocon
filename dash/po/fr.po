@@ -89,3 +89,16 @@ msgstr "Ajouter aux favoris"
 
 msgid "Remove from favorites"
 msgstr "Retirer des favoris"
+
+#: ../src/lxtaz-dash.c:507
+#, c-format
+msgid "Search \"%s\" in packages…"
+msgstr "Chercher « %s » dans les paquets…"
+
+#: ../src/lxtaz-dash.c:759
+msgid "Packages"
+msgstr "Paquets"
+
+#: ../src/lxtaz-dash.c:767
+msgid "Log out, restart or shut down"
+msgstr "Déconnexion, redémarrage ou arrêt"

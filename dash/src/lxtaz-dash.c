@@ -49,6 +49,9 @@ typedef struct {
 
 static GtkApplication *g_app;
 static GtkWidget *g_win, *g_search, *g_grid, *g_sidebar, *g_count;
+static GtkWidget *g_pkg_search = NULL; /* "Search in packages" (empty grid) */
+static GtkWidget *g_pkg_label = NULL;  /* its label */
+static GAppInfo *g_pkg_info = NULL;  /* spk-gui.desktop, NULL = not installed */
 static GPtrArray *g_apps;            /* LxtazApp* */
 static char *g_cat = NULL;           /* active category, NULL = All */
 static char **g_words = NULL;        /* searched words (folded), NULL = no filter */
@@ -300,26 +303,59 @@ static gboolean toggle_in_main(gpointer u) {
 
 /* ---------- launching ---------- */
 
-static void launch_app(LxtazApp *a) {
+static void launch_error(const char *name, GError *err) {
+    g_warning("lxtaz-dash: failed to launch '%s': %s", name,
+        err ? err->message : "?");
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(g_win),
+        GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
+        _("Unable to launch '%s':\n%s"), name, err ? err->message : "?");
+    gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+}
+
+static void launch_info(GAppInfo *info) {
     GError *err = NULL;
     GdkAppLaunchContext *ctx = gdk_display_get_app_launch_context(
         gtk_widget_get_display(g_win));
     /* our NO_AT_BRIDGE (see main) is for us only, not for launched apps */
     g_app_launch_context_unsetenv(G_APP_LAUNCH_CONTEXT(ctx), "NO_AT_BRIDGE");
-    if (!g_app_info_launch(a->info, NULL, G_APP_LAUNCH_CONTEXT(ctx), &err)) {
-        g_warning("lxtaz-dash: failed to launch '%s': %s", a->name,
-            err ? err->message : "?");
-        GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(g_win),
-            GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-            _("Unable to launch '%s':\n%s"), a->name,
-            err ? err->message : "?");
-        gtk_dialog_run(GTK_DIALOG(d));
-        gtk_widget_destroy(d);
+    if (!g_app_info_launch(info, NULL, G_APP_LAUNCH_CONTEXT(ctx), &err)) {
+        launch_error(g_app_info_get_name(info), err);
         g_clear_error(&err);
     } else {
         dash_hide();
     }
     g_object_unref(ctx);
+}
+
+static void launch_app(LxtazApp *a) {
+    launch_info(a->info);
+}
+
+/* Open spk-gui on a search term. spk-gui.desktop has no field code to pass
+ * it, so spawn `spk-gui <term>` directly, as the user: browsing needs no
+ * root (spk-gui offers its own relaunch through tazbox su), and argv
+ * without a shell keeps the typed text out of any command line. */
+/* Search text for spk-gui, caller frees ("" = nothing to search).
+ * Leading dashes dropped: spk-gui would take the term for an option. */
+static char *pkg_term(void) {
+    const char *q = g_search ? gtk_entry_get_text(GTK_ENTRY(g_search)) : "";
+    while (*q == '-' || g_ascii_isspace(*q)) q++;
+    return g_strstrip(g_strdup(q));
+}
+
+static void search_packages(const char *term) {
+    GError *err = NULL;
+    char *argv[] = { "spk-gui", (char *)term, NULL };
+    char **env = g_environ_unsetenv(g_get_environ(), "NO_AT_BRIDGE");
+    if (!g_spawn_async(NULL, argv, env, G_SPAWN_SEARCH_PATH, NULL, NULL,
+            NULL, &err)) {
+        launch_error("spk-gui", err);
+        g_clear_error(&err);
+    } else {
+        dash_hide();
+    }
+    g_strfreev(env);
 }
 
 static void on_tile_clicked(GtkButton *b, gpointer u) {
@@ -463,6 +499,20 @@ static void refilter(void) {
         ngettext("%d application", "%d applications", visible), visible);
     if (g_count) gtk_label_set_text(GTK_LABEL(g_count), txt);
     g_free(txt);
+
+    /* nothing found: offer the package manager instead of an empty grid */
+    if (g_pkg_search) {
+        char *t = pkg_term();
+        if (!visible && t[0]) {
+            char *l = g_strdup_printf(_("Search \"%s\" in packages…"), t);
+            gtk_label_set_text(GTK_LABEL(g_pkg_label), l);
+            g_free(l);
+            gtk_widget_show(g_pkg_search);
+        } else {
+            gtk_widget_hide(g_pkg_search);
+        }
+        g_free(t);
+    }
 }
 
 static void on_search_changed(GtkSearchEntry *e, gpointer u) {
@@ -470,13 +520,54 @@ static void on_search_changed(GtkSearchEntry *e, gpointer u) {
     refilter();
 }
 
-/* Enter: launch the 1st matching app (like GNOME). */
+static void on_pkg_search_clicked(GtkButton *b, gpointer u) {
+    (void)b; (void)u;
+    char *t = pkg_term();
+    if (t[0]) search_packages(t);
+    g_free(t);
+}
+
+/* Enter: launch the 1st matching app (like GNOME),
+ * or search the packages when no app matches. */
 static void on_search_activate(GtkEntry *e, gpointer u) {
     (void)e; (void)u;
     for (guint i = 0; i < g_apps->len; i++) {
         LxtazApp *a = g_apps->pdata[i];
         if (app_matches(a)) { launch_app(a); return; }
     }
+    if (g_pkg_search && gtk_widget_get_visible(g_pkg_search))
+        on_pkg_search_clicked(NULL, NULL);
+}
+
+static void on_top_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    launch_info(G_APP_INFO(u));
+}
+
+/* Flat icon-only launcher for the top bar, NULL if the .desktop is missing.
+ * icon NULL = the app's own icon. */
+static GtkWidget *top_button(const char *desktop_id, const char *icon,
+        const char *tip) {
+    GDesktopAppInfo *ai = g_desktop_app_info_new(desktop_id);
+    if (!ai) return NULL;
+    GtkWidget *b = gtk_button_new();
+    gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+    GIcon *gi = g_app_info_get_icon(G_APP_INFO(ai));
+    GtkWidget *img = (icon || !gi)
+        ? gtk_image_new_from_icon_name(icon ? icon : "application-x-executable",
+            GTK_ICON_SIZE_DND)
+        : gtk_image_new_from_gicon(gi, GTK_ICON_SIZE_DND);
+    gtk_image_set_pixel_size(GTK_IMAGE(img), 24);
+    gtk_container_add(GTK_CONTAINER(b), img);
+    gtk_widget_set_tooltip_text(b, tip);
+    gtk_widget_set_valign(b, GTK_ALIGN_CENTER);
+    /* a click must not steal focus from the search field */
+    gtk_widget_set_focus_on_click(b, FALSE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(b), "top");
+    /* ai lives as long as the button */
+    g_object_set_data_full(G_OBJECT(b), "appinfo", ai, g_object_unref);
+    g_signal_connect(b, "clicked", G_CALLBACK(on_top_clicked), ai);
+    return b;
 }
 
 /* Return/KP_Enter caught closest to the field: GtkSearchEntry's
@@ -633,6 +724,11 @@ static void build_ui(void) {
         "#lxtaz-dash button.tile label { color: #eee; font-size: 12px; }"
         "#lxtaz-dash .cat { color: #ccc; padding: 8px 14px; border-radius: 8px; }"
         "#lxtaz-dash .cat:checked { background: rgba(255,255,255,0.16); color: #fff; }"
+        "#lxtaz-dash button.top { border-radius: 20px; padding: 8px; color: #ccc; }"
+        "#lxtaz-dash button.top:hover { background: rgba(255,255,255,0.12); }"
+        "#lxtaz-dash button.pkg-search { border-radius: 8px; padding: 8px 16px; }"
+        "#lxtaz-dash button.pkg-search label { color: #eee; font-size: 14px; }"
+        "#lxtaz-dash button.pkg-search:hover { background: rgba(255,255,255,0.12); }"
         "#lxtaz-dash .hint { color: #888; font-size: 11px; }"
         "#lxtaz-dash .count { color: #888; font-size: 11px; }", -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
@@ -643,17 +739,33 @@ static void build_ui(void) {
     gtk_container_set_border_width(GTK_CONTAINER(vbox), 24);
     gtk_container_add(GTK_CONTAINER(g_win), vbox);
 
-    /* centered search bar */
-    GtkWidget *center = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    /* centered search bar, top buttons on the right; a spacer of the
+     * same width (size group) on the left keeps the search centered */
+    GtkWidget *center = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_pack_start(GTK_BOX(vbox), center, FALSE, FALSE, 10);
+    GtkWidget *spacer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_pack_start(GTK_BOX(center), spacer, FALSE, FALSE, 0);
     g_search = gtk_search_entry_new();
     gtk_widget_set_size_request(g_search, 480, -1);
     gtk_entry_set_placeholder_text(GTK_ENTRY(g_search),
         _("Type to search for an application…"));
     gtk_box_pack_start(GTK_BOX(center), g_search, TRUE, TRUE, 0);
-    /* centering: springs around */
-    gtk_box_pack_start(GTK_BOX(center), gtk_label_new(NULL), FALSE, FALSE, 0);
-    gtk_box_reorder_child(GTK_BOX(center), g_search, 1);
+    GtkWidget *tops = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    gtk_box_pack_start(GTK_BOX(center), tops, FALSE, FALSE, 0);
+    GtkSizeGroup *sg = gtk_size_group_new(GTK_SIZE_GROUP_HORIZONTAL);
+    gtk_size_group_add_widget(sg, spacer);
+    gtk_size_group_add_widget(sg, tops);
+    g_object_unref(sg);
+    GtkWidget *pkg = top_button("spk-gui.desktop", NULL, _("Packages"));
+    if (pkg) {
+        gtk_box_pack_start(GTK_BOX(tops), pkg, FALSE, FALSE, 0);
+        g_pkg_info = g_object_get_data(G_OBJECT(pkg), "appinfo");
+    }
+    /* lxtaz-logout without argument: log out / restart / shut down
+     * choice, then its own confirmation */
+    GtkWidget *quit = top_button("lxtaz-logout.desktop", "system-shutdown",
+        _("Log out, restart or shut down"));
+    if (quit) gtk_box_pack_start(GTK_BOX(tops), quit, FALSE, FALSE, 0);
     g_signal_connect(g_search, "search-changed", G_CALLBACK(on_search_changed), NULL);
     g_signal_connect(g_search, "activate", G_CALLBACK(on_search_activate), NULL);
     g_signal_connect(g_search, "key-press-event", G_CALLBACK(on_search_key), NULL);
@@ -687,12 +799,40 @@ static void build_ui(void) {
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll),
         GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_box_pack_start(GTK_BOX(hbox), scroll, TRUE, TRUE, 0);
+    GtkWidget *gridbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_container_add(GTK_CONTAINER(scroll), gridbox);
     g_grid = gtk_grid_new();
     gtk_grid_set_column_spacing(GTK_GRID(g_grid), TILE_STRIDE - TILE_W);
     gtk_grid_set_row_spacing(GTK_GRID(g_grid), 8);
     gtk_widget_set_halign(g_grid, GTK_ALIGN_START);
     gtk_widget_set_valign(g_grid, GTK_ALIGN_START);
-    gtk_container_add(GTK_CONTAINER(scroll), g_grid);
+    gtk_box_pack_start(GTK_BOX(gridbox), g_grid, FALSE, FALSE, 0);
+    /* empty result: "Search in packages" (hidden until refilter shows it) */
+    if (g_pkg_info) {
+        g_pkg_search = gtk_button_new();
+        gtk_button_set_relief(GTK_BUTTON(g_pkg_search), GTK_RELIEF_NONE);
+        GtkWidget *pb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+        GIcon *gi = g_app_info_get_icon(g_pkg_info);
+        if (gi)
+            gtk_box_pack_start(GTK_BOX(pb),
+                gtk_image_new_from_gicon(gi, GTK_ICON_SIZE_DND), FALSE, FALSE, 0);
+        /* ellipsized: a long query must not widen the grid (no h-scroll) */
+        g_pkg_label = gtk_label_new(NULL);
+        gtk_label_set_ellipsize(GTK_LABEL(g_pkg_label), PANGO_ELLIPSIZE_MIDDLE);
+        gtk_label_set_max_width_chars(GTK_LABEL(g_pkg_label), 50);
+        gtk_box_pack_start(GTK_BOX(pb), g_pkg_label, FALSE, FALSE, 0);
+        gtk_container_add(GTK_CONTAINER(g_pkg_search), pb);
+        gtk_widget_show_all(pb);
+        gtk_widget_set_focus_on_click(g_pkg_search, FALSE);
+        gtk_widget_set_halign(g_pkg_search, GTK_ALIGN_CENTER);
+        gtk_widget_set_margin_top(g_pkg_search, 48);
+        gtk_style_context_add_class(
+            gtk_widget_get_style_context(g_pkg_search), "pkg-search");
+        gtk_widget_set_no_show_all(g_pkg_search, TRUE);
+        g_signal_connect(g_pkg_search, "clicked",
+            G_CALLBACK(on_pkg_search_clicked), NULL);
+        gtk_box_pack_start(GTK_BOX(gridbox), g_pkg_search, FALSE, FALSE, 0);
+    }
 
     for (guint i = 0; i < g_apps->len; i++) {
         LxtazApp *a = g_apps->pdata[i];
