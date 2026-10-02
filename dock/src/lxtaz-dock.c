@@ -1128,9 +1128,12 @@ static void build_ui(void) {
     gtk_window_set_skip_pager_hint(GTK_WINDOW(g_win), TRUE);
     gtk_window_set_keep_above(GTK_WINDOW(g_win), TRUE);
     gtk_window_stick(GTK_WINDOW(g_win));
-    /* Plain NORMAL window (same choice as lxtaz-ctrl): Openbox leaves
-     * placement to us via dock_position(). Never steal focus. */
-    gtk_window_set_type_hint(GTK_WINDOW(g_win), GDK_WINDOW_TYPE_HINT_NORMAL);
+    /* DOCK window: taskbars never list it, even when the WM drops
+     * _NET_WM_STATE (skip-taskbar) across a remap, as it does for sticky;
+     * a NORMAL window showed up in lxpanel's task list now and then.
+     * Openbox keeps a dock above, unfocused, on all desktops and leaves
+     * placement to dock_position(). Never steal focus. */
+    gtk_window_set_type_hint(GTK_WINDOW(g_win), GDK_WINDOW_TYPE_HINT_DOCK);
     gtk_window_set_accept_focus(GTK_WINDOW(g_win), FALSE);
     gtk_window_set_focus_on_map(GTK_WINDOW(g_win), FALSE);
     gtk_window_set_resizable(GTK_WINDOW(g_win), FALSE);

@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Dock window type instead of normal: the bar no longer shows up now and
+  then as a button in lxpanel's task list (skip-taskbar was lost across
+  a remap, like sticky).
 - Black bar fix: the RGBA visual is now taken only when the screen is
   composited. Stock SliTaz LXDE runs no compositor (xcompmgr autostart is
   `NotShowIn=LXDE`) and drivers without RENDER for 32-bit windows (vesa,
