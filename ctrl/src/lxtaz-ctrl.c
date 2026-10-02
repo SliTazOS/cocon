@@ -264,7 +264,9 @@ static gboolean net_default_iface(char *buf, size_t len) {
         return FALSE;
     gboolean found = FALSE;
     char **lines = g_strsplit(c, "\n", -1);
-    for (int i = 1; lines[i] && !found; i++) {
+    /* The file is empty (no header line either) until a route table
+     * exists, e.g. lo down: lines[0] is then the terminating NULL. */
+    for (int i = 1; lines[0] && lines[i] && !found; i++) {
         char ifn[32], dst[16];
         if (sscanf(lines[i], "%31s %15s", ifn, dst) == 2
                 && !strcmp(dst, "00000000")) {

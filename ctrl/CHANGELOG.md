@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Fix a crash at startup when /proc/net/route is empty (no route
+  table yet, lo down): the route scan read past the line array.
 - Brightness row: slider on sysfs backlight (any driver; several devices
   -> firmware > platform > raw like gnome-settings-daemon), written via
   sudo, debounced, 5% floor. Hidden without backlight (desktop, VM).
