@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Reveal only on the bottom edge: the 140px zone now just holds a visible
+  bar. Working low on the screen (small resolutions) no longer pops the
+  dock up over the active window. Reported by Nicolae Crefelean.
 - Dock window type instead of normal: the bar no longer shows up now and
   then as a button in lxpanel's task list (skip-taskbar was lost across
   a remap, like sticky).

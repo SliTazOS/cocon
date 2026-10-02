@@ -779,9 +779,10 @@ static gboolean poll_cb(gpointer u) {
         /* Fullscreen app: dock stays off, no edge reveal. */
         g_hold_until = 0;
         if (g_shown) dock_hide();
-    } else if (pointer_at_bottom() || pointer_in_zone()) {
-        /* Reveal + hold: refresh the grace period while the pointer
-         * hovers the bar, so the user can move up and click an icon. */
+    } else if (pointer_at_bottom() || (g_shown && pointer_in_zone())) {
+        /* Only the bottom edge reveals; the zone just holds a visible
+         * dock, so the user can move up and click an icon. Working low
+         * on the screen no longer pops it up. */
         g_hold_until = now + (gint64)HOLD_MS * 1000;
         if (!g_shown || !mapped_in_x()) dock_show();
     } else if (g_shown && now < g_hold_until) {
