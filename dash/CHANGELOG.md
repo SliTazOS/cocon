@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Tile names on two lines, then ellipsis: wrap was set but GTK3 keeps a
+  single line without gtk_label_set_lines(), most names were cut
+  ("Configuration d'...").
 - Top bar: flat icon buttons right of the search, centered by a same-width
   spacer on the left. Packages opens spk-gui.desktop, the power icon opens
   the lxtaz-logout choice; each hidden when its .desktop is missing.

@@ -675,9 +675,13 @@ static GtkWidget *make_tile(LxtazApp *a) {
     }
     if (raw) g_object_unref(raw);
     GtkWidget *lab = gtk_label_new(a->name);
+    /* Two lines, then ellipsis: ellipsize + wrap without set_lines()
+     * gives a single line in GTK3 ("Configuration d'..."). */
     gtk_label_set_ellipsize(GTK_LABEL(lab), PANGO_ELLIPSIZE_END);
     gtk_label_set_max_width_chars(GTK_LABEL(lab), 14);
     gtk_label_set_line_wrap(GTK_LABEL(lab), TRUE);
+    gtk_label_set_line_wrap_mode(GTK_LABEL(lab), PANGO_WRAP_WORD_CHAR);
+    gtk_label_set_lines(GTK_LABEL(lab), 2);
     gtk_label_set_justify(GTK_LABEL(lab), GTK_JUSTIFY_CENTER);
     gtk_box_pack_start(GTK_BOX(v), img, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), lab, FALSE, FALSE, 0);
