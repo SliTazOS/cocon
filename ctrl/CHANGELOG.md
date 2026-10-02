@@ -3,6 +3,13 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Sound row works without PulseAudio: amixer fallback on Master (core
+  flavors ship ALSA only, the row showed no value and a dead slider).
+  No card at all (or PulseAudio auto_null sink): "No sound device",
+  slider and mixer button greyed out. Reported by Nicolae Crefelean.
+- Sound and brightness rows: one icon (the sound one is the mixer
+  button), "Title  NN%" on one line, slider under it to the right edge.
+  Suggested by Nicolae Crefelean.
 - Fix a crash at startup when /proc/net/route is empty (no route
   table yet, lo down): the route scan read past the line array.
 - Brightness row: slider on sysfs backlight (any driver; several devices

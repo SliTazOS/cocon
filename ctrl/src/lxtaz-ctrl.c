@@ -521,14 +521,43 @@ static void bt_set(gboolean on) {
                  : "sudo trame bluetooth power off");
 }
 
-/* ---------- Sound backend (PulseAudio on demand, pactl CLI) ---------- */
+/* ---------- Sound backend (pactl, amixer when no PulseAudio) ----------
+ * core flavors ship ALSA only (alsa-utils, no pulseaudio): without the
+ * amixer fallback the row showed no value and a slider that did nothing. */
 
 typedef struct {
-    gboolean ok;
+    gboolean ok;                /* FALSE = no sound device */
     char sink[128];
     int vol;                    /* -1 if unknown */
     gboolean mute;
 } SndInfo;
+
+static gboolean g_snd_alsa;     /* backend picked by the last snd_info() */
+
+/* Master control via amixer: last line holds "[63%] ... [on]" */
+static SndInfo snd_info_alsa(void) {
+    SndInfo s;
+    memset(&s, 0, sizeof s);
+    s.vol = -1;
+    const char *argv[] = { "amixer", "sget", "Master", NULL };
+    char *out = run_capture(argv);
+    if (!out)
+        return s;
+    char *line = strrchr(g_strchomp(out), '\n');
+    line = line ? line + 1 : out;
+    const char *pct = strchr(line, '%');
+    if (pct) {
+        const char *p = pct;
+        while (p > line && *(p - 1) >= '0' && *(p - 1) <= '9')
+            p--;
+        s.vol = atoi(p);
+        s.mute = strstr(line, "[off]") != NULL;
+        g_strlcpy(s.sink, "Master", sizeof s.sink);
+        s.ok = TRUE;
+    }
+    g_free(out);
+    return s;
+}
 
 static SndInfo snd_info(void) {
     SndInfo s;
@@ -536,8 +565,9 @@ static SndInfo snd_info(void) {
     s.vol = -1;
     const char *info_argv[] = { "pactl", "info", NULL };
     char *info = run_capture(info_argv);
+    g_snd_alsa = (info == NULL);
     if (!info)
-        return s;
+        return snd_info_alsa();
     const char *ds = strstr(info, "Default Sink:");
     if (ds) {
         ds += 13;
@@ -549,7 +579,8 @@ static SndInfo snd_info(void) {
         s.sink[i] = 0;
     }
     g_free(info);
-    if (!s.sink[0])
+    /* auto_null = PulseAudio running without any sound card */
+    if (!s.sink[0] || !strcmp(s.sink, "auto_null"))
         return s;
     const char *list_argv[] = { "pactl", "list", "sinks", NULL };
     char *list = run_capture(list_argv);
@@ -583,6 +614,13 @@ static SndInfo snd_info(void) {
 }
 
 static void snd_set_vol(int pct) {
+    if (g_snd_alsa) {
+        char *cmd = g_strdup_printf("amixer -q sset Master %d%% unmute",
+            CLAMP(pct, 0, 100));
+        run_async(cmd);
+        g_free(cmd);
+        return;
+    }
     /* Unmute first: PA keeps mute independent from volume, so a bare
      * set-sink-volume on a muted sink changes the slider but stays silent. */
     char *cmd = g_strdup_printf(
@@ -595,6 +633,10 @@ static void snd_set_vol(int pct) {
 
 static void snd_mute_toggle(void) {
     /* No shell here (g_spawn_command_line_async): no redirection. */
+    if (g_snd_alsa) {
+        run_async("amixer -q sset Master toggle");
+        return;
+    }
     run_async("pactl set-sink-mute @DEFAULT_SINK@ toggle");
 }
 
@@ -1120,6 +1162,17 @@ static void row_icon_set(GtkImage *img, const char *name) {
     gtk_image_set_pixel_size(img, ROW_ICON_BOX);
 }
 
+/* Sound row icon (the mixer button): normalized like the row icons,
+ * redrawn only when the state changes (row_icon_set scans pixels). */
+static void snd_icon_set(const char *name) {
+    static const char *cur;
+    GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
+    if (!img || (cur && !strcmp(cur, name)))
+        return;
+    row_icon_set(GTK_IMAGE(img), name);
+    cur = name;
+}
+
 /* Dark row follows the mode: moon/sun icon + one-line state blurb. */
 static void dark_row_sync(gboolean dark) {
     static int last = -1;
@@ -1236,17 +1289,18 @@ static void refresh_stats(void) {
 
     /* Sound */
     SndInfo s = snd_info();
+    gtk_widget_set_sensitive(g_vol_scale, s.ok);
+    gtk_widget_set_sensitive(g_mute_btn, s.ok);
+    if (!s.ok) {
+        gtk_label_set_text(GTK_LABEL(g_vol_label), _("No sound device"));
+        snd_icon_set("audio-volume-muted");
+    }
     if (s.ok) {
         char *t = s.mute ? g_strdup(_("Muted"))
             : g_strdup_printf(_("%d%%"), s.vol);
         gtk_label_set_text(GTK_LABEL(g_vol_label), t);
         g_free(t);
-        GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
-        if (img) {
-            gtk_image_set_from_icon_name(GTK_IMAGE(img),
-                s.mute ? "audio-volume-muted" : "audio-volume-high",
-                GTK_ICON_SIZE_BUTTON);
-        }
+        snd_icon_set(s.mute ? "audio-volume-muted" : "audio-volume-high");
         g_syncing = TRUE;
         gtk_range_set_value(GTK_RANGE(g_vol_scale), s.vol);
         g_syncing = FALSE;
@@ -1422,10 +1476,7 @@ static void on_vol_changed(GtkRange *r, gpointer u) {
     gtk_label_set_text(GTK_LABEL(g_vol_label), t);
     g_free(t);
     /* optimistic unmute icon (confirmed by the 500 ms resync) */
-    GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
-    if (img)
-        gtk_image_set_from_icon_name(GTK_IMAGE(img), "audio-volume-high",
-            GTK_ICON_SIZE_BUTTON);
+    snd_icon_set("audio-volume-high");
     if (g_vol_timer)
         g_source_remove(g_vol_timer);
     g_vol_timer = g_timeout_add(VOL_DEBOUNCE_MS, apply_pending_vol, NULL);
@@ -1585,6 +1636,31 @@ static GtkWidget *setting_row(const char *icon, const char *title,
     return row;
 }
 
+/* Slider row: icon left, "Title  NN%" on one line, the slider right
+ * under it out to the right edge. icon is any widget (the sound one is
+ * the mixer button), sized like the setting_row icons. */
+static GtkWidget *slider_row(GtkWidget *icon, const char *title,
+        GtkWidget **val_out, GtkWidget *scale) {
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_widget_set_valign(icon, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(row), icon, FALSE, FALSE, 0);
+    GtkWidget *col = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    GtkWidget *t = gtk_label_new(title);
+    gtk_style_context_add_class(gtk_widget_get_style_context(t), "title");
+    gtk_box_pack_start(GTK_BOX(head), t, FALSE, FALSE, 0);
+    GtkWidget *v = gtk_label_new("");
+    gtk_style_context_add_class(gtk_widget_get_style_context(v), "sub");
+    gtk_label_set_ellipsize(GTK_LABEL(v), PANGO_ELLIPSIZE_END);
+    gtk_box_pack_start(GTK_BOX(head), v, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(col), head, FALSE, FALSE, 0);
+    gtk_scale_set_draw_value(GTK_SCALE(scale), FALSE);
+    gtk_box_pack_start(GTK_BOX(col), scale, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), col, TRUE, TRUE, 0);
+    *val_out = v;
+    return row;
+}
+
 static GtkWidget *stat_box(const char *name, GtkWidget **val_out) {
     GtkWidget *f = gtk_frame_new(NULL);
     gtk_style_context_add_class(gtk_widget_get_style_context(f), "stat");
@@ -1629,6 +1705,7 @@ static void build_ui(void) {
         "#lxtaz-ctrl .statname { color: #888; font-size: 11px; }"
         "#lxtaz-ctrl .statval { color: #eee; font-size: 13px; }"
         "#lxtaz-ctrl button.sess { padding: 8px; }"
+        "#lxtaz-ctrl button.rowbtn { padding: 0; border-width: 0; min-width: 0; min-height: 0; }"
         "#lxtaz-ctrl button.power { color: #ff9a9a; }"
         /* Switches: stock theme slider (16px in a 20px trough) leaves an
          * uneven orange sliver at the knob end when ON. A full-bleed
@@ -1689,38 +1766,33 @@ static void build_ui(void) {
         gtk_widget_set_tooltip_text(dark_row, _("Theme not installed"));
     }
 
-    /* Sound row: mute button + slider + % */
+    /* Sound row: one speaker icon, which is the mixer button (flat,
+     * no padding: same 36px box as the other row icons) */
     g_vol_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);
-    gtk_widget_set_size_request(g_vol_scale, 150, -1);
-    gtk_scale_set_draw_value(GTK_SCALE(g_vol_scale), FALSE);
     g_signal_connect(g_vol_scale, "value-changed", G_CALLBACK(on_vol_changed), NULL);
     g_mute_btn = gtk_button_new();
-    /* Flat icon-style button: a raised frame + theme padding made the
-     * glyph look bigger than the 32px row icons. Fixed 24px glyph. */
     gtk_button_set_relief(GTK_BUTTON(g_mute_btn), GTK_RELIEF_NONE);
-    GtkWidget *mimg = gtk_image_new_from_icon_name("audio-volume-high",
-        GTK_ICON_SIZE_BUTTON);
-    gtk_image_set_pixel_size(GTK_IMAGE(mimg), 24);
+    gtk_style_context_add_class(gtk_widget_get_style_context(g_mute_btn),
+        "rowbtn");
+    GtkWidget *mimg = gtk_image_new();
+    row_icon_set(GTK_IMAGE(mimg), "audio-volume-high");
+    gtk_widget_set_size_request(mimg, 36, 36);
     gtk_container_add(GTK_CONTAINER(g_mute_btn), mimg);
     gtk_widget_set_tooltip_text(g_mute_btn, _("Open mixer (right-click: mute)"));
     g_signal_connect(g_mute_btn, "clicked", G_CALLBACK(on_mixer_clicked), NULL);
     g_signal_connect(g_mute_btn, "button-press-event",
         G_CALLBACK(on_mixer_button_press), NULL);
-    GtkWidget *vol_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    gtk_box_pack_start(GTK_BOX(vol_box), g_mute_btn, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(vol_box), g_vol_scale, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(vbox),
-        setting_row("audio-volume-high", _("Sound"), &g_vol_label, NULL,
-            vol_box),
+        slider_row(g_mute_btn, _("Sound"), &g_vol_label, g_vol_scale),
         FALSE, FALSE, 0);
 
-    /* Brightness row: same width as the sound slider + its button */
+    /* Brightness row: same layout as sound */
     g_bl_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 5, 100, 1);
-    gtk_widget_set_size_request(g_bl_scale, 150, -1);
-    gtk_scale_set_draw_value(GTK_SCALE(g_bl_scale), FALSE);
     g_signal_connect(g_bl_scale, "value-changed", G_CALLBACK(on_bl_changed), NULL);
-    g_bl_row = setting_row("display-brightness", _("Brightness"), &g_bl_label,
-        NULL, g_bl_scale);
+    GtkWidget *bimg = gtk_image_new();
+    row_icon_set(GTK_IMAGE(bimg), "display-brightness");
+    gtk_widget_set_size_request(bimg, 36, 36);
+    g_bl_row = slider_row(bimg, _("Brightness"), &g_bl_label, g_bl_scale);
     gtk_box_pack_start(GTK_BOX(vbox), g_bl_row, FALSE, FALSE, 0);
 
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),

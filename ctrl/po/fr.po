@@ -40,6 +40,9 @@ msgstr "Filaire · %d Gb/s"
 msgid "Muted"
 msgstr "Muet"
 
+msgid "No sound device"
+msgstr "Aucun périphérique audio"
+
 msgid "Charging"
 msgstr "En charge"
 
