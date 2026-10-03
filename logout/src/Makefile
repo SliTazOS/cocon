@@ -27,5 +27,9 @@ clean:
 install: lxtaz-logout
 	install -Dm755 lxtaz-logout $(DESTDIR)$(BINDIR)/lxtaz-logout
 	install -Dm644 ../data/lxtaz-logout.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-logout.desktop
+	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-logout.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-logout.svg
+	for s in 22 24 32 48; do \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-logout.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-logout.png; \
+	done
 
 .PHONY: all clean install

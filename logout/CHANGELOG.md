@@ -1,5 +1,9 @@
 # CHANGELOG — lxtaz-logout
 
+## [Unreleased]
+- Own icon in the lxtaz line (power symbol, SliTaz orange on the dark
+  tile shared with dash/ctrl/dock) instead of the system one.
+
 ## 1.0 (2026-09-22, unreleased)
 
 - New tool: central GTK3 logout/reboot/shutdown dialog + direct verbs

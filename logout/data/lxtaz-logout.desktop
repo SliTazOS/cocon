@@ -5,5 +5,5 @@ Name[fr]=Déconnexion
 Comment=Log out of the X session, reboot or shut down the system
 Comment[fr]=Fermer la session X, redémarrer ou éteindre le système
 Exec=lxtaz-logout
-Icon=system-shutdown-restart-panel
+Icon=lxtaz-logout
 Categories=System;

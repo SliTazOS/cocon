@@ -38,3 +38,9 @@ genpkg_rules()
 {
 	cp -a $install/* $fs
 }
+
+post_install()
+{
+	chroot "$1/" gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null
+	true
+}
