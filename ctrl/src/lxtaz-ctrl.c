@@ -640,7 +640,7 @@ static void snd_mute_toggle(void) {
     run_async("pactl set-sink-mute @DEFAULT_SINK@ toggle");
 }
 
-/* ---------- Brightness (sysfs backlight, write through sudo) ---------- */
+/* ---------- Brightness (sysfs backlight, group video or sudo) ---------- */
 
 typedef struct {
     gboolean present;
@@ -712,6 +712,16 @@ static void bl_set(int pct) {
         return;
     /* slider floor is 5%: never write 0 (black screen on most panels) */
     int v = MAX(1, max * CLAMP(pct, 5, 100) / 100);
+    /* group video can write it (udev rule shipped with lxtaz-ctrl):
+     * no sudo needed, else fall back to it */
+    char *path = g_build_filename(SYS_BL, dev, "brightness", NULL);
+    FILE *f = fopen(path, "w");
+    gboolean done = f && fprintf(f, "%d\n", v) > 0;
+    if (f && fclose(f) != 0)
+        done = FALSE;
+    g_free(path);
+    if (done)
+        return;
     char *cmd = g_strdup_printf("sudo sh -c 'echo %d > %s/%s/brightness'",
         v, SYS_BL, dev);
     run_async(cmd);
