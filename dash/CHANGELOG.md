@@ -1,6 +1,11 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Background click closes on release, not on press: the release fell
+  through to the lxpanel launcher under the pointer and reopened the dash
+  (open/close loop when clicking twice on the panel button). The
+  scrollbar no longer counts as background.
+- Tile drag shows the app icon instead of GTK's blank square.
 - Tile names on two lines, then ellipsis: wrap was set but GTK3 keeps a
   single line without gtk_label_set_lines(), most names were cut
   ("Configuration d'...").

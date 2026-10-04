@@ -603,13 +603,33 @@ static gboolean on_win_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
     return FALSE;
 }
 
-static gboolean on_win_click(GtkWidget *w, GdkEventButton *e, gpointer u) {
-    (void)w; (void)u;
-    GtkWidget *t = gtk_get_event_widget((GdkEvent *)e);
-    /* if the click is not in a tile nor the search, close */
+/* Background = not a button (tile, category, top), not the search,
+ * not the scrollbar. */
+static gboolean on_background(GtkWidget *w, GdkEvent *e) {
+    GtkWidget *t = gtk_get_event_widget(e);
     for (GtkWidget *p = t; p && p != w; p = gtk_widget_get_parent(p))
-        if (GTK_IS_BUTTON(p) || p == g_search) return FALSE;
-    dash_hide();
+        if (GTK_IS_BUTTON(p) || GTK_IS_SCROLLBAR(p) || p == g_search)
+            return FALSE;
+    return TRUE;
+}
+
+static gboolean g_bg_press = FALSE;
+
+/* Click on background: close on RELEASE, both halves eaten. Hiding on
+ * press let the release fall through to the lxpanel launcher under the
+ * pointer, which opened the dash again (open/close loop). */
+static gboolean on_win_press(GtkWidget *w, GdkEventButton *e, gpointer u) {
+    (void)u;
+    if (e->type != GDK_BUTTON_PRESS) return FALSE;
+    g_bg_press = on_background(w, (GdkEvent *)e);
+    return g_bg_press;
+}
+
+static gboolean on_win_release(GtkWidget *w, GdkEventButton *e, gpointer u) {
+    (void)u;
+    if (!g_bg_press) return FALSE;
+    g_bg_press = FALSE;
+    if (on_background(w, (GdkEvent *)e)) dash_hide();
     return TRUE;
 }
 
@@ -667,7 +687,6 @@ static GtkWidget *make_tile(LxtazApp *a) {
     GdkPixbuf *norm = icon_normalized(raw);
     if (norm) {
         gtk_image_set_from_pixbuf(GTK_IMAGE(img), norm);
-        g_object_unref(norm);
     } else {
         gtk_image_set_from_icon_name(GTK_IMAGE(img),
             "application-x-executable", GTK_ICON_SIZE_DIALOG);
@@ -694,6 +713,11 @@ static GtkWidget *make_tile(LxtazApp *a) {
     g_signal_connect(btn, "button-press-event", G_CALLBACK(on_tile_press), a);
     static const GtkTargetEntry drag_targets[] = { { "text/plain", 0, 0 } };
     gtk_drag_source_set(btn, GDK_BUTTON1_MASK, drag_targets, 1, GDK_ACTION_COPY);
+    /* drag the app icon, not GTK's default blank square */
+    if (norm) {
+        gtk_drag_source_set_icon_pixbuf(btn, norm);
+        g_object_unref(norm);
+    }
     g_signal_connect(btn, "drag-data-get", G_CALLBACK(on_tile_drag_data), a);
     return btn;
 }
@@ -861,7 +885,9 @@ static void build_ui(void) {
      * Super hotkey + fullscreen it would flicker). */
     g_signal_connect(g_win, "key-press-event", G_CALLBACK(on_win_key), NULL);
     /* click on background (not on a tile): close */
-    g_signal_connect(g_win, "button-press-event", G_CALLBACK(on_win_click), NULL);
+    gtk_widget_add_events(g_win, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
+    g_signal_connect(g_win, "button-press-event", G_CALLBACK(on_win_press), NULL);
+    g_signal_connect(g_win, "button-release-event", G_CALLBACK(on_win_release), NULL);
 }
 
 /* ---------- Super key observer (XRecord observer thread, no grab) ----------
