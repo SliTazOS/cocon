@@ -8,7 +8,6 @@ pointer. Third tool of the [lxtaz](../README.md) monorepo
 
 ```
 dock/                    <- this tool (package + binary: lxtaz-dock)
-├── receipt              <- SliTaz package (cookutils/tazpkg)
 ├── src/
 │   ├── lxtaz-dock.c     <- the whole program (C, ~1000 lines, 0 exotic deps)
 │   └── Makefile
@@ -101,7 +100,7 @@ make install      # install .mo to /usr/share/locale (honors DESTDIR + PREFIX)
 
 New language: copy `fr.po` to `<lang>.po`, fill in `msgstr`, add `<lang>`
 (one code per line, no comments) to `LINGUAS`, then `make check`. The
-`receipt` builds `po/` and installs the `.mo` files automatically.
+wok receipt builds `po/` and installs the `.mo` files automatically.
 
 ## License
 

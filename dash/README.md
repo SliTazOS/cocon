@@ -7,7 +7,6 @@ desktop. Fullscreen overlay, instant search, app grid, toggled with the
 
 ```
 dash/                    <- this tool (package + binary: lxtaz-dash)
-├── receipt              <- SliTaz package (cookutils/tazpkg)
 ├── src/
 │   ├── lxtaz-dash.c     <- the whole program (C, ~700 lines, 0 exotic deps)
 │   └── Makefile
@@ -94,7 +93,7 @@ make install      # install .mo to /usr/share/locale (honors DESTDIR + PREFIX)
 
 New language: copy `fr.po` to `<lang>.po`, fill in `msgstr`, add `<lang>`
 (one code per line, no comments) to `LINGUAS`, then `make check`. The
-`receipt` builds `po/` and installs the `.mo` files automatically.
+wok receipt builds `po/` and installs the `.mo` files automatically.
 
 ## Super key: how it works
 
@@ -116,7 +115,7 @@ New language: copy `fr.po` to `<lang>.po`, fill in `msgstr`, add `<lang>`
 
 ## Make it the default SliTaz LXDE menu
 
-1. Build the package: `tazdev -c` / `cook lxtaz-dash` with `receipt`.
+1. Build the package: `cook lxtaz-dash` (receipt in the wok).
 2. The package installs the binary, the `.desktop`, the daemon autostart and
    the openbox helper.
 3. To replace the default lxpanel menu: keep lxpanel for the taskbar but bind

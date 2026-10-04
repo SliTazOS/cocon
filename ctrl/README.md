@@ -7,7 +7,6 @@ actions — toggled with **Ctrl+Super**. Second tool of the
 
 ```
 ctrl/                    <- this tool (package + binary: lxtaz-ctrl)
-├── receipt              <- SliTaz package (cookutils/tazpkg)
 ├── src/
 │   ├── lxtaz-ctrl.c     <- the whole program (C, ~1200 lines, 0 exotic deps)
 │   └── Makefile

@@ -15,7 +15,6 @@ Replaces two legacy tools (kept untouched until this one is validated):
 
 ```
 logout/                  <- this tool (package + binary: lxtaz-logout)
-├── receipt              <- SliTaz package (cookutils/tazpkg)
 ├── src/
 │   ├── lxtaz-logout.c   <- the whole program (C, ~300 lines, gtk+3 only)
 │   └── Makefile

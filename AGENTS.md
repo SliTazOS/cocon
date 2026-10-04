@@ -14,14 +14,14 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 
 ## 0. Repo conventions (lxtaz monorepo)
 
-- Layout: `lxtaz/<tool>/` (`src/`, `data/`, `stuff/`, `receipt`, `README.md`,
+- Layout: `lxtaz/<tool>/` (`src/`, `data/`, `stuff/`, `README.md`,
   plus `po/` once translated).
   Current tools: `dash/`, `ctrl/`. Root holds `README.md` + this file.
 - Package **and** binary share one name: `lxtaz-<tool>`
   (binary, icon, `.desktop` `Icon=`, CSS root id `#lxtaz-<tool>`,
   D-Bus `org.slitaz.lxtaz.<tool>`, debug env `LXTAZ_<TOOL>_DEBUG`).
 - Hard renames, no shims: when a name changes, move every reference
-  (C source, Makefile, `.desktop` files, `receipt`, helper scripts, CSS,
+  (C source, Makefile, `.desktop` files, wok receipt, helper scripts, CSS,
   icon filename, debug env var).
 - Docs in English. Shared machine/build/GTK knowledge lives here;
   tool READMEs cover only their own usage.
@@ -34,8 +34,9 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   files use inline `[lang]` keys (`GenericName[fr]=…`). `BUILD_DEPENDS`
   gains `gettext-tools`; `genpkg_rules` runs `make -C $src/po install
   DESTDIR=$fs PREFIX=/usr`.
-- This repo is not yet the SliTaz depot (owner creates that separately);
-  `receipt` files here follow the SliTaz wok format so they can be dropped in.
+- No receipt in this repo: each tool's receipt lives in the SliTaz wok only
+  (`lxtaz-<tool>/receipt`, `VERSION` = lxtaz hg rev). Release = bump
+  `VERSION` there to the pushed rev, cook, commit, push.
 
 ## 1. The machine
 
@@ -78,10 +79,9 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   `ls -lt` = install history (handy to list a session).
 - No `/var/log/tazpkg.log` here.
 - Receipt format v2 (`PACKAGE/VERSION/CATEGORY/SHORT_DESC/DEPENDS/
-  BUILD_DEPENDS/compile_rules/genpkg_rules`). Example: `dash/receipt`
+  BUILD_DEPENDS/compile_rules/genpkg_rules`). Example: wok `lxtaz-dash/receipt`
   (`VERSION` = lxtaz hg rev, `WGET_URL=".../lxtaz/archive/$VERSION.tar.gz"`),
-  `/home/slitaz/wok/imlib2/receipt`. `<tool>/receipt` is a copy of the
-  wok one, which is authoritative: copy it back here after each release.
+  `/home/slitaz/wok/imlib2/receipt`.
 - cook strips `GenericName=` from `/usr/share/applications/*.desktop`
   but leaves `GenericName[xx]=` (sdft), so desktop-file-validate fails:
   don't ship `GenericName` in those (autostart ones are not touched).
@@ -293,7 +293,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 - Local wok: `/home/slitaz/wok/{midori,openbox,imlib2}` (+ `taz/` = build dirs).
 - Project: `/home/tux/Repos/lxtaz` (`dash/src/lxtaz-dash.c`,
   `dash/src/Makefile`, `dash/po/` (`fr.po`, `LINGUAS`, `POTFILES.in`),
-  `dash/data/`, `dash/stuff/`, `dash/receipt`, `dash/README.md`,
+  `dash/data/`, `dash/stuff/`, `dash/README.md`,
   `ctrl/` (same layout + `CHANGELOG.md`, `TODO.md`, `screenshot.png`,
   `stuff/lxpanel-batt-gray.patch`, `data/icons/hicolor/{22x22,24x24,32x32,
   48x48}/apps/` PNG fallbacks + `32x32/apps/lxtaz-ctrl-dark.png`,

@@ -1,8 +1,9 @@
 # lxtaz — Modern tools from SliTaz for LXDE
 
 Monorepo of small, fast, dependency-light **GTK3 tools** that modernize the
-SliTaz LXDE/Openbox desktop. Each tool lives in its own directory, ships its
-own SliTaz `receipt`, and is packaged as `lxtaz-<tool>`.
+SliTaz LXDE/Openbox desktop. Each tool lives in its own directory and is
+packaged as `lxtaz-<tool>` (receipts live in the SliTaz wok only,
+`lxtaz-<tool>/receipt`, `VERSION` = lxtaz hg rev).
 
 ```
 lxtaz/
@@ -13,7 +14,6 @@ lxtaz/
 │   ├── CHANGELOG.md    <- change log
 │   ├── TODO.md         <- active task list
 │   ├── screenshot.png  <- live window crop
-│   ├── receipt         <- SliTaz package (cookutils/tazpkg), PACKAGE=lxtaz-ctrl
 │   ├── src/
 │   │   ├── lxtaz-ctrl.c
 │   │   └── Makefile
@@ -28,7 +28,7 @@ lxtaz/
 │       ├── lxtaz-ctrl-panel-setup   <- adds the panel button, restarts lxpanel
 │       └── lxpanel-batt-gray.patch  <- batt colors (needs wok cook for red-low)
 └── dock/               <- lxtaz-dock: bottom dock, big favorite icons, autohide
-    ├── receipt, src/lxtaz-dock.c, po/fr.po, data/*.desktop, data/icons/…
+    ├── src/lxtaz-dock.c, po/fr.po, data/*.desktop, data/icons/…
     └── README.md, CHANGELOG.md (same layout as dash/)
 ```
 
@@ -44,7 +44,7 @@ lxtaz/
 ## Conventions for new tools
 
 - Directory: `lxtaz/<tool>/` with the same layout as `dash/`
-  (`src/`, `data/`, `stuff/`, `receipt`, `README.md`).
+  (`src/`, `data/`, `stuff/`, `README.md`).
 - Package **and** binary share one name: `lxtaz-<tool>`
   (binary `lxtaz-<tool>`, icon `lxtaz-<tool>`, D-Bus id `org.slitaz.lxtaz.<tool>`).
 - GTK3 + C preferred, no exotic dependencies (see `dash/` ≈ 700 lines, 0 deps
@@ -54,7 +54,7 @@ lxtaz/
   one `po/` dir per tool (`fr.po` ships with dash), `.desktop` files carry
   inline `[fr]` translations.
 - Hard renames, no compat shims: when a name changes, every reference
-  (code, .desktop, receipt, helper, CSS, debug env var) moves with it.
+  (code, .desktop, wok receipt, helper, CSS, debug env var) moves with it.
 
 ## Build a tool / cook the package
 
@@ -65,7 +65,7 @@ sudo tazpkg get-install gtk+3-dev pkg-config
 # Example: dash
 cd dash/src && make
 
-# SliTaz package (from the SliTaz cooker env)
+# SliTaz package (receipt in the wok)
 sudo cook lxtaz-dash
 ```
 
