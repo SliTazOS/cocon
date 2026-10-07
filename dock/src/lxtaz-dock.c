@@ -83,6 +83,7 @@ static GtkWidget *g_prefs_search = NULL, *g_prefs_cands = NULL;
 static const char *g_selected_id = NULL; /* fav id selected in prefs (stable
   across rebuilds; points into LxtazFav.id, valid for app lifetime) */
 static guint g_fav_debounce = 0; /* coalesce monitor event bursts */
+static guint g_apps_debounce = 0; /* same, for installed apps changes */
 static GHashTable *g_icon24 = NULL; /* id -> 24px GdkPixbuf, prefs session cache */
 static void prefs_refresh(void);
 static void prefs_show(void);
@@ -1205,6 +1206,37 @@ static void on_fav_changed(GFileMonitor *m, GFile *f, GFile *o,
     }
 }
 
+/* Installed apps changed (spk-add/spk-rm): re-read the .desktop list, so a
+ * favorite added from the dash for a new app shows up, and a removed app
+ * drops out. Buttons and prefs rows point into g_apps: detach the buttons
+ * first, keep the prefs selection by id. */
+static gboolean apps_debounced(gpointer u) {
+    (void)u;
+    g_apps_debounce = 0;
+    char *sel = g_strdup(g_selected_id);
+    GList *kids = gtk_container_get_children(GTK_CONTAINER(g_box));
+    for (GList *l = kids; l; l = l->next)
+        gtk_container_remove(GTK_CONTAINER(g_box), GTK_WIDGET(l->data));
+    g_list_free(kids);
+    g_ptr_array_free(g_order, TRUE);
+    g_ptr_array_free(g_apps, TRUE);
+    load_apps();
+    LxtazFav *a = sel ? find_app(sel) : NULL;
+    g_selected_id = a ? a->id : NULL;
+    g_free(sel);
+    rebuild_dock();
+    if (dbg()) g_printerr("lxtaz-dock-debug: apps changed, %u apps, %u favs\n",
+        g_apps->len, g_order->len);
+    return G_SOURCE_REMOVE;
+}
+
+static void on_apps_changed(GAppInfoMonitor *m, gpointer u) {
+    (void)m; (void)u;
+    /* a package pulling deps fires several "changed": one reload */
+    if (g_apps_debounce) g_source_remove(g_apps_debounce);
+    g_apps_debounce = g_timeout_add(500, apps_debounced, NULL);
+}
+
 static void on_conf_changed(GFileMonitor *m, GFile *f, GFile *o,
         GFileMonitorEvent e, gpointer u) {
     (void)m; (void)f; (void)o; (void)u;
@@ -1241,6 +1273,8 @@ static void watch_files(void) {
         g_signal_connect(g_conf_mon, "changed", G_CALLBACK(on_conf_changed), NULL);
     g_object_unref(d);
     g_object_unref(c);
+    g_signal_connect(g_app_info_monitor_get(), "changed",
+        G_CALLBACK(on_apps_changed), NULL);
 }
 
 /* ---------- debug probe (no GUI driver needed) ---------- */

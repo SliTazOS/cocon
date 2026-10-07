@@ -53,6 +53,7 @@ static GtkWidget *g_pkg_search = NULL; /* "Search in packages" (empty grid) */
 static GtkWidget *g_pkg_label = NULL;  /* its label */
 static GAppInfo *g_pkg_info = NULL;  /* spk-gui.desktop, NULL = not installed */
 static GPtrArray *g_apps;            /* LxtazApp* */
+static gboolean g_apps_dirty = FALSE; /* installed apps changed, reload on show */
 static char *g_cat = NULL;           /* active category, NULL = All */
 static char **g_words = NULL;        /* searched words (folded), NULL = no filter */
 /* Favorites, shared with lxtaz-dock (~/.config/lxtaz/favorites). */
@@ -267,6 +268,7 @@ static void fav_watch(void) {
 /* ---------- show / hide / toggle ---------- */
 
 static gboolean show_sync(gpointer u); /* defined with the grid, below */
+static void reload_apps(void);
 
 static void dash_hide(void) {
     if (g_win && gtk_widget_is_visible(g_win))
@@ -275,6 +277,7 @@ static void dash_hide(void) {
 
 static void dash_show(void) {
     /* GNOME-style search reset on every open */
+    if (g_apps_dirty) { reload_apps(); refilter(); }
     if (g_search) gtk_entry_set_text(GTK_ENTRY(g_search), "");
     if (!gtk_widget_is_visible(g_win)) {
         gtk_widget_show_all(g_win);
@@ -722,6 +725,39 @@ static GtkWidget *make_tile(LxtazApp *a) {
     return btn;
 }
 
+/* One tile per app, our ref: survives remove/re-attach by rebuild_grid(). */
+static void make_tiles(void) {
+    for (guint i = 0; i < g_apps->len; i++) {
+        LxtazApp *a = g_apps->pdata[i];
+        a->tile = make_tile(a);
+        g_object_ref_sink(a->tile);
+        gtk_style_context_add_class(gtk_widget_get_style_context(a->tile), "tile");
+    }
+}
+
+/* Installed apps changed (spk-add/spk-rm): the daemon outlives them, so
+ * re-read the .desktop list. Lazy, on next show: a package pulling many
+ * deps fires several "changed", only one reload. */
+static void on_apps_changed(GAppInfoMonitor *m, gpointer u) {
+    (void)m; (void)u;
+    g_apps_dirty = TRUE;
+}
+
+static void reload_apps(void) {
+    GList *kids = gtk_container_get_children(GTK_CONTAINER(g_grid));
+    for (GList *l = kids; l; l = l->next)
+        gtk_container_remove(GTK_CONTAINER(g_grid), GTK_WIDGET(l->data));
+    g_list_free(kids);
+    g_ptr_array_free(g_apps, TRUE);
+    load_apps();
+    g_ptr_array_sort(g_apps, app_cmp);
+    make_tiles();
+    g_apps_dirty = FALSE;
+    if (getenv("LXTAZ_DASH_DEBUG"))
+        g_printerr("lxtaz-dash-debug: apps changed, %u apps reloaded\n",
+            g_apps->len);
+}
+
 static void build_ui(void) {
     g_win = gtk_application_window_new(g_app);
     gtk_window_set_title(GTK_WINDOW(g_win), "Lxtaz Dash");
@@ -862,13 +898,7 @@ static void build_ui(void) {
         gtk_box_pack_start(GTK_BOX(gridbox), g_pkg_search, FALSE, FALSE, 0);
     }
 
-    for (guint i = 0; i < g_apps->len; i++) {
-        LxtazApp *a = g_apps->pdata[i];
-        a->tile = make_tile(a);
-        g_object_ref_sink(a->tile); /* our ref: survives remove/re-attach */
-        gtk_style_context_add_class(gtk_widget_get_style_context(a->tile), "tile");
-        gtk_container_add(GTK_CONTAINER(g_grid), a->tile);
-    }
+    make_tiles();
 
     /* bottom bar: counter + help */
     GtkWidget *bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
@@ -1005,6 +1035,8 @@ static void on_startup(GApplication *app, gpointer u) {
     (void)app; (void)u;
     load_apps();
     g_ptr_array_sort(g_apps, app_cmp); /* case-insensitive alphabetical sort */
+    g_signal_connect(g_app_info_monitor_get(), "changed",
+        G_CALLBACK(on_apps_changed), NULL);
     fav_reload();
     fav_watch();
     build_ui();

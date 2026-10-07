@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Newly installed or removed apps are picked up live (GAppInfoMonitor,
+  debounced): a favorite added from the dash for an app installed after
+  login now shows in the dock, and the prefs candidates list sees it.
 - Reveal only on the bottom edge: the 140px zone now just holds a visible
   bar. Working low on the screen (small resolutions) no longer pops the
   dock up over the active window. Reported by Nicolae Crefelean.

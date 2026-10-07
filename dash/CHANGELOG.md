@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Newly installed or removed apps show up without a relogin: the daemon
+  watches GIO's app list (GAppInfoMonitor) and reloads the grid on the
+  next open.
 - Background click closes on release, not on press: the release fell
   through to the lxpanel launcher under the pointer and reopened the dash
   (open/close loop when clicking twice on the panel button). The
