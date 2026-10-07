@@ -61,7 +61,7 @@ typedef struct {
  * In-memory only: the user file is written on the first change. */
 static const char *DEFAULT_FAVS[] = {
     "sakura.desktop",
-    "leafpad.desktop",
+    "l3afpad.desktop",
     "pcmanfm.desktop",
     NULL
 };

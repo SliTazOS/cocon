@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Built-in favorites fallback: l3afpad replaces leafpad (same list as
+  lxtaz-dock).
 - Newly installed or removed apps show up without a relogin: the daemon
   watches GIO's app list (GAppInfoMonitor) and reloads the grid on the
   next open.

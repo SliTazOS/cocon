@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Default favorites: l3afpad (GTK+3 fork of Leafpad) replaces leafpad, the
+  desktop has no GTK+2 left.
 - Newly installed or removed apps are picked up live (GAppInfoMonitor,
   debounced): a favorite added from the dash for an app installed after
   login now shows in the dock, and the prefs candidates list sees it.

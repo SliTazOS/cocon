@@ -165,7 +165,7 @@ static char *fav_path(void) {
  * flavors). Neither = built-in defaults (in-memory). */
 static void fav_reload(void) {
     static const char *defs[] = {
-        "sakura.desktop", "leafpad.desktop", "pcmanfm.desktop", NULL
+        "sakura.desktop", "l3afpad.desktop", "pcmanfm.desktop", NULL
     };
     if (!g_favs)
         g_favs = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
