@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Reload no longer leaves blank cells or missing icons: tiles rebuilt
+  after an apps change were only shown when they matched the current
+  filter (category, or the previous search) at reopen.
 - Built-in favorites fallback: l3afpad replaces leafpad (same list as
   lxtaz-dock).
 - Newly installed or removed apps show up without a relogin: the daemon

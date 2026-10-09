@@ -732,6 +732,9 @@ static void make_tiles(void) {
         a->tile = make_tile(a);
         g_object_ref_sink(a->tile);
         gtk_style_context_add_class(gtk_widget_get_style_context(a->tile), "tile");
+        /* visible now: show_all(g_win) only reaches tiles attached at that
+         * moment, a tile filtered out then would come back as a blank cell */
+        gtk_widget_show_all(a->tile);
     }
 }
 
