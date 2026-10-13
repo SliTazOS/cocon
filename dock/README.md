@@ -35,8 +35,8 @@ pcmanfm.desktop
 
 Both tools watch the file (`GFileMonitor`) and reload live. No user file
 yet: the system default `/etc/xdg/lxtaz/favorites` (shipped by the package
-as `data/favorites`: sakura, l3afpad, pcmanfm; the distro flavors overlay it
-to add their browser), else the same built-in list.
+as `data/favorites`: tazterm, pcmanfm, tazhelper, filature-report; the
+distro flavors overlay it to add their browser), else the same built-in list.
 
 Three ways to manage them:
 

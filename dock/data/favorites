@@ -2,6 +2,7 @@
 # per line, top = leftmost. A user copy in ~/.config/lxtaz/favorites takes
 # over (written on the first change). Distro flavors overlay this file to
 # add their browser.
-sakura.desktop
-l3afpad.desktop
+tazterm.desktop
 pcmanfm.desktop
+tazhelper.desktop
+filature-report.desktop

@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Default favorites: tazterm, pcmanfm, tazhelper, filature-report, the
+  same on every desktop flavor. sakura stays as the fallback terminal,
+  l3afpad leaves the dock.
 - Default favorites: l3afpad (GTK+3 fork of Leafpad) replaces leafpad, the
   desktop has no GTK+2 left.
 - Newly installed or removed apps are picked up live (GAppInfoMonitor,

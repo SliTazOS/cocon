@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Built-in favorites fallback: tazterm, pcmanfm, tazhelper,
+  filature-report (same list as lxtaz-dock).
 - Reload no longer leaves blank cells or missing icons: tiles rebuilt
   after an apps change were only shown when they matched the current
   filter (category, or the previous search) at reopen.

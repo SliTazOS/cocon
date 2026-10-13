@@ -60,9 +60,10 @@ typedef struct {
  * default /etc/xdg/lxtaz/favorites exists (same list as data/favorites).
  * In-memory only: the user file is written on the first change. */
 static const char *DEFAULT_FAVS[] = {
-    "sakura.desktop",
-    "l3afpad.desktop",
+    "tazterm.desktop",
     "pcmanfm.desktop",
+    "tazhelper.desktop",
+    "filature-report.desktop",
     NULL
 };
 
