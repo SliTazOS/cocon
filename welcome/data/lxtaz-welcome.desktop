@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to SliTaz
+Name[fr]=Bienvenue sur SliTaz
+Comment=Where to start: software, settings, install, help
+Comment[fr]=Par où commencer : logiciels, réglages, installation, aide
+Exec=lxtaz-welcome
+Icon=lxtaz-welcome
+Categories=System;

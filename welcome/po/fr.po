@@ -1,0 +1,83 @@
+# French translation of lxtaz-welcome.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-welcome package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-welcome 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-10-13 12:00+0200\n"
+"PO-Revision-Date: 2026-10-13 12:00+0200\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Install software"
+msgstr "Installer des logiciels"
+
+msgid "Browse and add thousands of packages"
+msgstr "Parcourir et ajouter des milliers de paquets"
+
+msgid "Settings"
+msgstr "Réglages"
+
+msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
+msgstr "Réseau, utilisateurs, langue, matériel... Réglages rapides : Ctrl+Super"
+
+msgid "Install SliTaz"
+msgstr "Installer SliTaz"
+
+msgid "Copy this live system to a disk or a USB key"
+msgstr "Copier ce système live sur un disque ou une clé USB"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "The command line, sudo for admin tasks"
+msgstr "La ligne de commande, sudo pour l'administration"
+
+msgid "Report a problem"
+msgstr "Signaler un problème"
+
+msgid "Something broken? Tell us in two clicks"
+msgstr "Quelque chose cloche ? Dites-le-nous en deux clics"
+
+msgid "Welcome to SliTaz"
+msgstr "Bienvenue sur SliTaz"
+
+#, c-format
+msgid "Welcome to SliTaz %s"
+msgstr "Bienvenue sur SliTaz %s"
+
+msgid "Small, fast and yours. Here is where to start."
+msgstr "Petit, rapide, à vous. Voici par où commencer."
+
+msgid "Help and community"
+msgstr "Aide et communauté"
+
+msgid "Forum:"
+msgstr "Forum :"
+
+msgid "Documentation:"
+msgstr "Documentation :"
+
+msgid "Release notes:"
+msgstr "Notes de version :"
+
+msgid "Show at startup"
+msgstr "Afficher au démarrage"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid ""
+"Usage: lxtaz-welcome [--autostart]\n"
+"  --autostart shows nothing if \"Show at startup\" was unticked."
+msgstr ""
+"Usage : lxtaz-welcome [--autostart]\n"
+"  --autostart n'affiche rien si « Afficher au démarrage » est décoché."

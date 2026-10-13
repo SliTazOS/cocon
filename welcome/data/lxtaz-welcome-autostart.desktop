@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to SliTaz
+Name[fr]=Bienvenue sur SliTaz
+Exec=lxtaz-welcome --autostart
+Icon=lxtaz-welcome
+NoDisplay=true

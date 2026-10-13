@@ -1,0 +1,38 @@
+# lxtaz-welcome
+
+First-login **welcome window** for the SliTaz desktop: a few big buttons
+pointing new users at the right tools, and where to find help on the web.
+Replaces the old `slitaz-doc` HTML quick start (no browser in base/core).
+
+| Button | Runs | Shown when |
+|--------|------|------------|
+| Install software | `tazbox su spk-gui` | `spk-gui` installed |
+| Settings | `tazbox su trame-gui` | `trame-gui` installed |
+| Install SliTaz | `subox tazinst-gtk` | live system only (`/` is rootfs/tmpfs) |
+| Terminal | `sakura` | `sakura` installed |
+| Report a problem | `filature-report-gtk` | `filature-report-gtk` installed |
+
+Help links (forum, wiki, release notes for a numbered release) are
+clickable only when a browser handles `https`, selectable text otherwise.
+
+## Usage
+
+```
+lxtaz-welcome              show the window (menu entry)
+lxtaz-welcome --autostart  XDG autostart: does nothing once "Show at
+                           startup" is unticked (~/.config/lxtaz/welcome-hide)
+```
+
+Debug: `LXTAZ_WELCOME_DEBUG=1` prints release, live, browser and skipped
+buttons on stderr.
+
+## Build
+
+```
+make -C src && make -C po
+make -C src install DESTDIR=... PREFIX=/usr
+make -C po install DESTDIR=... PREFIX=/usr
+```
+
+Installs the binary, the menu entry, `/etc/xdg/autostart/lxtaz-welcome.desktop`
+and the icons. Runtime deps: gtk+3 only.
