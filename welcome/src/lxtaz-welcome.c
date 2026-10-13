@@ -56,7 +56,7 @@ static const Entry entries[] = {
       "utilities-terminal", "sakura", "sakura", FALSE },
     { N_("Report a problem"),
       N_("Something broken? Tell us in two clicks"),
-      "dialog-warning", "filature-report-gtk", "filature-report-gtk", FALSE },
+      "filature-report", "filature-report-gtk", "filature-report-gtk", FALSE },
 };
 
 static gboolean dbg(void) {
