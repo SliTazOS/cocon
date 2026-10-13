@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LXTaz Files
+Comment=Browse and manage your files, simple and fast
+Comment[fr]=Parcourir et gérer vos fichiers, simple et rapide
+Exec=lxtaz-files %U
+Icon=lxtaz-files
+Terminal=false
+StartupNotify=true
+Categories=GTK;System;FileTools;FileManager;
+MimeType=inode/directory;

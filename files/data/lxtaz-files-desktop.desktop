@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LXTaz Files Desktop
+Name[fr]=Bureau LXTaz Files
+Comment=Desktop icons and wallpaper
+Comment[fr]=Icônes du bureau et fond d'écran
+Exec=lxtaz-files --desktop
+Icon=lxtaz-files
+NoDisplay=true
+NotShowIn=GNOME;KDE;XFCE;LXQt;MATE;
