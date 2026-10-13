@@ -12,8 +12,10 @@ Replaces the old `slitaz-doc` HTML quick start (no browser in base/core).
 | Terminal | `sakura` | `sakura` installed |
 | Report a problem | `filature-report-gtk` | `filature-report-gtk` installed |
 
-Help links (forum, wiki, release notes for a numbered release) are
-clickable only when a browser handles `https`, selectable text otherwise.
+Help buttons (forum, documentation, release notes for a numbered
+release) show their address and are clickable only when a browser
+handles `https` (insensitive otherwise: core has no browser). Both
+sections are 2-column grids.
 
 ## Usage
 

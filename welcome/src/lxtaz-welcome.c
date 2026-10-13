@@ -1,8 +1,8 @@
 /* lxtaz-welcome — SliTaz first-login welcome window (GTK3).
  *
- * One window with a few big buttons pointing new users at the right
- * tools: packages, settings, installer, terminal, bug report. No doc
- * inside: help lives on the web (forum, wiki, release notes).
+ * One window, two grids of big buttons pointing new users at the right
+ * tools (packages, settings, installer, terminal, bug report) and at
+ * help on the web (forum, wiki, release notes). No doc inside.
  *
  * Usage:
  *   lxtaz-welcome              show the window
@@ -10,8 +10,8 @@
  *                              (XDG autostart entry uses this)
  *
  * A button only shows when its program is installed, "Install SliTaz"
- * only on a live system. Web links are clickable only when a browser
- * handles https, plain selectable text otherwise (core has no browser).
+ * only on a live system. Web buttons show their address and are only
+ * clickable when a browser handles https (core has no browser).
  * Startup choice: ~/.config/lxtaz/welcome-hide exists = do not autostart.
  *
  * Build: see src/Makefile. Runtime deps: gtk+3 only.
@@ -41,6 +41,13 @@ typedef struct {
     gboolean live_only;
 } Entry;
 
+typedef struct {
+    const char *label;
+    const char *desc;
+    const char *icon;
+    const char *url;
+} Link;
+
 static const Entry entries[] = {
     { N_("Install software"),
       N_("Browse and add thousands of packages"),
@@ -57,6 +64,15 @@ static const Entry entries[] = {
     { N_("Report a problem"),
       N_("Something broken? Tell us in two clicks"),
       "filature-report", "filature-report-gtk", "filature-report-gtk", FALSE },
+};
+
+static const Link links[] = {
+    { N_("Forum"),
+      N_("Ask questions, help each other"),
+      "internet-group-chat", "https://maille.slitaz.org/" },
+    { N_("Documentation"),
+      N_("Handbook, guides and how-tos"),
+      "help-browser", "https://doc.slitaz.org/" },
 };
 
 static gboolean dbg(void) {
@@ -117,6 +133,18 @@ static void on_entry_clicked(GtkButton *b, gpointer u) {
     }
 }
 
+static void on_link_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    const char *url = u;
+    GError *err = NULL;
+    if (dbg())
+        g_printerr("lxtaz-welcome: open '%s'\n", url);
+    if (!g_app_info_launch_default_for_uri(url, NULL, &err)) {
+        g_printerr("lxtaz-welcome: %s\n", err->message);
+        g_error_free(err);
+    }
+}
+
 static void on_startup_toggled(GtkToggleButton *t, gpointer u) {
     (void)u;
     char *f = hide_file();
@@ -132,51 +160,82 @@ static void on_startup_toggled(GtkToggleButton *t, gpointer u) {
 }
 
 /* Big button: icon on the left, bold label over a smaller description. */
-static GtkWidget *entry_button(const Entry *e) {
+static GtkWidget *item_button(const char *label, const char *desc, const char *icon) {
     GtkWidget *b = gtk_button_new();
+    gtk_widget_set_size_request(b, -1, 64);
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
-    GtkWidget *img = gtk_image_new_from_icon_name(e->icon, GTK_ICON_SIZE_DND);
+    gtk_container_set_border_width(GTK_CONTAINER(row), 6);
+    GtkWidget *img = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_DND);
     gtk_image_set_pixel_size(GTK_IMAGE(img), 32);
     gtk_box_pack_start(GTK_BOX(row), img, FALSE, FALSE, 0);
 
     GtkWidget *text = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_valign(text, GTK_ALIGN_CENTER);
     GtkWidget *title = gtk_label_new(NULL);
-    char *m = g_markup_printf_escaped("<b>%s</b>", _(e->label));
+    char *m = g_markup_printf_escaped("<b>%s</b>", label);
     gtk_label_set_markup(GTK_LABEL(title), m);
     g_free(m);
     gtk_widget_set_halign(title, GTK_ALIGN_START);
-    GtkWidget *desc = gtk_label_new(_(e->desc));
-    gtk_widget_set_halign(desc, GTK_ALIGN_START);
-    gtk_label_set_line_wrap(GTK_LABEL(desc), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(desc), 0);
-    gtk_style_context_add_class(gtk_widget_get_style_context(desc), "dim-label");
+    GtkWidget *d = gtk_label_new(desc);
+    gtk_widget_set_halign(d, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(d), TRUE);
+    /* A wrapping label asks for its whole text width: cap it, or the
+     * homogeneous grid doubles the longest description. */
+    gtk_label_set_max_width_chars(GTK_LABEL(d), 27);
+    gtk_label_set_xalign(GTK_LABEL(d), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(d), "dim-label");
     gtk_box_pack_start(GTK_BOX(text), title, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(text), desc, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(text), d, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(row), text, TRUE, TRUE, 0);
 
     gtk_container_add(GTK_CONTAINER(b), row);
-    g_signal_connect(b, "clicked", G_CALLBACK(on_entry_clicked), (gpointer)e);
     return b;
 }
 
-/* One help line: "Name: url", a link when a browser exists. */
-static GtkWidget *help_link(const char *name, const char *url, gboolean browser) {
-    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    GtkWidget *l = gtk_label_new(name);
-    gtk_box_pack_start(GTK_BOX(row), l, FALSE, FALSE, 0);
-    GtkWidget *u;
-    if (browser) {
-        u = gtk_link_button_new(url);
-        gtk_button_set_relief(GTK_BUTTON(u), GTK_RELIEF_NONE);
-    } else {
-        u = gtk_label_new(url);
-        gtk_label_set_selectable(GTK_LABEL(u), TRUE);
-    }
-    gtk_box_pack_start(GTK_BOX(row), u, FALSE, FALSE, 0);
-    return row;
+/* Web button: the address shows under the description, so it can be
+ * typed elsewhere when no browser is installed (button then insensitive). */
+static GtkWidget *link_button(const char *label, const char *desc,
+        const char *icon, const char *url, gboolean browser) {
+    char *d = g_strdup_printf("%s\n%s", desc, url);
+    GtkWidget *b = item_button(label, d, icon);
+    g_free(d);
+    if (browser)
+        g_signal_connect(b, "clicked", G_CALLBACK(on_link_clicked), (gpointer)url);
+    else
+        gtk_widget_set_sensitive(b, FALSE);
+    return b;
+}
+
+/* Section title over a 2-column grid. */
+static GtkWidget *section(GtkWidget *box, const char *name) {
+    GtkWidget *l = gtk_label_new(NULL);
+    char *m = g_markup_printf_escaped("<b>%s</b>", name);
+    gtk_label_set_markup(GTK_LABEL(l), m);
+    g_free(m);
+    gtk_widget_set_halign(l, GTK_ALIGN_START);
+    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 4);
+    GtkWidget *grid = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 12);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
+    gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
+    gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
+    return grid;
+}
+
+static void grid_add(GtkWidget *grid, GtkWidget *w, int *n) {
+    gtk_grid_attach(GTK_GRID(grid), w, *n % 2, *n / 2, 1, 1);
+    (*n)++;
+}
+
+static gboolean dbg_size(gpointer u) {
+    int w, h;
+    gtk_window_get_size(GTK_WINDOW(u), &w, &h);
+    g_printerr("lxtaz-welcome: window %dx%d\n", w, h);
+    return G_SOURCE_REMOVE;
 }
 
 static void build_window(void) {
+    static char relnotes[128];
     char *rel = slitaz_release();
     gboolean live = is_live();
     gboolean browser = have_browser();
@@ -189,16 +248,15 @@ static void build_window(void) {
     gtk_window_set_title(GTK_WINDOW(win), _("Welcome to SliTaz"));
     gtk_window_set_icon_name(GTK_WINDOW(win), "lxtaz-welcome");
     gtk_window_set_position(GTK_WINDOW(win), GTK_WIN_POS_CENTER);
-    gtk_window_set_default_size(GTK_WINDOW(win), 480, -1);
     gtk_window_set_resizable(GTK_WINDOW(win), FALSE);
     g_signal_connect(win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
-    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
-    gtk_container_set_border_width(GTK_CONTAINER(box), 20);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 28);
     gtk_container_add(GTK_CONTAINER(win), box);
 
     /* Header: icon, title with the release, tagline. */
-    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
+    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 18);
     GtkWidget *logo = gtk_image_new_from_icon_name("lxtaz-welcome", GTK_ICON_SIZE_DIALOG);
     gtk_image_set_pixel_size(GTK_IMAGE(logo), 64);
     gtk_box_pack_start(GTK_BOX(head), logo, FALSE, FALSE, 0);
@@ -218,36 +276,34 @@ static void build_window(void) {
     gtk_box_pack_start(GTK_BOX(head), htext, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(box), head, FALSE, FALSE, 8);
 
-    /* Action buttons, only for what this flavor ships. */
+    /* Tools, only for what this flavor ships. */
+    GtkWidget *grid = section(box, _("Get started"));
+    int n = 0;
     for (size_t i = 0; i < G_N_ELEMENTS(entries); i++) {
         const Entry *e = &entries[i];
         char *path = g_find_program_in_path(e->bin);
-        if (path && (!e->live_only || live))
-            gtk_box_pack_start(GTK_BOX(box), entry_button(e), FALSE, FALSE, 0);
-        else if (dbg())
+        if (path && (!e->live_only || live)) {
+            GtkWidget *b = item_button(_(e->label), _(e->desc), e->icon);
+            g_signal_connect(b, "clicked", G_CALLBACK(on_entry_clicked), (gpointer)e);
+            grid_add(grid, b, &n);
+        } else if (dbg()) {
             g_printerr("lxtaz-welcome: skip '%s'\n", e->label);
+        }
         g_free(path);
     }
 
     /* Help on the web. Release notes only for a numbered release. */
-    gtk_box_pack_start(GTK_BOX(box),
-        gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 6);
-    GtkWidget *help = gtk_label_new(NULL);
-    m = g_markup_printf_escaped("<b>%s</b>", _("Help and community"));
-    gtk_label_set_markup(GTK_LABEL(help), m);
-    g_free(m);
-    gtk_widget_set_halign(help, GTK_ALIGN_START);
-    gtk_box_pack_start(GTK_BOX(box), help, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(box),
-        help_link(_("Forum:"), "https://maille.slitaz.org/", browser), FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(box),
-        help_link(_("Documentation:"), "https://doc.slitaz.org/", browser), FALSE, FALSE, 0);
+    grid = section(box, _("Help and community"));
+    n = 0;
+    for (size_t i = 0; i < G_N_ELEMENTS(links); i++)
+        grid_add(grid, link_button(_(links[i].label), _(links[i].desc),
+            links[i].icon, links[i].url, browser), &n);
     if (g_ascii_isdigit(rel[0])) {
-        char *url = g_strdup_printf(
+        g_snprintf(relnotes, sizeof(relnotes),
             "https://www.slitaz.org/en/doc/releases/%s/relnotes.en.html", rel);
-        gtk_box_pack_start(GTK_BOX(box),
-            help_link(_("Release notes:"), url, browser), FALSE, FALSE, 0);
-        g_free(url);
+        grid_add(grid, link_button(_("Release notes"),
+            _("What is new in this release"), "text-x-generic",
+            relnotes, browser), &n);
     }
 
     /* Bottom row: startup choice and Close. */
@@ -260,13 +316,16 @@ static void build_window(void) {
     g_signal_connect(check, "toggled", G_CALLBACK(on_startup_toggled), NULL);
     gtk_box_pack_start(GTK_BOX(bottom), check, FALSE, FALSE, 0);
     GtkWidget *close = gtk_button_new_with_label(_("Close"));
+    gtk_widget_set_size_request(close, 100, -1);
     g_signal_connect_swapped(close, "clicked", G_CALLBACK(gtk_widget_destroy), win);
     gtk_box_pack_end(GTK_BOX(bottom), close, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(box), bottom, FALSE, FALSE, 10);
+    gtk_box_pack_start(GTK_BOX(box), bottom, FALSE, FALSE, 12);
 
     g_free(rel);
     gtk_widget_show_all(win);
     gtk_widget_grab_focus(close);
+    if (dbg())
+        g_timeout_add(500, dbg_size, win);
 }
 
 static void usage(void) {

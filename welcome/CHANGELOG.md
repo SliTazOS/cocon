@@ -1,5 +1,11 @@
 # CHANGELOG — lxtaz-welcome
 
+## [Unreleased]
+- Wider window, "Get started" and "Help and community" as 2-column
+  grids with more spacing; forum, documentation and release notes are
+  buttons like the tools (address shown, insensitive without a browser).
+- Bug report button uses the filature-report icon.
+
 ## 1.0 (2026-10-13, unreleased)
 
 - New tool: GTK3 welcome window for SliTaz 5.1, replaces the slitaz-doc
