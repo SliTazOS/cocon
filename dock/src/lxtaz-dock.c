@@ -1039,7 +1039,12 @@ static void prefs_show(void) {
     g_prefs = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(g_prefs), "Lxtaz Dock preferences");
     gtk_window_set_icon_name(GTK_WINDOW(g_prefs), "lxtaz-dock");
-    gtk_window_set_default_size(GTK_WINDOW(g_prefs), 420, 480);
+    /* roomy, but never taller than the work area (768 px screens) */
+    GdkRectangle wa = { 0, 0, 1024, 768 };
+    GdkMonitor *mon = gdk_display_get_primary_monitor(gdk_display_get_default());
+    if (mon) gdk_monitor_get_workarea(mon, &wa);
+    gtk_window_set_default_size(GTK_WINDOW(g_prefs), 680, MIN(720, wa.height - 80));
+    gtk_window_set_position(GTK_WINDOW(g_prefs), GTK_WIN_POS_CENTER);
     gtk_window_set_skip_taskbar_hint(GTK_WINDOW(g_prefs), TRUE);
     gtk_window_stick(GTK_WINDOW(g_prefs));
     GtkWidget *v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
@@ -1083,9 +1088,10 @@ static void prefs_show(void) {
     /* Same: overlay arrows cover the [+] buttons of the first rows. */
     gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(cscroll),
         FALSE);
-    /* Fixed height: the list scrolls inside prefs, no fullscreen popup. */
+    /* Scrolls inside prefs (no fullscreen popup), shares the height
+     * with the favorites list. */
     gtk_widget_set_size_request(cscroll, -1, 180);
-    gtk_box_pack_start(GTK_BOX(v), cscroll, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), cscroll, TRUE, TRUE, 0);
     g_prefs_cands = gtk_list_box_new();
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(g_prefs_cands),
         GTK_SELECTION_NONE);
@@ -1156,11 +1162,9 @@ static void build_ui(void) {
         "#lxtaz-dock { background: rgba(20,22,26,0.92); border-radius: 16px; }"
         "#lxtaz-dock button { border-radius: 12px; padding: 0; }"
         "#lxtaz-dock button:hover { background: rgba(255,255,255,0.12); }"
-        /* prefs favorites list: stock SliTaz theme renders rows flat,
-         * indistinguishable from labels — give them affordance */
-        ".fav-list row { border-radius: 8px; padding: 3px 6px; }"
-        ".fav-list row:hover { background: rgba(255,255,255,0.10); }"
-        ".fav-list row:selected { background: rgba(240,150,9,0.35); }"
+        /* prefs favorites list: hover and selection colors come from
+         * the theme (SliTaz themes style list rows since 2026-10) */
+        ".fav-list row { padding: 3px 6px; }"
         ".dim-label { color: #888; font-size: 11px; }", -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
