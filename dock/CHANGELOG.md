@@ -1,6 +1,7 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- `tazbox su CMD` favorites run through lxtaz-su when installed.
 - Default favorites: lxtaz-files replaces pcmanfm.
 - Default favorites: tazterm, pcmanfm, tazhelper, filature-report, the
   same on every desktop flavor. sakura stays as the fallback terminal,
