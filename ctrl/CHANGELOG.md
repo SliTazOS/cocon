@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- The panel itself follows dark/light mode: background, text, tiles and
+  separators use the GTK theme colors instead of a fixed dark panel
+  (light mode showed light buttons on a dark window).
 - Dark/light mode switches the Openbox theme again without a user
   rc.xml (none in /etc/skel): the system one is copied first.
 - No more sudo (absent from the ISOs): Wi-Fi and Bluetooth switches run

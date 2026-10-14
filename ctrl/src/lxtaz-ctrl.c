@@ -1728,16 +1728,18 @@ static void build_ui(void) {
 
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
-        "#lxtaz-ctrl { background: rgba(20,22,26,0.96); }"
-        "#lxtaz-ctrl .title { color: #fff; font-size: 14px; }"
-        "#lxtaz-ctrl .sub { color: #888; font-size: 11px; }"
-        "#lxtaz-ctrl separator { background: rgba(255,255,255,0.10); }"
-        "#lxtaz-ctrl .stat { background: rgba(255,255,255,0.06); border-radius: 10px; }"
-        "#lxtaz-ctrl .statname { color: #888; font-size: 11px; }"
-        "#lxtaz-ctrl .statval { color: #eee; font-size: 13px; }"
+        /* Theme colors (SliTaz-Dark / SliTaz-Light define them): the
+         * panel follows the dark mode switch live, like its buttons. */
+        "#lxtaz-ctrl { background: @bg_color; }"
+        "#lxtaz-ctrl .title { color: @fg_color; font-size: 14px; }"
+        "#lxtaz-ctrl .sub { color: @insensitive_fg_color; font-size: 11px; }"
+        "#lxtaz-ctrl separator { background: alpha(@fg_color, 0.10); }"
+        "#lxtaz-ctrl .stat { background: alpha(@fg_color, 0.06); border-radius: 10px; }"
+        "#lxtaz-ctrl .statname { color: @insensitive_fg_color; font-size: 11px; }"
+        "#lxtaz-ctrl .statval { color: @fg_color; font-size: 13px; }"
         "#lxtaz-ctrl button.sess { padding: 8px; }"
         "#lxtaz-ctrl button.rowbtn { padding: 0; border-width: 0; min-width: 0; min-height: 0; }"
-        "#lxtaz-ctrl button.power { color: #ff9a9a; }"
+        "#lxtaz-ctrl button.power { color: @error_color; }"
         /* Switches: stock theme slider (16px in a 20px trough) leaves an
          * uneven orange sliver at the knob end when ON. A full-bleed
          * slider + 1px margin gives a deliberate uniform ring instead. */
