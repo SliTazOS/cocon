@@ -58,8 +58,8 @@ The panel closes on focus-out, **Escape** or **Ctrl+Super**.
 
 | Row | Status source (2 s poll) | Action |
 |-----|--------------------------|--------|
-| Wi-Fi | first wireless iface in `/sys/class/net` (`phy80211`/`wireless`; row hidden if none) + `operstate` + `iwconfig` (ESSID, quality) | `tazbox su lxtaz-ctrl-helper wifi on/off <iface>`: `ifconfig <iface> up/down` + `/etc/init.d/network.sh start/stop` (+ `WIFI=` in `/etc/network.conf`); « Networks… » opens `wifi-box` |
-| Bluetooth | `/sys/class/bluetooth` or a USB chip (class `e0/01/01`, driver may be kept out at boot; row hidden if neither), `trame bluetooth status --json` (`BT_TIMEOUT=2`, 2 s poll; kernel rfkill if no trame) | `tazbox su lxtaz-ctrl-helper bt on/off` → `trame bluetooth power on/off` (on-demand bluetoothd, rfkill unblock); switch frozen until backend confirms (12 s max), address shown when on; « Devices… » opens `su -c trame-tui` (scan/pair UI) in the terminal |
+| Wi-Fi | first wireless iface in `/sys/class/net` (`phy80211`/`wireless`; row hidden if none) + `operstate` + `iwconfig` (ESSID, quality) | `lxtaz-su lxtaz-ctrl-helper wifi on/off <iface>`: `ifconfig <iface> up/down` + `/etc/init.d/network.sh start/stop` (+ `WIFI=` in `/etc/network.conf`); « Networks… » opens `wifi-box` |
+| Bluetooth | `/sys/class/bluetooth` or a USB chip (class `e0/01/01`, driver may be kept out at boot; row hidden if neither), `trame bluetooth status --json` (`BT_TIMEOUT=2`, 2 s poll; kernel rfkill if no trame) | `lxtaz-su lxtaz-ctrl-helper bt on/off` → `trame bluetooth power on/off` (on-demand bluetoothd, rfkill unblock); switch frozen until backend confirms (12 s max), address shown when on; « Devices… » opens `lxtaz-su trame-gui bluetooth` (scan/pair page, root) |
 | Dark mode | `gtk-theme-name` in `settings.ini` | Full `slitaz-darkmode/apply.sh` parity in C: GTK2/GTK3, icons, lxsession, Openbox, panel colors, wallpaper (LXTaz Files via its files.conf, else `pcmanfm --set-wallpaper`), TazTerm theme `slitaz`/`slitaz-light`, sakura/pcmanfm (snapshot in `~/.cache/lxtaz-ctrl/`, restored on light); live reload |
 | Sound | `pactl info` + `pactl list sinks` | slider sets volume + unmutes (debounced 400 ms, `set-sink-mute 0` first); speaker button opens `alsamixer` through the `terminal` wrapper (TazTerm by default), xterm fallback; right-click toggles mute |
 | Brightness | `/sys/class/backlight/*` (type firmware > platform > raw; row hidden if none) | written to sysfs as group `video` (udev rule shipped with the package), no root fallback (debounced 400 ms, 5% floor) |
@@ -67,9 +67,10 @@ The panel closes on focus-out, **Escape** or **Ctrl+Super**.
 | Battery/Network/Memory | sysfs `BAT0`; default route (`/proc/net/route`) → IPv4 of that iface, tooltip Wi-Fi ESSID or `Wired` + sysfs `speed`, else `Offline`; `/proc/meminfo` (MemTotal − MemAvailable) | display only (battery box hidden if no `BAT0`) |
 | Log Out / Restart / Shut Down | — | `lxtaz-logout exit|reboot|halt` (5 s confirm) |
 
-Privileged bits go through `tazbox su` (root password dialog, or pkexec
-with ConsoleKit) running `/usr/libexec/lxtaz-ctrl-helper`, which takes
-plain word arguments only. No sudo: it is on none of the ISOs.
+Privileged bits run `/usr/libexec/lxtaz-ctrl-helper` (plain word
+arguments only) through `lxtaz-su`: doas, no password for admins with
+the default `/etc/doas.conf` nopass rule, root password otherwise. Without
+lxtaz-su: `tazbox su` (root password dialog, or pkexec with ConsoleKit). No sudo: it is on none of the ISOs.
 
 ## Debug
 

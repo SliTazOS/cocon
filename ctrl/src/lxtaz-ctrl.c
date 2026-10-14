@@ -8,7 +8,8 @@
  * - Optional lxpanel launchbar button (stuff/lxtaz-ctrl-panel-setup).
  * - Backends are stock SliTaz commands (wpa/ifconfig, pactl, lxtaz-logout…),
  *   run async so the UI never blocks; privileged bits go through
- *   `tazbox su lxtaz-ctrl-helper` (no sudo on the ISOs).
+ *   `lxtaz-su lxtaz-ctrl-helper` (doas: no password for admins), else
+ *   `tazbox su` (no sudo on the ISOs).
  *
  * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz).
  * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
@@ -368,12 +369,24 @@ static WifiInfo wifi_info(void) {
     return w;
 }
 
+/* Root launcher for the helper: lxtaz-su (doas nopass rule for admins,
+ * root password otherwise), tazbox su when lxtaz-su is not installed. */
+static const char *su_cmd(void) {
+    static const char *su;
+    if (!su) {
+        char *p = g_find_program_in_path("lxtaz-su");
+        su = p ? "lxtaz-su" : "tazbox su";
+        g_free(p);
+    }
+    return su;
+}
+
 static void wifi_set(gboolean on) {
     char ifn[32];
     if (!wifi_iface(ifn, sizeof ifn))
         return;
     /* root half in the helper: tazbox su only passes plain words */
-    char *cmd = g_strdup_printf("tazbox su " CTRL_HELPER " wifi %s %s",
+    char *cmd = g_strdup_printf("%s " CTRL_HELPER " wifi %s %s", su_cmd(),
         on ? "on" : "off", ifn);
     run_async(cmd);
     g_free(cmd);
@@ -515,8 +528,10 @@ static BtInfo bt_info(void) {
 
 static void bt_set(gboolean on) {
     /* trame_require_root inside: root via the helper, like wifi_set */
-    run_async(on ? "tazbox su " CTRL_HELPER " bt on"
-                 : "tazbox su " CTRL_HELPER " bt off");
+    char *cmd = g_strdup_printf("%s " CTRL_HELPER " bt %s", su_cmd(),
+        on ? "on" : "off");
+    run_async(cmd);
+    g_free(cmd);
 }
 
 /* ---------- Sound backend (pactl, amixer when no PulseAudio) ----------
@@ -1471,11 +1486,17 @@ static void on_bl_changed(GtkRange *r, gpointer u) {
 }
 
 /* Packages / System buttons: launch the stock .desktop entry (same Exec
- * as the menu, e.g. `tazbox su spk-gui`), then close the panel. */
+ * as the menu, e.g. `tazbox su spk-gui`), then close the panel. With
+ * lxtaz-su installed, `tazbox su CMD` entries run `lxtaz-su CMD`. */
 static void on_app_clicked(GtkButton *b, gpointer u) {
     (void)b;
     GError *err = NULL;
-    if (!g_app_info_launch(G_APP_INFO(u), NULL, NULL, &err)) {
+    const char *cl = g_app_info_get_commandline(G_APP_INFO(u));
+    if (cl && g_str_has_prefix(cl, "tazbox su ") && strcmp(su_cmd(), "tazbox su")) {
+        char *cmd = g_strdup_printf("%s %s", su_cmd(), cl + 10);
+        run_async(cmd);
+        g_free(cmd);
+    } else if (!g_app_info_launch(G_APP_INFO(u), NULL, NULL, &err)) {
         g_warning("lxtaz-ctrl: launch failed: %s", err ? err->message : "?");
         g_clear_error(&err);
     }
@@ -1547,14 +1568,17 @@ static void on_mixer_clicked(GtkButton *b, gpointer u) {
 static void on_bt_devices_clicked(GtkButton *b, gpointer u) {
     (void)b;
     (void)u;
-    /* Pairing UI: trame-tui (ncurses) needs a terminal, and its
-     * pair/connect verbs need root: su asks the password in the
-     * terminal (tazbox su would background it and lose the tty). */
-    if (!g_find_program_in_path("trame-tui")) {
-        g_warning("lxtaz-ctrl: trame-tui not found");
+    /* Pairing UI: trame-gui on its Bluetooth page, as root (pair and
+     * connect need it), same launcher as the helper */
+    char *p = g_find_program_in_path("trame-gui");
+    if (!p) {
+        g_warning("lxtaz-ctrl: trame-gui not found");
         return;
     }
-    open_in_terminal("su -c trame-tui");
+    g_free(p);
+    char *cmd = g_strdup_printf("%s trame-gui bluetooth", su_cmd());
+    run_async(cmd);
+    g_free(cmd);
     ctrl_hide();
 }
 
@@ -1731,7 +1755,7 @@ static void build_ui(void) {
         NULL, wifi_box);
     gtk_box_pack_start(GTK_BOX(vbox), g_wifi_row, FALSE, FALSE, 0);
 
-    /* Bluetooth row: switch + Devices… (trame-tui pairing UI) */
+    /* Bluetooth row: switch + Devices… (trame-gui pairing page) */
     g_sw_bt = gtk_switch_new();
     gtk_widget_set_valign(g_sw_bt, GTK_ALIGN_CENTER);
     GtkWidget *bt_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);

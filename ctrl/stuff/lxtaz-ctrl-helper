@@ -1,8 +1,9 @@
 #!/bin/sh
 #
-# lxtaz-ctrl-helper - the root half of lxtaz-ctrl, run via `tazbox su`
-# (password dialog, or pkexec with ConsoleKit). Plain word arguments
-# only: tazbox su flattens its argv into one `su -c` string.
+# lxtaz-ctrl-helper - the root half of lxtaz-ctrl, run via lxtaz-su
+# (doas, no password for admins: see /etc/doas.conf) or `tazbox su`.
+# Plain word arguments only: tazbox su flattens its argv into one
+# `su -c` string, and a doas `cmd` rule must stay easy to audit.
 #
 # Usage: lxtaz-ctrl-helper wifi on|off IFACE
 #        lxtaz-ctrl-helper bt on|off

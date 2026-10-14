@@ -5,15 +5,19 @@ All notable changes to `lxtaz-ctrl` (package + binary).
 ## [Unreleased]
 - No more sudo (absent from the ISOs): Wi-Fi and Bluetooth switches run
   `tazbox su lxtaz-ctrl-helper ...`, a small root helper taking plain
-  words (tazbox su flattens its arguments). Bluetooth « Devices… » opens
-  `su -c trame-tui` in the terminal. Brightness has no root fallback any
+  words (tazbox su flattens its arguments). Brightness has no root fallback any
   more, the group video udev rule covers it.
 - Dark mode drives LXTaz Files (rewrites `[desktop]` in its files.conf,
   the desktop redraws) instead of `pcmanfm --set-wallpaper`, which only
   showed "Desktop manager is not active"; pcmanfm is still used when
   lxtaz-files is not installed. TazTerm follows (theme `slitaz` /
   `slitaz-light`, new windows).
-- Terminal launches (alsamixer, trame-tui) use the `terminal` wrapper.
+- alsamixer opens through the `terminal` wrapper.
+- The helper goes through lxtaz-su when installed (doas nopass rule: no
+  password for admins), tazbox su otherwise.
+- Bluetooth « Devices… » opens trame-gui on its Bluetooth page as root
+  (`lxtaz-su trame-gui bluetooth`, needs trame-gui with page argument),
+  no terminal any more.
 - Sound row works without PulseAudio: amixer fallback on Master (core
   flavors ship ALSA only, the row showed no value and a dead slider).
   No card at all (or PulseAudio auto_null sink): "No sound device",
