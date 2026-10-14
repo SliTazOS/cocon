@@ -61,7 +61,7 @@ typedef struct {
  * In-memory only: the user file is written on the first change. */
 static const char *DEFAULT_FAVS[] = {
     "tazterm.desktop",
-    "pcmanfm.desktop",
+    "lxtaz-files.desktop",
     "tazhelper.desktop",
     "filature-report.desktop",
     NULL

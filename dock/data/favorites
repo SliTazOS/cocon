@@ -3,6 +3,6 @@
 # over (written on the first change). Distro flavors overlay this file to
 # add their browser.
 tazterm.desktop
-pcmanfm.desktop
+lxtaz-files.desktop
 tazhelper.desktop
 filature-report.desktop
