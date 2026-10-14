@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Dark/light mode switches the Openbox theme again without a user
+  rc.xml (none in /etc/skel): the system one is copied first.
 - No more sudo (absent from the ISOs): Wi-Fi and Bluetooth switches run
   `tazbox su lxtaz-ctrl-helper ...`, a small root helper taking plain
   words (tazbox su flattens its arguments). Brightness has no root fallback any

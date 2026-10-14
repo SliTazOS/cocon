@@ -912,8 +912,24 @@ static void theme_apply(gboolean dark) {
     }
     g_free(desk);
 
-    /* Openbox window theme */
+    /* Openbox window theme. No user rc.xml (none in /etc/skel): openbox
+     * reads the system one, so copy it first, `openbox --reconfigure`
+     * below then picks the user file. */
     char *ob = home_path(".config/openbox/rc.xml");
+    const char * const *sys = g_get_system_config_dirs();
+    for (int i = 0; !g_file_test(ob, G_FILE_TEST_EXISTS) && sys[i]; i++) {
+        char *so = g_build_filename(sys[i], "openbox", "rc.xml", NULL);
+        char *c = NULL;
+        gsize len = 0;
+        if (g_file_get_contents(so, &c, &len, NULL)) {
+            char *d = g_path_get_dirname(ob);
+            g_mkdir_with_parents(d, 0700);
+            g_file_set_contents(ob, c, len, NULL);
+            g_free(d);
+        }
+        g_free(c);
+        g_free(so);
+    }
     if (dark) {
         file_replace(ob, "<name>" THEME_LIGHT "</name>", "<name>" THEME_DARK "</name>");
         file_replace(ob, "<name>SliTaz</name>", "<name>" THEME_DARK "</name>"); /* classic theme */
