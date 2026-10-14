@@ -317,8 +317,42 @@ static void launch_error(const char *name, GError *err) {
     gtk_widget_destroy(d);
 }
 
+/* `tazbox su CMD` entries (spk-gui, trame-gui...) run through lxtaz-su
+ * when installed (doas, the admin's own password). TRUE when handled
+ * here, *err set if the spawn failed. */
+static gboolean launch_su(GAppInfo *info, GError **err) {
+    const char *cl = g_app_info_get_commandline(info);
+    char *su = cl && g_str_has_prefix(cl, "tazbox su ")
+        ? g_find_program_in_path("lxtaz-su") : NULL;
+    if (!su)
+        return FALSE;
+    char **argv = NULL;
+    if (g_shell_parse_argv(cl + 10, NULL, &argv, err)) {
+        GPtrArray *a = g_ptr_array_new();
+        g_ptr_array_add(a, su);
+        for (int i = 0; argv[i]; i++)
+            if (argv[i][0] != '%')      /* no file to pass: drop field codes */
+                g_ptr_array_add(a, argv[i]);
+        g_ptr_array_add(a, NULL);
+        g_spawn_async(NULL, (char **)a->pdata, NULL, 0, NULL, NULL, NULL, err);
+        g_ptr_array_free(a, TRUE);
+    }
+    g_strfreev(argv);
+    g_free(su);
+    return TRUE;
+}
+
 static void launch_info(GAppInfo *info) {
     GError *err = NULL;
+    if (launch_su(info, &err)) {
+        if (err) {
+            launch_error(g_app_info_get_name(info), err);
+            g_clear_error(&err);
+        } else {
+            dash_hide();
+        }
+        return;
+    }
     GdkAppLaunchContext *ctx = gdk_display_get_app_launch_context(
         gtk_widget_get_display(g_win));
     /* our NO_AT_BRIDGE (see main) is for us only, not for launched apps */
