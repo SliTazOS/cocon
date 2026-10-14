@@ -165,7 +165,7 @@ static char *fav_path(void) {
  * flavors). Neither = built-in defaults (in-memory). */
 static void fav_reload(void) {
     static const char *defs[] = {
-        "tazterm.desktop", "pcmanfm.desktop", "tazhelper.desktop",
+        "tazterm.desktop", "lxtaz-files.desktop", "tazhelper.desktop",
         "filature-report.desktop", NULL
     };
     if (!g_favs)

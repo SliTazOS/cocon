@@ -1,6 +1,7 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Built-in favorites fallback: lxtaz-files replaces pcmanfm.
 - Built-in favorites fallback: tazterm, pcmanfm, tazhelper,
   filature-report (same list as lxtaz-dock).
 - Reload no longer leaves blank cells or missing icons: tiles rebuilt
