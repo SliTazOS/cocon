@@ -57,7 +57,7 @@ static const Entry entries[] = {
       "preferences-system", "tazbox su trame-gui", "trame-gui", FALSE },
     { N_("Install SliTaz"),
       N_("Copy this live system to a disk or a USB key"),
-      "drive-harddisk", "subox tazinst-gtk", "tazinst-gtk", TRUE },
+      "drive-harddisk", "tazbox su tazinst-gtk", "tazinst-gtk", TRUE },
     { N_("Terminal"),
       N_("The command line, su for admin tasks"),
       "utilities-terminal", "terminal", "terminal", FALSE },
@@ -121,16 +121,24 @@ static gboolean have_browser(void) {
     return TRUE;
 }
 
+/* `tazbox su CMD` runs through lxtaz-su when installed (doas, the admin's
+ * own password), like the dock and the dash. */
 static void on_entry_clicked(GtkButton *b, gpointer u) {
     (void)b;
     const Entry *e = u;
     GError *err = NULL;
+    char *su = g_str_has_prefix(e->cmd, "tazbox su ")
+        ? g_find_program_in_path("lxtaz-su") : NULL;
+    char *cmd = su ? g_strconcat("lxtaz-su ", e->cmd + 10, NULL)
+        : g_strdup(e->cmd);
     if (dbg())
-        g_printerr("lxtaz-welcome: run '%s'\n", e->cmd);
-    if (!g_spawn_command_line_async(e->cmd, &err)) {
+        g_printerr("lxtaz-welcome: run '%s'\n", cmd);
+    if (!g_spawn_command_line_async(cmd, &err)) {
         g_printerr("lxtaz-welcome: %s\n", err->message);
         g_error_free(err);
     }
+    g_free(cmd);
+    g_free(su);
 }
 
 static void on_link_clicked(GtkButton *b, gpointer u) {

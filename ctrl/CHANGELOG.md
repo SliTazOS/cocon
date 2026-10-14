@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Dark mode switch shows the right state on a fresh account: with no
+  ~/.config/gtk-3.0/settings.ini yet, the theme in use is read from GTK
+  (lxsession xsettings or the system default) instead of assuming light.
 - The panel itself follows dark/light mode: background, text, tiles and
   separators use the GTK theme colors instead of a fixed dark panel
   (light mode showed light buttons on a dark window).

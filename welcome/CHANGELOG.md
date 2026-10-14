@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-welcome
 
 ## [Unreleased]
+- Root entries run through lxtaz-su when installed (doas, the user's own
+  password), like the dock and the dash; Install SliTaz uses `tazbox su`
+  instead of the old subox dialog.
 - Terminal entry runs the `terminal` wrapper (TazTerm by default), not
   sakura; its text says su, sudo is not on the ISOs.
 - Wider window, "Get started" and "Help and community" as 2-column

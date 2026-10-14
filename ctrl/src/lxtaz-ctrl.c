@@ -793,8 +793,19 @@ static gboolean theme_is_dark(void) {
     char *c = NULL;
     gsize len = 0;
     gboolean dark = FALSE;
-    if (g_file_get_contents(ini, &c, &len, NULL) && c)
+    if (g_file_get_contents(ini, &c, &len, NULL) && c
+        && strstr(c, "gtk-theme-name=")) {
         dark = !!strstr(c, "gtk-theme-name=" THEME_DARK);
+    } else {
+        /* fresh account: no choice saved yet, ask GTK for the theme in
+         * use (lxsession xsettings or the system default) */
+        GtkSettings *s = gtk_settings_get_default();
+        char *name = NULL;
+        if (s)
+            g_object_get(s, "gtk-theme-name", &name, NULL);
+        dark = name && !strcmp(name, THEME_DARK);
+        g_free(name);
+    }
     g_free(c);
     g_free(ini);
     return dark;
