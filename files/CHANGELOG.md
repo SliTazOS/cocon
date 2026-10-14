@@ -1,5 +1,15 @@
 # lxtaz-files changelog
 
+## [Unreleased]
+
+- Default desktop on a fresh account: without files.conf or pcmanfm user
+  settings, take the system pcmanfm.conf `[desktop]` (SliTaz wallpaper)
+  instead of a plain gray background.
+- The desktop watches files.conf and redraws when another program changes
+  `[desktop]` (lxtaz-ctrl dark mode).
+- Default terminal: the `terminal` wrapper (TazTerm) instead of sakura.
+- Install the XDG autostart entry for `lxtaz-files --desktop`.
+
 ## 0.1 (October 2026)
 
 - First version: header bar with path bar and location entry, places

@@ -30,6 +30,7 @@ clean:
 install: lxtaz-files
 	install -Dm755 lxtaz-files $(DESTDIR)$(BINDIR)/lxtaz-files
 	install -Dm644 ../data/lxtaz-files.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-files.desktop
+	install -Dm644 ../data/lxtaz-files-desktop.desktop $(DESTDIR)/etc/xdg/autostart/lxtaz-files-desktop.desktop
 	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-files.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-files.svg
 	for s in 22 24 32 48; do \
 		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-files.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-files.png; \
@@ -38,6 +39,7 @@ install: lxtaz-files
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/lxtaz-files \
 		$(DESTDIR)$(DATADIR)/applications/lxtaz-files.desktop \
+		$(DESTDIR)/etc/xdg/autostart/lxtaz-files-desktop.desktop \
 		$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-files.svg \
 		$(DESTDIR)$(LOCALEDIR)/*/LC_MESSAGES/lxtaz-files.mo
 	for s in 22 24 32 48; do \

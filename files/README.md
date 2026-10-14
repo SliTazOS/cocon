@@ -29,7 +29,8 @@ files/
 - Copy, cut, paste (clipboard format compatible with pcmanfm/nautilus),
   trash, delete, restore, empty trash, rename and new folder in a
   popover, properties with recursive folder size, Open With, terminal
-  here (`sakura` by default).
+  here (the SliTaz `terminal` wrapper by default, TazTerm; it starts in
+  the folder).
 - File operations run in a worker thread: progress row with cancel
   after 0.5 s, conflict dialog (Skip, Keep Both, Replace / Merge,
   Apply to all). A cross-filesystem move deletes each source only once
@@ -71,12 +72,15 @@ or a sidebar place.
 
 `~/.config/lxtaz/files.conf` (`[files]`, written when a window closes):
 `view=grid|list`, `icon-size`, `show-hidden`, `sort=name|size|mtime|type`,
-`sort-reversed`, `width`, `height`, `sidebar`, `terminal=sakura`.
+`sort-reversed`, `width`, `height`, `sidebar`, `terminal=terminal`.
 
 `[desktop]`, written by the background dialog: `wallpaper=/path`,
 `wallpaper-mode=fill|fit|center|tile|stretch|color`,
 `background=#rrggbb`. Without it, the first run reads pcmanfm's
-`~/.config/pcmanfm/{default,LXDE}/desktop-items-0.conf`.
+`~/.config/pcmanfm/{default,LXDE}/desktop-items-0.conf`, else the system
+`/etc/xdg/pcmanfm/default/pcmanfm.conf` (`[desktop]`, from slitaz-configs).
+The desktop watches the file: another program (lxtaz-ctrl dark mode)
+changes the wallpaper by rewriting `[desktop]`.
 
 ## Build, test
 
@@ -117,8 +121,9 @@ desktop and a window is plain in-process drag and drop.
 - Desktop Background dialog: image, mode (fill, fit, center, tile,
   stretch, color only), color; applied live.
 
-Session: start `lxtaz-files --desktop` instead of pcmanfm's desktop,
-e.g. per user:
+Session: the package installs `/etc/xdg/autostart/lxtaz-files-desktop.desktop`,
+and the SliTaz pcmanfm autostart only runs `pcmanfm --desktop` when
+lxtaz-files is not installed. Per user, without the package:
 
 ```sh
 cp data/lxtaz-files-desktop.desktop ~/.config/autostart/

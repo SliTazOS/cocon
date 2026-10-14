@@ -212,7 +212,7 @@ static void cfg_load(void) {
     cfg.sidebar = CLAMP(cfg.sidebar, 120, 400);
     if (!cfg.terminal || !*cfg.terminal) {
         g_free(cfg.terminal);
-        cfg.terminal = g_strdup("sakura");
+        cfg.terminal = g_strdup("terminal");
     }
     g_key_file_free(kf);
     g_free(p);
@@ -4126,8 +4126,9 @@ static int wp_mode(const char *s) {
     return WP_FILL;
 }
 
-/* [desktop] in files.conf; first run: take pcmanfm's desktop settings,
- * so switching keeps the same wallpaper. */
+/* [desktop] in files.conf; first run: take the user's pcmanfm desktop
+ * settings, so switching keeps the same wallpaper, else the system
+ * default (/etc/xdg/pcmanfm/default/pcmanfm.conf from slitaz-configs). */
 static void desk_cfg_load(void) {
     GKeyFile *kf = g_key_file_new();
     char *p = cfg_path(), *s;
@@ -4143,6 +4144,14 @@ static void desk_cfg_load(void) {
         grp = "*";
         kmode = "wallpaper_mode";
         kbg = "desktop_bg";
+    }
+    const char * const *sys = g_get_system_config_dirs();
+    for (int i = 0; !ok && sys[i]; i++) {
+        char *pp = g_build_filename(sys[i], "pcmanfm", "default", "pcmanfm.conf", NULL);
+        ok = g_key_file_load_from_file(kf, pp, G_KEY_FILE_NONE, NULL)
+             && g_key_file_has_group(kf, "desktop");
+        g_free(pp);
+        grp = "desktop";
     }
     g_free(dcfg.wallpaper);
     dcfg.wallpaper = ok ? g_key_file_get_string(kf, grp, "wallpaper", NULL) : NULL;
@@ -4300,6 +4309,27 @@ static void desk_bg_changed(void) {
     }
     g_list_free(l);
     root_set();
+}
+
+/* files.conf rewritten by another program (lxtaz-ctrl dark mode sets
+ * [desktop] wallpaper=): reload, redraw only if the background moved. */
+static void desk_cfg_changed(GFileMonitor *m, GFile *f, GFile *other,
+                             GFileMonitorEvent ev, gpointer u) {
+    (void)m;
+    (void)f;
+    (void)other;
+    (void)u;
+    if (ev != G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT
+        && ev != G_FILE_MONITOR_EVENT_CREATED)
+        return;
+    char *wall = g_strdup(dcfg.wallpaper);
+    int mode = dcfg.mode;
+    GdkRGBA color = dcfg.color;
+    desk_cfg_load();
+    if (g_strcmp0(wall, dcfg.wallpaper) || mode != dcfg.mode
+        || !gdk_rgba_equal(&color, &dcfg.color))
+        desk_bg_changed();
+    g_free(wall);
 }
 
 /* Cell grid inside the primary monitor work area, filled by columns. */
@@ -4665,6 +4695,13 @@ static void desk_start(void) {
 
     gtk_widget_show_all(w->window);
     desk_monitors();
+    char *cp = cfg_path();
+    GFile *cf = g_file_new_for_path(cp);
+    GFileMonitor *cm = g_file_monitor_file(cf, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (cm)  /* lives as long as the desktop window */
+        g_signal_connect(cm, "changed", G_CALLBACK(desk_cfg_changed), NULL);
+    g_object_unref(cf);
+    g_free(cp);
     w->dir = g_file_new_for_path(path);
     if (dbg())
         g_printerr("lxtaz-files: desktop %s, rows %d\n", path, w->dk_rows);
