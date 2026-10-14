@@ -39,8 +39,8 @@ msgstr "Copier ce système live sur un disque ou une clé USB"
 msgid "Terminal"
 msgstr "Terminal"
 
-msgid "The command line, sudo for admin tasks"
-msgstr "La ligne de commande, sudo pour l'administration"
+msgid "The command line, su for admin tasks"
+msgstr "La ligne de commande, su pour l'administration"
 
 msgid "Report a problem"
 msgstr "Signaler un problème"

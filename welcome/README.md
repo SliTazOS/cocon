@@ -9,7 +9,7 @@ Replaces the old `slitaz-doc` HTML quick start (no browser in base/core).
 | Install software | `tazbox su spk-gui` | `spk-gui` installed |
 | Settings | `tazbox su trame-gui` | `trame-gui` installed |
 | Install SliTaz | `subox tazinst-gtk` | live system only (`/` is rootfs/tmpfs) |
-| Terminal | `sakura` | `sakura` installed |
+| Terminal | `terminal` (TazTerm by default) | `terminal` installed |
 | Report a problem | `filature-report-gtk` | `filature-report-gtk` installed |
 
 Help buttons (forum, documentation, release notes for a numbered
