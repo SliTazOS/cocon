@@ -7,8 +7,8 @@
  *   with XRecord (no grab); a lone Ctrl+Super press toggles the panel.
  * - Optional lxpanel launchbar button (stuff/lxtaz-ctrl-panel-setup).
  * - Backends are stock SliTaz commands (wpa/ifconfig, pactl, lxtaz-logout…),
- *   run async so the UI never blocks; privileged bits go through sudo
- *   (tux has NOPASSWD on live SliTaz).
+ *   run async so the UI never blocks; privileged bits go through
+ *   `tazbox su lxtaz-ctrl-helper` (no sudo on the ISOs).
  *
  * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz).
  * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
@@ -65,6 +65,9 @@
 #endif
 #ifndef PROC_ROUTE
 #define PROC_ROUTE "/proc/net/route"
+#endif
+#ifndef CTRL_HELPER
+#define CTRL_HELPER "/usr/libexec/lxtaz-ctrl-helper"
 #endif
 #define THEME_DARK "SliTaz-Dark"
 #define THEME_LIGHT "SliTaz-Light"
@@ -369,13 +372,9 @@ static void wifi_set(gboolean on) {
     char ifn[32];
     if (!wifi_iface(ifn, sizeof ifn))
         return;
-    char *cmd = on
-        ? g_strdup_printf("sudo sh -c 'sed -i s/^WIFI=.*/WIFI=\"yes\"/ /etc/network.conf"
-            "; ifconfig %s up"
-            "; /etc/init.d/network.sh start 2>/dev/null'", ifn)
-        : g_strdup_printf("sudo sh -c '/etc/init.d/network.sh stop 2>/dev/null"
-            "; ifconfig %s down"
-            "; sed -i s/^WIFI=.*/WIFI=\"no\"/ /etc/network.conf'", ifn);
+    /* root half in the helper: tazbox su only passes plain words */
+    char *cmd = g_strdup_printf("tazbox su " CTRL_HELPER " wifi %s %s",
+        on ? "on" : "off", ifn);
     run_async(cmd);
     g_free(cmd);
 }
@@ -515,10 +514,9 @@ static BtInfo bt_info(void) {
 }
 
 static void bt_set(gboolean on) {
-    /* trame_require_root inside: needs sudo (tux has NOPASSWD, same
-     * pattern as wifi_set). No shell features: plain argv, no redirect. */
-    run_async(on ? "sudo trame bluetooth power on"
-                 : "sudo trame bluetooth power off");
+    /* trame_require_root inside: root via the helper, like wifi_set */
+    run_async(on ? "tazbox su " CTRL_HELPER " bt on"
+                 : "tazbox su " CTRL_HELPER " bt off");
 }
 
 /* ---------- Sound backend (pactl, amixer when no PulseAudio) ----------
@@ -640,7 +638,7 @@ static void snd_mute_toggle(void) {
     run_async("pactl set-sink-mute @DEFAULT_SINK@ toggle");
 }
 
-/* ---------- Brightness (sysfs backlight, group video or sudo) ---------- */
+/* ---------- Brightness (sysfs backlight, group video) ---------- */
 
 typedef struct {
     gboolean present;
@@ -712,20 +710,16 @@ static void bl_set(int pct) {
         return;
     /* slider floor is 5%: never write 0 (black screen on most panels) */
     int v = MAX(1, max * CLAMP(pct, 5, 100) / 100);
-    /* group video can write it (udev rule shipped with lxtaz-ctrl):
-     * no sudo needed, else fall back to it */
+    /* group video can write it (udev rule shipped with lxtaz-ctrl). No
+     * root fallback: a password dialog on each slider move is no good. */
     char *path = g_build_filename(SYS_BL, dev, "brightness", NULL);
     FILE *f = fopen(path, "w");
     gboolean done = f && fprintf(f, "%d\n", v) > 0;
     if (f && fclose(f) != 0)
         done = FALSE;
+    if (!done)
+        g_warning("lxtaz-ctrl: cannot write %s (not in group video?)", path);
     g_free(path);
-    if (done)
-        return;
-    char *cmd = g_strdup_printf("sudo sh -c 'echo %d > %s/%s/brightness'",
-        v, SYS_BL, dev);
-    run_async(cmd);
-    g_free(cmd);
 }
 
 /* ---------- Battery (sysfs, no acpi needed) ---------- */
@@ -940,14 +934,29 @@ static void theme_apply(gboolean dark) {
         ? (g_file_test(WALL_DARK, G_FILE_TEST_EXISTS) ? WALL_DARK : dark_wall)
         : WALL_LIGHT;
     if (g_file_test(wall, G_FILE_TEST_EXISTS)) {
-        /* pcmanfm --desktop of the live session answers this, even with a
-         * staged $HOME: only the config files are rewritten in test mode. */
-        if (!getenv("LXTAZ_CTRL_TEST_THEME")) {
+        /* LXTaz Files watches its files.conf and redraws the desktop */
+        char *lf = home_path(".config/lxtaz/files.conf");
+        if (g_find_program_in_path("lxtaz-files")) {
+            GKeyFile *kf = g_key_file_new();
+            char *d = g_path_get_dirname(lf);
+            g_key_file_load_from_file(kf, lf, G_KEY_FILE_KEEP_COMMENTS, NULL);
+            g_key_file_set_string(kf, "desktop", "wallpaper", wall);
+            g_key_file_set_string(kf, "desktop", "wallpaper-mode", "fill");
+            g_key_file_set_string(kf, "desktop", "background",
+                dark ? DARK_DESK_BG : "#000000");
+            g_mkdir_with_parents(d, 0755);
+            g_key_file_save_to_file(kf, lf, NULL);
+            g_key_file_free(kf);
+            g_free(d);
+        } else if (!getenv("LXTAZ_CTRL_TEST_THEME")) {
+            /* pcmanfm --desktop of the live session answers this, even
+             * with a staged $HOME: only configs are rewritten in test mode */
             char *cmd = g_strdup_printf(
                 "pcmanfm --set-wallpaper=\"%s\" --wallpaper-mode=crop", wall);
             run_async(cmd);
             g_free(cmd);
         }
+        g_free(lf);
         /* keep pcmanfm configs in sync */
         const char *confs[] = {
             ".config/pcmanfm/default/desktop-items-0.conf",
@@ -982,6 +991,21 @@ static void theme_apply(gboolean dark) {
         }
     }
     g_free(dark_wall);
+
+    /* TazTerm: its own light/dark themes, new windows pick it up */
+    {
+        char *tt = home_path(".config/tazterm/tazterm.conf");
+        if (g_file_test(tt, G_FILE_TEST_EXISTS)) {
+            GKeyFile *kf = g_key_file_new();
+            if (g_key_file_load_from_file(kf, tt, G_KEY_FILE_KEEP_COMMENTS, NULL)) {
+                g_key_file_set_string(kf, "terminal", "theme",
+                    dark ? "slitaz" : "slitaz-light");
+                g_key_file_save_to_file(kf, tt, NULL);
+            }
+            g_key_file_free(kf);
+        }
+        g_free(tt);
+    }
 
     /* Sakura + pcmanfm desktop text: known values for both modes */
     {
@@ -1492,55 +1516,13 @@ static void on_vol_changed(GtkRange *r, gpointer u) {
     g_vol_timer = g_timeout_add(VOL_DEBOUNCE_MS, apply_pending_vol, NULL);
 }
 
-/* TERMINAL= value from a slitaz applications.conf (last wins).
- * Caller frees, NULL if missing/unreadable. */
-static char *conf_terminal_value(const char *path) {
-    char *c = NULL;
-    gsize len = 0;
-    char *val = NULL;
-    if (!g_file_get_contents(path, &c, &len, NULL) || !c)
-        return NULL;
-    char **lines = g_strsplit(c, "\n", -1);
-    for (int i = 0; lines[i]; i++) {
-        char *l = lines[i];
-        while (*l == ' ' || *l == '\t')
-            l++;
-        if (*l == '#' || strncmp(l, "TERMINAL=", 9))
-            continue;
-        l += 9;
-        while (*l == ' ' || *l == '\t')
-            l++;
-        g_free(val);
-        val = g_strdup(l);
-        g_strstrip(val);
-        gsize vl = strlen(val);
-        if (vl >= 2 && ((*val == '"' && val[vl - 1] == '"')
-                || (*val == '\'' && val[vl - 1] == '\''))) {
-            val[vl - 1] = 0;
-            memmove(val, val + 1, vl - 1);
-        }
-    }
-    g_strfreev(lines);
-    g_free(c);
-    return val;
-}
-
-/* Run `cmd` (a plain command line, no shell metas) in the user's terminal.
- * NOT via the `terminal` wrapper: it forces `sakura --sync`, which current
- * sakura rejects ("Unknown option --sync", fatal). Honor TERMINAL from the
- * slitaz applications.conf files directly (user config wins, then system,
- * then sakura default, xterm fallback). */
+/* Run `cmd` (a plain command line, no shell metas) in the user's terminal:
+ * the SliTaz `terminal` wrapper (TERMINAL= in applications.conf, tazterm
+ * by default), xterm as a fallback. */
 static void open_in_terminal(const char *cmd) {
-    char *user = home_path(".config/slitaz/applications.conf");
-    char *uv = conf_terminal_value(user);
-    g_free(user);
-    char *sv = uv ? NULL : conf_terminal_value("/etc/slitaz/applications.conf");
-    const char *want = uv ? uv : (sv ? sv : "sakura");
-    char *prog = g_find_program_in_path(want);
-    if (!prog && strcmp(want, "xterm"))
+    char *prog = g_find_program_in_path("terminal");
+    if (!prog)
         prog = g_find_program_in_path("xterm");
-    if (!prog && strcmp(want, "sakura"))
-        prog = g_find_program_in_path("sakura");
     if (prog) {
         char *line = g_strdup_printf("%s -e %s", prog, cmd);
         run_async(line);
@@ -1549,8 +1531,6 @@ static void open_in_terminal(const char *cmd) {
     } else {
         g_warning("lxtaz-ctrl: no terminal found for '%s'", cmd);
     }
-    g_free(uv);
-    g_free(sv);
 }
 
 static void on_mixer_clicked(GtkButton *b, gpointer u) {
@@ -1568,12 +1548,13 @@ static void on_bt_devices_clicked(GtkButton *b, gpointer u) {
     (void)b;
     (void)u;
     /* Pairing UI: trame-tui (ncurses) needs a terminal, and its
-     * pair/connect verbs need root. Same TERMINAL resolution as above. */
+     * pair/connect verbs need root: su asks the password in the
+     * terminal (tazbox su would background it and lose the tty). */
     if (!g_find_program_in_path("trame-tui")) {
         g_warning("lxtaz-ctrl: trame-tui not found");
         return;
     }
-    open_in_terminal("sudo trame-tui");
+    open_in_terminal("su -c trame-tui");
     ctrl_hide();
 }
 

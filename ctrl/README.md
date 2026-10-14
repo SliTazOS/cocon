@@ -58,16 +58,18 @@ The panel closes on focus-out, **Escape** or **Ctrl+Super**.
 
 | Row | Status source (2 s poll) | Action |
 |-----|--------------------------|--------|
-| Wi-Fi | first wireless iface in `/sys/class/net` (`phy80211`/`wireless`; row hidden if none) + `operstate` + `iwconfig` (ESSID, quality) | `sudo ifconfig <iface> up/down` + `/etc/init.d/network.sh start/stop` (+ `WIFI=` in `/etc/network.conf`); « Networks… » opens `wifi-box` |
-| Bluetooth | `/sys/class/bluetooth` or a USB chip (class `e0/01/01`, driver may be kept out at boot; row hidden if neither), `trame bluetooth status --json` (`BT_TIMEOUT=2`, 2 s poll; kernel rfkill if no trame) | `sudo trame bluetooth power on/off` (on-demand bluetoothd, rfkill unblock); switch frozen until backend confirms (12 s max), address shown when on; « Devices… » opens `sudo trame-tui` (scan/pair UI) in the terminal |
-| Dark mode | `gtk-theme-name` in `settings.ini` | Full `slitaz-darkmode/apply.sh` parity in C: GTK2/GTK3, icons, lxsession, Openbox, panel colors, wallpaper, sakura/pcmanfm (snapshot in `~/.cache/lxtaz-ctrl/`, restored on light); live reload |
-| Sound | `pactl info` + `pactl list sinks` | slider sets volume + unmutes (debounced 400 ms, `set-sink-mute 0` first); speaker button opens `alsamixer` in the configured terminal (`TERMINAL` from `applications.conf`, sakura default, xterm fallback — deliberately NOT via the `terminal` wrapper, whose forced `sakura --sync` is rejected by current sakura, so the stock `alsamixer.desktop` entry itself opens nothing); right-click toggles mute |
-| Brightness | `/sys/class/backlight/*` (type firmware > platform > raw; row hidden if none) | `sudo sh -c 'echo N > .../brightness'` (debounced 400 ms, 5% floor) |
+| Wi-Fi | first wireless iface in `/sys/class/net` (`phy80211`/`wireless`; row hidden if none) + `operstate` + `iwconfig` (ESSID, quality) | `tazbox su lxtaz-ctrl-helper wifi on/off <iface>`: `ifconfig <iface> up/down` + `/etc/init.d/network.sh start/stop` (+ `WIFI=` in `/etc/network.conf`); « Networks… » opens `wifi-box` |
+| Bluetooth | `/sys/class/bluetooth` or a USB chip (class `e0/01/01`, driver may be kept out at boot; row hidden if neither), `trame bluetooth status --json` (`BT_TIMEOUT=2`, 2 s poll; kernel rfkill if no trame) | `tazbox su lxtaz-ctrl-helper bt on/off` → `trame bluetooth power on/off` (on-demand bluetoothd, rfkill unblock); switch frozen until backend confirms (12 s max), address shown when on; « Devices… » opens `su -c trame-tui` (scan/pair UI) in the terminal |
+| Dark mode | `gtk-theme-name` in `settings.ini` | Full `slitaz-darkmode/apply.sh` parity in C: GTK2/GTK3, icons, lxsession, Openbox, panel colors, wallpaper (LXTaz Files via its files.conf, else `pcmanfm --set-wallpaper`), TazTerm theme `slitaz`/`slitaz-light`, sakura/pcmanfm (snapshot in `~/.cache/lxtaz-ctrl/`, restored on light); live reload |
+| Sound | `pactl info` + `pactl list sinks` | slider sets volume + unmutes (debounced 400 ms, `set-sink-mute 0` first); speaker button opens `alsamixer` through the `terminal` wrapper (TazTerm by default), xterm fallback; right-click toggles mute |
+| Brightness | `/sys/class/backlight/*` (type firmware > platform > raw; row hidden if none) | written to sysfs as group `video` (udev rule shipped with the package), no root fallback (debounced 400 ms, 5% floor) |
 | Packages / System | `spk-gui.desktop` / `trame-gui.desktop` present (button hidden if not) | launch the `.desktop` entry (`tazbox su spk-gui` / `trame-gui`) |
 | Battery/Network/Memory | sysfs `BAT0`; default route (`/proc/net/route`) → IPv4 of that iface, tooltip Wi-Fi ESSID or `Wired` + sysfs `speed`, else `Offline`; `/proc/meminfo` (MemTotal − MemAvailable) | display only (battery box hidden if no `BAT0`) |
 | Log Out / Restart / Shut Down | — | `lxtaz-logout exit|reboot|halt` (5 s confirm) |
 
-Privileged bits use `sudo` (`tux` has NOPASSWD on live SliTaz).
+Privileged bits go through `tazbox su` (root password dialog, or pkexec
+with ConsoleKit) running `/usr/libexec/lxtaz-ctrl-helper`, which takes
+plain word arguments only. No sudo: it is on none of the ISOs.
 
 ## Debug
 
