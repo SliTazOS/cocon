@@ -12,3 +12,4 @@ syntax: glob
 *~
 *.o
 *.pyc
+*/src/lxtaz-su
