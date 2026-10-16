@@ -9,6 +9,7 @@
   `[desktop]` (lxtaz-ctrl dark mode).
 - Default terminal: the `terminal` wrapper (TazTerm) instead of sakura.
 - Install the XDG autostart entry for `lxtaz-files --desktop`.
+- Search entry: space between the magnifier icon and the text.
 
 ## 0.1 (October 2026)
 

@@ -1442,7 +1442,10 @@ static void on_wifi_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
 static void on_networks_clicked(GtkButton *b, gpointer u) {
     (void)b;
     (void)u;
-    run_async("wifi-box");
+    /* trame-gui only changes settings as root, like its menu entry */
+    char *cmd = g_strdup_printf("%s trame-gui wifi", su_cmd());
+    run_async(cmd);
+    g_free(cmd);
     ctrl_hide();
 }
 

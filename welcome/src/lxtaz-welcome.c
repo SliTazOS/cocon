@@ -69,7 +69,7 @@ static const Entry entries[] = {
 static const Link links[] = {
     { N_("Forum"),
       N_("Ask questions, help each other"),
-      "internet-group-chat", "https://maille.slitaz.org/" },
+      "applications-internet", "https://maille.slitaz.org/" },
     { N_("Documentation"),
       N_("Handbook, guides and how-tos"),
       "help-browser", "https://doc.slitaz.org/" },

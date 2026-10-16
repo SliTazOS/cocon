@@ -11,12 +11,15 @@ lxtaz-su /usr/libexec/lxtaz-ctrl-helper wifi off wlan0
 
 ## How it works
 
+One quoted argument (`lxtaz-su "tazbox locale"`) is split into words,
+as tazbox su does.
+
 1. Already root: run the command.
 2. doas installed: `doas -- COMMAND` in a pty. With the SliTaz
    `/etc/doas.conf` (package opendoas), members of group `wheel` are the
    admins: they give **their own** password, none at all for `nopass`
-   rules (the lxtaz-ctrl helper), and doas `persist` does not ask again
-   for 5 minutes from the same parent process.
+   rules (the lxtaz-ctrl helper). The password is asked at every launch
+   (see the known limit below).
 3. doas refuses (not in wheel, no doas.conf) or is missing: `su -c` in a
    pty, the **root** password, like tazbox su.
 
@@ -38,9 +41,10 @@ exit 1; Cancel exits 1; otherwise the exit code is the command's.
 - Fine-grained, password-free actions are doas `cmd` rules on small
   helpers taking checked plain words, never on a shell or a GUI app.
 
-Known limit: doas `persist` is keyed on the parent process, a new
-lxtaz-su per launch, so it does not carry over between two desktop
-launches (it does in a terminal).
+Known limit: doas `persist` is keyed on the parent process, session and
+tty, all new at each lxtaz-su launch (one pty per run), so it never
+carries over between two desktop launches (it does in a terminal). By
+choice: no daemon to keep a session alive, each root launch is confirmed.
 
 ## Build, test
 

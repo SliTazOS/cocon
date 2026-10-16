@@ -1,8 +1,9 @@
 /* lxtaz-su — run a desktop command as root, GTK password dialog.
  *
  * - Backend doas first: admins (group wheel in /etc/doas.conf) give their
- *   own password, or none at all for `nopass` rules (lxtaz-ctrl-helper),
- *   and doas `persist` skips it again for 5 minutes.
+ *   own password at every launch (doas `persist` is keyed on the parent
+ *   and the tty, new for each run), or none for `nopass` rules
+ *   (lxtaz-ctrl-helper).
  * - doas says no (not an admin, no doas.conf) or is not installed:
  *   busybox `su -c`, root password, like tazbox su.
  * - Nothing is stored: the password goes from the entry to the backend's
@@ -388,6 +389,12 @@ int main(int argc, char **argv) {
         return argc < 2 ? 1 : 0;
     }
     char **cmd = argv + 1;
+    /* One quoted argument ("tazbox locale" from a `tazbox su "..."` Exec
+     * line) is split into words, as tazbox su does. */
+    char **split = NULL;
+    if (argc == 2 && strchr(cmd[0], ' ')
+            && g_shell_parse_argv(cmd[0], NULL, &split, NULL))
+        cmd = split;
     if (getuid() == 0) {
         execvp(cmd[0], cmd);
         g_printerr("lxtaz-su: %s: %s\n", cmd[0], g_strerror(errno));

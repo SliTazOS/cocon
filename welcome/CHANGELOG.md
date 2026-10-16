@@ -10,6 +10,8 @@
   grids with more spacing; forum, documentation and release notes are
   buttons like the tools (address shown, insensitive without a browser).
 - Bug report button uses the filature-report icon.
+- Forum button uses the applications-internet icon: internet-group-chat
+  is only in Tango, not on the ISOs (missing icon shown).
 
 ## 1.0 (2026-10-13, unreleased)
 

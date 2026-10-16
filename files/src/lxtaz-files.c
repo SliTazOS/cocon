@@ -3996,6 +3996,7 @@ static Win *win_new(GFile *loc) {
     w->search_bar = gtk_search_bar_new();
     w->search_entry = gtk_search_entry_new();
     gtk_entry_set_width_chars(GTK_ENTRY(w->search_entry), 36);
+    gtk_style_context_add_class(gtk_widget_get_style_context(w->search_entry), "lxtaz-search");
     gtk_container_add(GTK_CONTAINER(w->search_bar), w->search_entry);
     gtk_search_bar_connect_entry(GTK_SEARCH_BAR(w->search_bar), GTK_ENTRY(w->search_entry));
     g_object_bind_property(w->search_btn, "active", w->search_bar, "search-mode-enabled",
@@ -4799,6 +4800,7 @@ static const char *css =
     "#lxtaz-files .lxtaz-empty { font-size: 15px; opacity: 0.55; }"
     "#lxtaz-files .lxtaz-pathbar button.current { font-weight: bold; }"
     "#lxtaz-files .lxtaz-pathbar button { padding-left: 8px; padding-right: 8px; }"
+    "#lxtaz-files .lxtaz-search image.left { margin-right: 6px; }"
     "#lxtaz-files .lxtaz-ops { padding: 6px 10px;"
     "  border-top: 1px solid alpha(currentColor, 0.15); }";
 

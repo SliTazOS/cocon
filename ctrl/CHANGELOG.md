@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- "Networks..." opens the Wi-Fi page of trame-gui (as root, through
+  lxtaz-su) instead of wifi-box, gone from the menu.
 - Dark mode switch shows the right state on a fresh account: with no
   ~/.config/gtk-3.0/settings.ini yet, the theme in use is read from GTK
   (lxsession xsettings or the system default) instead of assuming light.
