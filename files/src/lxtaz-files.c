@@ -4144,9 +4144,27 @@ static int wp_mode(const char *s) {
     return WP_FILL;
 }
 
+#ifndef WALLDIR
+#define WALLDIR "/usr/share/lxtaz/wallpapers"
+#endif
+
+/* Fresh account: our own SliTaz wallpaper matching the GTK theme in use
+ * (SliTaz-Dark by default), the same values lxtaz-ctrl dark mode writes. */
+static void desk_cfg_default(void) {
+    GtkSettings *s = gtk_settings_get_default();
+    char *name = NULL;
+    if (s)
+        g_object_get(s, "gtk-theme-name", &name, NULL);
+    gboolean dark = !name || strstr(name, "Dark") || strstr(name, "dark");
+    g_free(name);
+    dcfg.wallpaper = g_strdup(dark ? WALLDIR "/slitaz-dark.jpg"
+                                   : WALLDIR "/slitaz-light.jpg");
+    dcfg.mode = WP_FILL;
+    gdk_rgba_parse(&dcfg.color, dark ? "#0b0d10" : "#000000");
+}
+
 /* [desktop] in files.conf; first run: take the user's pcmanfm desktop
- * settings, so switching keeps the same wallpaper, else the system
- * default (/etc/xdg/pcmanfm/default/pcmanfm.conf from slitaz-configs). */
+ * settings, so switching keeps the same wallpaper, else our default. */
 static void desk_cfg_load(void) {
     GKeyFile *kf = g_key_file_new();
     char *p = cfg_path(), *s;
@@ -4163,20 +4181,19 @@ static void desk_cfg_load(void) {
         kmode = "wallpaper_mode";
         kbg = "desktop_bg";
     }
-    const char * const *sys = g_get_system_config_dirs();
-    for (int i = 0; !ok && sys[i]; i++) {
-        char *pp = g_build_filename(sys[i], "pcmanfm", "default", "pcmanfm.conf", NULL);
-        ok = g_key_file_load_from_file(kf, pp, G_KEY_FILE_NONE, NULL)
-             && g_key_file_has_group(kf, "desktop");
-        g_free(pp);
-        grp = "desktop";
-    }
     g_free(dcfg.wallpaper);
-    dcfg.wallpaper = ok ? g_key_file_get_string(kf, grp, "wallpaper", NULL) : NULL;
-    s = ok ? g_key_file_get_string(kf, grp, kmode, NULL) : NULL;
+    dcfg.wallpaper = NULL;
+    if (!ok) {
+        desk_cfg_default();
+        g_key_file_free(kf);
+        g_free(p);
+        return;
+    }
+    dcfg.wallpaper = g_key_file_get_string(kf, grp, "wallpaper", NULL);
+    s = g_key_file_get_string(kf, grp, kmode, NULL);
     dcfg.mode = wp_mode(s);
     g_free(s);
-    s = ok ? g_key_file_get_string(kf, grp, kbg, NULL) : NULL;
+    s = g_key_file_get_string(kf, grp, kbg, NULL);
     if (!s || !gdk_rgba_parse(&dcfg.color, s))
         gdk_rgba_parse(&dcfg.color, "#22252b");
     g_free(s);
@@ -4789,7 +4806,7 @@ static void act_background(Win *w) {
     if (dcfg.wallpaper && *dcfg.wallpaper)
         gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(file), dcfg.wallpaper);
     else
-        gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(file), "/usr/share/images");
+        gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(file), WALLDIR);
     gtk_widget_set_size_request(file, 280, -1);
 
     GtkWidget *color = gtk_color_button_new_with_rgba(&dcfg.color);

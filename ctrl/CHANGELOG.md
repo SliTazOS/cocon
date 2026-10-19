@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Dark/light wallpapers are the lxtaz ones, shipped by lxtaz-files in
+  /usr/share/lxtaz/wallpapers (`slitaz-dark.jpg`, `slitaz-light.jpg`);
+  light mode no longer needs slitaz-background.jpg.
 - "Networks..." opens the Wi-Fi page of trame-gui (as root, through
   lxtaz-su) instead of wifi-box, gone from the menu.
 - Dark mode switch shows the right state on a fresh account: with no

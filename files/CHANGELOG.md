@@ -2,9 +2,12 @@
 
 ## [Unreleased]
 
+- Ship the SliTaz wallpapers (`slitaz-dark.jpg`, `slitaz-light.jpg`) in
+  /usr/share/lxtaz/wallpapers, moved from slitaz-configs.
 - Default desktop on a fresh account: without files.conf or pcmanfm user
-  settings, take the system pcmanfm.conf `[desktop]` (SliTaz wallpaper)
-  instead of a plain gray background.
+  settings, our wallpaper matching the GTK theme (dark with SliTaz-Dark,
+  the default) instead of a plain gray background; no more pcmanfm.conf.
+- The background dialog opens in /usr/share/lxtaz/wallpapers.
 - The desktop watches files.conf and redraws when another program changes
   `[desktop]` (lxtaz-ctrl dark mode).
 - Default terminal: the `terminal` wrapper (TazTerm) instead of sakura.

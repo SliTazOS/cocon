@@ -777,8 +777,8 @@ static BatInfo bat_info(void) {
 #define LIGHT_BG     "#f2f3f5"
 #define LIGHT_FG     "#2b2f36"
 #define LIGHT_BASE   "#ffffff"
-#define WALL_DARK    "/usr/share/images/slitaz-dark.jpg"
-#define WALL_LIGHT   "/usr/share/images/slitaz-background.jpg"
+#define WALL_DARK    "/usr/share/lxtaz/wallpapers/slitaz-dark.jpg"
+#define WALL_LIGHT   "/usr/share/lxtaz/wallpapers/slitaz-light.jpg"
 
 static gboolean theme_available(void) {
     char *u = home_path(".themes/" THEME_DARK);

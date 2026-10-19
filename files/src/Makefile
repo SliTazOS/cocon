@@ -17,7 +17,7 @@ VERSION ?= 0.1
 GETTEXT_PACKAGE ?= lxtaz-files
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
-           -DVERSION=\"$(VERSION)\"
+           -DVERSION=\"$(VERSION)\" -DWALLDIR=\"$(DATADIR)/lxtaz/wallpapers\"
 
 all: lxtaz-files
 
@@ -35,13 +35,18 @@ install: lxtaz-files
 	for s in 22 24 32 48; do \
 		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-files.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-files.png; \
 	done
+	for w in dark light; do \
+		install -Dm644 ../data/wallpapers/slitaz-$$w.jpg $(DESTDIR)$(DATADIR)/lxtaz/wallpapers/slitaz-$$w.jpg; \
+	done
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/lxtaz-files \
 		$(DESTDIR)$(DATADIR)/applications/lxtaz-files.desktop \
 		$(DESTDIR)/etc/xdg/autostart/lxtaz-files-desktop.desktop \
 		$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-files.svg \
-		$(DESTDIR)$(LOCALEDIR)/*/LC_MESSAGES/lxtaz-files.mo
+		$(DESTDIR)$(LOCALEDIR)/*/LC_MESSAGES/lxtaz-files.mo \
+		$(DESTDIR)$(DATADIR)/lxtaz/wallpapers/slitaz-dark.jpg \
+		$(DESTDIR)$(DATADIR)/lxtaz/wallpapers/slitaz-light.jpg
 	for s in 22 24 32 48; do \
 		rm -f $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-files.png; \
 	done

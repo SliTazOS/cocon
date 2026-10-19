@@ -77,8 +77,9 @@ or a sidebar place.
 `[desktop]`, written by the background dialog: `wallpaper=/path`,
 `wallpaper-mode=fill|fit|center|tile|stretch|color`,
 `background=#rrggbb`. Without it, the first run reads pcmanfm's
-`~/.config/pcmanfm/{default,LXDE}/desktop-items-0.conf`, else the system
-`/etc/xdg/pcmanfm/default/pcmanfm.conf` (`[desktop]`, from slitaz-configs).
+`~/.config/pcmanfm/{default,LXDE}/desktop-items-0.conf`, else our own
+`/usr/share/lxtaz/wallpapers/slitaz-dark.jpg` (or `slitaz-light.jpg` when
+the GTK theme is not a dark one).
 The desktop watches the file: another program (lxtaz-ctrl dark mode)
 changes the wallpaper by rewriting `[desktop]`.
 
