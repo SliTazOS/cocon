@@ -3877,8 +3877,25 @@ static gboolean win_delete(GtkWidget *win, GdkEvent *ev, Win *w) {
     return FALSE;
 }
 
+/* Drop every handler that carries w, on the widget and its children. */
+static void win_unhook(GtkWidget *wid, gpointer w) {
+    g_signal_handlers_disconnect_by_data(wid, w);
+    if (GTK_IS_CONTAINER(wid))
+        gtk_container_forall(GTK_CONTAINER(wid), win_unhook, w);
+}
+
+/* GTK destroys the children after this handler: by then w is freed, so
+ * unhook them first. The icon view also needs its model unset while its
+ * cell area is alive, or destroying it with a selection crashes GTK. */
 static void win_destroy(GtkWidget *win, Win *w) {
-    (void)win;
+    win_unhook(win, w);
+    if (w->tree_view) {
+        g_signal_handlers_disconnect_by_data(
+            gtk_tree_view_get_selection(GTK_TREE_VIEW(w->tree_view)), w);
+        gtk_tree_view_set_model(GTK_TREE_VIEW(w->tree_view), NULL);
+    }
+    if (w->icon_view)
+        gtk_icon_view_set_model(GTK_ICON_VIEW(w->icon_view), NULL);
     wins = g_list_remove(wins, w);
     if (w->load_cancel) {
         g_cancellable_cancel(w->load_cancel);
