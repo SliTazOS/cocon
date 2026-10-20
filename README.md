@@ -30,9 +30,10 @@ lxtaz/
 ├── dock/               <- lxtaz-dock: bottom dock, big favorite icons, autohide
 │   ├── src/lxtaz-dock.c, po/fr.po, data/*.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md (same layout as dash/)
-└── files/              <- lxtaz-files: simple, fast file manager + desktop (icons, wallpaper)
-    ├── src/lxtaz-files.c, po/fr.po, data/lxtaz-files.desktop, data/icons/…
-    └── README.md, CHANGELOG.md
+├── files/              <- lxtaz-files: simple, fast file manager + desktop (icons, wallpaper)
+│   ├── src/lxtaz-files.c, po/fr.po, data/lxtaz-files.desktop, data/icons/…
+│   └── README.md, CHANGELOG.md
+└── wallpapers/         <- lxtaz-wallpapers: slitaz-dark.jpg, slitaz-light.jpg
 ```
 
 ## Tools
@@ -43,6 +44,7 @@ lxtaz/
 | `ctrl/` | `lxtaz-ctrl` | Quick-settings dropdown (Wi-Fi, Bluetooth, dark mode, sound, stats, session), toggled with **Ctrl+Super** | Done, v1 (1-click launchbar trigger, batt gray via config; see `ctrl/TODO.md` for the rest) |
 | `dock/` | `lxtaz-dock` | Bottom dock with big favorite icons, autohide (shown on empty desktop, reveal on bottom edge), favorites shared with dash via `~/.config/lxtaz/favorites` | Done, v1 |
 | `files/` | `lxtaz-files` | Simple, fast file manager: path bar, local places, grid/list, thumbnails, threaded copy/move with conflict dialog, reliable multi-selection drag and drop; `--desktop` draws the wallpaper and ~/Desktop icons (replaces `pcmanfm --desktop`) | In test |
+| `wallpapers/` | `lxtaz-wallpapers` | SliTaz dark and light wallpapers in `/usr/share/lxtaz/wallpapers`, no dependencies: used by lxtaz-files, lxtaz-ctrl dark mode and the `/usr/share/images` links of slitaz-configs | Done |
 | … | `lxtaz-…` | Future LXDE tools (panel helpers, config utilities, …) go here | Planned |
 
 ## Conventions for new tools

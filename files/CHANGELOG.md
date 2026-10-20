@@ -2,8 +2,9 @@
 
 ## [Unreleased]
 
-- Ship the SliTaz wallpapers (`slitaz-dark.jpg`, `slitaz-light.jpg`) in
-  /usr/share/lxtaz/wallpapers, moved from slitaz-configs.
+- The SliTaz wallpapers (`slitaz-dark.jpg`, `slitaz-light.jpg`) move
+  from slitaz-configs to /usr/share/lxtaz/wallpapers, shipped by the
+  lxtaz-wallpapers package (no dependencies, also needed by slitaz-configs).
 - Default desktop on a fresh account: without files.conf or pcmanfm user
   settings, our wallpaper matching the GTK theme (dark with SliTaz-Dark,
   the default) instead of a plain gray background; no more pcmanfm.conf.
