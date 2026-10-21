@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Desktop right-click menu: "Take a Screenshot…" under "Desktop
+  Background…", runs lxtaz-shot; shown only when lxtaz-shot is installed.
 - The SliTaz wallpapers (`slitaz-dark.jpg`, `slitaz-light.jpg`) move
   from slitaz-configs to /usr/share/lxtaz/wallpapers, shipped by the
   lxtaz-wallpapers package (no dependencies, also needed by slitaz-configs).

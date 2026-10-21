@@ -492,3 +492,9 @@ msgstr "_Couleur"
 #: ../src/lxtaz-files.c:4854
 msgid "Show the desktop icons and the wallpaper"
 msgstr "Afficher les icônes du bureau et le fond d'écran"
+
+msgid "Take a _Screenshot…"
+msgstr "Faire une _capture d'écran…"
+
+msgid "Could not take a screenshot"
+msgstr "Impossible de faire une capture d'écran"

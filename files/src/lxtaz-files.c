@@ -2730,6 +2730,25 @@ static void act_select_all(Win *w) { sel_all(w); }
 static void act_empty_trash(Win *w) { empty_trash(w); }
 static void act_folder_props(Win *w) { show_properties(w, NULL); }
 
+/* Desktop menu entry, shown only when lxtaz-shot is installed (no hard
+ * dependency). It opens the lxtaz-shot options window, which hides itself
+ * before the grab, so the menu never shows up in the shot. */
+static gboolean have_shot(void) {
+    char *p = g_find_program_in_path("lxtaz-shot");
+    gboolean ok = p != NULL;
+    g_free(p);
+    return ok;
+}
+
+static void act_screenshot(Win *w) {
+    char *argv[] = { "lxtaz-shot", NULL };
+    GError *e = NULL;
+    if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &e)) {
+        error_dialog(GTK_WINDOW(w->window), _("Could not take a screenshot"), e->message);
+        g_error_free(e);
+    }
+}
+
 static void act_paste_into(Win *w) {
     GList *f = sel_files(w);
     if (f)
@@ -2865,6 +2884,8 @@ static void bg_menu(Win *w, GdkEvent *ev) {
         msep(m);
         mitem(m, _("Open _Terminal Here"), GDK_KEY_F4, 0, G_CALLBACK(act_terminal), w);
         mitem(m, _("Desktop _Background…"), 0, 0, G_CALLBACK(act_background), w);
+        if (have_shot())
+            mitem(m, _("Take a _Screenshot…"), 0, 0, G_CALLBACK(act_screenshot), w);
         menu_popup(w, m, ev);
         return;
     }

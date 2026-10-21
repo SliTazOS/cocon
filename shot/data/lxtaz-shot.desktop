@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Take a Screenshot
+Name[fr]=Faire une capture d'écran
+Comment=Take a screenshot of the screen, a window or an area
+Comment[fr]=Capturer l'écran, une fenêtre ou une zone
+Exec=lxtaz-shot
+Icon=lxtaz-shot
+Categories=Utility;Graphics;
+Keywords=screenshot;capture;print;
+Keywords[fr]=capture;écran;impression;

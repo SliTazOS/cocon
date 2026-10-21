@@ -1,0 +1,15 @@
+# CHANGELOG — lxtaz-shot
+
+## 1.0 (2026-10-21, unreleased)
+
+- New tool: GTK3 screenshot of the whole screen, the active window (with
+  its frame) or a mouse-picked area, optional delay.
+- Preview window: save (PNG/JPEG, editable name and folder), copy to the
+  clipboard, open with an app, retake.
+- Options window: delay, then three big Screen / Window / Area buttons
+  that capture on click (last mode focused, Enter repeats it). No
+  GtkDialog or GSettings warnings on stderr.
+- Script mode: `-o FILE` and `-c` skip the preview.
+- Own icon in the lxtaz line (camera on the dark tile), menu entry,
+  French translation.
+- Not yet wired: Openbox `Print` keybinds still point at `mtpaint -s`.

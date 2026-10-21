@@ -14,3 +14,4 @@ syntax: glob
 *.o
 *.pyc
 */src/lxtaz-su
+*/src/lxtaz-shot

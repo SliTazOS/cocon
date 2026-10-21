@@ -1,0 +1,122 @@
+# French translation of lxtaz-shot.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-shot package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-shot 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-10-21 17:30+0200\n"
+"PO-Revision-Date: 2026-10-21 17:30+0200\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "cannot grab the mouse and keyboard"
+msgstr "impossible de capturer la souris et le clavier"
+
+msgid "cannot read the screen"
+msgstr "impossible de lire l'écran"
+
+msgid "Screenshot"
+msgstr "Capture"
+
+msgid "A file named \"%s\" already exists. Replace it?"
+msgstr "Un fichier nommé « %s » existe déjà. Le remplacer ?"
+
+msgid "_Cancel"
+msgstr "_Annuler"
+
+msgid "_Replace"
+msgstr "_Remplacer"
+
+msgid "Please enter a file name."
+msgstr "Veuillez saisir un nom de fichier."
+
+msgid "Cannot save: %s"
+msgstr "Enregistrement impossible : %s"
+
+msgid "Copied to the clipboard."
+msgstr "Copiée dans le presse-papiers."
+
+msgid "Save the screenshot and open it with:"
+msgstr "Enregistrer la capture et l'ouvrir avec :"
+
+msgid "_Name:"
+msgstr "_Nom :"
+
+msgid "Folder:"
+msgstr "Dossier :"
+
+msgid "Save in folder"
+msgstr "Enregistrer dans le dossier"
+
+msgid "_Retake"
+msgstr "_Refaire"
+
+msgid "_Copy"
+msgstr "_Copier"
+
+msgid "_Open with..."
+msgstr "_Ouvrir avec..."
+
+msgid "_Save"
+msgstr "_Enregistrer"
+
+msgid "%d × %d pixels"
+msgstr "%d × %d pixels"
+
+msgid "Take a Screenshot"
+msgstr "Capture d'écran"
+
+
+
+
+
+msgid "Delay:"
+msgstr "Délai :"
+
+msgid "seconds"
+msgstr "secondes"
+
+msgid "Grab the whole screen"
+msgstr "Capturer tout l'écran"
+
+msgid "Grab the active window"
+msgstr "Capturer la fenêtre active"
+
+msgid "Select an area with the mouse"
+msgstr "Sélectionner une zone à la souris"
+
+msgid "Wait N seconds before the capture"
+msgstr "Attendre N secondes avant la capture"
+
+msgid "Save to FILE (.png or .jpg), no preview"
+msgstr "Enregistrer dans FICHIER (.png ou .jpg), sans aperçu"
+
+msgid "FILE"
+msgstr "FICHIER"
+
+msgid "Copy to the clipboard, no preview"
+msgstr "Copier dans le presse-papiers, sans aperçu"
+
+msgid "- take a screenshot (no mode: options dialog)"
+msgstr "- faire une capture d'écran (sans mode : dialogue d'options)"
+
+msgid "cannot open display"
+msgstr "impossible d'ouvrir l'affichage"
+
+
+msgid "_Screen"
+msgstr "_Écran"
+
+msgid "_Window"
+msgstr "_Fenêtre"
+
+msgid "_Area"
+msgstr "_Zone"
