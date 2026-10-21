@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Overlay background, text and hover follow the GTK theme, live: the
+  light mode of lxtaz-ctrl gives a light dash (the colors were dark only).
 - Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions
   (NotShowIn, same list as lxtaz-files), bug #1009.
 - `tazbox su CMD` entries (Packages button, spk-gui and trame-gui tiles)

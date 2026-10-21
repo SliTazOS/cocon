@@ -796,6 +796,49 @@ static void reload_apps(void) {
             g_apps->len);
 }
 
+/* Overlay colors follow the GTK theme: lxtaz-ctrl's dark/light switch
+ * only changes gtk-theme-name (xsettings). SliTaz themes name their
+ * colors bg_color/fg_color, Adwaita theme_bg_color/theme_fg_color. */
+static GtkCssProvider *g_theme_css;
+
+static void theme_rgba(GtkStyleContext *ctx, const char *name,
+                       const char *def, GdkRGBA *c) {
+    char *n = g_strconcat("theme_", name, NULL);
+    if (!gtk_style_context_lookup_color(ctx, n, c)
+        && !gtk_style_context_lookup_color(ctx, name, c))
+        gdk_rgba_parse(c, def);
+    g_free(n);
+}
+
+static gboolean dash_theme_css(gpointer data) {
+    (void)data;
+    GtkStyleContext *ctx = gtk_widget_get_style_context(g_win);
+    GdkRGBA bg, fg;
+    theme_rgba(ctx, "bg_color", "#14161a", &bg);
+    theme_rgba(ctx, "fg_color", "#eeeeee", &fg);
+    int br = bg.red * 255, bgr = bg.green * 255, bb = bg.blue * 255;
+    int r = fg.red * 255, g = fg.green * 255, b = fg.blue * 255;
+    char *css = g_strdup_printf(
+        "#lxtaz-dash { background: rgba(%d,%d,%d,0.96); }"
+        "#lxtaz-dash button.tile, #lxtaz-dash button.tile label,"
+        " #lxtaz-dash button.pkg-search label, #lxtaz-dash .cat:checked"
+        " { color: rgb(%d,%d,%d); }"
+        "#lxtaz-dash .cat, #lxtaz-dash button.top { color: rgba(%d,%d,%d,0.8); }"
+        "#lxtaz-dash button.tile:hover, #lxtaz-dash button.top:hover,"
+        " #lxtaz-dash button.pkg-search:hover { background: rgba(%d,%d,%d,0.12); }"
+        "#lxtaz-dash .cat:checked { background: rgba(%d,%d,%d,0.16); }",
+        br, bgr, bb, r, g, b, r, g, b, r, g, b, r, g, b);
+    gtk_css_provider_load_from_data(g_theme_css, css, -1, NULL);
+    g_free(css);
+    return G_SOURCE_REMOVE;
+}
+
+/* the new theme is loaded when the setting changes: read it once idle */
+static void on_theme_changed(GObject *o, GParamSpec *p, gpointer data) {
+    (void)o; (void)p; (void)data;
+    g_idle_add(dash_theme_css, NULL);
+}
+
 static void build_ui(void) {
     g_win = gtk_application_window_new(g_app);
     gtk_window_set_title(GTK_WINDOW(g_win), "Lxtaz Dash");
@@ -812,30 +855,32 @@ static void build_ui(void) {
     gtk_window_set_default_size(GTK_WINDOW(g_win), 800, 600);
     gtk_window_fullscreen(GTK_WINDOW(g_win));
 
-    /* dark GNOME-overview style, lightweight (embedded CSS) */
+    /* GNOME-overview style, lightweight (embedded CSS); the colors are in
+     * dash_theme_css() */
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
-        "#lxtaz-dash { background: rgba(20,22,26,0.96); }"
         "#lxtaz-dash entry { font-size: 18px; padding: 10px 16px; border-radius: 24px; }"
         /* themes color the border on :focus only: keep the accent always on */
         "#lxtaz-dash entry, #lxtaz-dash entry:backdrop { border-color: @selected_bg_color; }"
         /* the magnifier (image.left) stuck to the text: pad both sides */
         "#lxtaz-dash entry image.left { margin-left: 6px; margin-right: 8px; }"
-        "#lxtaz-dash button.tile { border-radius: 12px; color: #eee; }"
-        "#lxtaz-dash button.tile:hover { background: rgba(255,255,255,0.12); }"
-        "#lxtaz-dash button.tile label { color: #eee; font-size: 12px; }"
-        "#lxtaz-dash .cat { color: #ccc; padding: 8px 14px; border-radius: 8px; }"
-        "#lxtaz-dash .cat:checked { background: rgba(255,255,255,0.16); color: #fff; }"
-        "#lxtaz-dash button.top { border-radius: 20px; padding: 8px; color: #ccc; }"
-        "#lxtaz-dash button.top:hover { background: rgba(255,255,255,0.12); }"
+        "#lxtaz-dash button.tile { border-radius: 12px; }"
+        "#lxtaz-dash button.tile label { font-size: 12px; }"
+        "#lxtaz-dash .cat { padding: 8px 14px; border-radius: 8px; }"
+        "#lxtaz-dash button.top { border-radius: 20px; padding: 8px; }"
         "#lxtaz-dash button.pkg-search { border-radius: 8px; padding: 8px 16px; }"
-        "#lxtaz-dash button.pkg-search label { color: #eee; font-size: 14px; }"
-        "#lxtaz-dash button.pkg-search:hover { background: rgba(255,255,255,0.12); }"
+        "#lxtaz-dash button.pkg-search label { font-size: 14px; }"
         "#lxtaz-dash .hint { color: #888; font-size: 11px; }"
         "#lxtaz-dash .count { color: #888; font-size: 11px; }", -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     gtk_widget_set_name(g_win, "lxtaz-dash");
+    g_theme_css = gtk_css_provider_new();
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(g_theme_css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    dash_theme_css(NULL);
+    g_signal_connect(gtk_settings_get_default(), "notify::gtk-theme-name",
+        G_CALLBACK(on_theme_changed), NULL);
 
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_container_set_border_width(GTK_CONTAINER(vbox), 24);
