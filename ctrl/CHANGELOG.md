@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions
+  (NotShowIn, same list as lxtaz-files), bug #1009.
 - Dark/light wallpapers are the lxtaz ones, shipped by lxtaz-files in
   /usr/share/lxtaz/wallpapers (`slitaz-dark.jpg`, `slitaz-light.jpg`);
   light mode no longer needs slitaz-background.jpg.

@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions
+  (NotShowIn, same list as lxtaz-files), bug #1009.
 - `tazbox su CMD` entries (Packages button, spk-gui and trame-gui tiles)
   run through lxtaz-su when installed.
 - Built-in favorites fallback: lxtaz-files replaces pcmanfm.

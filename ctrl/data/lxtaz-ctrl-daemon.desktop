@@ -8,5 +8,6 @@ Comment[fr]=Intercepte Ctrl+Super et ouvre Lxtaz Ctrl (réglages rapides SliTaz)
 Exec=lxtaz-ctrl --daemon
 Icon=lxtaz-ctrl
 NoDisplay=true
+NotShowIn=GNOME;KDE;XFCE;LXQt;MATE;
 X-GNOME-Autostart-enabled=true
 X-LXDE-Autostart-enabled=true

@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions
+  (NotShowIn, same list as lxtaz-files), bug #1009.
 - `tazbox su CMD` favorites run through lxtaz-su when installed.
 - Default favorites: lxtaz-files replaces pcmanfm.
 - Default favorites: tazterm, pcmanfm, tazhelper, filature-report, the

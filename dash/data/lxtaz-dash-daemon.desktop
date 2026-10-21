@@ -8,5 +8,6 @@ Comment[fr]=Intercepte la touche Super et ouvre Lxtaz Dash (menu SliTaz LXDE)
 Exec=lxtaz-dash --daemon
 Icon=lxtaz-dash
 NoDisplay=true
+NotShowIn=GNOME;KDE;XFCE;LXQt;MATE;
 X-GNOME-Autostart-enabled=true
 X-LXDE-Autostart-enabled=true
