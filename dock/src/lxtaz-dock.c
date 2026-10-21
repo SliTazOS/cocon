@@ -1160,6 +1160,42 @@ static void prefs_show(void) {
 
 /* ---------- UI construction ---------- */
 
+/* Dock colors follow the GTK theme: lxtaz-ctrl's dark/light switch only
+ * changes gtk-theme-name (xsettings). SliTaz themes name their colors
+ * bg_color/fg_color, Adwaita theme_bg_color/theme_fg_color. */
+static GtkCssProvider *g_theme_css;
+
+static void theme_rgba(GtkStyleContext *ctx, const char *name,
+                       const char *def, GdkRGBA *c) {
+    char *n = g_strconcat("theme_", name, NULL);
+    if (!gtk_style_context_lookup_color(ctx, n, c)
+        && !gtk_style_context_lookup_color(ctx, name, c))
+        gdk_rgba_parse(c, def);
+    g_free(n);
+}
+
+static gboolean dock_theme_css(gpointer data) {
+    (void)data;
+    GtkStyleContext *ctx = gtk_widget_get_style_context(g_win);
+    GdkRGBA bg, fg;
+    theme_rgba(ctx, "bg_color", "#14161a", &bg);
+    theme_rgba(ctx, "fg_color", "#ffffff", &fg);
+    char *css = g_strdup_printf(
+        "#lxtaz-dock { background: rgba(%d,%d,%d,0.92); border-radius: 16px; }"
+        "#lxtaz-dock button:hover { background: rgba(%d,%d,%d,0.12); }",
+        (int)(bg.red * 255), (int)(bg.green * 255), (int)(bg.blue * 255),
+        (int)(fg.red * 255), (int)(fg.green * 255), (int)(fg.blue * 255));
+    gtk_css_provider_load_from_data(g_theme_css, css, -1, NULL);
+    g_free(css);
+    return G_SOURCE_REMOVE;
+}
+
+/* the new theme is loaded when the setting changes: read it once idle */
+static void on_theme_changed(GObject *o, GParamSpec *p, gpointer data) {
+    (void)o; (void)p; (void)data;
+    g_idle_add(dock_theme_css, NULL);
+}
+
 static void build_ui(void) {
     g_win = gtk_application_window_new(g_app);
     gtk_window_set_title(GTK_WINDOW(g_win), "Lxtaz Dock");
@@ -1191,9 +1227,7 @@ static void build_ui(void) {
 
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
-        "#lxtaz-dock { background: rgba(20,22,26,0.92); border-radius: 16px; }"
         "#lxtaz-dock button { border-radius: 12px; padding: 0; }"
-        "#lxtaz-dock button:hover { background: rgba(255,255,255,0.12); }"
         /* prefs favorites list: hover and selection colors come from
          * the theme (SliTaz themes style list rows since 2026-10) */
         ".fav-list row { padding: 3px 6px; }"
@@ -1201,6 +1235,12 @@ static void build_ui(void) {
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     gtk_widget_set_name(g_win, "lxtaz-dock");
+    g_theme_css = gtk_css_provider_new();
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(g_theme_css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    dock_theme_css(NULL);
+    g_signal_connect(gtk_settings_get_default(), "notify::gtk-theme-name",
+        G_CALLBACK(on_theme_changed), NULL);
 
     g_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_container_set_border_width(GTK_CONTAINER(g_box), 12);

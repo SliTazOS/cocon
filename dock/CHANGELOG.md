@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Dock background and hover follow the GTK theme, live: the light mode
+  of lxtaz-ctrl gives a light dock (the colors were dark only).
 - Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions
   (NotShowIn, same list as lxtaz-files), bug #1009.
 - `tazbox su CMD` favorites run through lxtaz-su when installed.
