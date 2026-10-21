@@ -1,0 +1,20 @@
+# lxtaz-dm changelog
+
+## [Unreleased]
+
+- Prototype: root daemon (X server with cookie, shadow + crypt login,
+  X11 and Wayland sessions, autologin once per boot, last user and
+  session remembered) and GTK3 greeter (clock, date, user initial,
+  password, session list, restart / shut down), colors from the GTK theme.
+- VM test fixes: unquote LANG from /etc/locale.conf, X server output
+  out of the daemon log, no DISPLAY in Wayland sessions (/etc/profile
+  sets one), the VT goes back to group tty after a Wayland session.
+- Polish: the preselected user name is no longer highlighted; restart
+  and shut down are icon + text pills, shut down turns red on hover.
+- Session list in a popover that opens up: the combo box at the screen
+  bottom pushed every session after the active one off screen.
+- French translation (po/fr.po); session names use the .desktop Name[fr].
+- Init script runs `tazx video` before the daemon, as slim's does.
+- X runs with -noreset: the greeter quitting and setxkbmap in .xinitrc
+  each reset the server (black screen, X cursor) before the desktop.
+- User box: entry rounded on the left only, list button on the right.

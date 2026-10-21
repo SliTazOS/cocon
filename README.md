@@ -30,6 +30,9 @@ lxtaz/
 ├── dock/               <- lxtaz-dock: bottom dock, big favorite icons, autohide
 │   ├── src/lxtaz-dock.c, po/fr.po, data/*.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md (same layout as dash/)
+├── dm/                 <- lxtaz-dm: login manager (greeter + daemon), replaces slim
+│   ├── src/lxtaz-dm.c, po/fr.po, data/dm.conf, stuff/lxtaz-dm.init
+│   └── README.md, CHANGELOG.md
 ├── files/              <- lxtaz-files: simple, fast file manager + desktop (icons, wallpaper)
 │   ├── src/lxtaz-files.c, po/fr.po, data/lxtaz-files.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
@@ -44,6 +47,7 @@ lxtaz/
 | `ctrl/` | `lxtaz-ctrl` | Quick-settings dropdown (Wi-Fi, Bluetooth, dark mode, sound, stats, session), toggled with **Ctrl+Super** | Done, v1 (1-click launchbar trigger, batt gray via config; see `ctrl/TODO.md` for the rest) |
 | `dock/` | `lxtaz-dock` | Bottom dock with big favorite icons, autohide (shown on empty desktop, reveal on bottom edge), favorites shared with dash via `~/.config/lxtaz/favorites` | Done, v1 |
 | `files/` | `lxtaz-files` | Simple, fast file manager: path bar, local places, grid/list, thumbnails, threaded copy/move with conflict dialog, reliable multi-selection drag and drop; `--desktop` draws the wallpaper and ~/Desktop icons (replaces `pcmanfm --desktop`) | In test |
+| `dm/` | `lxtaz-dm` | Login manager replacing slim: GTK3 greeter with theme colors (clock, user, password, session list, power), root daemon with shadow login, X11 and Wayland sessions, autologin once per boot | In test |
 | `wallpapers/` | `lxtaz-wallpapers` | SliTaz dark and light wallpapers in `/usr/share/lxtaz/wallpapers`, no dependencies: used by lxtaz-files, lxtaz-ctrl dark mode and the `/usr/share/images` links of slitaz-configs | Done |
 | … | `lxtaz-…` | Future LXDE tools (panel helpers, config utilities, …) go here | Planned |
 

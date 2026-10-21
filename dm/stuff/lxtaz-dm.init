@@ -1,0 +1,47 @@
+#!/bin/sh
+# /etc/init.d/lxtaz-dm: start, stop and restart the LXTaz login manager.
+# Started at boot by rcS with LOGIN_MANAGER="lxtaz-dm" in /etc/rcS.conf,
+# configured in /etc/lxtaz/dm.conf.
+#
+. /etc/init.d/rc.functions
+
+NAME=lxtaz-dm
+DESC="$(_ 'LXTaz login manager')"
+DAEMON=/usr/bin/lxtaz-dm
+OPTION="-d"
+PID_FILE=/var/run/lxtaz-dm.pid
+
+case "$1" in
+  start)
+    if active_pidfile $PID_FILE lxtaz-dm ; then
+      _ '%s is already running.' $NAME
+      exit 1
+    fi
+    action 'Starting %s: %s...' "$DESC" $NAME
+    # The X video driver follows the hardware (KMS or not, BIOS or UEFI).
+    [ -x /usr/bin/tazx ] && tazx video
+    $DAEMON $OPTION
+    status
+    ;;
+  stop)
+    if ! active_pidfile $PID_FILE lxtaz-dm ; then
+      _ '%s is not running.' $NAME
+      exit 1
+    fi
+    action 'Stopping %s: %s...' "$DESC" $NAME
+    kill $(cat $PID_FILE)
+    status
+    ;;
+  restart)
+    $0 stop
+    sleep 2
+    $0 start
+    ;;
+  *)
+    emsg "<n><b>$(_ 'Usage:')</b> $0 [start|stop|restart]"
+    newline
+    exit 1
+    ;;
+esac
+
+exit 0

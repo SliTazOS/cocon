@@ -4,6 +4,7 @@ syntax: glob
 */src/lxtaz-dock
 */src/lxtaz-logout
 */src/lxtaz-files
+*/src/lxtaz-dm
 */po/*.mo
 */po/*.pot
 */TODO.md
