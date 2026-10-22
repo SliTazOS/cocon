@@ -1,0 +1,118 @@
+# Turkish translation of lxtaz-shot.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-shot package.
+# Mehmet Akif <madandam@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-shot 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-10-21 17:30+0200\n"
+"PO-Revision-Date: 2026-10-22 08:56+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
+"Language-Team: Turkish\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.7\n"
+
+msgid "cannot grab the mouse and keyboard"
+msgstr "fare ve klavyeyi yakalayamıyorum"
+
+msgid "cannot read the screen"
+msgstr "ekranı okuyamıyorum"
+
+msgid "Screenshot"
+msgstr "Ekran görüntüsü"
+
+msgid "A file named \"%s\" already exists. Replace it?"
+msgstr "\"%s\" adlı dosya mevcut. Değiştirilsin mi?"
+
+msgid "_Cancel"
+msgstr "_İptal"
+
+msgid "_Replace"
+msgstr "_Değiştir"
+
+msgid "Please enter a file name."
+msgstr "Lütfen dosya adı girin."
+
+msgid "Cannot save: %s"
+msgstr "Kaydedilemiyor: %s"
+
+msgid "Copied to the clipboard."
+msgstr "Panoya kopyalandı."
+
+msgid "Save the screenshot and open it with:"
+msgstr "Ekran görüntüsünü kaydedin ve şununla açın:"
+
+msgid "_Name:"
+msgstr "_İsim :"
+
+msgid "Folder:"
+msgstr "Klasör:"
+
+msgid "Save in folder"
+msgstr "Klasöre kaydet"
+
+msgid "_Retake"
+msgstr "_Yeniden Çek"
+
+msgid "_Copy"
+msgstr "_Kopyala"
+
+msgid "_Open with..."
+msgstr "_Şununla aç..."
+
+msgid "_Save"
+msgstr "_Kaydet"
+
+msgid "%d × %d pixels"
+msgstr "%d × %d piksel"
+
+msgid "Take a Screenshot"
+msgstr "Ekran Görüntüsü Al"
+
+msgid "Delay:"
+msgstr "Gecikme:"
+
+msgid "seconds"
+msgstr "saniye"
+
+msgid "Grab the whole screen"
+msgstr "Tüm ekranı yakala"
+
+msgid "Grab the active window"
+msgstr "Etkin pencereyi yakala"
+
+msgid "Select an area with the mouse"
+msgstr "Fareyle alan seç"
+
+msgid "Wait N seconds before the capture"
+msgstr "Yakalamadan önce N saniye bekle"
+
+msgid "Save to FILE (.png or .jpg), no preview"
+msgstr "DOSYA'ya kaydet (.png veya .jpg), önizleme yok"
+
+msgid "FILE"
+msgstr "DOSYA"
+
+msgid "Copy to the clipboard, no preview"
+msgstr "Panoya kopyala, önizleme yok"
+
+msgid "- take a screenshot (no mode: options dialog)"
+msgstr "- ekran görüntüsü al (mod yok: seçenekler kutusu)"
+
+msgid "cannot open display"
+msgstr "ekran açılamıyor"
+
+msgid "_Screen"
+msgstr "_Ekran"
+
+msgid "_Window"
+msgstr "_Pencere"
+
+msgid "_Area"
+msgstr "_Alan"

@@ -1,0 +1,54 @@
+# Turkish translation of lxtaz-dm.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-dm package.
+# Mehmet Akif <madanadam@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-dm 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-10-20 20:54+0200\n"
+"PO-Revision-Date: 2026-10-20 20:54+0200\n"
+"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: ../src/lxtaz-dm.c:298
+msgid "Enter a user name"
+msgstr "Bir kullanıcı adı girin"
+
+#: ../src/lxtaz-dm.c:304 ../src/lxtaz-dm.c:324
+msgid "Wrong password"
+msgstr "Yanlış şifre"
+
+#: ../src/lxtaz-dm.c:314
+msgid "Checking…"
+msgstr "Kontrol ediliyor…"
+
+#: ../src/lxtaz-dm.c:388
+msgid "Session"
+msgstr "Oturum"
+
+#: ../src/lxtaz-dm.c:508
+msgid "User"
+msgstr "Kullanıcı"
+
+#: ../src/lxtaz-dm.c:517
+msgid "Password"
+msgstr "Şifre"
+
+#: ../src/lxtaz-dm.c:521
+msgid "Log in"
+msgstr "Giriş yap"
+
+#: ../src/lxtaz-dm.c:540
+msgid "Shut down"
+msgstr "Kapat"
+
+#: ../src/lxtaz-dm.c:542
+msgid "Restart"
+msgstr "Yeniden başlat"
