@@ -230,7 +230,8 @@ static void cfg_save(void) {
     g_key_file_set_integer(kf, "files", "width", cfg.width);
     g_key_file_set_integer(kf, "files", "height", cfg.height);
     g_key_file_set_integer(kf, "files", "sidebar", cfg.sidebar);
-    g_key_file_set_string(kf, "files", "terminal", cfg.terminal);
+    /* terminal is never written: a hand-set value is kept by the load
+     * above, the built-in default stays free to change */
     g_mkdir_with_parents(d, 0755);
     g_key_file_save_to_file(kf, p, NULL);
     g_key_file_free(kf);
