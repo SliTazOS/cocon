@@ -146,6 +146,7 @@ static GdkAtom atom_gnome;
 static GList *clip_files;
 static gboolean clip_cut;
 static Win *desk;               /* the desktop (primary monitor), NULL when off */
+static gboolean as_root;        /* own instance, red banner, no Open as Root */
 
 static const GtkTargetEntry drop_targets[] = { { "text/uri-list", 0, 0 } };
 
@@ -2731,14 +2732,34 @@ static void act_select_all(Win *w) { sel_all(w); }
 static void act_empty_trash(Win *w) { empty_trash(w); }
 static void act_folder_props(Win *w) { show_properties(w, NULL); }
 
-/* Desktop menu entry, shown only when lxtaz-shot is installed (no hard
- * dependency). It opens the lxtaz-shot options window, which hides itself
- * before the grab, so the menu never shows up in the shot. */
-static gboolean have_shot(void) {
-    char *p = g_find_program_in_path("lxtaz-shot");
+/* Optional tools (no hard dependency): their menu entries show up only
+ * when they are installed. */
+static gboolean have_prog(const char *name) {
+    char *p = g_find_program_in_path(name);
     gboolean ok = p != NULL;
     g_free(p);
     return ok;
+}
+
+/* Desktop menu entry: it opens the lxtaz-shot options window, which hides
+ * itself before the grab, so the menu never shows up in the shot. */
+static gboolean have_shot(void) { return have_prog("lxtaz-shot"); }
+
+/* Open as Root: a root window on the current folder (home for the trash),
+ * through lxtaz-su (doas or the root password). Not offered when root. */
+static gboolean can_root(void) { return !as_root && have_prog("lxtaz-su"); }
+
+static void act_root(Win *w) {
+    char *path = g_file_get_path(w->dir);
+    if (!path)
+        path = g_strdup(g_get_home_dir());
+    char *argv[] = { "lxtaz-su", "lxtaz-files", path, NULL };
+    GError *e = NULL;
+    if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &e)) {
+        error_dialog(GTK_WINDOW(w->window), _("Could not open as root"), e->message);
+        g_error_free(e);
+    }
+    g_free(path);
 }
 
 static void act_screenshot(Win *w) {
@@ -2908,6 +2929,8 @@ static void bg_menu(Win *w, GdkEvent *ev) {
     gtk_menu_shell_append(GTK_MENU_SHELL(m), h);
     msep(m);
     mitem(m, _("Open _Terminal Here"), GDK_KEY_F4, 0, G_CALLBACK(act_terminal), w);
+    if (can_root())
+        mitem(m, _("Open as _Root"), 0, 0, G_CALLBACK(act_root), w);
     mitem(m, _("_Properties"), 0, 0, G_CALLBACK(act_folder_props), w);
     menu_popup(w, m, ev);
 }
@@ -3708,6 +3731,7 @@ static gboolean on_key(GtkWidget *win, GdkEventKey *ev, Win *w) {
 static void a_new_folder(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; act_new_folder(d); }
 static void a_new_window(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; win_new(((Win *)d)->dir); }
 static void a_terminal(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; open_terminal(d); }
+static void a_root(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; act_root(d); }
 static void a_zoom_in(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; (void)d; zoom(1); }
 static void a_zoom_out(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; (void)d; zoom(-1); }
 
@@ -3747,6 +3771,7 @@ static const GActionEntry win_actions[] = {
     { "new-folder", a_new_folder, NULL, NULL, NULL, { 0 } },
     { "new-window", a_new_window, NULL, NULL, NULL, { 0 } },
     { "terminal", a_terminal, NULL, NULL, NULL, { 0 } },
+    { "root", a_root, NULL, NULL, NULL, { 0 } },
     { "zoom-in", a_zoom_in, NULL, NULL, NULL, { 0 } },
     { "zoom-out", a_zoom_out, NULL, NULL, NULL, { 0 } },
     { "hidden", NULL, NULL, "false", a_hidden, { 0 } },
@@ -3778,6 +3803,8 @@ static GMenuModel *header_menu(void) {
     g_menu_append(s, _("New _Folder…"), "win.new-folder");
     g_menu_append(s, _("New _Window"), "win.new-window");
     g_menu_append(s, _("Open _Terminal Here"), "win.terminal");
+    if (can_root())
+        g_menu_append(s, _("Open as _Root"), "win.root");
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
 
@@ -4032,6 +4059,11 @@ static Win *win_new(GFile *loc) {
 
     /* body */
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    if (as_root) {
+        GtkWidget *rb = gtk_label_new(_("Root"));
+        gtk_style_context_add_class(gtk_widget_get_style_context(rb), "lxtaz-root");
+        gtk_box_pack_start(GTK_BOX(vbox), rb, FALSE, FALSE, 0);
+    }
     w->search_bar = gtk_search_bar_new();
     w->search_entry = gtk_search_entry_new();
     gtk_entry_set_width_chars(GTK_ENTRY(w->search_entry), 36);
@@ -4857,6 +4889,8 @@ static const char *css =
     "#lxtaz-files .lxtaz-pathbar button.current { font-weight: bold; }"
     "#lxtaz-files .lxtaz-pathbar button { padding-left: 8px; padding-right: 8px; }"
     "#lxtaz-files .lxtaz-search image.left { margin-right: 6px; }"
+    "#lxtaz-files .lxtaz-root { padding: 4px; font-weight: bold;"
+    "  background: #c01c28; color: #ffffff; }"
     "#lxtaz-files .lxtaz-ops { padding: 6px 10px;"
     "  border-top: 1px solid alpha(currentColor, 0.15); }";
 
@@ -4945,7 +4979,10 @@ int main(int argc, char **argv) {
     textdomain(GETTEXT_PACKAGE);
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
     g_set_application_name("LXTaz Files");
-    app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_OPEN);
+    /* root never joins the user's instance on the session bus */
+    as_root = geteuid() == 0;
+    app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_OPEN
+                              | (as_root ? G_APPLICATION_NON_UNIQUE : 0));
     g_signal_connect(app, "startup", G_CALLBACK(app_startup), NULL);
     g_signal_connect(app, "activate", G_CALLBACK(app_activate), NULL);
     g_signal_connect(app, "open", G_CALLBACK(app_open), NULL);

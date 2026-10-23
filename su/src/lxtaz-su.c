@@ -300,6 +300,12 @@ static int run(int bk, char **cmd, const char *err) {
         return R_DONE;
     }
     if (pid == 0) {
+        /* busybox su keeps the user's XDG dirs: root would write its
+         * config, data and cache in the user's home, owned by root */
+        unsetenv("XDG_CONFIG_HOME");
+        unsetenv("XDG_DATA_HOME");
+        unsetenv("XDG_CACHE_HOME");
+        unsetenv("XDG_RUNTIME_DIR");
         execvp(argv[0], argv);
         _exit(127);
     }

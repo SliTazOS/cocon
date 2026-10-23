@@ -14,6 +14,12 @@
 - The desktop watches files.conf and redraws when another program changes
   `[desktop]` (lxtaz-ctrl dark mode).
 - Default terminal: the `terminal` wrapper (TazTerm) instead of sakura.
+- The terminal key is no longer saved in files.conf: an old default
+  (sakura) stayed there for good. A hand-set value is kept.
+- "Open as Root" in the folder and header menus: a root window on the
+  current folder through lxtaz-su, shown when lxtaz-su is installed. As
+  root: red "Root" banner on top, own instance (never joins the user's
+  one on the session bus).
 - Install the XDG autostart entry for `lxtaz-files --desktop`.
 - Search entry: space between the magnifier icon and the text.
 
