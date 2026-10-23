@@ -2762,6 +2762,83 @@ static void act_root(Win *w) {
     g_free(path);
 }
 
+/* Desktop menu under Openbox: add or remove a desktop. The count goes
+ * through EWMH (Openbox applies it at once) and into the user's Openbox
+ * config, else a reconfigure (lxtaz-ctrl dark mode) or the next login
+ * brings the old count back. */
+#define MAX_DESKS 8
+
+static gboolean is_openbox(void) {
+    GdkScreen *s = gdk_screen_get_default();
+    return GDK_IS_X11_SCREEN(s)
+        && g_strcmp0(gdk_x11_screen_get_window_manager_name(s), "Openbox") == 0;
+}
+
+static int desks_count(void) {
+    return gdk_x11_screen_get_number_of_desktops(gdk_screen_get_default());
+}
+
+/* The config Openbox loaded (_OB_CONFIG_FILE on the root window: rc.xml or
+ * lxde-rc.xml), only when it lives in the user's home. */
+static char *ob_config(void) {
+    Display *dpy = GDK_DISPLAY_XDISPLAY(gdk_display_get_default());
+    Atom type;
+    int fmt;
+    unsigned long n, after;
+    unsigned char *data = NULL;
+    char *p = NULL;
+    if (XGetWindowProperty(dpy, DefaultRootWindow(dpy),
+            XInternAtom(dpy, "_OB_CONFIG_FILE", False), 0, 1024, False,
+            AnyPropertyType, &type, &fmt, &n, &after, &data) == Success
+            && data && n && fmt == 8)
+        p = g_strndup((char *)data, n);
+    if (data)
+        XFree(data);
+    if (!p)
+        p = g_build_filename(g_get_user_config_dir(), "openbox", "rc.xml", NULL);
+    if (!g_str_has_prefix(p, g_get_home_dir())) {
+        g_free(p);
+        p = NULL;
+    }
+    return p;
+}
+
+/* <desktops><number>N</number>: one plain substitution, no XML parser */
+static void desks_save(int n) {
+    char *p = ob_config(), *s = NULL;
+    if (p && g_file_get_contents(p, &s, NULL, NULL)) {
+        char *d = strstr(s, "<desktops>");
+        char *e = d ? strstr(d, "</desktops>") : NULL;
+        char *a = d ? strstr(d, "<number>") : NULL;
+        char *b = a ? strstr(a, "</number>") : NULL;
+        if (b && e && b < e) {
+            *a = '\0';
+            char *out = g_strdup_printf("%s<number>%d%s", s, n, b);
+            g_file_set_contents(p, out, -1, NULL);
+            g_free(out);
+        }
+    }
+    g_free(s);
+    g_free(p);
+}
+
+static void desks_set(int n) {
+    Display *dpy = GDK_DISPLAY_XDISPLAY(gdk_display_get_default());
+    XEvent ev = { 0 };
+    ev.xclient.type = ClientMessage;
+    ev.xclient.window = DefaultRootWindow(dpy);
+    ev.xclient.message_type = XInternAtom(dpy, "_NET_NUMBER_OF_DESKTOPS", False);
+    ev.xclient.format = 32;
+    ev.xclient.data.l[0] = n;
+    XSendEvent(dpy, ev.xclient.window, False,
+               SubstructureNotifyMask | SubstructureRedirectMask, &ev);
+    XFlush(dpy);
+    desks_save(n);
+}
+
+static void act_desk_add(Win *w) { (void)w; desks_set(desks_count() + 1); }
+static void act_desk_remove(Win *w) { (void)w; desks_set(desks_count() - 1); }
+
 static void act_screenshot(Win *w) {
     char *argv[] = { "lxtaz-shot", NULL };
     GError *e = NULL;
@@ -2901,10 +2978,18 @@ static void bg_menu(Win *w, GdkEvent *ev) {
         mitem(m, _("New _Folder…"), GDK_KEY_n, GDK_CONTROL_MASK | GDK_SHIFT_MASK,
               G_CALLBACK(act_new_folder), w);
         mitem(m, _("_Paste"), GDK_KEY_v, GDK_CONTROL_MASK, G_CALLBACK(act_paste), w);
-        msep(m);
         mitem(m, _("Select _All"), GDK_KEY_a, GDK_CONTROL_MASK, G_CALLBACK(act_select_all), w);
         msep(m);
         mitem(m, _("Open _Terminal Here"), GDK_KEY_F4, 0, G_CALLBACK(act_terminal), w);
+        if (is_openbox()) {
+            int n = desks_count();
+            msep(m);
+            if (n < MAX_DESKS)
+                mitem(m, _("Add a _Desktop"), 0, 0, G_CALLBACK(act_desk_add), w);
+            if (n > 1)
+                mitem(m, _("_Remove a Desktop"), 0, 0, G_CALLBACK(act_desk_remove), w);
+        }
+        msep(m);
         mitem(m, _("Desktop _Background…"), 0, 0, G_CALLBACK(act_background), w);
         if (have_shot())
             mitem(m, _("Take a _Screenshot…"), 0, 0, G_CALLBACK(act_screenshot), w);

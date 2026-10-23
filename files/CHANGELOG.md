@@ -20,6 +20,9 @@
   current folder through lxtaz-su, shown when lxtaz-su is installed. As
   root: red "Root" banner on top, own instance (never joins the user's
   one on the session bus).
+- Desktop menu under Openbox: "Add a Desktop" and "Remove a Desktop"
+  (1 to 8), applied at once through EWMH and saved in the `<number>` of
+  the user's Openbox config (`_OB_CONFIG_FILE`, rc.xml or lxde-rc.xml).
 - Install the XDG autostart entry for `lxtaz-files --desktop`.
 - Search entry: space between the magnifier icon and the text.
 

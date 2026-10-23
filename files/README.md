@@ -114,9 +114,11 @@ desktop and a window is plain in-process drag and drop.
   and docks reserve their space), sorted by name, folders first, no
   hidden files. Same model, monitor, thumbnails, clipboard, operations
   and drag and drop as a folder window; rubber band selection.
-- Right click on the background: New Folder, Paste, Select All, Open
-  Terminal Here, Desktop Background. The window manager root menu is
-  never shown.
+- Right click on the background: New Folder, Paste, Select All | Open
+  Terminal Here | under Openbox Add a Desktop, Remove a Desktop (1 to 8,
+  applied at once and saved in the Openbox config of the user) | Desktop
+  Background, Take a Screenshot. The window manager root menu is never
+  shown.
 - Folders open in a new window. Keys: arrows (Shift extends), Enter,
   F2, Delete, Ctrl+A/C/X/V, Ctrl+Shift+N, Alt+Enter, F4, F5, Esc.
 - Desktop Background dialog: image, mode (fill, fit, center, tile,
