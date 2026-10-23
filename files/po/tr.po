@@ -297,12 +297,11 @@ msgstr "Yetkiler"
 
 #: ../src/lxtaz-files.c:2759
 msgid "Could not open as root"
-msgstr ""
+msgstr "Root olarak açılamadı"
 
 #: ../src/lxtaz-files.c:2846
-#, fuzzy
 msgid "Could not take a screenshot"
-msgstr "Uçbirim açılamadı"
+msgstr "Ekran görüntüsü alınamadı"
 
 #: ../src/lxtaz-files.c:2923
 msgid "_Restore"
@@ -373,11 +372,11 @@ msgstr "_Burada Uçbirim Aç"
 
 #: ../src/lxtaz-files.c:2988
 msgid "Add a _Desktop"
-msgstr ""
+msgstr "Masaüstü _Ekle"
 
 #: ../src/lxtaz-files.c:2990
 msgid "_Remove a Desktop"
-msgstr ""
+msgstr "Masaüstü _Kaldır"
 
 #: ../src/lxtaz-files.c:2993
 msgid "Desktop _Background…"
@@ -385,7 +384,7 @@ msgstr "_Masaüstü Arkaplanı…"
 
 #: ../src/lxtaz-files.c:2995
 msgid "Take a _Screenshot…"
-msgstr ""
+msgstr "Ekran Görüntüsü _Al…"
 
 #: ../src/lxtaz-files.c:3009 ../src/lxtaz-files.c:3897
 msgid "Show _Hidden Files"
@@ -393,7 +392,7 @@ msgstr "_Gizli Dosyaları Göster"
 
 #: ../src/lxtaz-files.c:3018 ../src/lxtaz-files.c:3892
 msgid "Open as _Root"
-msgstr ""
+msgstr "_Root Olarak Aç"
 
 #: ../src/lxtaz-files.c:3850
 msgid "Simple and fast file manager for SliTaz"
@@ -457,7 +456,7 @@ msgstr "Ara (Ctrl+F)"
 
 #: ../src/lxtaz-files.c:4148
 msgid "Root"
-msgstr ""
+msgstr "Root"
 
 #: ../src/lxtaz-files.c:4262
 msgid "Fill the screen"
@@ -485,7 +484,7 @@ msgstr "Sadece renk"
 
 #: ../src/lxtaz-files.c:4769
 msgid "Desktop"
-msgstr "MAsaüstü"
+msgstr "Masaüstü"
 
 #: ../src/lxtaz-files.c:4923
 msgid "Desktop Background"
