@@ -1,6 +1,7 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Autostart only in the LXTaz session (`OnlyShowIn=LXTaz`).
 - Dock background and hover follow the GTK theme, live: the light mode
   of lxtaz-ctrl gives a light dock (the colors were dark only).
 - Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions

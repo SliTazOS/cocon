@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=XSession
+Name=LXTaz Desktop
+Name[fr]=Bureau LXTaz
+Comment=SliTaz desktop: LXTaz Files, dock, dash and quick settings
+Comment[fr]=Bureau SliTaz : LXTaz Files, dock, dash et réglages rapides
+Exec=lxtaz-session
+TryExec=lxtaz-session
+DesktopNames=LXTaz

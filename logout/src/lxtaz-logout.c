@@ -14,7 +14,7 @@
  *   Aliases: shutdown|poweroff = halt, logout = exit.
  *
  * Backend parity with the old `tazbox logout`:
- *   exit   -> LXDE: kill $_LXSESSION_PID + `openbox --exit`;
+ *   exit   -> LXDE, LXTaz: kill $_LXSESSION_PID + `openbox --exit`;
  *             openbox: `openbox --exit`; compiz: killall; else jwm/openbox.
  *   reboot -> `reboot || reboot -f`
  *   halt   -> `poweroff || poweroff -f`
@@ -58,7 +58,7 @@ static void do_exit(void) {
     if (dbg())
         g_printerr("lxtaz-logout: exit (XDG_CURRENT_DESKTOP=%s)\n",
                    desk ? desk : "(unset)");
-    if (desk && strcmp(desk, "LXDE") == 0) {
+    if (desk && (strcmp(desk, "LXDE") == 0 || strcmp(desk, "LXTaz") == 0)) {
         if (lxpid && lxpid[0])
             kill((pid_t)atoi(lxpid), SIGTERM);
         if (dsess && strcmp(dsess, "compiz") == 0)

@@ -7,4 +7,4 @@ Comment[fr]=Icônes du bureau et fond d'écran
 Exec=lxtaz-files --desktop
 Icon=lxtaz-files
 NoDisplay=true
-NotShowIn=GNOME;KDE;XFCE;LXQt;MATE;
+OnlyShowIn=LXTaz;

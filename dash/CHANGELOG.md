@@ -1,6 +1,7 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Autostart only in the LXTaz session (`OnlyShowIn=LXTaz`).
 - Overlay background, text and hover follow the GTK theme, live: the
   light mode of lxtaz-ctrl gives a light dash (the colors were dark only).
 - Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions

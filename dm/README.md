@@ -49,7 +49,9 @@ session are kept in `/var/lib/lxtaz-dm/state`.
 `autologin-session`, `default-session` (an id like `x11/openbox`,
 `wayland/labwc` or a bare name, case-insensitive), `session-start` (root
 command at login, `reprise --mark-good` by default), `poweroff`,
-`reboot`, `xsessions`, `wayland-sessions`.
+`reboot`, `xsessions`, `wayland-sessions`. The shipped default is
+`default-session=lxtaz`: "LXTaz Desktop" from the `lxtaz` package, next
+to the classic "LXDE Desktop".
 
 Enable: `LOGIN_MANAGER="lxtaz-dm"` in `/etc/rcS.conf`.
 

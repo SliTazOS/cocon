@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LXTaz Panel
+Name[fr]=Panneau LXTaz
+Comment=Top bar of the LXTaz desktop (lxpanel, slitaz profile)
+Comment[fr]=Barre du haut du bureau LXTaz (lxpanel, profil slitaz)
+Exec=lxpanel -p slitaz
+NoDisplay=true
+OnlyShowIn=LXTaz;

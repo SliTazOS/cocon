@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Default session: `lxtaz` (LXTaz Desktop) instead of `lxde`.
 - Prototype: root daemon (X server with cookie, shadow + crypt login,
   X11 and Wayland sessions, autologin once per boot, last user and
   session remembered) and GTK3 greeter (clock, date, user initial,

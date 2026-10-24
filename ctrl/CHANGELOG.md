@@ -3,6 +3,7 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Autostart only in the LXTaz session (`OnlyShowIn=LXTaz`).
 - Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions
   (NotShowIn, same list as lxtaz-files), bug #1009.
 - Dark/light wallpapers are the lxtaz ones, shipped by lxtaz-files in

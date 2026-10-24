@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Desktop autostart only in the LXTaz session (`OnlyShowIn=LXTaz`):
+  the classic LXDE session keeps `pcmanfm --desktop`.
 - Desktop right-click menu: "Take a Screenshot…" under "Desktop
   Background…", runs lxtaz-shot; shown only when lxtaz-shot is installed.
 - The SliTaz wallpapers (`slitaz-dark.jpg`, `slitaz-light.jpg`) move

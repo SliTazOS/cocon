@@ -8,6 +8,6 @@ Comment[fr]=Barre favorites en bas d'écran, masquée quand une fenêtre est ouv
 Exec=lxtaz-dock --daemon
 Icon=lxtaz-dock
 NoDisplay=true
-NotShowIn=GNOME;KDE;XFCE;LXQt;MATE;
+OnlyShowIn=LXTaz;
 X-GNOME-Autostart-enabled=true
 X-LXDE-Autostart-enabled=true

@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-logout
 
 ## [Unreleased]
+- Exit also ends an LXTaz session (`XDG_CURRENT_DESKTOP=LXTaz`), like
+  LXDE: kill `$_LXSESSION_PID` and `openbox --exit`.
 - Own icon in the lxtaz line (power symbol, SliTaz orange on the dark
   tile shared with dash/ctrl/dock) instead of the system one.
 
