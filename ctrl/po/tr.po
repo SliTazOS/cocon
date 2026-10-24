@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-ctrl 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-15 21:18+0200\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-24 03:54+0200\n"
 "PO-Revision-Date: 2026-10-20 12:58+0300\n"
 "Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -18,113 +18,164 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.7\n"
 
-msgid "On"
-msgstr "Açık"
-
-msgid "Off"
-msgstr "Kapalı"
-
-msgid "Offline"
-msgstr "Çevrimdışı"
-
-msgid "Wired"
-msgstr "Kablolu"
-
+#: ../src/lxtaz-ctrl.c:835
 #, c-format
-msgid "Wired · %d Mb/s"
-msgstr "Kablolu · %d Mb/s"
+msgid "%d%% left, plug in the charger."
+msgstr "%%%d kaldı, şarj cihazını takın."
 
-#, c-format
-msgid "Wired · %d Gb/s"
-msgstr "Kablolu · %d Gb/s"
+#: ../src/lxtaz-ctrl.c:837
+msgid "Battery critically low"
+msgstr "Pil seviyesi kritik"
 
-msgid "Muted"
-msgstr "Sessiz"
+#: ../src/lxtaz-ctrl.c:837
+msgid "Battery low"
+msgstr "Pil seviyesi düşük"
 
-msgid "No sound device"
-msgstr "Ses cihazı yok"
-
-msgid "Charging"
-msgstr "Şarjda"
-
-msgid "Discharging"
-msgstr "Boşalıyor"
-
-msgid "Full"
-msgstr "Dolu"
-
-msgid "Unknown"
-msgstr "Bilinmiyor"
-
-msgid "Networks…"
-msgstr "Ağlar…"
-
-msgid "Devices…"
-msgstr "Cihazlar…"
-
-msgid "Wi-Fi"
-msgstr "Kablosuz"
-
-msgid "Bluetooth"
-msgstr "Bluetooth"
-
-msgid "Brightness"
-msgstr "Parlaklık"
-
-msgid "Packages"
-msgstr "Paketler"
-
-msgid "System"
-msgstr "Sistem"
-
-msgid "Dark mode"
-msgstr "Koyu mod"
-
+#: ../src/lxtaz-ctrl.c:1340
 msgid "Easier on the eyes"
 msgstr "Görmesi kolay"
 
+#: ../src/lxtaz-ctrl.c:1340
 msgid "Bright and clear"
 msgstr "Parlak ve berrak"
 
-msgid "Theme not installed"
-msgstr "Tema yüklenmemiş"
-
-msgid "Open mixer (right-click: mute)"
-msgstr "Ses ayarını aç (sağ-tık : sessiz)"
-
-msgid "Sound"
-msgstr "Ses"
-
-msgid "Battery"
-msgstr "Batarya"
-
-msgid "Network"
-msgstr "Ağ"
-
-msgid "Memory"
-msgstr "Bellek"
-
-#, c-format
-msgid "%.1f / %.1f GB"
-msgstr "%.1f / %.1f GB"
-
-msgid "Log Out"
-msgstr "Çık"
-
-msgid "Restart"
-msgstr "Yeniden başlat"
-
-msgid "Shut Down"
-msgstr "Kapat"
-
+#: ../src/lxtaz-ctrl.c:1366
 #, c-format
 msgid "%s · %d%%"
 msgstr "%s · %d%%"
 
+#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
+#: ../src/lxtaz-ctrl.c:1542
+msgid "On"
+msgstr "Açık"
+
+#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
+#: ../src/lxtaz-ctrl.c:1542
+msgid "Off"
+msgstr "Kapalı"
+
+#: ../src/lxtaz-ctrl.c:1379
+msgid "Offline"
+msgstr "Çevrimdışı"
+
+#: ../src/lxtaz-ctrl.c:1389
+#, c-format
+msgid "Wired · %d Gb/s"
+msgstr "Kablolu · %d Gb/s"
+
+#: ../src/lxtaz-ctrl.c:1390
+#, c-format
+msgid "Wired · %d Mb/s"
+msgstr "Kablolu · %d Mb/s"
+
+#: ../src/lxtaz-ctrl.c:1391
+msgid "Wired"
+msgstr "Kablolu"
+
+#: ../src/lxtaz-ctrl.c:1405
+#, c-format
+msgid "%.1f / %.1f GB"
+msgstr "%.1f / %.1f GB"
+
+#: ../src/lxtaz-ctrl.c:1448
+msgid "No sound device"
+msgstr "Ses cihazı yok"
+
+#: ../src/lxtaz-ctrl.c:1452
+msgid "Muted"
+msgstr "Sessiz"
+
+#: ../src/lxtaz-ctrl.c:1453 ../src/lxtaz-ctrl.c:1467 ../src/lxtaz-ctrl.c:1587
+#: ../src/lxtaz-ctrl.c:1637
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
+#: ../src/lxtaz-ctrl.c:1479
+msgid "Charging"
+msgstr "Şarjda"
+
+#: ../src/lxtaz-ctrl.c:1480
+msgid "Discharging"
+msgstr "Boşalıyor"
+
+#: ../src/lxtaz-ctrl.c:1481
+msgid "Full"
+msgstr "Dolu"
+
+#: ../src/lxtaz-ctrl.c:1481
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+#: ../src/lxtaz-ctrl.c:1483
 #, c-format
 msgid "%d%% · %s"
 msgstr "%d%% · %s"
+
+#: ../src/lxtaz-ctrl.c:1858
+msgid "Networks…"
+msgstr "Ağlar…"
+
+#: ../src/lxtaz-ctrl.c:1863
+msgid "Wi-Fi"
+msgstr "Kablosuz"
+
+#: ../src/lxtaz-ctrl.c:1871
+msgid "Devices…"
+msgstr "Cihazlar…"
+
+#: ../src/lxtaz-ctrl.c:1876
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../src/lxtaz-ctrl.c:1884
+msgid "Dark mode"
+msgstr "Koyu mod"
+
+#: ../src/lxtaz-ctrl.c:1890
+msgid "Theme not installed"
+msgstr "Tema yüklenmemiş"
+
+#: ../src/lxtaz-ctrl.c:1905
+msgid "Open mixer (right-click: mute)"
+msgstr "Ses ayarını aç (sağ-tık : sessiz)"
+
+#: ../src/lxtaz-ctrl.c:1910
+msgid "Sound"
+msgstr "Ses"
+
+#: ../src/lxtaz-ctrl.c:1919
+msgid "Brightness"
+msgstr "Parlaklık"
+
+#: ../src/lxtaz-ctrl.c:1929
+msgid "Battery"
+msgstr "Batarya"
+
+#: ../src/lxtaz-ctrl.c:1931
+msgid "Network"
+msgstr "Ağ"
+
+#: ../src/lxtaz-ctrl.c:1932
+msgid "Memory"
+msgstr "Bellek"
+
+#: ../src/lxtaz-ctrl.c:1941
+msgid "Packages"
+msgstr "Paketler"
+
+#: ../src/lxtaz-ctrl.c:1942
+msgid "System"
+msgstr "Sistem"
+
+#: ../src/lxtaz-ctrl.c:1961
+msgid "Log Out"
+msgstr "Çık"
+
+#: ../src/lxtaz-ctrl.c:1962
+msgid "Restart"
+msgstr "Yeniden başlat"
+
+#: ../src/lxtaz-ctrl.c:1963
+msgid "Shut Down"
+msgstr "Kapat"

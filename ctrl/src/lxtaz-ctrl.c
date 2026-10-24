@@ -749,6 +749,14 @@ static BatInfo bat_info(void) {
     BatInfo b;
     memset(&b, 0, sizeof b);
     b.pct = -1;
+    /* LXTAZ_CTRL_TEST_BAT=PCT: fake a discharging battery (alert tests) */
+    const char *tb = getenv("LXTAZ_CTRL_TEST_BAT");
+    if (tb && *tb) {
+        b.present = TRUE;
+        b.pct = atoi(tb);
+        strcpy(b.status, "Discharging");
+        return b;
+    }
     char *cap = read_first_line("/sys/class/power_supply/BAT0/capacity");
     if (!cap)
         return b;
@@ -763,6 +771,75 @@ static BatInfo bat_info(void) {
         strcpy(b.status, "Unknown");
     }
     return b;
+}
+
+/* Low battery alert (daemon only): a system notification at 10 %, a
+ * more urgent one at 5 %, nothing else done. The panel poll reads the
+ * battery only while shown, so the daemon checks it on its own timer.
+ * Back on AC (any status but Discharging) closes it and re-arms.
+ * Plain org.freedesktop.Notifications call, not GNotification: GIO sends
+ * the icon as an image-path hint that mate-notification-daemon ignores,
+ * only app_icon shows (like notify-send -i). */
+#define BAT_LOW 10
+#define BAT_CRIT 5
+#define BAT_CHECK_S 60
+#define NOTIFY_NAME "org.freedesktop.Notifications"
+#define NOTIFY_PATH "/org/freedesktop/Notifications"
+
+static int g_bat_alerted;       /* threshold already notified, 0: none */
+static guint32 g_bat_notif;     /* id of the notification shown, 0: none */
+
+static void bat_notify(const char *icon, const char *title, const char *body,
+                       gboolean crit) {
+    GDBusConnection *bus = g_application_get_dbus_connection(G_APPLICATION(g_app));
+    if (!bus)
+        return;
+    GVariantBuilder hints;
+    g_variant_builder_init(&hints, G_VARIANT_TYPE("a{sv}"));
+    g_variant_builder_add(&hints, "{sv}", "urgency", g_variant_new_byte(crit ? 2 : 1));
+    GVariant *r = g_dbus_connection_call_sync(bus, NOTIFY_NAME, NOTIFY_PATH,
+        NOTIFY_NAME, "Notify",
+        g_variant_new("(susssasa{sv}i)", "LXTaz Ctrl", g_bat_notif, icon,
+                      title, body, NULL, &hints, -1),
+        G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, 2000, NULL, NULL);
+    if (r) {
+        g_variant_get(r, "(u)", &g_bat_notif);
+        g_variant_unref(r);
+    }
+}
+
+static void bat_notify_close(void) {
+    GDBusConnection *bus = g_application_get_dbus_connection(G_APPLICATION(g_app));
+    if (bus && g_bat_notif)
+        g_dbus_connection_call(bus, NOTIFY_NAME, NOTIFY_PATH, NOTIFY_NAME,
+            "CloseNotification", g_variant_new("(u)", g_bat_notif),
+            NULL, G_DBUS_CALL_FLAGS_NONE, 2000, NULL, NULL, NULL);
+    g_bat_notif = 0;
+}
+
+static gboolean on_bat_check(gpointer u) {
+    (void)u;
+    BatInfo b = bat_info();
+    if (!b.present || b.pct < 0)
+        return G_SOURCE_CONTINUE;
+    if (strcmp(b.status, "Discharging") != 0) {
+        bat_notify_close();
+        g_bat_alerted = 0;
+        return G_SOURCE_CONTINUE;
+    }
+    int level = b.pct <= BAT_CRIT ? BAT_CRIT : b.pct <= BAT_LOW ? BAT_LOW : 0;
+    if (!level || (g_bat_alerted && level >= g_bat_alerted))
+        return G_SOURCE_CONTINUE;
+    g_bat_alerted = level;
+    gboolean crit = level == BAT_CRIT;
+    char *body = g_strdup_printf(_("%d%% left, plug in the charger."), b.pct);
+    bat_notify(crit ? "battery-level-0" : "battery-level-10",
+               crit ? _("Battery critically low") : _("Battery low"), body, crit);
+    if (dbg())
+        g_printerr("lxtaz-ctrl-debug: battery alert %d%% (level %d, id %u)\n",
+                   b.pct, level, g_bat_notif);
+    g_free(body);
+    return G_SOURCE_CONTINUE;
 }
 
 /* ---------- Dark/light theme (ports slitaz-darkmode/apply.sh logic) ---------- */
@@ -2023,6 +2100,8 @@ static void on_startup(GApplication *app, gpointer u) {
         pthread_create(&th, &at, combo_thread, NULL);
         pthread_attr_destroy(&at);
         g_application_hold(G_APPLICATION(g_app)); /* stay alive while hidden */
+        on_bat_check(NULL);
+        g_timeout_add_seconds(BAT_CHECK_S, on_bat_check, NULL);
     }
 }
 

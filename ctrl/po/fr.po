@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-ctrl 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-15 21:18+0200\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-24 03:54+0200\n"
 "PO-Revision-Date: 2026-09-15 21:18+0200\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,113 +17,164 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "On"
-msgstr "Activé"
-
-msgid "Off"
-msgstr "Coupé"
-
-msgid "Offline"
-msgstr "Hors ligne"
-
-msgid "Wired"
-msgstr "Filaire"
-
+#: ../src/lxtaz-ctrl.c:835
 #, c-format
-msgid "Wired · %d Mb/s"
-msgstr "Filaire · %d Mb/s"
+msgid "%d%% left, plug in the charger."
+msgstr "%d%% restants, branchez le chargeur."
 
-#, c-format
-msgid "Wired · %d Gb/s"
-msgstr "Filaire · %d Gb/s"
+#: ../src/lxtaz-ctrl.c:837
+msgid "Battery critically low"
+msgstr "Batterie très faible"
 
-msgid "Muted"
-msgstr "Muet"
+#: ../src/lxtaz-ctrl.c:837
+msgid "Battery low"
+msgstr "Batterie faible"
 
-msgid "No sound device"
-msgstr "Aucun périphérique audio"
-
-msgid "Charging"
-msgstr "En charge"
-
-msgid "Discharging"
-msgstr "En décharge"
-
-msgid "Full"
-msgstr "Pleine"
-
-msgid "Unknown"
-msgstr "Inconnu"
-
-msgid "Networks…"
-msgstr "Réseaux…"
-
-msgid "Devices…"
-msgstr "Appareils…"
-
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
-
-msgid "Bluetooth"
-msgstr "Bluetooth"
-
-msgid "Brightness"
-msgstr "Luminosité"
-
-msgid "Packages"
-msgstr "Paquets"
-
-msgid "System"
-msgstr "Système"
-
-msgid "Dark mode"
-msgstr "Mode sombre"
-
+#: ../src/lxtaz-ctrl.c:1340
 msgid "Easier on the eyes"
 msgstr "Plus doux pour les yeux"
 
+#: ../src/lxtaz-ctrl.c:1340
 msgid "Bright and clear"
 msgstr "Écran plus lumineux"
 
-msgid "Theme not installed"
-msgstr "Thème non installé"
-
-msgid "Open mixer (right-click: mute)"
-msgstr "Ouvrir le mixeur (clic droit : muet)"
-
-msgid "Sound"
-msgstr "Son"
-
-msgid "Battery"
-msgstr "Batterie"
-
-msgid "Network"
-msgstr "Réseau"
-
-msgid "Memory"
-msgstr "Mémoire"
-
-#, c-format
-msgid "%.1f / %.1f GB"
-msgstr "%.1f / %.1f Go"
-
-msgid "Log Out"
-msgstr "Déconnexion"
-
-msgid "Restart"
-msgstr "Redémarrer"
-
-msgid "Shut Down"
-msgstr "Éteindre"
-
+#: ../src/lxtaz-ctrl.c:1366
 #, c-format
 msgid "%s · %d%%"
 msgstr "%s · %d%%"
 
+#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
+#: ../src/lxtaz-ctrl.c:1542
+msgid "On"
+msgstr "Activé"
+
+#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
+#: ../src/lxtaz-ctrl.c:1542
+msgid "Off"
+msgstr "Coupé"
+
+#: ../src/lxtaz-ctrl.c:1379
+msgid "Offline"
+msgstr "Hors ligne"
+
+#: ../src/lxtaz-ctrl.c:1389
+#, c-format
+msgid "Wired · %d Gb/s"
+msgstr "Filaire · %d Gb/s"
+
+#: ../src/lxtaz-ctrl.c:1390
+#, c-format
+msgid "Wired · %d Mb/s"
+msgstr "Filaire · %d Mb/s"
+
+#: ../src/lxtaz-ctrl.c:1391
+msgid "Wired"
+msgstr "Filaire"
+
+#: ../src/lxtaz-ctrl.c:1405
+#, c-format
+msgid "%.1f / %.1f GB"
+msgstr "%.1f / %.1f Go"
+
+#: ../src/lxtaz-ctrl.c:1448
+msgid "No sound device"
+msgstr "Aucun périphérique audio"
+
+#: ../src/lxtaz-ctrl.c:1452
+msgid "Muted"
+msgstr "Muet"
+
+#: ../src/lxtaz-ctrl.c:1453 ../src/lxtaz-ctrl.c:1467 ../src/lxtaz-ctrl.c:1587
+#: ../src/lxtaz-ctrl.c:1637
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
+#: ../src/lxtaz-ctrl.c:1479
+msgid "Charging"
+msgstr "En charge"
+
+#: ../src/lxtaz-ctrl.c:1480
+msgid "Discharging"
+msgstr "En décharge"
+
+#: ../src/lxtaz-ctrl.c:1481
+msgid "Full"
+msgstr "Pleine"
+
+#: ../src/lxtaz-ctrl.c:1481
+msgid "Unknown"
+msgstr "Inconnu"
+
+#: ../src/lxtaz-ctrl.c:1483
 #, c-format
 msgid "%d%% · %s"
 msgstr "%d%% · %s"
+
+#: ../src/lxtaz-ctrl.c:1858
+msgid "Networks…"
+msgstr "Réseaux…"
+
+#: ../src/lxtaz-ctrl.c:1863
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: ../src/lxtaz-ctrl.c:1871
+msgid "Devices…"
+msgstr "Appareils…"
+
+#: ../src/lxtaz-ctrl.c:1876
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../src/lxtaz-ctrl.c:1884
+msgid "Dark mode"
+msgstr "Mode sombre"
+
+#: ../src/lxtaz-ctrl.c:1890
+msgid "Theme not installed"
+msgstr "Thème non installé"
+
+#: ../src/lxtaz-ctrl.c:1905
+msgid "Open mixer (right-click: mute)"
+msgstr "Ouvrir le mixeur (clic droit : muet)"
+
+#: ../src/lxtaz-ctrl.c:1910
+msgid "Sound"
+msgstr "Son"
+
+#: ../src/lxtaz-ctrl.c:1919
+msgid "Brightness"
+msgstr "Luminosité"
+
+#: ../src/lxtaz-ctrl.c:1929
+msgid "Battery"
+msgstr "Batterie"
+
+#: ../src/lxtaz-ctrl.c:1931
+msgid "Network"
+msgstr "Réseau"
+
+#: ../src/lxtaz-ctrl.c:1932
+msgid "Memory"
+msgstr "Mémoire"
+
+#: ../src/lxtaz-ctrl.c:1941
+msgid "Packages"
+msgstr "Paquets"
+
+#: ../src/lxtaz-ctrl.c:1942
+msgid "System"
+msgstr "Système"
+
+#: ../src/lxtaz-ctrl.c:1961
+msgid "Log Out"
+msgstr "Déconnexion"
+
+#: ../src/lxtaz-ctrl.c:1962
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: ../src/lxtaz-ctrl.c:1963
+msgid "Shut Down"
+msgstr "Éteindre"

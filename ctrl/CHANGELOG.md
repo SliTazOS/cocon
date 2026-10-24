@@ -4,6 +4,9 @@ All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
 - Autostart only in the LXTaz session (`OnlyShowIn=LXTaz`).
+- Low battery alert from the daemon: a system notification at 10 %,
+  an urgent one at 5 % (battery checked every minute, closed and
+  re-armed on AC). Test with `LXTAZ_CTRL_TEST_BAT=PCT`.
 - Autostart entry skipped in GNOME, KDE, XFCE, LXQt and MATE sessions
   (NotShowIn, same list as lxtaz-files), bug #1009.
 - Dark/light wallpapers are the lxtaz ones, shipped by lxtaz-files in
