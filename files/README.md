@@ -124,11 +124,8 @@ desktop and a window is plain in-process drag and drop.
 - Desktop Background dialog: image, mode (fill, fit, center, tile,
   stretch, color only), color; applied live.
 
-Session: the package installs `/etc/xdg/autostart/lxtaz-files-desktop.desktop`,
-and the SliTaz pcmanfm autostart only runs `pcmanfm --desktop` when
-lxtaz-files is not installed. Per user, without the package:
-
-```sh
-cp data/lxtaz-files-desktop.desktop ~/.config/autostart/
-printf '[Desktop Entry]\nHidden=true\n' > ~/.config/autostart/pcmanfm.desktop
-```
+Session: the package installs `/etc/xdg/autostart/lxtaz-files-desktop.desktop`
+with `OnlyShowIn=LXTaz`: it draws the desktop in the LXTaz session (`lxtaz`
+package), pcmanfm keeps it in the classic LXDE session. No copy in
+`~/.config/autostart`: a user entry there overrides the system one and
+starts the desktop in every session.
