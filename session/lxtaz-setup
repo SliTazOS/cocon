@@ -3,9 +3,9 @@
 # lxtaz-setup - check that the LXTaz desktop is set up, fix it with --fix.
 #
 # As a user: the window manager of ~/.config/slitaz/applications.conf
-# (slim and startx), the lxsession LXTaz profile and the autostart copies
-# that override the system entries. As root: /etc/rcS.conf login manager,
-# lxtaz-dm default session, the system and skel applications.conf.
+# (slim and startx) and the autostart copies that override the system
+# entries. As root: /etc/rcS.conf login manager, lxtaz-dm default
+# session, the system and skel applications.conf.
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -141,16 +141,6 @@ fi
 
 if [ "$(id -u)" != 0 ]; then
 	check_wm "$HOME/.config/slitaz/applications.conf"
-
-	lxs="$HOME/.config/lxsession"
-	if [ -d "$lxs/LXDE" ]; then
-		if [ -e "$lxs/LXTaz" ]; then
-			ok "$lxs/LXTaz"
-		else
-			bad "$lxs/LXTaz: missing link to LXDE"
-			[ "$fix" ] && ln -s LXDE "$lxs/LXTaz"
-		fi
-	fi
 fi
 
 # A user autostart entry replaces the system one of the same name. Copies

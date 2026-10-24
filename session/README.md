@@ -42,7 +42,6 @@ root for the system part.
 | Who | Checked |
 |-----|---------|
 | user | `WINDOW_MANAGER="lxtaz-session"` in `~/.config/slitaz/applications.conf` (slim, startx) |
-| user | `~/.config/lxsession/LXTaz` link to the `LXDE` profile |
 | user, root | old copies in `~/.config/autostart` of the lxtaz, lxpanel and pcmanfm entries (no `LXTaz` in `OnlyShowIn`/`NotShowIn`): they override the system ones, `--fix` renames them `*.desktop.old` |
 | root | `LOGIN_MANAGER="lxtaz-dm"` in `/etc/rcS.conf` (old file kept as `/etc/rcS.conf.<old>`) |
 | root | `default-session=lxtaz` in `/etc/lxtaz/dm.conf` (kept on upgrades; an explicit other session is left alone) |
