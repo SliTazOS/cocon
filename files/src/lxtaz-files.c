@@ -4094,9 +4094,6 @@ static Win *win_new(GFile *loc) {
     /* header bar: back/forward | path bar | search, view, menu */
     GtkWidget *hb = gtk_header_bar_new();
     gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(hb), TRUE);
-    /* Wayland has no XSettings: GTK would show close only */
-    gtk_header_bar_set_decoration_layout(GTK_HEADER_BAR(hb),
-                                         "menu:minimize,maximize,close");
     gtk_window_set_titlebar(GTK_WINDOW(w->window), hb);
     GtkWidget *nav = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_style_context_add_class(gtk_widget_get_style_context(nav), "linked");

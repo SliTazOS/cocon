@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-- Header bar shows minimize, maximize and close under Wayland too: with
-  no XSettings, GTK showed only close.
 - Desktop autostart only in the LXTaz session (`OnlyShowIn=LXTaz`):
   the classic LXDE session keeps `pcmanfm --desktop`.
 - Desktop right-click menu: "Take a Screenshot…" under "Desktop
