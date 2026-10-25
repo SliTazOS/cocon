@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-files 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 01:44+0200\n"
+"POT-Creation-Date: 2026-10-25 21:31+0100\n"
 "PO-Revision-Date: 2026-09-15 21:18+0200\n"
 "Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -57,7 +57,7 @@ msgstr "kopya"
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
-#: ../src/lxtaz-files.c:835 ../src/lxtaz-files.c:2609
+#: ../src/lxtaz-files.c:835 ../src/lxtaz-files.c:2626
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
@@ -214,306 +214,319 @@ msgstr "Öğe geri getirilemiyor"
 msgid "Empty the trash?"
 msgstr "Çöpü boşalt?"
 
-#: ../src/lxtaz-files.c:2145 ../src/lxtaz-files.c:3000
+#: ../src/lxtaz-files.c:2145 ../src/lxtaz-files.c:3018
 msgid "_Empty Trash"
 msgstr "_Çöpü Boşalt"
 
-#: ../src/lxtaz-files.c:2325
+#: ../src/lxtaz-files.c:2328
 msgid "Please enter a valid name."
 msgstr "Lütfen geçerli bir isim girin."
 
-#: ../src/lxtaz-files.c:2327
+#: ../src/lxtaz-files.c:2330
 msgid "Names cannot contain “/”."
 msgstr "Adlar “/” içeremez."
 
-#: ../src/lxtaz-files.c:2333
+#: ../src/lxtaz-files.c:2336
 #, c-format
 msgid "“%s” already exists."
 msgstr "“%s” zaten var."
 
-#: ../src/lxtaz-files.c:2417
+#: ../src/lxtaz-files.c:2428
 msgid "Folder name"
 msgstr "Dizin adı"
 
-#: ../src/lxtaz-files.c:2417
+#: ../src/lxtaz-files.c:2429
+msgid "File name"
+msgstr "Dosya adı"
+
+#: ../src/lxtaz-files.c:2429
 msgid "Rename"
 msgstr "Ad değiştir"
 
-#: ../src/lxtaz-files.c:2424
+#: ../src/lxtaz-files.c:2436
 msgid "C_reate"
 msgstr "_Oluştur"
 
-#: ../src/lxtaz-files.c:2424
+#: ../src/lxtaz-files.c:2436
 msgid "_Rename"
 msgstr "_Ad değiştir"
 
-#: ../src/lxtaz-files.c:2467 ../src/lxtaz-files.c:2472
+#: ../src/lxtaz-files.c:2480
 msgid "New Folder"
 msgstr "Yeni Dizin"
 
-#: ../src/lxtaz-files.c:2542
+#: ../src/lxtaz-files.c:2480
+msgid "New File"
+msgstr "Yeni Dosya"
+
+#: ../src/lxtaz-files.c:2559
 #, c-format
 msgid "%s, %d item inside"
 msgid_plural "%s, %d items inside"
 msgstr[0] "%s içinde %d öğe var"
 msgstr[1] "%s içinde %d öğe var"
 
-#: ../src/lxtaz-files.c:2599
+#: ../src/lxtaz-files.c:2616
 msgid "Properties"
 msgstr "Özellikler"
 
-#: ../src/lxtaz-files.c:2649 ../src/lxtaz-files.c:3994
+#: ../src/lxtaz-files.c:2666 ../src/lxtaz-files.c:4016
 msgid "Type"
 msgstr "Tür"
 
-#: ../src/lxtaz-files.c:2652 ../src/lxtaz-files.c:2655
-#: ../src/lxtaz-files.c:2672 ../src/lxtaz-files.c:3993
+#: ../src/lxtaz-files.c:2669 ../src/lxtaz-files.c:2672
+#: ../src/lxtaz-files.c:2689 ../src/lxtaz-files.c:4015
 msgid "Size"
 msgstr "Boyut"
 
-#: ../src/lxtaz-files.c:2655 ../src/lxtaz-files.c:2672
+#: ../src/lxtaz-files.c:2672 ../src/lxtaz-files.c:2689
 msgid "Computing…"
 msgstr "Hesaplanıyor…"
 
-#: ../src/lxtaz-files.c:2658
+#: ../src/lxtaz-files.c:2675
 msgid "Link to"
 msgstr "Bağlantı"
 
-#: ../src/lxtaz-files.c:2659
+#: ../src/lxtaz-files.c:2676
 msgid "Location"
 msgstr "Konum"
 
-#: ../src/lxtaz-files.c:2660
+#: ../src/lxtaz-files.c:2677
 msgid "Original location"
 msgstr "Esas konum"
 
-#: ../src/lxtaz-files.c:2662 ../src/lxtaz-files.c:3995
+#: ../src/lxtaz-files.c:2679 ../src/lxtaz-files.c:4017
 msgid "Modified"
 msgstr "Düzenlenme"
 
-#: ../src/lxtaz-files.c:2663
+#: ../src/lxtaz-files.c:2680
 msgid "Permissions"
 msgstr "Yetkiler"
 
-#: ../src/lxtaz-files.c:2759
+#: ../src/lxtaz-files.c:2776
 msgid "Could not open as root"
 msgstr "Root olarak açılamadı"
 
-#: ../src/lxtaz-files.c:2846
+#: ../src/lxtaz-files.c:2863
 msgid "Could not take a screenshot"
 msgstr "Ekran görüntüsü alınamadı"
 
-#: ../src/lxtaz-files.c:2923
+#: ../src/lxtaz-files.c:2940
 msgid "_Restore"
 msgstr "_Geri Yükle"
 
-#: ../src/lxtaz-files.c:2925
+#: ../src/lxtaz-files.c:2942
 msgid "_Delete Permanently"
 msgstr "_Tamamen Sil"
 
-#: ../src/lxtaz-files.c:2927 ../src/lxtaz-files.c:2970
-#: ../src/lxtaz-files.c:3019
+#: ../src/lxtaz-files.c:2944 ../src/lxtaz-files.c:2987
+#: ../src/lxtaz-files.c:3038
 msgid "_Properties"
 msgstr "_Özellikler"
 
-#: ../src/lxtaz-files.c:2932
+#: ../src/lxtaz-files.c:2949
 msgid "_Open"
 msgstr "_Aç"
 
-#: ../src/lxtaz-files.c:2934
+#: ../src/lxtaz-files.c:2951
 msgid "Open in New _Window"
 msgstr "_Yeni Pencerede Aç"
 
-#: ../src/lxtaz-files.c:2936
+#: ../src/lxtaz-files.c:2953
 msgid "Open _With"
 msgstr "_Birlikte Aç"
 
-#: ../src/lxtaz-files.c:2956
+#: ../src/lxtaz-files.c:2973
 msgid "Other _Application…"
 msgstr "_Diğer Uygulama…"
 
-#: ../src/lxtaz-files.c:2961
+#: ../src/lxtaz-files.c:2978
 msgid "Cu_t"
 msgstr "Ke_s"
 
-#: ../src/lxtaz-files.c:2962
+#: ../src/lxtaz-files.c:2979
 msgid "_Copy"
 msgstr "_Kopyala"
 
-#: ../src/lxtaz-files.c:2964
+#: ../src/lxtaz-files.c:2981
 msgid "_Paste Into Folder"
 msgstr "_Dizin içine Yapıştır"
 
-#: ../src/lxtaz-files.c:2967
+#: ../src/lxtaz-files.c:2984
 msgid "Rena_me…"
 msgstr "Ad Değişti_r…"
 
-#: ../src/lxtaz-files.c:2968
+#: ../src/lxtaz-files.c:2985
 msgid "Move to T_rash"
 msgstr "Çöpe _Taşı"
 
-#: ../src/lxtaz-files.c:2978 ../src/lxtaz-files.c:3004
-#: ../src/lxtaz-files.c:3888
+#: ../src/lxtaz-files.c:2995 ../src/lxtaz-files.c:3022
+#: ../src/lxtaz-files.c:3909
 msgid "New _Folder…"
 msgstr "Yeni Di_zin…"
 
-#: ../src/lxtaz-files.c:2980 ../src/lxtaz-files.c:3006
+#: ../src/lxtaz-files.c:2997 ../src/lxtaz-files.c:3024
+#: ../src/lxtaz-files.c:3910
+msgid "New _Empty File…"
+msgstr "Yeni _Boş Dosya…"
+
+#: ../src/lxtaz-files.c:2998 ../src/lxtaz-files.c:3025
 msgid "_Paste"
 msgstr "_Yapıştır"
 
-#: ../src/lxtaz-files.c:2981 ../src/lxtaz-files.c:3008
+#: ../src/lxtaz-files.c:2999 ../src/lxtaz-files.c:3027
 msgid "Select _All"
 msgstr "_Tümünü Seç"
 
-#: ../src/lxtaz-files.c:2983 ../src/lxtaz-files.c:3016
-#: ../src/lxtaz-files.c:3890
+#: ../src/lxtaz-files.c:3001 ../src/lxtaz-files.c:3035
+#: ../src/lxtaz-files.c:3912
 msgid "Open _Terminal Here"
 msgstr "_Burada Uçbirim Aç"
 
-#: ../src/lxtaz-files.c:2988
+#: ../src/lxtaz-files.c:3006
 msgid "Add a _Desktop"
 msgstr "Masaüstü _Ekle"
 
-#: ../src/lxtaz-files.c:2990
+#: ../src/lxtaz-files.c:3008
 msgid "_Remove a Desktop"
 msgstr "Masaüstü _Kaldır"
 
-#: ../src/lxtaz-files.c:2993
+#: ../src/lxtaz-files.c:3011
 msgid "Desktop _Background…"
 msgstr "_Masaüstü Arkaplanı…"
 
-#: ../src/lxtaz-files.c:2995
+#: ../src/lxtaz-files.c:3013
 msgid "Take a _Screenshot…"
 msgstr "Ekran Görüntüsü _Al…"
 
-#: ../src/lxtaz-files.c:3009 ../src/lxtaz-files.c:3897
+#: ../src/lxtaz-files.c:3028 ../src/lxtaz-files.c:3919
 msgid "Show _Hidden Files"
 msgstr "_Gizli Dosyaları Göster"
 
-#: ../src/lxtaz-files.c:3018 ../src/lxtaz-files.c:3892
+#: ../src/lxtaz-files.c:3037 ../src/lxtaz-files.c:3914
 msgid "Open as _Root"
 msgstr "_Root Olarak Aç"
 
-#: ../src/lxtaz-files.c:3850
+#: ../src/lxtaz-files.c:3870
 msgid "Simple and fast file manager for SliTaz"
 msgstr "SliTaz için basit ve hızlı dosya yöneticisi"
 
-#: ../src/lxtaz-files.c:3873
+#: ../src/lxtaz-files.c:3894
 msgid "Zoom Out"
 msgstr "Uzaklaş"
 
-#: ../src/lxtaz-files.c:3877
+#: ../src/lxtaz-files.c:3898
 msgid "Zoom In"
 msgstr "Yaklaş"
 
-#: ../src/lxtaz-files.c:3889
+#: ../src/lxtaz-files.c:3911
 msgid "New _Window"
 msgstr "Yeni _Pencere"
 
-#: ../src/lxtaz-files.c:3902
+#: ../src/lxtaz-files.c:3924
 msgid "Sort by _Name"
 msgstr "_Ada göre Sırala"
 
-#: ../src/lxtaz-files.c:3903
+#: ../src/lxtaz-files.c:3925
 msgid "Sort by _Size"
 msgstr "_Boyuta göre Sırala"
 
-#: ../src/lxtaz-files.c:3904
+#: ../src/lxtaz-files.c:3926
 msgid "Sort by _Date"
 msgstr "_Tarihe göre Sırala"
 
-#: ../src/lxtaz-files.c:3905
+#: ../src/lxtaz-files.c:3927
 msgid "Sort by _Type"
 msgstr "T_üre göre Sırala"
 
-#: ../src/lxtaz-files.c:3906
+#: ../src/lxtaz-files.c:3928
 msgid "_Reversed Order"
 msgstr "Te_rs Sırala"
 
-#: ../src/lxtaz-files.c:3911
+#: ../src/lxtaz-files.c:3933
 msgid "_About LXTaz Files"
 msgstr "LXTaz Dosyalar _Hakkında"
 
-#: ../src/lxtaz-files.c:3992
+#: ../src/lxtaz-files.c:4014
 msgid "Name"
 msgstr "Ad"
 
-#: ../src/lxtaz-files.c:4100
+#: ../src/lxtaz-files.c:4122
 msgid "Back"
 msgstr "Geri"
 
-#: ../src/lxtaz-files.c:4101
+#: ../src/lxtaz-files.c:4123
 msgid "Forward"
 msgstr "İleri"
 
-#: ../src/lxtaz-files.c:4133
+#: ../src/lxtaz-files.c:4155
 msgid "Grid or list (Ctrl+1, Ctrl+2)"
 msgstr "Izgara yada Liste (Ctrl+1, Ctrl+2)"
 
-#: ../src/lxtaz-files.c:4139
+#: ../src/lxtaz-files.c:4161
 msgid "Search (Ctrl+F)"
 msgstr "Ara (Ctrl+F)"
 
-#: ../src/lxtaz-files.c:4148
+#: ../src/lxtaz-files.c:4170
 msgid "Root"
 msgstr "Root"
 
-#: ../src/lxtaz-files.c:4262
+#: ../src/lxtaz-files.c:4284
 msgid "Fill the screen"
 msgstr "Ekranı kapla"
 
-#: ../src/lxtaz-files.c:4262
+#: ../src/lxtaz-files.c:4284
 msgid "Fit"
 msgstr "Sığdır"
 
-#: ../src/lxtaz-files.c:4262
+#: ../src/lxtaz-files.c:4284
 msgid "Center"
 msgstr "Ortala"
 
-#: ../src/lxtaz-files.c:4262
+#: ../src/lxtaz-files.c:4284
 msgid "Tile"
 msgstr "Döşe"
 
-#: ../src/lxtaz-files.c:4262
+#: ../src/lxtaz-files.c:4284
 msgid "Stretch"
 msgstr "Uzat"
 
-#: ../src/lxtaz-files.c:4263
+#: ../src/lxtaz-files.c:4285
 msgid "Color only"
 msgstr "Sadece renk"
 
-#: ../src/lxtaz-files.c:4769
+#: ../src/lxtaz-files.c:4791
 msgid "Desktop"
 msgstr "Masaüstü"
 
-#: ../src/lxtaz-files.c:4923
+#: ../src/lxtaz-files.c:4945
 msgid "Desktop Background"
 msgstr "Masaüstü Arkaplanı"
 
-#: ../src/lxtaz-files.c:4924
+#: ../src/lxtaz-files.c:4946
 msgid "_Close"
 msgstr "_Kapat"
 
-#: ../src/lxtaz-files.c:4939
+#: ../src/lxtaz-files.c:4961
 msgid "Choose an Image"
 msgstr "Resim seç"
 
-#: ../src/lxtaz-files.c:4942
+#: ../src/lxtaz-files.c:4964
 msgid "Images"
 msgstr "Resimler"
 
-#: ../src/lxtaz-files.c:4954
+#: ../src/lxtaz-files.c:4976
 msgid "_Image"
 msgstr "_Resim"
 
-#: ../src/lxtaz-files.c:4956
+#: ../src/lxtaz-files.c:4978
 msgid "_Mode"
 msgstr "_Mod"
 
-#: ../src/lxtaz-files.c:4958
+#: ../src/lxtaz-files.c:4980
 msgid "_Color"
 msgstr "_Renk"
 
-#: ../src/lxtaz-files.c:5076
+#: ../src/lxtaz-files.c:5098
 msgid "Show the desktop icons and the wallpaper"
 msgstr "Masaüstü simgelerini ve arkaplanı göster"

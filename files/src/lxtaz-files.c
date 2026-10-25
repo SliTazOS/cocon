@@ -2285,13 +2285,16 @@ static void paste_into(Win *w, GFile *dest) {
                                    atom_gnome, paste_gnome_cb, p);
 }
 
-/* ---------- rename / new folder popover ---------- */
+/* ---------- rename / new folder / new file popover ---------- */
+
+enum { MK_NONE, MK_DIR, MK_FILE };  /* rename, or what to create */
 
 typedef struct {
     Win *w;
     GFile *file;
     GtkWidget *pop, *entry, *err;
-    gboolean folder, is_dir;
+    int mk;
+    gboolean is_dir;
     char *orig;
 } Ren;
 
@@ -2325,7 +2328,7 @@ static void ren_commit(Ren *r) {
         ren_error(r, _("Please enter a valid name."));
     } else if (strchr(n, '/')) {
         ren_error(r, _("Names cannot contain “/”."));
-    } else if (!r->folder && strcmp(n, r->orig) == 0) {
+    } else if (r->mk == MK_NONE && strcmp(n, r->orig) == 0) {
         gtk_popover_popdown(GTK_POPOVER(r->pop));
     } else {
         GFile *dst = g_file_get_child(w->dir, n);
@@ -2333,8 +2336,16 @@ static void ren_commit(Ren *r) {
             char *m = g_strdup_printf(_("“%s” already exists."), n);
             ren_error(r, m);
             g_free(m);
-        } else if (r->folder) {
-            if (g_file_make_directory(dst, NULL, &e)) {
+        } else if (r->mk != MK_NONE) {
+            GFileOutputStream *out = NULL;
+            gboolean ok = r->mk == MK_DIR ?
+                g_file_make_directory(dst, NULL, &e) :
+                (out = g_file_create(dst, G_FILE_CREATE_NONE, NULL, &e)) != NULL;
+            if (out) {
+                g_output_stream_close(G_OUTPUT_STREAM(out), NULL, NULL);
+                g_object_unref(out);
+            }
+            if (ok) {
                 g_free(w->select_after);
                 w->select_after = g_strdup(n);
                 row_refresh_now(w, dst);
@@ -2380,7 +2391,7 @@ static gboolean ren_select_idle(gpointer data) {
 }
 
 static void rename_popover(Win *w, GtkTreePath *p, GFile *file, const char *name,
-                           gboolean folder, gboolean is_dir) {
+                           int mk, gboolean is_dir) {
     GtkWidget *view = cur_view(w);
     GdkRectangle rect;
     if (p && w->list) {
@@ -2393,7 +2404,7 @@ static void rename_popover(Win *w, GtkTreePath *p, GFile *file, const char *name
     } else if (p) {
         gtk_icon_view_get_cell_rect(GTK_ICON_VIEW(view), p, NULL, &rect);
     } else if (w->desktop) {
-        /* new folder: where it will most likely land */
+        /* new folder or file: where it will most likely land */
         desk_cell_rect(w, w->filter ? gtk_tree_model_iter_n_children(w->filter, NULL) : 0, &rect);
     } else {
         rect.x = gtk_widget_get_allocated_width(view) / 2;
@@ -2406,22 +2417,23 @@ static void rename_popover(Win *w, GtkTreePath *p, GFile *file, const char *name
     Ren *r = g_new0(Ren, 1);
     r->w = w;
     r->file = file ? g_object_ref(file) : NULL;
-    r->folder = folder;
-    r->is_dir = is_dir || folder;
+    r->mk = mk;
+    r->is_dir = is_dir || mk == MK_DIR;
     r->orig = g_strdup(name);
     r->pop = pop;
     g_object_set_data_full(G_OBJECT(pop), "lxtaz-ren", r, ren_free);
 
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_set_border_width(GTK_CONTAINER(box), 10);
-    GtkWidget *title = gtk_label_new(folder ? _("Folder name") : _("Rename"));
+    GtkWidget *title = gtk_label_new(mk == MK_DIR ? _("Folder name") :
+                                     mk == MK_FILE ? _("File name") : _("Rename"));
     gtk_label_set_xalign(GTK_LABEL(title), 0);
     gtk_style_context_add_class(gtk_widget_get_style_context(title), "dim-label");
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     r->entry = gtk_entry_new();
     gtk_entry_set_width_chars(GTK_ENTRY(r->entry), 28);
     gtk_entry_set_text(GTK_ENTRY(r->entry), name);
-    GtkWidget *btn = gtk_button_new_with_mnemonic(folder ? _("C_reate") : _("_Rename"));
+    GtkWidget *btn = gtk_button_new_with_mnemonic(mk ? _("C_reate") : _("_Rename"));
     gtk_style_context_add_class(gtk_widget_get_style_context(btn), "suggested-action");
     r->err = gtk_label_new("");
     gtk_label_set_xalign(GTK_LABEL(r->err), 0);
@@ -2454,29 +2466,34 @@ static void act_rename(Win *w) {
         gtk_tree_model_get_iter(w->filter, &it, paths->data);
         gtk_tree_model_get(w->filter, &it, COL_FILE, &f, COL_NAME, &name, COL_IS_DIR, &dir, -1);
         scroll_to(w, paths->data);
-        rename_popover(w, paths->data, f, name, FALSE, dir);
+        rename_popover(w, paths->data, f, name, MK_NONE, dir);
         g_object_unref(f);
         g_free(name);
     }
     paths_free(paths);
 }
 
-static void act_new_folder(Win *w) {
+/* Name popover for a new folder or empty file, first free name proposed. */
+static void new_item(Win *w, int mk) {
     if (in_trash(w->dir))
         return;
-    char *name = g_strdup(_("New Folder"));
+    const char *base = mk == MK_DIR ? _("New Folder") : _("New File");
+    char *name = g_strdup(base);
     GFile *f = g_file_get_child(w->dir, name);
     for (int i = 2; g_file_query_exists(f, NULL); i++) {
         g_object_unref(f);
         g_free(name);
-        name = g_strdup_printf("%s %d", _("New Folder"), i);
+        name = g_strdup_printf("%s %d", base, i);
         f = g_file_get_child(w->dir, name);
     }
     g_object_unref(f);
     sel_none(w);
-    rename_popover(w, NULL, NULL, name, TRUE, TRUE);
+    rename_popover(w, NULL, NULL, name, mk, mk == MK_DIR);
     g_free(name);
 }
+
+static void act_new_folder(Win *w) { new_item(w, MK_DIR); }
+static void act_new_file(Win *w) { new_item(w, MK_FILE); }
 
 /* ---------- properties ---------- */
 
@@ -2977,6 +2994,7 @@ static void bg_menu(Win *w, GdkEvent *ev) {
     if (w->desktop) {
         mitem(m, _("New _Folder…"), GDK_KEY_n, GDK_CONTROL_MASK | GDK_SHIFT_MASK,
               G_CALLBACK(act_new_folder), w);
+        mitem(m, _("New _Empty File…"), 0, 0, G_CALLBACK(act_new_file), w);
         mitem(m, _("_Paste"), GDK_KEY_v, GDK_CONTROL_MASK, G_CALLBACK(act_paste), w);
         mitem(m, _("Select _All"), GDK_KEY_a, GDK_CONTROL_MASK, G_CALLBACK(act_select_all), w);
         msep(m);
@@ -3003,6 +3021,7 @@ static void bg_menu(Win *w, GdkEvent *ev) {
     }
     mitem(m, _("New _Folder…"), GDK_KEY_n, GDK_CONTROL_MASK | GDK_SHIFT_MASK,
           G_CALLBACK(act_new_folder), w);
+    mitem(m, _("New _Empty File…"), 0, 0, G_CALLBACK(act_new_file), w);
     mitem(m, _("_Paste"), GDK_KEY_v, GDK_CONTROL_MASK, G_CALLBACK(act_paste), w);
     msep(m);
     mitem(m, _("Select _All"), GDK_KEY_a, GDK_CONTROL_MASK, G_CALLBACK(act_select_all), w);
@@ -3814,6 +3833,7 @@ static gboolean on_key(GtkWidget *win, GdkEventKey *ev, Win *w) {
 /* ---------- header menu actions ---------- */
 
 static void a_new_folder(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; act_new_folder(d); }
+static void a_new_file(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; act_new_file(d); }
 static void a_new_window(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; win_new(((Win *)d)->dir); }
 static void a_terminal(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; open_terminal(d); }
 static void a_root(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; act_root(d); }
@@ -3854,6 +3874,7 @@ static void a_about(GSimpleAction *a, GVariant *v, gpointer d) {
 
 static const GActionEntry win_actions[] = {
     { "new-folder", a_new_folder, NULL, NULL, NULL, { 0 } },
+    { "new-file", a_new_file, NULL, NULL, NULL, { 0 } },
     { "new-window", a_new_window, NULL, NULL, NULL, { 0 } },
     { "terminal", a_terminal, NULL, NULL, NULL, { 0 } },
     { "root", a_root, NULL, NULL, NULL, { 0 } },
@@ -3886,6 +3907,7 @@ static GMenuModel *header_menu(void) {
 
     s = g_menu_new();
     g_menu_append(s, _("New _Folder…"), "win.new-folder");
+    g_menu_append(s, _("New _Empty File…"), "win.new-file");
     g_menu_append(s, _("New _Window"), "win.new-window");
     g_menu_append(s, _("Open _Terminal Here"), "win.terminal");
     if (can_root())

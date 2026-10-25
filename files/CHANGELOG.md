@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- "New Empty File…" under "New Folder…" in the background menus (folder
+  and desktop) and the window menu: same name popover, "New File" first.
 - Desktop autostart only in the LXTaz session (`OnlyShowIn=LXTaz`):
   the classic LXDE session keeps `pcmanfm --desktop`.
 - Desktop right-click menu: "Take a Screenshot…" under "Desktop
