@@ -7,6 +7,11 @@
 - One quoted argument ("tazbox locale") is split into words, as tazbox su
   does: dash, dock and ctrl pass `tazbox su "a b"` entries as one word,
   doas found no such command and the app never opened.
-- XDG_CONFIG_HOME, XDG_DATA_HOME, XDG_CACHE_HOME and XDG_RUNTIME_DIR
-  unset for the command: busybox su kept them and root wrote its files
-  in the user's home, owned by root.
+- XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_CACHE_HOME unset for the
+  command: busybox su kept them and root wrote its files in the user's
+  home, owned by root.
+- Root GUI apps open under Wayland (tisse): the command gets an absolute
+  WAYLAND_DISPLAY and its own XDG_RUNTIME_DIR, /run/user/0, made on the
+  first Wayland run after boot (GTK refuses Wayland without a runtime
+  dir and crashes when libwayland cannot make its shm files there).
+  doas needs WAYLAND_DISPLAY in its setenv list (opendoas doas.conf).

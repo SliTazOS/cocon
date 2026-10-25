@@ -38,6 +38,8 @@ enum { R_DONE, R_AUTHFAIL, R_DENIED, R_CANCEL };
 static gboolean g_gtk;
 static int g_status;            /* exit status of the command (R_DONE) */
 
+#define ROOT_RUNDIR "/run/user/0"
+
 static gboolean dbg(void) {
     return g_getenv("LXTAZ_SU_DEBUG") != NULL;
 }
@@ -255,13 +257,27 @@ static char *ask(int bk, char **cmd, const char *err) {
  * DISPLAY/XAUTHORITY without -l). */
 static char **backend_argv(int bk, char **cmd) {
     GPtrArray *a = g_ptr_array_new();
+    /* Under Wayland the XDG_RUNTIME_DIR of root (see run()) must exist:
+     * libwayland keeps its shm files there and GTK crashes without them.
+     * Made once per boot, other runs keep the plain command (doas nopass
+     * rules match it). */
+    gboolean mk = g_getenv("WAYLAND_DISPLAY") &&
+        !g_file_test(ROOT_RUNDIR, G_FILE_TEST_IS_DIR);
     if (bk == BK_DOAS) {
         g_ptr_array_add(a, g_strdup("doas"));
         g_ptr_array_add(a, g_strdup("--"));
+        if (mk) {
+            g_ptr_array_add(a, g_strdup("/bin/sh"));
+            g_ptr_array_add(a, g_strdup("-c"));
+            g_ptr_array_add(a, g_strdup("mkdir -p -m 0700 " ROOT_RUNDIR
+                                        "; exec \"$@\""));
+            g_ptr_array_add(a, g_strdup("sh"));
+        }
         for (int i = 0; cmd[i]; i++)
             g_ptr_array_add(a, g_strdup(cmd[i]));
     } else {
-        GString *s = g_string_new(NULL);
+        GString *s = g_string_new(mk ? "mkdir -p -m 0700 " ROOT_RUNDIR
+                                       "; exec " : "");
         for (int i = 0; cmd[i]; i++) {
             char *q = g_shell_quote(cmd[i]);
             g_string_append_printf(s, "%s%s", i ? " " : "", q);
@@ -291,11 +307,18 @@ static gboolean is_prompt(const char *tail) {
  * the command output to stderr, wait for it. */
 static int run(int bk, char **cmd, const char *err) {
     char **argv = backend_argv(bk, cmd);
+    /* root gets its own XDG_RUNTIME_DIR below: give it the absolute
+     * socket path (built before the fork, no malloc in the child) */
+    const char *wl = g_getenv("WAYLAND_DISPLAY");
+    const char *rt = g_getenv("XDG_RUNTIME_DIR");
+    char *wl_abs = wl && *wl && *wl != '/' && rt && *rt ?
+        g_build_filename(rt, wl, NULL) : NULL;
     int fd;
     pid_t pid = forkpty(&fd, NULL, NULL, NULL);
     if (pid < 0) {
         g_printerr("lxtaz-su: forkpty: %s\n", g_strerror(errno));
         g_strfreev(argv);
+        g_free(wl_abs);
         g_status = 1;
         return R_DONE;
     }
@@ -305,13 +328,18 @@ static int run(int bk, char **cmd, const char *err) {
         unsetenv("XDG_CONFIG_HOME");
         unsetenv("XDG_DATA_HOME");
         unsetenv("XDG_CACHE_HOME");
-        unsetenv("XDG_RUNTIME_DIR");
+        /* GTK refuses Wayland without a runtime dir: point root to its
+         * own, never the user's (backend_argv() makes it under Wayland) */
+        setenv("XDG_RUNTIME_DIR", ROOT_RUNDIR, 1);
+        if (wl_abs)
+            setenv("WAYLAND_DISPLAY", wl_abs, 1);
         execvp(argv[0], argv);
         _exit(127);
     }
     if (dbg())
         g_printerr("lxtaz-su: backend %s, pid %d\n", argv[0], pid);
     g_strfreev(argv);
+    g_free(wl_abs);
 
     GString *log = g_string_new(NULL);   /* first LOG_MAX bytes */
     GString *tail = g_string_new(NULL);  /* since the last newline */
