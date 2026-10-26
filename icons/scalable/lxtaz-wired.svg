@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Wired network tile: a white RJ45 socket with SliTaz orange contacts.
+       Same dark tile as the other LXTaz tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <path d="M14 18 H50 V42 H42 V48 H22 V42 H14 Z" fill="none"
+        stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#f09609">
+    <rect x="21" y="24" width="3.5" height="9" rx="1"/>
+    <rect x="27" y="24" width="3.5" height="9" rx="1"/>
+    <rect x="33.5" y="24" width="3.5" height="9" rx="1"/>
+    <rect x="39.5" y="24" width="3.5" height="9" rx="1"/>
+  </g>
+</svg>

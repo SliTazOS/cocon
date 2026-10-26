@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Memory tile: a white RAM stick with SliTaz orange chips.
+       Same dark tile as the other LXTaz tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="9" y="20" width="46" height="20" rx="2.5" fill="#ffffff"/>
+  <g fill="#f09609">
+    <rect x="13" y="24" width="7" height="10" rx="1"/>
+    <rect x="23" y="24" width="7" height="10" rx="1"/>
+    <rect x="34" y="24" width="7" height="10" rx="1"/>
+    <rect x="44" y="24" width="7" height="10" rx="1"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="11" y="40" width="3" height="5"/><rect x="17" y="40" width="3" height="5"/>
+    <rect x="23" y="40" width="3" height="5"/><rect x="38" y="40" width="3" height="5"/>
+    <rect x="44" y="40" width="3" height="5"/><rect x="50" y="40" width="3" height="5"/>
+  </g>
+</svg>

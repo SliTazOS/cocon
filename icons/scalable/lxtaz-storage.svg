@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- USB keys and disks tile: a white USB key, its plug in SliTaz orange.
+       Same dark tile as the other LXTaz tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="22" y="24" width="20" height="29" rx="4" fill="#ffffff"/>
+  <rect x="25" y="11" width="14" height="14" rx="1.5" fill="none"
+        stroke="#f09609" stroke-width="3.5"/>
+  <rect x="28.5" y="15" width="2.5" height="3.5" fill="#f09609"/>
+  <rect x="33" y="15" width="2.5" height="3.5" fill="#f09609"/>
+  <circle cx="32" cy="45" r="3" fill="#22252b"/>
+</svg>

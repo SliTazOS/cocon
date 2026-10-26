@@ -23,7 +23,6 @@ lxtaz/
 │   │   ├── lxtaz-ctrl-daemon.desktop
 │   │   ├── lxpanel-launchbar-snippet.txt
 │   │   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/lxtaz-ctrl.{svg,png}
-│   │       + 32x32/apps/lxtaz-ctrl-dark.png (dark-mode crescent, own art)
 │   └── stuff/
 │       ├── lxtaz-ctrl-panel-setup   <- adds the panel button, restarts lxpanel
 │       └── lxpanel-batt-gray.patch  <- batt colors (needs wok cook for red-low)
@@ -39,6 +38,7 @@ lxtaz/
 ├── shot/               <- lxtaz-shot: screenshot (screen, window, area) + preview
 │   ├── src/lxtaz-shot.c, po/fr.po, data/lxtaz-shot.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
+├── icons/              <- lxtaz-icons: shared lxtaz-* tiles in hicolor (Wi-Fi, disk, battery...)
 ├── session/            <- lxtaz: "LXTaz Desktop" session (lxtaz-session) + meta package
 └── wallpapers/         <- lxtaz-wallpapers: slitaz-dark.jpg, slitaz-light.jpg
 ```
