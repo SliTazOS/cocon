@@ -221,9 +221,10 @@ typedef struct {
     Action action;
 } ConfirmCtx;
 
+/* Big dialog image: the lxtaz-icons tile (the buttons keep the theme). */
 static const char *action_icon(Action a) {
-    return a == ACT_EXIT ? "system-log-out" :
-           a == ACT_REBOOT ? "system-reboot" : "system-shutdown";
+    return a == ACT_EXIT ? "lxtaz-logout" :
+           a == ACT_REBOOT ? "lxtaz-reboot" : "lxtaz-shutdown";
 }
 
 static const char *action_doing(Action a) {
@@ -287,9 +288,9 @@ static gboolean confirm_dialog(Action a) {
 
 static Action choice_dialog(void) {
     Overlay o;
-    GtkWidget *box = overlay_begin(&o, "system-log-out");
+    GtkWidget *box = overlay_begin(&o, "lxtaz-logout");
     GtkWidget *img = gtk_image_new_from_icon_name(
-        "system-log-out", GTK_ICON_SIZE_DIALOG);
+        "lxtaz-logout", GTK_ICON_SIZE_DIALOG);
     gtk_image_set_pixel_size(GTK_IMAGE(img), 64);
     gtk_box_pack_start(GTK_BOX(box), img, FALSE, FALSE, 6);
     GtkWidget *label = gtk_label_new(NULL);

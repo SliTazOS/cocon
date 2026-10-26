@@ -51,16 +51,16 @@ typedef struct {
 static const Entry entries[] = {
     { N_("Install software"),
       N_("Browse and add thousands of packages"),
-      "system-software-install", "tazbox su spk-gui", "spk-gui", FALSE },
+      "spk", "tazbox su spk-gui", "spk-gui", FALSE },
     { N_("Settings"),
       N_("Network, users, language, hardware... Quick settings: Ctrl+Super"),
-      "preferences-system", "tazbox su trame-gui", "trame-gui", FALSE },
+      "trame-gui", "tazbox su trame-gui", "trame-gui", FALSE },
     { N_("Install SliTaz"),
       N_("Copy this live system to a disk or a USB key"),
-      "drive-harddisk", "tazbox su tazinst-gtk", "tazinst-gtk", TRUE },
+      "lxtaz-install", "tazbox su tazinst-gtk", "tazinst-gtk", TRUE },
     { N_("Terminal"),
       N_("The command line, su for admin tasks"),
-      "utilities-terminal", "terminal", "terminal", FALSE },
+      "lxtaz-terminal", "terminal", "terminal", FALSE },
     { N_("Report a problem"),
       N_("Something broken? Tell us in two clicks"),
       "filature-report", "filature-report-gtk", "filature-report-gtk", FALSE },
@@ -69,10 +69,10 @@ static const Entry entries[] = {
 static const Link links[] = {
     { N_("Forum"),
       N_("Ask questions, help each other"),
-      "applications-internet", "https://maille.slitaz.org/" },
+      "lxtaz-forum", "https://maille.slitaz.org/" },
     { N_("Documentation"),
       N_("Handbook, guides and how-tos"),
-      "help-browser", "https://doc.slitaz.org/" },
+      "lxtaz-help", "https://doc.slitaz.org/" },
 };
 
 static gboolean dbg(void) {
@@ -310,7 +310,7 @@ static void build_window(void) {
         g_snprintf(relnotes, sizeof(relnotes),
             "https://www.slitaz.org/en/doc/releases/%s/relnotes.en.html", rel);
         grid_add(grid, link_button(_("Release notes"),
-            _("What is new in this release"), "text-x-generic",
+            _("What is new in this release"), "lxtaz-news",
             relnotes, browser), &n);
     }
 

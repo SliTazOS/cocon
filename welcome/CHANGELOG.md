@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-welcome
 
 ## [Unreleased]
+- Entry icons are the lxtaz-icons tiles (install, terminal, forum,
+  documentation, release notes) and the spk and trame-gui icons.
 - Root entries run through lxtaz-su when installed (doas, the user's own
   password), like the dock and the dash; Install SliTaz uses `tazbox su`
   instead of the old subox dialog.

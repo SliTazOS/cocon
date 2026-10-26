@@ -1,6 +1,7 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Shut down button: the lxtaz-shutdown tile of lxtaz-icons.
 - Autostart only in the LXTaz session (`OnlyShowIn=LXTaz`).
 - Overlay background, text and hover follow the GTK theme, live: the
   light mode of lxtaz-ctrl gives a light dash (the colors were dark only).

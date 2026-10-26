@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-logout
 
 ## [Unreleased]
+- The big dialog image is the lxtaz-icons tile of the action (log out,
+  restart, shut down); the buttons keep the theme icons.
 - Exit also ends an LXTaz session (`XDG_CURRENT_DESKTOP=LXTaz`), like
   LXDE: kill `$_LXSESSION_PID` and `openbox --exit`.
 - Own icon in the lxtaz line (power symbol, SliTaz orange on the dark

@@ -910,7 +910,7 @@ static void build_ui(void) {
     }
     /* lxtaz-logout without argument: log out / restart / shut down
      * choice, then its own confirmation */
-    GtkWidget *quit = top_button("lxtaz-logout.desktop", "system-shutdown",
+    GtkWidget *quit = top_button("lxtaz-logout.desktop", "lxtaz-shutdown",
         _("Log out, restart or shut down"));
     if (quit) gtk_box_pack_start(GTK_BOX(tops), quit, FALSE, FALSE, 0);
     g_signal_connect(g_search, "search-changed", G_CALLBACK(on_search_changed), NULL);

@@ -1,6 +1,7 @@
 # CHANGELOG — lxtaz-su
 
 ## [Unreleased]
+- Dialog image and window icon: the lxtaz-password tile of lxtaz-icons.
 - New tool: GTK3 password dialog over doas (admins in group wheel, own
   password, nopass rules) with busybox su (root password) as fallback.
   Nothing stored, not setuid.

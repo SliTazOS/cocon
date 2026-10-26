@@ -128,7 +128,7 @@ static void ui_build(int bk, char **cmd) {
     ui.win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(ui.win, "lxtaz-su");
     gtk_window_set_title(GTK_WINDOW(ui.win), _("Administrator rights"));
-    gtk_window_set_icon_name(GTK_WINDOW(ui.win), "dialog-password");
+    gtk_window_set_icon_name(GTK_WINDOW(ui.win), "lxtaz-password");
     gtk_window_set_decorated(GTK_WINDOW(ui.win), FALSE);
     gtk_window_set_keep_above(GTK_WINDOW(ui.win), TRUE);
     gtk_window_set_skip_taskbar_hint(GTK_WINDOW(ui.win), TRUE);
@@ -150,7 +150,7 @@ static void ui_build(int bk, char **cmd) {
     gtk_container_set_border_width(GTK_CONTAINER(box), 36);
     gtk_container_add(GTK_CONTAINER(ui.win), box);
 
-    GtkWidget *img = gtk_image_new_from_icon_name("dialog-password", GTK_ICON_SIZE_DIALOG);
+    GtkWidget *img = gtk_image_new_from_icon_name("lxtaz-password", GTK_ICON_SIZE_DIALOG);
     gtk_image_set_pixel_size(GTK_IMAGE(img), 64);
     gtk_box_pack_start(GTK_BOX(box), img, FALSE, FALSE, 0);
 
