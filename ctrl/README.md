@@ -22,8 +22,7 @@ ctrl/                    <- this tool (package + binary: lxtaz-ctrl)
 │   ├── lxpanel-launchbar-snippet.txt  <- far-right 1-click panel button
 │   └── icons/hicolor/
 │       ├── scalable/apps/lxtaz-ctrl.svg
-│       ├── 22x22,24x24,32x32,48x48/apps/lxtaz-ctrl.png  <- PNG fallbacks
-│       └── 32x32/apps/lxtaz-ctrl-dark.png  <- dark-mode crescent (own art)
+│       └── 22x22,24x24,32x32,48x48/apps/lxtaz-ctrl.png  <- PNG fallbacks
 └── stuff/
     ├── lxtaz-ctrl-panel-setup    <- adds the 1-click launchbar button
     └── lxpanel-batt-gray.patch   <- batt gray + red-low (needs wok cook)

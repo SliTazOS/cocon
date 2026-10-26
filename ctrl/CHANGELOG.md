@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Row icons (Wi-Fi, Bluetooth, dark mode, sound, brightness) and the low
+  battery alert use the shared lxtaz-icons tiles, the same as trame-gui;
+  the moon/sun PNGs and the pixel-scan icon normalization are gone.
 - Autostart only in the LXTaz session (`OnlyShowIn=LXTaz`).
 - Low battery alert from the daemon: a system notification at 10 %,
   an urgent one at 5 % (battery checked every minute, closed and

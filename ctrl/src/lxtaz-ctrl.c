@@ -833,7 +833,7 @@ static gboolean on_bat_check(gpointer u) {
     g_bat_alerted = level;
     gboolean crit = level == BAT_CRIT;
     char *body = g_strdup_printf(_("%d%% left, plug in the charger."), b.pct);
-    bat_notify(crit ? "battery-level-0" : "battery-level-10",
+    bat_notify(crit ? "lxtaz-battery-caution" : "lxtaz-battery-low",
                crit ? _("Battery critically low") : _("Battery low"), body, crit);
     if (dbg())
         g_printerr("lxtaz-ctrl-debug: battery alert %d%% (level %d, id %u)\n",
@@ -1258,65 +1258,15 @@ static void set_switch_blocked(GtkSwitch *sw, gboolean active) {
     g_syncing = FALSE;
 }
 
-/* Row icons come from mixed sources (theme SVG/PNG, hicolor PNG) with
- * different intrinsic padding: normalize by content so every row shows
- * the same visual size (28px content centered in a 32px box). */
+/* Row icons are lxtaz-icons tiles: same 64x64 frame for all, so a
+ * plain icon at the row size lines them up. */
 #define ROW_ICON_BOX 32
-#define ROW_ICON_CONTENT 28
 static void row_icon_set(GtkImage *img, const char *name) {
-    GtkIconTheme *th = gtk_icon_theme_get_default();
-    GdkPixbuf *raw = th ? gtk_icon_theme_load_icon(th, name, 48, 0, NULL)
-        : NULL;
-    if (raw) {
-        int w = gdk_pixbuf_get_width(raw);
-        int h = gdk_pixbuf_get_height(raw);
-        int rowstride = gdk_pixbuf_get_rowstride(raw);
-        int ch = gdk_pixbuf_get_n_channels(raw);
-        gboolean has_alpha = gdk_pixbuf_get_has_alpha(raw);
-        guchar *px = gdk_pixbuf_get_pixels(raw);
-        int x, y, x0, y0, x1, y1, bw, bh, nw, nh;
-        double s;
-        GdkPixbuf *dst, *sub, *sc;
-        x0 = w; y0 = h; x1 = -1; y1 = -1;
-        for (y = 0; y < h; y++) {
-            for (x = 0; x < w; x++) {
-                guchar a = has_alpha ? px[y * rowstride + x * ch + 3] : 255;
-                if (a > 16) {
-                    if (x < x0) x0 = x;
-                    if (x > x1) x1 = x;
-                    if (y < y0) y0 = y;
-                    if (y > y1) y1 = y;
-                }
-            }
-        }
-        if (x1 >= x0 && y1 >= y0) {
-            bw = x1 - x0 + 1; bh = y1 - y0 + 1;
-            s = (double)ROW_ICON_CONTENT / (bw > bh ? bw : bh);
-            nw = MAX(1, (int)(bw * s + 0.5));
-            nh = MAX(1, (int)(bh * s + 0.5));
-            dst = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8,
-                ROW_ICON_BOX, ROW_ICON_BOX);
-            gdk_pixbuf_fill(dst, 0x00000000);
-            sub = gdk_pixbuf_new_subpixbuf(raw, x0, y0, bw, bh);
-            sc = gdk_pixbuf_scale_simple(sub, nw, nh, GDK_INTERP_BILINEAR);
-            gdk_pixbuf_copy_area(sc, 0, 0, nw, nh, dst,
-                (ROW_ICON_BOX - nw) / 2, (ROW_ICON_BOX - nh) / 2);
-            gtk_image_set_from_pixbuf(img, dst);
-            g_object_unref(sc);
-            g_object_unref(sub);
-            g_object_unref(dst);
-            g_object_unref(raw);
-            return;
-        }
-        g_object_unref(raw);
-    }
-    /* fallback: stock themed image */
     gtk_image_set_from_icon_name(img, name, GTK_ICON_SIZE_DND);
     gtk_image_set_pixel_size(img, ROW_ICON_BOX);
 }
 
-/* Sound row icon (the mixer button): normalized like the row icons,
- * redrawn only when the state changes (row_icon_set scans pixels). */
+/* Sound row icon (the mixer button), set only when the state changes. */
 static void snd_icon_set(const char *name) {
     static const char *cur;
     GtkWidget *img = gtk_bin_get_child(GTK_BIN(g_mute_btn));
@@ -1334,7 +1284,7 @@ static void dark_row_sync(gboolean dark) {
     last = (int)dark;
     if (g_dark_img)
         row_icon_set(GTK_IMAGE(g_dark_img),
-            dark ? "lxtaz-ctrl-dark" : "lxtaz-ctrl-light");
+            dark ? "lxtaz-dark" : "lxtaz-light");
     if (g_dark_sub)
         gtk_label_set_text(GTK_LABEL(g_dark_sub),
             dark ? _("Easier on the eyes") : _("Bright and clear"));
@@ -1446,14 +1396,14 @@ static void refresh_stats(void) {
     gtk_widget_set_sensitive(g_mute_btn, s.ok);
     if (!s.ok) {
         gtk_label_set_text(GTK_LABEL(g_vol_label), _("No sound device"));
-        snd_icon_set("audio-volume-muted");
+        snd_icon_set("lxtaz-sound-muted");
     }
     if (s.ok) {
         char *t = s.mute ? g_strdup(_("Muted"))
             : g_strdup_printf(_("%d%%"), s.vol);
         gtk_label_set_text(GTK_LABEL(g_vol_label), t);
         g_free(t);
-        snd_icon_set(s.mute ? "audio-volume-muted" : "audio-volume-high");
+        snd_icon_set(s.mute ? "lxtaz-sound-muted" : "lxtaz-sound");
         g_syncing = TRUE;
         gtk_range_set_value(GTK_RANGE(g_vol_scale), s.vol);
         g_syncing = FALSE;
@@ -1638,7 +1588,7 @@ static void on_vol_changed(GtkRange *r, gpointer u) {
     gtk_label_set_text(GTK_LABEL(g_vol_label), t);
     g_free(t);
     /* optimistic unmute icon (confirmed by the 500 ms resync) */
-    snd_icon_set("audio-volume-high");
+    snd_icon_set("lxtaz-sound");
     if (g_vol_timer)
         g_source_remove(g_vol_timer);
     g_vol_timer = g_timeout_add(VOL_DEBOUNCE_MS, apply_pending_vol, NULL);
@@ -1860,7 +1810,7 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(wifi_box), g_sw_wifi, FALSE, FALSE, 0);
     g_signal_connect(net_btn, "clicked", G_CALLBACK(on_networks_clicked), NULL);
     g_signal_connect(g_sw_wifi, "notify::active", G_CALLBACK(on_wifi_toggled), NULL);
-    g_wifi_row = setting_row("network-wireless", _("Wi-Fi"), &g_wifi_sub,
+    g_wifi_row = setting_row("lxtaz-wifi", _("Wi-Fi"), &g_wifi_sub,
         NULL, wifi_box);
     gtk_box_pack_start(GTK_BOX(vbox), g_wifi_row, FALSE, FALSE, 0);
 
@@ -1873,7 +1823,7 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(bt_box), g_sw_bt, FALSE, FALSE, 0);
     g_signal_connect(g_bt_dev_btn, "clicked", G_CALLBACK(on_bt_devices_clicked), NULL);
     g_signal_connect(g_sw_bt, "notify::active", G_CALLBACK(on_bt_toggled), NULL);
-    g_bt_row = setting_row("bluetooth", _("Bluetooth"), &g_bt_sub,
+    g_bt_row = setting_row("lxtaz-bluetooth", _("Bluetooth"), &g_bt_sub,
         NULL, bt_box);
     gtk_box_pack_start(GTK_BOX(vbox), g_bt_row, FALSE, FALSE, 0);
 
@@ -1881,7 +1831,7 @@ static void build_ui(void) {
     g_sw_dark = gtk_switch_new();
     gtk_widget_set_valign(g_sw_dark, GTK_ALIGN_CENTER);
     g_signal_connect(g_sw_dark, "notify::active", G_CALLBACK(on_dark_toggled), NULL);
-    GtkWidget *dark_row = setting_row("lxtaz-ctrl-dark", _("Dark mode"),
+    GtkWidget *dark_row = setting_row("lxtaz-dark", _("Dark mode"),
         &g_dark_sub, &g_dark_img, g_sw_dark);
     gtk_box_pack_start(GTK_BOX(vbox), dark_row, FALSE, FALSE, 0);
     dark_row_sync(theme_is_dark());
@@ -1899,7 +1849,7 @@ static void build_ui(void) {
     gtk_style_context_add_class(gtk_widget_get_style_context(g_mute_btn),
         "rowbtn");
     GtkWidget *mimg = gtk_image_new();
-    row_icon_set(GTK_IMAGE(mimg), "audio-volume-high");
+    row_icon_set(GTK_IMAGE(mimg), "lxtaz-sound");
     gtk_widget_set_size_request(mimg, 36, 36);
     gtk_container_add(GTK_CONTAINER(g_mute_btn), mimg);
     gtk_widget_set_tooltip_text(g_mute_btn, _("Open mixer (right-click: mute)"));
@@ -1914,7 +1864,7 @@ static void build_ui(void) {
     g_bl_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 5, 100, 1);
     g_signal_connect(g_bl_scale, "value-changed", G_CALLBACK(on_bl_changed), NULL);
     GtkWidget *bimg = gtk_image_new();
-    row_icon_set(GTK_IMAGE(bimg), "display-brightness");
+    row_icon_set(GTK_IMAGE(bimg), "lxtaz-brightness");
     gtk_widget_set_size_request(bimg, 36, 36);
     g_bl_row = slider_row(bimg, _("Brightness"), &g_bl_label, g_bl_scale);
     gtk_box_pack_start(GTK_BOX(vbox), g_bl_row, FALSE, FALSE, 0);

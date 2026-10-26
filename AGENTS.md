@@ -296,7 +296,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   `dash/data/`, `dash/stuff/`, `dash/README.md`,
   `ctrl/` (same layout + `CHANGELOG.md`, `TODO.md`, `screenshot.png`,
   `stuff/lxpanel-batt-gray.patch`, `data/icons/hicolor/{22x22,24x24,32x32,
-  48x48}/apps/` PNG fallbacks + `32x32/apps/lxtaz-ctrl-dark.png`,
+  48x48}/apps/` PNG fallbacks,
   `data/lxpanel-launchbar-snippet.txt`),
   `dock/` (same layout + `README.md`, `CHANGELOG.md`, no `stuff/`),
   this file).
