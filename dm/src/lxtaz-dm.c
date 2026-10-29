@@ -251,11 +251,15 @@ static gboolean clock_tick(gpointer data) {
     Greeter *g = data;
     GDateTime *now = g_date_time_new_now_local();
     char *t = g_date_time_format(now, "%H:%M");
-    char *d = g_date_time_format(now, "%A %e %B");
+    /* strftime: day and month names from the glibc locale, glib's %B
+     * needs its own glib20.mo catalog that the ISO does not ship */
+    char d[128];
+    time_t s = time(NULL);
+    if (!strftime(d, sizeof(d), "%A %-d %B", localtime(&s)))
+        d[0] = '\0';
     gtk_label_set_text(GTK_LABEL(g->clock), t);
     gtk_label_set_text(GTK_LABEL(g->date), d);
     g_free(t);
-    g_free(d);
     g_date_time_unref(now);
     return G_SOURCE_CONTINUE;
 }
