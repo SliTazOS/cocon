@@ -3,6 +3,7 @@ Type=Application
 Name=Lxtaz Dock
 Comment=Bottom dock launcher with big favorite icons for SliTaz LXDE
 Comment[fr]=Barre de lancement en bas d'écran avec grandes icônes favorites pour SliTaz LXDE
+Comment[tr]=SliTaz LXDE için büyük favori simgelere sahip alt dock başlatıcısı
 Exec=lxtaz-dock --prefs
 Icon=lxtaz-dock
 Categories=System;Utility;

@@ -2,8 +2,10 @@
 Type=Application
 Name=Log Out
 Name[fr]=Déconnexion
+Name[tr]=Oturumu Kapat
 Comment=Log out of the X session, reboot or shut down the system
 Comment[fr]=Fermer la session X, redémarrer ou éteindre le système
+Comment[tr]=X oturumundan çıkış yapın, sistemi yeniden başlatın veya kapatın
 Exec=lxtaz-logout
 Icon=lxtaz-logout
 Categories=System;

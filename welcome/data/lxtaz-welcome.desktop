@@ -2,8 +2,10 @@
 Type=Application
 Name=Welcome to SliTaz
 Name[fr]=Bienvenue sur SliTaz
+Name[tr]=SliTaz'a Hoşgeldiniz
 Comment=Where to start: software, settings, install, help
 Comment[fr]=Par où commencer : logiciels, réglages, installation, aide
+Comment[tr]=Nereden başlamalı: yazılım, ayarlar, kurulum, yardım
 Exec=lxtaz-welcome
 Icon=lxtaz-welcome
 Categories=System;

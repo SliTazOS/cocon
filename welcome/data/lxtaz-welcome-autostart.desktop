@@ -2,6 +2,7 @@
 Type=Application
 Name=Welcome to SliTaz
 Name[fr]=Bienvenue sur SliTaz
+Name[tr]=SliTaz'a hoşgeldiniz
 Exec=lxtaz-welcome --autostart
 Icon=lxtaz-welcome
 NoDisplay=true

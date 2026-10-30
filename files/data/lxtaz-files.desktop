@@ -1,8 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=LXTaz Files
+Name[tr]=LXTaz Dosyalar
 Comment=Browse and manage your files, simple and fast
 Comment[fr]=Parcourir et gérer vos fichiers, simple et rapide
+Comment[tr]=Dosyalarınıza basit ve hızlı bir şekilde göz atın ve yönetin
 Exec=lxtaz-files %U
 Icon=lxtaz-files
 Terminal=false

@@ -2,8 +2,10 @@
 Type=XSession
 Name=LXTaz Desktop
 Name[fr]=Bureau LXTaz
+Name[tr]=LXTaz Masaüstü
 Comment=SliTaz desktop: LXTaz Files, dock, dash and quick settings
 Comment[fr]=Bureau SliTaz : LXTaz Files, dock, dash et réglages rapides
+Comment[tr]=SliTaz masaüstü: LXTaz Dosyalar, dock, dash ve hızlı ayarlar
 Exec=lxtaz-session
 TryExec=lxtaz-session
 DesktopNames=LXTaz
