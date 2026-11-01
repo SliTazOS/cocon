@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- files.conf edited by hand while LXTaz Files runs: [files] is reloaded
+  (zoom, sort, hidden files), a window close no longer writes the old
+  values back. Unrelated writes ([desktop]) keep the unsaved settings.
+  The config file monitor now lives with the instance, not the desktop.
+
 - "New Empty File…" under "New Folder…" in the background menus (folder
   and desktop) and the window menu: same name popover, "New File" first.
 - Desktop autostart only in the LXTaz session (`OnlyShowIn=LXTaz`):

@@ -22,7 +22,8 @@
  * Usage: lxtaz-files [FOLDER|FILE...]
  *        lxtaz-files --desktop
  * Debug: LXTAZ_FILES_DEBUG=1
- * Config: ~/.config/lxtaz/files.conf ([files] written on window close,
+ * Config: ~/.config/lxtaz/files.conf ([files] written on window close and
+ * reloaded when edited by hand,
  * [desktop] by the background dialog; first run reads pcmanfm's)
  *
  * Build: see src/Makefile. Runtime deps: gtk+3 (gvfs is optional: it
@@ -181,10 +182,30 @@ static int kf_int(GKeyFile *kf, const char *key, int def) {
     return v;
 }
 
+/* [files] as last read or written by us: a change of files.conf that
+ * leaves it alone (lxtaz-ctrl writing [desktop]) keeps the settings
+ * changed in the open windows and not saved yet. */
+static char *files_seen;
+
+static char *files_dump(GKeyFile *kf) {
+    GString *s = g_string_new(NULL);
+    char **keys = g_key_file_get_keys(kf, "files", NULL, NULL);
+    for (int i = 0; keys && keys[i]; i++) {
+        char *v = g_key_file_get_value(kf, "files", keys[i], NULL);
+        g_string_append_printf(s, "%s=%s\n", keys[i], v ? v : "");
+        g_free(v);
+    }
+    g_strfreev(keys);
+    return g_string_free(s, FALSE);
+}
+
 static void cfg_load(void) {
     GKeyFile *kf = g_key_file_new();
     char *p = cfg_path(), *s;
-    if (g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL)) {
+    gboolean ok = g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL);
+    g_free(files_seen);
+    files_seen = files_dump(kf);
+    if (ok) {
         if ((s = g_key_file_get_string(kf, "files", "view", NULL))) {
             cfg.list_view = strcmp(s, "list") == 0;
             g_free(s);
@@ -201,6 +222,7 @@ static void cfg_load(void) {
         cfg.width = kf_int(kf, "width", cfg.width);
         cfg.height = kf_int(kf, "height", cfg.height);
         cfg.sidebar = kf_int(kf, "sidebar", cfg.sidebar);
+        g_free(cfg.terminal);
         cfg.terminal = g_key_file_get_string(kf, "files", "terminal", NULL);
     }
     int best = zoom_levels[0];
@@ -235,6 +257,8 @@ static void cfg_save(void) {
      * above, the built-in default stays free to change */
     g_mkdir_with_parents(d, 0755);
     g_key_file_save_to_file(kf, p, NULL);
+    g_free(files_seen);
+    files_seen = files_dump(kf);
     g_key_file_free(kf);
     g_free(p);
     g_free(d);
@@ -4507,16 +4531,44 @@ static void desk_bg_changed(void) {
     root_set();
 }
 
+/* [files] edited by hand while we run: take it, or the next window
+ * close would write the old values back over it. */
+static void cfg_reload(void) {
+    GKeyFile *kf = g_key_file_new();
+    char *p = cfg_path(), *now;
+    g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL);
+    now = files_dump(kf);
+    gboolean same = g_strcmp0(now, files_seen) == 0;
+    g_key_file_free(kf);
+    g_free(now);
+    g_free(p);
+    if (same)
+        return;
+    int size = cfg.icon_size;
+    cfg_load();
+    if (dbg())
+        g_printerr("lxtaz-files: files.conf changed, icon size %d\n", cfg.icon_size);
+    set_hidden(cfg.show_hidden);
+    set_sort(cfg.sort, cfg.sort_desc);
+    if (cfg.icon_size != size)
+        for (GList *l = wins; l; l = l->next)
+            apply_zoom(l->data);
+}
+
 /* files.conf rewritten by another program (lxtaz-ctrl dark mode sets
- * [desktop] wallpaper=): reload, redraw only if the background moved. */
-static void desk_cfg_changed(GFileMonitor *m, GFile *f, GFile *other,
-                             GFileMonitorEvent ev, gpointer u) {
+ * [desktop] wallpaper=, or by hand): reload, redraw the desktop only if
+ * the background moved. */
+static void cfg_changed(GFileMonitor *m, GFile *f, GFile *other,
+                        GFileMonitorEvent ev, gpointer u) {
     (void)m;
     (void)f;
     (void)other;
     (void)u;
     if (ev != G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT
         && ev != G_FILE_MONITOR_EVENT_CREATED)
+        return;
+    cfg_reload();
+    if (!desk)
         return;
     char *wall = g_strdup(dcfg.wallpaper);
     int mode = dcfg.mode;
@@ -4891,13 +4943,6 @@ static void desk_start(void) {
 
     gtk_widget_show_all(w->window);
     desk_monitors();
-    char *cp = cfg_path();
-    GFile *cf = g_file_new_for_path(cp);
-    GFileMonitor *cm = g_file_monitor_file(cf, G_FILE_MONITOR_NONE, NULL, NULL);
-    if (cm)  /* lives as long as the desktop window */
-        g_signal_connect(cm, "changed", G_CALLBACK(desk_cfg_changed), NULL);
-    g_object_unref(cf);
-    g_free(cp);
     w->dir = g_file_new_for_path(path);
     if (dbg())
         g_printerr("lxtaz-files: desktop %s, rows %d\n", path, w->dk_rows);
@@ -5011,6 +5056,13 @@ static void a_desktop(GSimpleAction *a, GVariant *v, gpointer d) {
 static void app_startup(GApplication *a) {
     (void)a;
     cfg_load();
+    char *cp = cfg_path();
+    GFile *cf = g_file_new_for_path(cp);
+    GFileMonitor *cm = g_file_monitor_file(cf, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (cm)  /* lives as long as the instance */
+        g_signal_connect(cm, "changed", G_CALLBACK(cfg_changed), NULL);
+    g_object_unref(cf);
+    g_free(cp);
     icon_cache = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_object_unref);
     desc_cache = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     thumb_types = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
