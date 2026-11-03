@@ -12,4 +12,5 @@
 - Script mode: `-o FILE` and `-c` skip the preview.
 - Own icon in the lxtaz line (camera on the dark tile), menu entry,
   French translation.
-- Not yet wired: Openbox `Print` keybinds still point at `mtpaint -s`.
+- Openbox `Print`, `Alt+Print` and `Shift+Print` run `lxtaz-shot -f`,
+  `-w` and `-a` (slitaz-configs r362), `mtpaint -s` where it is absent.
