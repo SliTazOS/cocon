@@ -62,7 +62,7 @@ The panel closes on focus-out, **Escape** or **Ctrl+Super**.
 | Dark mode | `gtk-theme-name` in `settings.ini` | Full `slitaz-darkmode/apply.sh` parity in C: GTK2/GTK3, icons, lxsession, Openbox, panel colors, wallpaper (LXTaz Files via its files.conf, else `pcmanfm --set-wallpaper`), TazTerm theme `slitaz`/`slitaz-light`, sakura/pcmanfm (snapshot in `~/.cache/lxtaz-ctrl/`, restored on light); live reload |
 | Sound | `pactl info` + `pactl list sinks` | slider sets volume + unmutes (debounced 400 ms, `set-sink-mute 0` first); speaker button opens `alsamixer` through the `terminal` wrapper (TazTerm by default), xterm fallback; right-click toggles mute |
 | Brightness | `/sys/class/backlight/*` (type firmware > platform > raw; row hidden if none) | written to sysfs as group `video` (udev rule shipped with the package), no root fallback (debounced 400 ms, 5% floor) |
-| Packages / System | `spk-gui.desktop` / `trame-gui.desktop` present (button hidden if not) | launch the `.desktop` entry (`tazbox su spk-gui` / `trame-gui`) |
+| Packages / System / Monitor | `spk-gui.desktop` / `trame-gui.desktop` / `lxtaz-mon.desktop` present (button hidden if not) | launch the `.desktop` entry (`tazbox su spk-gui` / `trame-gui` / `lxtaz-mon`) |
 | Battery/Network/Memory | sysfs `BAT0`; default route (`/proc/net/route`) → IPv4 of that iface, tooltip Wi-Fi ESSID or `Wired` + sysfs `speed`, else `Offline`; `/proc/meminfo` (MemTotal − MemAvailable) | display only (battery box hidden if no `BAT0`); the daemon notifies at 10 % and 5 % on battery (org.freedesktop.Notifications) |
 | Log Out / Restart / Shut Down | — | `lxtaz-logout exit|reboot|halt` (5 s confirm) |
 

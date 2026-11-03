@@ -1542,8 +1542,8 @@ static void on_bl_changed(GtkRange *r, gpointer u) {
     g_bl_timer = g_timeout_add(VOL_DEBOUNCE_MS, apply_pending_bl, NULL);
 }
 
-/* Packages / System buttons: launch the stock .desktop entry (same Exec
- * as the menu, e.g. `tazbox su spk-gui`), then close the panel. With
+/* Packages / System / Monitor buttons: launch the stock .desktop entry
+ * (same Exec as the menu, e.g. `tazbox su spk-gui`), then close the panel. With
  * lxtaz-su installed, `tazbox su CMD` entries run `lxtaz-su CMD`. */
 static void on_app_clicked(GtkButton *b, gpointer u) {
     (void)b;
@@ -1885,16 +1885,19 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
         FALSE, FALSE, 2);
 
-    /* Apps row: Packages / System, each only if installed */
+    /* Apps row: Packages / System / Monitor, each only if installed */
     GtkWidget *apps = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_set_homogeneous(GTK_BOX(apps), TRUE);
     GtkWidget *pkg_btn = app_button("spk-gui.desktop", _("Packages"));
     GtkWidget *sys_btn = app_button("trame-gui.desktop", _("System"));
+    GtkWidget *mon_btn = app_button("lxtaz-mon.desktop", _("Monitor"));
     if (pkg_btn)
         gtk_box_pack_start(GTK_BOX(apps), pkg_btn, TRUE, TRUE, 0);
     if (sys_btn)
         gtk_box_pack_start(GTK_BOX(apps), sys_btn, TRUE, TRUE, 0);
-    if (pkg_btn || sys_btn)
+    if (mon_btn)
+        gtk_box_pack_start(GTK_BOX(apps), mon_btn, TRUE, TRUE, 0);
+    if (pkg_btn || sys_btn || mon_btn)
         gtk_box_pack_start(GTK_BOX(vbox), apps, FALSE, FALSE, 0);
     else
         gtk_widget_destroy(apps);

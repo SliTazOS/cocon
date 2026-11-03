@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Monitor button next to Packages and System: opens lxtaz-mon (graphs
+  and processes), hidden when it is not installed.
 - Row icons (Wi-Fi, Bluetooth, dark mode, sound, brightness) and the low
   battery alert use the shared lxtaz-icons tiles, the same as trame-gui;
   the moon/sun PNGs and the pixel-scan icon normalization are gone.

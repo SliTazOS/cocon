@@ -163,6 +163,9 @@ msgstr "Mémoire"
 msgid "Packages"
 msgstr "Paquets"
 
+msgid "Monitor"
+msgstr "Moniteur"
+
 #: ../src/lxtaz-ctrl.c:1942
 msgid "System"
 msgstr "Système"
