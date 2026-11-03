@@ -38,6 +38,9 @@ lxtaz/
 ├── shot/               <- lxtaz-shot: screenshot (screen, window, area) + preview
 │   ├── src/lxtaz-shot.c, po/fr.po, data/lxtaz-shot.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
+├── mon/                <- lxtaz-mon: system monitor (graphs + apps grouped by .desktop)
+│   ├── src/lxtaz-mon.c, po/fr.po, data/lxtaz-mon.desktop, data/icons/…
+│   └── README.md, CHANGELOG.md
 ├── icons/              <- lxtaz-icons: shared lxtaz-* tiles in hicolor (Wi-Fi, disk, battery...)
 ├── session/            <- lxtaz: "LXTaz Desktop" session (lxtaz-session) + meta package
 └── wallpapers/         <- lxtaz-wallpapers: slitaz-dark.jpg, slitaz-light.jpg
@@ -53,6 +56,7 @@ lxtaz/
 | `files/` | `lxtaz-files` | Simple, fast file manager: path bar, local places, grid/list, thumbnails, threaded copy/move with conflict dialog, reliable multi-selection drag and drop; `--desktop` draws the wallpaper and ~/Desktop icons (replaces `pcmanfm --desktop`) | In test |
 | `dm/` | `lxtaz-dm` | Login manager replacing slim: GTK3 greeter with theme colors (clock, user, password, session list, power), root daemon with shadow login, X11 and Wayland sessions, autologin once per boot | In test |
 | `shot/` | `lxtaz-shot` | Screenshot of the whole screen, the active window or a mouse-picked area, preview to save / copy / open, script mode (`-o`, `-c`); replaces the `mtpaint -s` Print keybind | In test |
+| `mon/` | `lxtaz-mon` | System monitor: live graphs for processor, memory, network and disks in a 2x2 grid, a Processes page with the applications grouped with their icon (Firefox and its helpers on one row), search, end process; replaces `lxtask` | In test |
 | `session/` | `lxtaz` | "LXTaz Desktop" session next to the classic "LXDE Desktop": `lxtaz-session` runs lxsession with the LXTaz profile, the LXTaz tools autostart only there; meta package pulling every tool | In test |
 | `wallpapers/` | `lxtaz-wallpapers` | SliTaz dark and light wallpapers in `/usr/share/lxtaz/wallpapers`, no dependencies: used by lxtaz-files, lxtaz-ctrl dark mode and the `/usr/share/images` links of slitaz-configs | Done |
 | … | `lxtaz-…` | Future LXDE tools (panel helpers, config utilities, …) go here | Planned |

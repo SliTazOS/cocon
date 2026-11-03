@@ -15,3 +15,4 @@ syntax: glob
 *.pyc
 */src/lxtaz-su
 */src/lxtaz-shot
+*/src/lxtaz-mon

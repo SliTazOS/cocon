@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lxtaz Mon: load gauge, SliTaz orange arc over a grey track, white
+       needle and hub, on the dark tile shared with dash/ctrl/dock.
+       Readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <path d="M14 40 A18 18 0 0 1 50 40" fill="none" stroke="#4a4e57"
+        stroke-width="6" stroke-linecap="round"/>
+  <path d="M14 40 A18 18 0 0 1 40.2 24" fill="none" stroke="#f09609"
+        stroke-width="6" stroke-linecap="round"/>
+  <line x1="32" y1="40" x2="38.6" y2="27.2" stroke="#ffffff"
+        stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="40" r="5" fill="#ffffff"/>
+</svg>

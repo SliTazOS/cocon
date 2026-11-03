@@ -1,0 +1,113 @@
+# French translation of lxtaz-mon.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-mon package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-mon 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-10-31 07:00+0100\n"
+"PO-Revision-Date: 2026-10-31 07:00+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%s/s"
+msgstr "%s/s"
+
+msgid "%d cores · %d °C · load %.2f"
+msgstr "%d cœurs · %d °C · charge %.2f"
+
+msgid "%d cores · load %.2f"
+msgstr "%d cœurs · charge %.2f"
+
+msgid "%s of %s · swap %s"
+msgstr "%s sur %s · swap %s"
+
+msgid "%s of %s"
+msgstr "%s sur %s"
+
+msgid "Down %s"
+msgstr "Reçu %s"
+
+msgid "Up %s"
+msgstr "Envoyé %s"
+
+msgid "Read %s"
+msgstr "Lecture %s"
+
+msgid "Write %s"
+msgstr "Écriture %s"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "End “%s”?"
+msgstr "Arrêter « %s » ?"
+
+msgid "%u process will be stopped. Unsaved data will be lost."
+msgid_plural "%u processes will be stopped. Unsaved data will be lost."
+msgstr[0] "%u processus va être arrêté. Les données non enregistrées seront perdues."
+msgstr[1] "%u processus vont être arrêtés. Les données non enregistrées seront perdues."
+
+msgid "Unsaved data in this program will be lost."
+msgstr "Les données non enregistrées de ce programme seront perdues."
+
+msgid "_Cancel"
+msgstr "_Annuler"
+
+msgid "_End Process"
+msgstr "A_rrêter"
+
+msgid "Could not end “%s”"
+msgstr "Impossible d'arrêter « %s »"
+
+msgid "This process belongs to another user."
+msgstr "Ce processus appartient à un autre utilisateur."
+
+msgid "System Monitor"
+msgstr "Moniteur système"
+
+msgid "Processor"
+msgstr "Processeur"
+
+msgid "Memory"
+msgstr "Mémoire"
+
+msgid "Network"
+msgstr "Réseau"
+
+msgid "Disks"
+msgstr "Disques"
+
+msgid "Search an application or a process"
+msgstr "Chercher une application ou un processus"
+
+msgid "_All processes"
+msgstr "_Tous les processus"
+
+msgid "User"
+msgstr "Utilisateur"
+
+msgid "CPU"
+msgstr "CPU"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "_Processes"
+msgstr "_Processus"
+
+msgid "Running applications and processes"
+msgstr "Applications et processus en cours"
+
+msgid "_Back"
+msgstr "_Retour"
+
+msgid "Back to the graphs (Esc)"
+msgstr "Retour aux graphiques (Échap)"
