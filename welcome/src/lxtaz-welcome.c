@@ -235,6 +235,30 @@ static void grid_add(GtkWidget *grid, GtkWidget *w, int *n) {
     (*n)++;
 }
 
+/* Height left for the sections once the title bar, header and bottom row
+ * are counted: on a small screen they scroll, Close stays visible. */
+static int sections_max_height(GtkWidget *win) {
+    GdkDisplay *d = gtk_widget_get_display(win);
+    GdkMonitor *m = gdk_display_get_primary_monitor(d);
+    GdkRectangle area;
+    if (!m)
+        m = gdk_display_get_monitor(d, 0);
+    if (!m)
+        return -1;
+    gdk_monitor_get_workarea(m, &area);
+    return MAX(area.height - 280, 200);
+}
+
+/* Size the scrolled area on its content, measured at the natural width: a
+ * wrapping label would otherwise ask for the height of its narrowest layout. */
+static void fit_sections(GtkWidget *scroll, GtkWidget *sections, int max_height) {
+    int w, h;
+    gtk_widget_get_preferred_width(scroll, NULL, &w);
+    gtk_widget_get_preferred_height_for_width(sections, w, NULL, &h);
+    gtk_scrolled_window_set_min_content_height(GTK_SCROLLED_WINDOW(scroll),
+        max_height > 0 ? MIN(h, max_height) : h);
+}
+
 static gboolean dbg_size(gpointer u) {
     int w, h;
     gtk_window_get_size(GTK_WINDOW(u), &w, &h);
@@ -284,8 +308,20 @@ static void build_window(void) {
     gtk_box_pack_start(GTK_BOX(head), htext, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(box), head, FALSE, FALSE, 8);
 
+    /* Sections scroll only if the screen is too small for them. */
+    GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll),
+        GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(scroll), GTK_SHADOW_NONE);
+    gtk_scrolled_window_set_propagate_natural_width(GTK_SCROLLED_WINDOW(scroll), TRUE);
+    GtkWidget *sections = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_container_add(GTK_CONTAINER(scroll), sections);
+    gtk_viewport_set_shadow_type(GTK_VIEWPORT(gtk_bin_get_child(GTK_BIN(scroll))),
+        GTK_SHADOW_NONE);
+    gtk_box_pack_start(GTK_BOX(box), scroll, TRUE, TRUE, 0);
+
     /* Tools, only for what this flavor ships. */
-    GtkWidget *grid = section(box, _("Get started"));
+    GtkWidget *grid = section(sections, _("Get started"));
     int n = 0;
     for (size_t i = 0; i < G_N_ELEMENTS(entries); i++) {
         const Entry *e = &entries[i];
@@ -301,7 +337,7 @@ static void build_window(void) {
     }
 
     /* Help on the web. Release notes only for a numbered release. */
-    grid = section(box, _("Help and community"));
+    grid = section(sections, _("Help and community"));
     n = 0;
     for (size_t i = 0; i < G_N_ELEMENTS(links); i++)
         grid_add(grid, link_button(_(links[i].label), _(links[i].desc),
@@ -330,8 +366,12 @@ static void build_window(void) {
     gtk_box_pack_start(GTK_BOX(box), bottom, FALSE, FALSE, 12);
 
     g_free(rel);
+    /* Measure before mapping, so the window opens centered at its final size,
+     * and focus Close first: focusing a button would scroll the sections. */
+    gtk_widget_show_all(scroll);
+    fit_sections(scroll, sections, sections_max_height(win));
+    gtk_window_set_focus(GTK_WINDOW(win), close);
     gtk_widget_show_all(win);
-    gtk_widget_grab_focus(close);
     if (dbg())
         g_timeout_add(500, dbg_size, win);
 }

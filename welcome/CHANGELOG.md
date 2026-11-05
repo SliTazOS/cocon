@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz-welcome
 
 ## [Unreleased]
+- Small screens: the sections scroll and Close stays visible (800x600 hid
+  it). No change from 1024x768 up.
 - Entry icons are the lxtaz-icons tiles (install, terminal, forum,
   documentation, release notes) and the spk and trame-gui icons.
 - Root entries run through lxtaz-su when installed (doas, the user's own
