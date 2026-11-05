@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-ctrl 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 03:54+0200\n"
-"PO-Revision-Date: 2026-10-20 12:58+0300\n"
+"POT-Creation-Date: 2026-11-05 08:44+0300\n"
+"PO-Revision-Date: 2026-11-05 08:52+0300\n"
 "Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -31,151 +31,155 @@ msgstr "Pil seviyesi kritik"
 msgid "Battery low"
 msgstr "Pil seviyesi düşük"
 
-#: ../src/lxtaz-ctrl.c:1340
+#: ../src/lxtaz-ctrl.c:1290
 msgid "Easier on the eyes"
 msgstr "Görmesi kolay"
 
-#: ../src/lxtaz-ctrl.c:1340
+#: ../src/lxtaz-ctrl.c:1290
 msgid "Bright and clear"
 msgstr "Parlak ve berrak"
 
-#: ../src/lxtaz-ctrl.c:1366
+#: ../src/lxtaz-ctrl.c:1316
 #, c-format
 msgid "%s · %d%%"
 msgstr "%s · %d%%"
 
-#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
-#: ../src/lxtaz-ctrl.c:1542
+#: ../src/lxtaz-ctrl.c:1319 ../src/lxtaz-ctrl.c:1379 ../src/lxtaz-ctrl.c:1388
+#: ../src/lxtaz-ctrl.c:1492
 msgid "On"
 msgstr "Açık"
 
-#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
-#: ../src/lxtaz-ctrl.c:1542
+#: ../src/lxtaz-ctrl.c:1319 ../src/lxtaz-ctrl.c:1379 ../src/lxtaz-ctrl.c:1388
+#: ../src/lxtaz-ctrl.c:1492
 msgid "Off"
 msgstr "Kapalı"
 
-#: ../src/lxtaz-ctrl.c:1379
+#: ../src/lxtaz-ctrl.c:1329
 msgid "Offline"
 msgstr "Çevrimdışı"
 
-#: ../src/lxtaz-ctrl.c:1389
+#: ../src/lxtaz-ctrl.c:1339
 #, c-format
 msgid "Wired · %d Gb/s"
 msgstr "Kablolu · %d Gb/s"
 
-#: ../src/lxtaz-ctrl.c:1390
+#: ../src/lxtaz-ctrl.c:1340
 #, c-format
 msgid "Wired · %d Mb/s"
 msgstr "Kablolu · %d Mb/s"
 
-#: ../src/lxtaz-ctrl.c:1391
+#: ../src/lxtaz-ctrl.c:1341
 msgid "Wired"
 msgstr "Kablolu"
 
-#: ../src/lxtaz-ctrl.c:1405
+#: ../src/lxtaz-ctrl.c:1355
 #, c-format
 msgid "%.1f / %.1f GB"
 msgstr "%.1f / %.1f GB"
 
-#: ../src/lxtaz-ctrl.c:1448
+#: ../src/lxtaz-ctrl.c:1398
 msgid "No sound device"
 msgstr "Ses cihazı yok"
 
-#: ../src/lxtaz-ctrl.c:1452
+#: ../src/lxtaz-ctrl.c:1402
 msgid "Muted"
 msgstr "Sessiz"
 
-#: ../src/lxtaz-ctrl.c:1453 ../src/lxtaz-ctrl.c:1467 ../src/lxtaz-ctrl.c:1587
-#: ../src/lxtaz-ctrl.c:1637
+#: ../src/lxtaz-ctrl.c:1403 ../src/lxtaz-ctrl.c:1417 ../src/lxtaz-ctrl.c:1537
+#: ../src/lxtaz-ctrl.c:1587
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
-#: ../src/lxtaz-ctrl.c:1479
+#: ../src/lxtaz-ctrl.c:1429
 msgid "Charging"
 msgstr "Şarjda"
 
-#: ../src/lxtaz-ctrl.c:1480
+#: ../src/lxtaz-ctrl.c:1430
 msgid "Discharging"
 msgstr "Boşalıyor"
 
-#: ../src/lxtaz-ctrl.c:1481
+#: ../src/lxtaz-ctrl.c:1431
 msgid "Full"
 msgstr "Dolu"
 
-#: ../src/lxtaz-ctrl.c:1481
+#: ../src/lxtaz-ctrl.c:1431
 msgid "Unknown"
 msgstr "Bilinmiyor"
 
-#: ../src/lxtaz-ctrl.c:1483
+#: ../src/lxtaz-ctrl.c:1433
 #, c-format
 msgid "%d%% · %s"
 msgstr "%d%% · %s"
 
-#: ../src/lxtaz-ctrl.c:1858
+#: ../src/lxtaz-ctrl.c:1808
 msgid "Networks…"
 msgstr "Ağlar…"
 
-#: ../src/lxtaz-ctrl.c:1863
+#: ../src/lxtaz-ctrl.c:1813
 msgid "Wi-Fi"
 msgstr "Kablosuz"
 
-#: ../src/lxtaz-ctrl.c:1871
+#: ../src/lxtaz-ctrl.c:1821
 msgid "Devices…"
 msgstr "Cihazlar…"
 
-#: ../src/lxtaz-ctrl.c:1876
+#: ../src/lxtaz-ctrl.c:1826
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../src/lxtaz-ctrl.c:1884
+#: ../src/lxtaz-ctrl.c:1834
 msgid "Dark mode"
 msgstr "Koyu mod"
 
-#: ../src/lxtaz-ctrl.c:1890
+#: ../src/lxtaz-ctrl.c:1840
 msgid "Theme not installed"
 msgstr "Tema yüklenmemiş"
 
-#: ../src/lxtaz-ctrl.c:1905
+#: ../src/lxtaz-ctrl.c:1855
 msgid "Open mixer (right-click: mute)"
 msgstr "Ses ayarını aç (sağ-tık : sessiz)"
 
-#: ../src/lxtaz-ctrl.c:1910
+#: ../src/lxtaz-ctrl.c:1860
 msgid "Sound"
 msgstr "Ses"
 
-#: ../src/lxtaz-ctrl.c:1919
+#: ../src/lxtaz-ctrl.c:1869
 msgid "Brightness"
 msgstr "Parlaklık"
 
-#: ../src/lxtaz-ctrl.c:1929
+#: ../src/lxtaz-ctrl.c:1879
 msgid "Battery"
 msgstr "Batarya"
 
-#: ../src/lxtaz-ctrl.c:1931
+#: ../src/lxtaz-ctrl.c:1881
 msgid "Network"
 msgstr "Ağ"
 
-#: ../src/lxtaz-ctrl.c:1932
+#: ../src/lxtaz-ctrl.c:1882
 msgid "Memory"
 msgstr "Bellek"
 
-#: ../src/lxtaz-ctrl.c:1941
+#: ../src/lxtaz-ctrl.c:1891
 msgid "Packages"
 msgstr "Paketler"
 
-#: ../src/lxtaz-ctrl.c:1942
+#: ../src/lxtaz-ctrl.c:1892
 msgid "System"
 msgstr "Sistem"
 
-#: ../src/lxtaz-ctrl.c:1961
+#: ../src/lxtaz-ctrl.c:1893
+msgid "Monitor"
+msgstr "Monitör"
+
+#: ../src/lxtaz-ctrl.c:1914
 msgid "Log Out"
 msgstr "Çık"
 
-#: ../src/lxtaz-ctrl.c:1962
+#: ../src/lxtaz-ctrl.c:1915
 msgid "Restart"
 msgstr "Yeniden başlat"
 
-#: ../src/lxtaz-ctrl.c:1963
+#: ../src/lxtaz-ctrl.c:1916
 msgid "Shut Down"
 msgstr "Kapat"

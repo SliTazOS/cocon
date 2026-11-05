@@ -6,59 +6,63 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-dash 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-15 21:18+0200\n"
-"PO-Revision-Date: 2026-09-15 21:18+0200\n"
-"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-05 08:52+0300\n"
+"PO-Revision-Date: 2026-11-05 08:53+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.7\n"
 
-
-#: ../src/lxtaz-dash.c:53
+#: ../src/lxtaz-dash.c:69
 msgid "All"
 msgstr "Tümü"
 
-#: ../src/lxtaz-dash.c:54
+#: ../src/lxtaz-dash.c:70
+msgid "Favorites"
+msgstr "Favoriler"
+
+#: ../src/lxtaz-dash.c:71
 msgid "Multimedia"
 msgstr "Çokluortam"
 
-#: ../src/lxtaz-dash.c:55
+#: ../src/lxtaz-dash.c:72
 msgid "Internet"
 msgstr "İnternet"
 
-#: ../src/lxtaz-dash.c:56
+#: ../src/lxtaz-dash.c:73
 msgid "Office"
 msgstr "Ofis"
 
-#: ../src/lxtaz-dash.c:57
+#: ../src/lxtaz-dash.c:74
 msgid "Graphics"
 msgstr "Grafik"
 
-#: ../src/lxtaz-dash.c:58
+#: ../src/lxtaz-dash.c:75
 msgid "Games"
 msgstr "Oyun"
 
-#: ../src/lxtaz-dash.c:59
+#: ../src/lxtaz-dash.c:76
 msgid "Accessories"
 msgstr "Araçlar"
 
-#: ../src/lxtaz-dash.c:60
+#: ../src/lxtaz-dash.c:77
 msgid "System"
 msgstr "Sistem"
 
-#: ../src/lxtaz-dash.c:61
+#: ../src/lxtaz-dash.c:78
 msgid "Preferences"
 msgstr "Ayarlar"
 
-#: ../src/lxtaz-dash.c:62
+#: ../src/lxtaz-dash.c:79
 msgid "Development"
 msgstr "Geliştirme"
 
-#: ../src/lxtaz-dash.c:188
+#: ../src/lxtaz-dash.c:315
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -67,39 +71,38 @@ msgstr ""
 "'%s' çalıştırılamadı :\n"
 "%s"
 
-#: ../src/lxtaz-dash.c:296
+#: ../src/lxtaz-dash.c:421
+msgid "Remove from favorites"
+msgstr "Favorilerden çıkar"
+
+#: ../src/lxtaz-dash.c:421
+msgid "Add to favorites"
+msgstr "Favorilere ekle"
+
+#: ../src/lxtaz-dash.c:537
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "%d uygulama"
 msgstr[1] "%d uygulama"
 
-#: ../src/lxtaz-dash.c:477
-msgid "Type to search for an application…"
-msgstr "Bir uygulamayı bulmak için yazın…"
-
-#: ../src/lxtaz-dash.c:535
-msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
-msgstr "Super : aç/kapa   •   Esc : kapa   •   Enter : ilk sonucu çalıştır"
-
-msgid "Favorites"
-msgstr "Favoriler"
-
-msgid "Add to favorites"
-msgstr "Favorilere ekle"
-
-msgid "Remove from favorites"
-msgstr "Favorilerden çıkar"
-
-#: ../src/lxtaz-dash.c:507
+#: ../src/lxtaz-dash.c:545
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "\"%s\" paketlerde ara…"
 
-#: ../src/lxtaz-dash.c:759
+#: ../src/lxtaz-dash.c:898
+msgid "Type to search for an application…"
+msgstr "Bir uygulamayı bulmak için yazın…"
+
+#: ../src/lxtaz-dash.c:906
 msgid "Packages"
 msgstr "Paketler"
 
-#: ../src/lxtaz-dash.c:767
+#: ../src/lxtaz-dash.c:914
 msgid "Log out, restart or shut down"
 msgstr "Çık, başlat veya kapat"
+
+#: ../src/lxtaz-dash.c:993
+msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
+msgstr "Super : aç/kapa   •   Esc : kapa   •   Enter : ilk sonucu çalıştır"

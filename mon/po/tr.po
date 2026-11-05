@@ -1,0 +1,156 @@
+# Turkish translations for lxtaz-mon package
+# lxtaz-mon paketi için Türkçe çeviri.
+# Copyright (C) 2026 THE lxtaz-mon'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the lxtaz-mon package.
+# Mehmet Akif <madanadam@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-mon\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-05 08:44+0300\n"
+"PO-Revision-Date: 2026-11-05 09:01+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.7\n"
+
+#: ../src/lxtaz-mon.c:248
+#, c-format
+msgid "%s/s"
+msgstr "%s/s"
+
+#: ../src/lxtaz-mon.c:794
+#, c-format
+msgid "%d cores · %d °C · load %.2f"
+msgstr "%d çekirdek · %d °C · yük %.2f"
+
+#: ../src/lxtaz-mon.c:797
+#, c-format
+msgid "%d cores · load %.2f"
+msgstr "%d çekirdek · yük %.2f"
+
+#: ../src/lxtaz-mon.c:821
+#, c-format
+msgid "%s of %s · swap %s"
+msgstr "%s / %s · takas %s"
+
+#: ../src/lxtaz-mon.c:824
+#, c-format
+msgid "%s of %s"
+msgstr "%s / %s"
+
+#: ../src/lxtaz-mon.c:848
+#, c-format
+msgid "Down %s"
+msgstr "Gelen %s"
+
+#: ../src/lxtaz-mon.c:851
+#, c-format
+msgid "Up %s"
+msgstr "Giden %s"
+
+#: ../src/lxtaz-mon.c:864
+#, c-format
+msgid "Read %s"
+msgstr "Okunan %s"
+
+#: ../src/lxtaz-mon.c:867
+#, c-format
+msgid "Write %s"
+msgstr "Yazılan %s"
+
+#: ../src/lxtaz-mon.c:1007
+msgid "Name"
+msgstr "İsim"
+
+#: ../src/lxtaz-mon.c:1075
+#, c-format
+msgid "End “%s”?"
+msgstr "“%s” sonlandırılsın mı?"
+
+#: ../src/lxtaz-mon.c:1078
+#, c-format
+msgid "%u process will be stopped. Unsaved data will be lost."
+msgstr "%u sonlandırılacak. Kaydedilmemiş veriler kaybolacak."
+
+#: ../src/lxtaz-mon.c:1083
+msgid "Unsaved data in this program will be lost."
+msgstr "Uygulamanın kaydedilmemiş verileri kaybolacak."
+
+#: ../src/lxtaz-mon.c:1084
+msgid "_Cancel"
+msgstr "_İptal"
+
+#: ../src/lxtaz-mon.c:1085 ../src/lxtaz-mon.c:1240
+msgid "_End Process"
+msgstr "İşl_emi Sonlandır"
+
+#: ../src/lxtaz-mon.c:1099
+#, c-format
+msgid "Could not end “%s”"
+msgstr "“%s” sonlandırılamadı"
+
+#: ../src/lxtaz-mon.c:1101
+msgid "This process belongs to another user."
+msgstr "Bu işlem başka bir kullanıcıya aittir."
+
+#: ../src/lxtaz-mon.c:1208
+msgid "Processor"
+msgstr "İşlemci"
+
+#: ../src/lxtaz-mon.c:1210 ../src/lxtaz-mon.c:1265
+msgid "Memory"
+msgstr "Bellek"
+
+#: ../src/lxtaz-mon.c:1212
+msgid "Network"
+msgstr "Ağ"
+
+#: ../src/lxtaz-mon.c:1214
+msgid "Disks"
+msgstr "Disk"
+
+#: ../src/lxtaz-mon.c:1218
+msgid "_Processes"
+msgstr "_İşlemler"
+
+#: ../src/lxtaz-mon.c:1219
+msgid "Running applications and processes"
+msgstr "Çalışan uygulama ve işlemler"
+
+#: ../src/lxtaz-mon.c:1232
+msgid "_Back"
+msgstr "_Geri"
+
+#: ../src/lxtaz-mon.c:1233
+msgid "Back to the graphs (Esc)"
+msgstr "Grafiklere geri dön (Esc)"
+
+#: ../src/lxtaz-mon.c:1236
+msgid "Search an application or a process"
+msgstr "Uygulama veya işlem arayın"
+
+#: ../src/lxtaz-mon.c:1238
+msgid "_All processes"
+msgstr "_Tüm işlemler"
+
+#: ../src/lxtaz-mon.c:1263
+msgid "User"
+msgstr "Kullanıcı"
+
+#: ../src/lxtaz-mon.c:1264
+msgid "CPU"
+msgstr "İşlemci"
+
+#: ../src/lxtaz-mon.c:1266
+msgid "ID"
+msgstr "ID"
+
+#: ../src/lxtaz-mon.c:1282
+msgid "System Monitor"
+msgstr "Sistem Monitörü"

@@ -6,49 +6,50 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-dm 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-10-20 20:54+0200\n"
-"PO-Revision-Date: 2026-10-20 20:54+0200\n"
-"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-05 08:53+0300\n"
+"PO-Revision-Date: 2026-11-05 08:53+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.7\n"
 
-#: ../src/lxtaz-dm.c:298
+#: ../src/lxtaz-dm.c:304
 msgid "Enter a user name"
 msgstr "Bir kullanıcı adı girin"
 
-#: ../src/lxtaz-dm.c:304 ../src/lxtaz-dm.c:324
+#: ../src/lxtaz-dm.c:310 ../src/lxtaz-dm.c:330
 msgid "Wrong password"
 msgstr "Yanlış şifre"
 
-#: ../src/lxtaz-dm.c:314
+#: ../src/lxtaz-dm.c:320
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
-#: ../src/lxtaz-dm.c:388
+#: ../src/lxtaz-dm.c:394
 msgid "Session"
 msgstr "Oturum"
 
-#: ../src/lxtaz-dm.c:508
+#: ../src/lxtaz-dm.c:514
 msgid "User"
 msgstr "Kullanıcı"
 
-#: ../src/lxtaz-dm.c:517
+#: ../src/lxtaz-dm.c:523
 msgid "Password"
 msgstr "Şifre"
 
-#: ../src/lxtaz-dm.c:521
+#: ../src/lxtaz-dm.c:527
 msgid "Log in"
 msgstr "Giriş yap"
 
-#: ../src/lxtaz-dm.c:540
+#: ../src/lxtaz-dm.c:546
 msgid "Shut down"
 msgstr "Kapat"
 
-#: ../src/lxtaz-dm.c:542
+#: ../src/lxtaz-dm.c:548
 msgid "Restart"
 msgstr "Yeniden başlat"
