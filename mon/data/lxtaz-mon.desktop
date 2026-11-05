@@ -2,10 +2,13 @@
 Type=Application
 Name=System Monitor
 Name[fr]=Moniteur système
+Name[tr]=Sistem Monitörü
 Comment=See processor, memory, network and disk activity, end a process
 Comment[fr]=Voir l'activité du processeur, de la mémoire, du réseau et des disques, arrêter un processus
+Comment[tr]=İşlemci, bellek, ağ ve disk etkinliğini görün, işlemi sonlandırın
 Exec=lxtaz-mon
 Icon=lxtaz-mon
 Categories=System;Monitor;
 Keywords=task;process;cpu;memory;network;top;
 Keywords[fr]=tâche;processus;cpu;mémoire;réseau;
+Keywords[tr]=görev;işlem;işlemci;bellek;ağ;sonlandır;
