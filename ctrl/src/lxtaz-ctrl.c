@@ -546,14 +546,18 @@ typedef struct {
 } SndInfo;
 
 static gboolean g_snd_alsa;     /* backend picked by the last snd_info() */
+static int g_alsa_card = -1;    /* card holding Master, -1 = the default one */
 
 /* Master control via amixer: last line holds "[63%] ... [on]" */
-static SndInfo snd_info_alsa(void) {
+static SndInfo snd_info_card(int card) {
     SndInfo s;
     memset(&s, 0, sizeof s);
     s.vol = -1;
-    const char *argv[] = { "amixer", "sget", "Master", NULL };
-    char *out = run_capture(argv);
+    char num[16];
+    g_snprintf(num, sizeof num, "%d", card);
+    const char *def_argv[] = { "amixer", "sget", "Master", NULL };
+    const char *card_argv[] = { "amixer", "-c", num, "sget", "Master", NULL };
+    char *out = run_capture(card < 0 ? def_argv : card_argv);
     if (!out)
         return s;
     char *line = strrchr(g_strchomp(out), '\n');
@@ -570,6 +574,34 @@ static SndInfo snd_info_alsa(void) {
     }
     g_free(out);
     return s;
+}
+
+/* The default card may have no Master: on many laptops card 0 is the HDMI
+ * output of the GPU and the speakers are on card 1. */
+static SndInfo snd_info_alsa(void) {
+    SndInfo s = snd_info_card(g_alsa_card);
+    if (s.ok)
+        return s;
+    for (int card = 0; card < 8; card++) {
+        char *dir = g_strdup_printf("/proc/asound/card%d", card);
+        gboolean present = g_file_test(dir, G_FILE_TEST_IS_DIR);
+        g_free(dir);
+        if (!present)
+            continue;
+        s = snd_info_card(card);
+        if (s.ok) {
+            g_alsa_card = card;
+            return s;
+        }
+    }
+    return s;
+}
+
+/* amixer command line for the card found by snd_info_alsa() */
+static char *amixer_cmd(const char *args) {
+    if (g_alsa_card < 0)
+        return g_strdup_printf("amixer %s", args);
+    return g_strdup_printf("amixer -c %d %s", g_alsa_card, args);
 }
 
 static SndInfo snd_info(void) {
@@ -628,10 +660,12 @@ static SndInfo snd_info(void) {
 
 static void snd_set_vol(int pct) {
     if (g_snd_alsa) {
-        char *cmd = g_strdup_printf("amixer -q sset Master %d%% unmute",
+        char *args = g_strdup_printf("-q sset Master %d%% unmute",
             CLAMP(pct, 0, 100));
+        char *cmd = amixer_cmd(args);
         run_async(cmd);
         g_free(cmd);
+        g_free(args);
         return;
     }
     /* Unmute first: PA keeps mute independent from volume, so a bare
@@ -647,7 +681,9 @@ static void snd_set_vol(int pct) {
 static void snd_mute_toggle(void) {
     /* No shell here (g_spawn_command_line_async): no redirection. */
     if (g_snd_alsa) {
-        run_async("amixer -q sset Master toggle");
+        char *cmd = amixer_cmd("-q sset Master toggle");
+        run_async(cmd);
+        g_free(cmd);
         return;
     }
     run_async("pactl set-sink-mute @DEFAULT_SINK@ toggle");
