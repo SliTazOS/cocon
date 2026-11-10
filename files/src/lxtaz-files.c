@@ -2266,16 +2266,20 @@ static void paste_text_cb(GtkClipboard *cb, const char *text, gpointer data) {
     files_free(files);
 }
 
+/* uris belongs to GTK, freed after we return. xfreerdp 2.0 answers
+ * text/uri-list with a raw Windows file descriptor: skip what is no URI. */
 static void paste_uris_cb(GtkClipboard *cb, char **uris, gpointer data) {
     if (!uris || !uris[0]) {
-        g_strfreev(uris);
         gtk_clipboard_request_text(cb, paste_text_cb, data);
         return;
     }
     GList *files = NULL;
-    for (int i = 0; uris[i]; i++)
-        files = g_list_append(files, g_file_new_for_uri(uris[i]));
-    g_strfreev(uris);
+    for (int i = 0; uris[i]; i++) {
+        char *scheme = g_uri_parse_scheme(uris[i]);
+        if (scheme)
+            files = g_list_append(files, g_file_new_for_uri(uris[i]));
+        g_free(scheme);
+    }
     paste_run(data, files, FALSE);
     files_free(files);
 }

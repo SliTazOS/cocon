@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Paste from a program that offers only `text/uri-list` on the clipboard
+  no longer crashes LXTaz Files, desktop included (double free of the URI
+  list). Entries that are not URIs are skipped: xfreerdp 2.0 answers with
+  a raw Windows file descriptor after a file copy in the remote session.
+
 - files.conf edited by hand while LXTaz Files runs: [files] is reloaded
   (zoom, sort, hidden files), a window close no longer writes the old
   values back. Unrelated writes ([desktop]) keep the unsaved settings.
