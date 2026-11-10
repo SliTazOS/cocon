@@ -17,6 +17,12 @@ release) show their address and are clickable only when a browser
 handles `https` (insensitive otherwise: core has no browser). Both
 sections are 2-column grids.
 
+Documentation opens the local handbook when the `slitaz-handbook`
+package is installed: `/usr/share/doc/slitaz-handbook/handbook/index.html`, or
+`<lang>/index.html` there for the session language (`fr`, `pt`...). It
+opens in the browser that handles `https`. Without the package it is
+https://doc.slitaz.org/.
+
 ## Usage
 
 ```
@@ -25,8 +31,8 @@ lxtaz-welcome --autostart  XDG autostart: does nothing once "Show at
                            startup" is unticked (~/.config/lxtaz/welcome-hide)
 ```
 
-Debug: `LXTAZ_WELCOME_DEBUG=1` prints release, live, browser and skipped
-buttons on stderr.
+Debug: `LXTAZ_WELCOME_DEBUG=1` prints release, live, browser, the local
+handbook found and skipped buttons on stderr.
 
 ## Build
 

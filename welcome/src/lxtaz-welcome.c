@@ -2,7 +2,9 @@
  *
  * One window, two grids of big buttons pointing new users at the right
  * tools (packages, settings, installer, terminal, bug report) and at
- * help on the web (forum, wiki, release notes). No doc inside.
+ * help on the web (forum, wiki, release notes). No doc inside: the
+ * Documentation button opens the local handbook when the slitaz-handbook
+ * package is installed, doc.slitaz.org otherwise.
  *
  * Usage:
  *   lxtaz-welcome              show the window
@@ -31,6 +33,11 @@
 #ifndef LOCALEDIR
 #define LOCALEDIR "/usr/share/locale"
 #endif
+/* Local handbook (slitaz-handbook package): index.html, translations in
+ * <lang>/index.html. */
+#ifndef HANDBOOK_DIR
+#define HANDBOOK_DIR "/usr/share/doc/slitaz-handbook/handbook"
+#endif
 
 typedef struct {
     const char *label;
@@ -46,6 +53,7 @@ typedef struct {
     const char *desc;
     const char *icon;
     const char *url;
+    const char *local; /* directory with a local copy, preferred to url */
 } Link;
 
 static const Entry entries[] = {
@@ -69,10 +77,10 @@ static const Entry entries[] = {
 static const Link links[] = {
     { N_("Forum"),
       N_("Ask questions, help each other"),
-      "lxtaz-forum", "https://maille.slitaz.org/" },
+      "lxtaz-forum", "https://maille.slitaz.org/", NULL },
     { N_("Documentation"),
       N_("Handbook, guides and how-tos"),
-      "lxtaz-help", "https://doc.slitaz.org/" },
+      "lxtaz-help", "https://doc.slitaz.org/", HANDBOOK_DIR },
 };
 
 static gboolean dbg(void) {
@@ -141,16 +149,44 @@ static void on_entry_clicked(GtkButton *b, gpointer u) {
     g_free(su);
 }
 
+/* Local copy of a link: <dir>/<lang>/index.html for the session language
+ * ("fr_FR.UTF-8", "fr_FR", "fr"...), else <dir>/index.html (English).
+ * NULL when not installed, a path to free otherwise. */
+static char *local_index(const char *dir) {
+    for (const char * const *l = g_get_language_names(); *l; l++) {
+        char *f = g_build_filename(dir, *l, "index.html", NULL);
+        if (g_file_test(f, G_FILE_TEST_IS_REGULAR))
+            return f;
+        g_free(f);
+    }
+    char *f = g_build_filename(dir, "index.html", NULL);
+    if (g_file_test(f, G_FILE_TEST_IS_REGULAR))
+        return f;
+    g_free(f);
+    return NULL;
+}
+
+/* Always the web browser (the https handler), also for a local page:
+ * the default handler of an HTML file may be an editor. */
 static void on_link_clicked(GtkButton *b, gpointer u) {
     (void)b;
-    const char *url = u;
+    const char *where = u;
     GError *err = NULL;
+    char *uri = where[0] == '/' ? g_filename_to_uri(where, NULL, NULL)
+        : g_strdup(where);
+    GAppInfo *app = g_app_info_get_default_for_uri_scheme("https");
     if (dbg())
-        g_printerr("lxtaz-welcome: open '%s'\n", url);
-    if (!g_app_info_launch_default_for_uri(url, NULL, &err)) {
-        g_printerr("lxtaz-welcome: %s\n", err->message);
-        g_error_free(err);
+        g_printerr("lxtaz-welcome: open '%s'\n", uri ? uri : where);
+    if (app && uri) {
+        GList l = { uri, NULL, NULL };
+        if (!g_app_info_launch_uris(app, &l, NULL, &err)) {
+            g_printerr("lxtaz-welcome: %s\n", err->message);
+            g_error_free(err);
+        }
     }
+    if (app)
+        g_object_unref(app);
+    g_free(uri);
 }
 
 static void on_startup_toggled(GtkToggleButton *t, gpointer u) {
@@ -200,15 +236,17 @@ static GtkWidget *item_button(const char *label, const char *desc, const char *i
     return b;
 }
 
-/* Web button: the address shows under the description, so it can be
- * typed elsewhere when no browser is installed (button then insensitive). */
+/* Web button: the address (or the path of a local page) shows under the
+ * description, so it can be typed elsewhere when no browser is installed
+ * (button then insensitive). */
 static GtkWidget *link_button(const char *label, const char *desc,
         const char *icon, const char *url, gboolean browser) {
     char *d = g_strdup_printf("%s\n%s", desc, url);
     GtkWidget *b = item_button(label, d, icon);
     g_free(d);
     if (browser)
-        g_signal_connect(b, "clicked", G_CALLBACK(on_link_clicked), (gpointer)url);
+        g_signal_connect_data(b, "clicked", G_CALLBACK(on_link_clicked),
+            g_strdup(url), (GClosureNotify)g_free, 0);
     else
         gtk_widget_set_sensitive(b, FALSE);
     return b;
@@ -339,9 +377,15 @@ static void build_window(void) {
     /* Help on the web. Release notes only for a numbered release. */
     grid = section(sections, _("Help and community"));
     n = 0;
-    for (size_t i = 0; i < G_N_ELEMENTS(links); i++)
+    for (size_t i = 0; i < G_N_ELEMENTS(links); i++) {
+        char *local = links[i].local ? local_index(links[i].local) : NULL;
+        if (dbg() && links[i].local)
+            g_printerr("lxtaz-welcome: %s local=%s\n", links[i].local,
+                       local ? local : "no");
         grid_add(grid, link_button(_(links[i].label), _(links[i].desc),
-            links[i].icon, links[i].url, browser), &n);
+            links[i].icon, local ? local : links[i].url, browser), &n);
+        g_free(local);
+    }
     if (g_ascii_isdigit(rel[0])) {
         g_snprintf(relnotes, sizeof(relnotes),
             "https://www.slitaz.org/en/doc/releases/%s/relnotes.en.html", rel);

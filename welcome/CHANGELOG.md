@@ -1,6 +1,10 @@
 # CHANGELOG — lxtaz-welcome
 
 ## [Unreleased]
+- Documentation opens the local handbook in the browser when the
+  slitaz-handbook package is installed (/usr/share/doc/slitaz-handbook/handbook,
+  `<lang>/index.html` for the session language when present), and
+  doc.slitaz.org otherwise, as before.
 - Small screens: the sections scroll and Close stays visible (800x600 hid
   it). No change from 1024x768 up.
 - Entry icons are the lxtaz-icons tiles (install, terminal, forum,
