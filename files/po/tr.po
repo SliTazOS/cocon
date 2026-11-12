@@ -386,11 +386,11 @@ msgstr "_Burada Uçbirim Aç"
 
 #: ../src/lxtaz-files.c:3030
 msgid "Add a _Desktop"
-msgstr "Masaüstü _Ekle"
+msgstr "Masa _Ekle"
 
 #: ../src/lxtaz-files.c:3032
 msgid "_Remove a Desktop"
-msgstr "Masaüstü _Kaldır"
+msgstr "Masa _Kaldır"
 
 #: ../src/lxtaz-files.c:3035
 msgid "Desktop _Background…"
