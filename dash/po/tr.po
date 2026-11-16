@@ -105,4 +105,4 @@ msgstr "Çık, başlat veya kapat"
 
 #: ../src/lxtaz-dash.c:993
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
-msgstr "Super : aç/kapa   •   Esc : kapa   •   Enter : ilk sonucu çalıştır"
+msgstr "Süper: aç/kapa   •   Esc: kapa   •   Enter: ilk sonucu çalıştır"

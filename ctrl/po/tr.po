@@ -170,7 +170,7 @@ msgstr "Sistem"
 
 #: ../src/lxtaz-ctrl.c:1893
 msgid "Monitor"
-msgstr "Monitör"
+msgstr "Gözlem"
 
 #: ../src/lxtaz-ctrl.c:1914
 msgid "Log Out"

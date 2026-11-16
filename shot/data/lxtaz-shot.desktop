@@ -2,7 +2,7 @@
 Type=Application
 Name=Take a Screenshot
 Name[fr]=Faire une capture d'écran
-Name[tr]=Ekran Görüntüsü Al
+Name[tr]=Ekran Görüntüsü Çek
 Comment=Take a screenshot of the screen, a window or an area
 Comment[fr]=Capturer l'écran, une fenêtre ou une zone
 Comment[tr]=Ekranın, pencerenin veya alanın ekran görüntüsünü alın

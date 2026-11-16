@@ -153,4 +153,4 @@ msgstr "ID"
 
 #: ../src/lxtaz-mon.c:1282
 msgid "System Monitor"
-msgstr "Sistem Monitörü"
+msgstr "Sistem Gözlemi"
