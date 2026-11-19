@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-dock 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-17\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-19 20:29+0100\n"
 "PO-Revision-Date: 2026-09-17\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -16,38 +16,47 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ../src/lxtaz-dock.c
-msgid "Remove '%s' from favorites"
-msgstr "Retirer « %s » des favoris"
-
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:429
 msgid "Preferences"
 msgstr "Préférences"
 
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:433
+#, c-format
+msgid "Remove '%s' from favorites"
+msgstr "Retirer « %s » des favoris"
+
+#: ../src/lxtaz-dock.c:1149
+msgid "LXTaz Dock preferences"
+msgstr "Préférences de LXTaz Dock"
+
+#: ../src/lxtaz-dock.c:1165
+msgid "Show the dock (started with the session)"
+msgstr "Afficher le dock (lancé avec la session)"
+
+#: ../src/lxtaz-dock.c:1174
 msgid "Favorite applications:"
 msgstr "Applications favorites :"
 
-#: ../src/lxtaz-dock.c
-msgid "Up"
-msgstr "Monter"
-
-#: ../src/lxtaz-dock.c
-msgid "Down"
-msgstr "Descendre"
-
-#: ../src/lxtaz-dock.c
-msgid "Remove"
-msgstr "Retirer"
-
-#: ../src/lxtaz-dock.c
-msgid "Icon size (px):"
-msgstr "Taille des icônes (px) :"
-
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:1196
 msgid "Add an application:"
 msgstr "Ajouter une application :"
 
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:1201
 msgid "Search applications…"
 msgstr "Rechercher des applications…"
+
+#: ../src/lxtaz-dock.c:1222
+msgid "Up"
+msgstr "Monter"
+
+#: ../src/lxtaz-dock.c:1223
+msgid "Down"
+msgstr "Descendre"
+
+#: ../src/lxtaz-dock.c:1224
+msgid "Remove"
+msgstr "Retirer"
+
+#: ../src/lxtaz-dock.c:1236
+msgid "Icon size (px):"
+msgstr "Taille des icônes (px) :"

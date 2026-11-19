@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-dock 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-15 21:18+0200\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-19 20:29+0100\n"
 "PO-Revision-Date: 2026-09-15 21:18+0200\n"
 "Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -17,39 +17,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-
-#: ../src/lxtaz-dock.c
-msgid "Remove '%s' from favorites"
-msgstr "'%s' favorilerden çıkar"
-
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:429
 msgid "Preferences"
 msgstr "Ayarlar"
 
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:433
+#, c-format
+msgid "Remove '%s' from favorites"
+msgstr "'%s' favorilerden çıkar"
+
+#: ../src/lxtaz-dock.c:1149
+msgid "LXTaz Dock preferences"
+msgstr "LXTaz Dock tercihleri"
+
+#: ../src/lxtaz-dock.c:1165
+msgid "Show the dock (started with the session)"
+msgstr "Yuvayı göster (oturumla başlatılır)"
+
+#: ../src/lxtaz-dock.c:1174
 msgid "Favorite applications:"
 msgstr "Favori uygulamalar:"
 
-#: ../src/lxtaz-dock.c
-msgid "Up"
-msgstr "Üste"
-
-#: ../src/lxtaz-dock.c
-msgid "Down"
-msgstr "Alta"
-
-#: ../src/lxtaz-dock.c
-msgid "Remove"
-msgstr "Çıkar"
-
-#: ../src/lxtaz-dock.c
-msgid "Icon size (px):"
-msgstr "Simge boyutu (px) :"
-
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:1196
 msgid "Add an application:"
 msgstr "Uygulama ekle :"
 
-#: ../src/lxtaz-dock.c
+#: ../src/lxtaz-dock.c:1201
 msgid "Search applications…"
 msgstr "Uygulamaları ara…"
+
+#: ../src/lxtaz-dock.c:1222
+msgid "Up"
+msgstr "Üste"
+
+#: ../src/lxtaz-dock.c:1223
+msgid "Down"
+msgstr "Alta"
+
+#: ../src/lxtaz-dock.c:1224
+msgid "Remove"
+msgstr "Çıkar"
+
+#: ../src/lxtaz-dock.c:1236
+msgid "Icon size (px):"
+msgstr "Simge boyutu (px) :"

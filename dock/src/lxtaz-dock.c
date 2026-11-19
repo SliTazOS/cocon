@@ -9,7 +9,9 @@
  *   their geometry (EWMH polling over Xlib, no extra dependency).
  * - Single-instance via GtkApplication: `lxtaz-dock --toggle` etc.
  * - `lxtaz-dock --daemon`: background + autohide loop (XDG autostart).
- * - `lxtaz-dock --prefs`: favorites list + icon size.
+ * - `lxtaz-dock --prefs`: on/off switch, favorites list + icon size
+ *   (menu entry). Off is `enabled=false` in ~/.config/lxtaz/dock.conf:
+ *   the autostarted daemon then exits at once.
  *
  * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz).
  * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
@@ -245,6 +247,39 @@ static void config_save_size(int size) {
     GKeyFile *kf = g_key_file_new();
     g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL); /* keep other keys */
     g_key_file_set_integer(kf, "dock", "size", clamp_size(size));
+    gsize len = 0;
+    char *data = g_key_file_to_data(kf, &len, NULL);
+    if (data) g_file_set_contents(p, data, -1, NULL);
+    g_free(data);
+    g_key_file_free(kf);
+    g_free(p);
+}
+
+/* [dock] enabled=false: the user turned the dock off in the preferences,
+ * the autostarted daemon exits at once. Default on. */
+static gboolean config_load_enabled(void) {
+    char *p = conf_path();
+    GKeyFile *kf = g_key_file_new();
+    gboolean on = TRUE;
+    if (g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL)) {
+        GError *err = NULL;
+        gboolean v = g_key_file_get_boolean(kf, "dock", "enabled", &err);
+        if (!err) on = v;
+        g_clear_error(&err);
+    }
+    g_key_file_free(kf);
+    g_free(p);
+    return on;
+}
+
+static void config_save_enabled(gboolean on) {
+    char *p = conf_path();
+    char *dir = g_path_get_dirname(p);
+    g_mkdir_with_parents(dir, 0700);
+    g_free(dir);
+    GKeyFile *kf = g_key_file_new();
+    g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL); /* keep other keys */
+    g_key_file_set_boolean(kf, "dock", "enabled", on);
     gsize len = 0;
     char *data = g_key_file_to_data(kf, &len, NULL);
     if (data) g_file_set_contents(p, data, -1, NULL);
@@ -1007,6 +1042,10 @@ static void on_prefs_destroy(GtkWidget *w, gpointer u) {
     (void)w; (void)u;
     g_prefs = g_prefs_list = g_prefs_search = g_prefs_cands = g_prefs_size = NULL;
     g_clear_pointer(&g_icon24, g_hash_table_destroy);
+    /* the hidden dock window keeps the application alive: without the
+     * daemon (prefs from the menu, or dock just turned off) leave now */
+    if (!g_daemon)
+        g_application_quit(G_APPLICATION(g_app));
 }
 
 static void on_prefs_remove(GtkButton *b, gpointer u) {
@@ -1063,13 +1102,51 @@ static void prefs_apply_size(void) {
     rebuild_dock();
 }
 
+/* Daemon mode on/off inside the running instance: the preferences switch
+ * starts the dock right away (prefs opened from the menu, no daemon) or
+ * stops it (the process ends when the preferences window closes). */
+static guint g_poll_id = 0;
+static gboolean g_held = FALSE;
+
+static void daemon_start(void) {
+    g_daemon = TRUE;
+    if (!g_xdpy) {
+        g_xdpy = XOpenDisplay(NULL);
+        if (!g_xdpy)
+            g_warning("lxtaz-dock: cannot open X display, no autohide");
+    }
+    if (!g_poll_id)
+        g_poll_id = g_timeout_add(POLL_MS, poll_cb, NULL);
+    if (!g_held) {
+        g_application_hold(G_APPLICATION(g_app));
+        g_held = TRUE;
+    }
+}
+
+static void daemon_stop(void) {
+    g_daemon = FALSE;
+    dock_hide();
+    if (g_held) {
+        g_application_release(G_APPLICATION(g_app));
+        g_held = FALSE;
+    }
+}
+
+static void on_prefs_enabled(GObject *sw, GParamSpec *ps, gpointer u) {
+    (void)ps; (void)u;
+    gboolean on = gtk_switch_get_active(GTK_SWITCH(sw));
+    config_save_enabled(on);
+    if (on) daemon_start();
+    else daemon_stop();
+}
+
 static void prefs_show(void) {
     if (g_prefs) {
         gtk_window_present(GTK_WINDOW(g_prefs));
         return;
     }
     g_prefs = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(g_prefs), "Lxtaz Dock preferences");
+    gtk_window_set_title(GTK_WINDOW(g_prefs), _("LXTaz Dock preferences"));
     gtk_window_set_icon_name(GTK_WINDOW(g_prefs), "lxtaz-dock");
     /* roomy, but never taller than the work area (768 px screens) */
     GdkRectangle wa = { 0, 0, 1024, 768 };
@@ -1082,6 +1159,17 @@ static void prefs_show(void) {
     GtkWidget *v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
     gtk_container_set_border_width(GTK_CONTAINER(v), 12);
     gtk_container_add(GTK_CONTAINER(g_prefs), v);
+
+    GtkWidget *erow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_box_pack_start(GTK_BOX(v), erow, FALSE, FALSE, 0);
+    GtkWidget *elab = gtk_label_new(_("Show the dock (started with the session)"));
+    gtk_widget_set_halign(elab, GTK_ALIGN_START);
+    gtk_box_pack_start(GTK_BOX(erow), elab, TRUE, TRUE, 0);
+    GtkWidget *esw = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(esw), config_load_enabled());
+    gtk_widget_set_valign(esw, GTK_ALIGN_CENTER);
+    gtk_box_pack_end(GTK_BOX(erow), esw, FALSE, FALSE, 0);
+    g_signal_connect(esw, "notify::active", G_CALLBACK(on_prefs_enabled), NULL);
 
     GtkWidget *llab = gtk_label_new(_("Favorite applications:"));
     gtk_widget_set_halign(llab, GTK_ALIGN_START);
@@ -1395,13 +1483,8 @@ static void on_startup(GApplication *app, gpointer u) {
     rebuild_dock();
     watch_files();
     debug_dump();
-    if (g_daemon) {
-        g_xdpy = XOpenDisplay(NULL);
-        if (!g_xdpy)
-            g_warning("lxtaz-dock: cannot open X display, no autohide");
-        g_timeout_add(POLL_MS, poll_cb, NULL);
-        g_application_hold(G_APPLICATION(g_app));
-    }
+    if (g_daemon)
+        daemon_start();
 }
 
 static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl,
@@ -1448,6 +1531,11 @@ int main(int argc, char **argv) {
             g_size_cli = TRUE;
         }
     }
+
+    /* turned off in the preferences: the autostart entry stays, the
+     * daemon just does not run (menu entry: lxtaz-dock --prefs) */
+    if (g_daemon && !config_load_enabled())
+        return 0;
 
     g_app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
     g_signal_connect(g_app, "startup", G_CALLBACK(on_startup), NULL);

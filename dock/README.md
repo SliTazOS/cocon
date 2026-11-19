@@ -15,7 +15,7 @@ dock/                    <- this tool (package + binary: lxtaz-dock)
 │   ├── LINGUAS, POTFILES.in, Makefile
 │   └── fr.po            <- French translation
 ├── data/
-│   ├── lxtaz-dock.desktop          <- .desktop entry (preferences launcher)
+│   ├── lxtaz-dock.desktop          <- menu entry Settings > LXTaz Dock (preferences)
 │   ├── lxtaz-dock-daemon.desktop   <- XDG autostart (LXDE/Openbox at login)
 │   └── icons/hicolor/...           <- project icon (SVG + PNG fallbacks)
 └── stuff/               <- (empty for now)
@@ -43,7 +43,8 @@ Three ways to manage them:
 1. **lxtaz-dash**: right-click a tile → add/remove; `Favorites` sidebar entry.
 2. **Dock**: right-click an icon → remove; drag a `.desktop` file (file manager)
    or a dash tile onto the bar → add.
-3. **`lxtaz-dock --prefs`**: list with Add/Remove/Up/Down + icon size.
+3. **`lxtaz-dock --prefs`** (menu Settings > LXTaz Dock): on/off switch,
+   list with Add/Remove/Up/Down + icon size.
 
 ## Build
 
@@ -63,13 +64,18 @@ Runtime deps: `gtk+3`, X11 — already present on SliTaz LXDE.
 ./src/lxtaz-dock --show         # force show (no autohide)
 ./src/lxtaz-dock --hide         # hide
 ./src/lxtaz-dock --daemon       # background + autohide (default via autostart)
-./src/lxtaz-dock --prefs        # favorites + icon size
+./src/lxtaz-dock --prefs        # on/off, favorites + icon size
 ./src/lxtaz-dock --size 48      # one-shot icon size (overrides dock.conf)
 ./src/lxtaz-dock --quit         # quit the instance
 ```
 
 Icon size: `--size N` > `LXTAZ_DOCK_SIZE` (tests) > `~/.config/lxtaz/dock.conf`
 (`[dock] size=`) > 48. Clamped to 32–96.
+
+On/off: `[dock] enabled=false` in `dock.conf` (the preferences switch).
+The autostart entry stays, `--daemon` then exits at once. Turning it
+off stops the running dock; turning it on from the menu starts it
+right away.
 
 Behavior: pure overlay, no strut — maximized windows keep their geometry and
 the bar floats above them (`keep_above`). The bar never steals focus

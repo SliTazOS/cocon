@@ -1,6 +1,11 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- The dock can be turned off: a switch at the top of the preferences
+  writes `enabled=false` in ~/.config/lxtaz/dock.conf, the running dock
+  stops and the autostarted daemon exits at once on next login. The
+  preferences are now in the menu (Settings > LXTaz Dock) to turn it
+  back on, which starts it right away.
 - Autostart only in the LXTaz session (`OnlyShowIn=LXTaz`).
 - Dock background and hover follow the GTK theme, live: the light mode
   of lxtaz-ctrl gives a light dock (the colors were dark only).
