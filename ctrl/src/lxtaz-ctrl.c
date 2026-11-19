@@ -909,15 +909,20 @@ static BatInfo bat_info(void) {
     return b;
 }
 
-/* Low battery alert (daemon only): a system notification at 10 %, a
- * more urgent one at 5 %, nothing else done. The panel poll reads the
- * battery only while shown, so the daemon checks it on its own timer.
+/* Low battery alert (daemon only): a system notification at 15 %, a
+ * more urgent one at 5 %, both kept on screen until closed or back on
+ * AC (they expired unseen: 10 % to 5 % took 6 min on the VivoBook).
+ * At 3 % a last notification and lxtaz-logout halt: its 5 s dialog
+ * lets the user cancel, else the system powers off cleanly instead of
+ * the battery cutting out. The panel poll reads the battery only while
+ * shown, so the daemon checks it on its own timer.
  * Back on AC (any status but Discharging) closes it and re-arms.
  * Plain org.freedesktop.Notifications call, not GNotification: GIO sends
  * the icon as an image-path hint that mate-notification-daemon ignores,
  * only app_icon shows (like notify-send -i). */
-#define BAT_LOW 10
+#define BAT_LOW 15
 #define BAT_CRIT 5
+#define BAT_HALT 3
 #define BAT_CHECK_S 60
 #define NOTIFY_NAME "org.freedesktop.Notifications"
 #define NOTIFY_PATH "/org/freedesktop/Notifications"
@@ -936,7 +941,7 @@ static void bat_notify(const char *icon, const char *title, const char *body,
     GVariant *r = g_dbus_connection_call_sync(bus, NOTIFY_NAME, NOTIFY_PATH,
         NOTIFY_NAME, "Notify",
         g_variant_new("(susssasa{sv}i)", "LXTaz Ctrl", g_bat_notif, icon,
-                      title, body, NULL, &hints, -1),
+                      title, body, NULL, &hints, 0),
         G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, 2000, NULL, NULL);
     if (r) {
         g_variant_get(r, "(u)", &g_bat_notif);
@@ -963,14 +968,21 @@ static gboolean on_bat_check(gpointer u) {
         g_bat_alerted = 0;
         return G_SOURCE_CONTINUE;
     }
-    int level = b.pct <= BAT_CRIT ? BAT_CRIT : b.pct <= BAT_LOW ? BAT_LOW : 0;
+    int level = b.pct <= BAT_HALT ? BAT_HALT : b.pct <= BAT_CRIT ? BAT_CRIT
+              : b.pct <= BAT_LOW ? BAT_LOW : 0;
     if (!level || (g_bat_alerted && level >= g_bat_alerted))
         return G_SOURCE_CONTINUE;
     g_bat_alerted = level;
-    gboolean crit = level == BAT_CRIT;
-    char *body = g_strdup_printf(_("%d%% left, plug in the charger."), b.pct);
+    gboolean crit = level <= BAT_CRIT;
+    char *body = level == BAT_HALT
+        ? g_strdup_printf(_("%d%% left, the system shuts down now."), b.pct)
+        : g_strdup_printf(_("%d%% left, plug in the charger."), b.pct);
     bat_notify(crit ? "lxtaz-battery-caution" : "lxtaz-battery-low",
                crit ? _("Battery critically low") : _("Battery low"), body, crit);
+    /* once per discharge: a cancelled dialog is not shown again until AC */
+    if (level == BAT_HALT)
+        run_async(getenv("LXTAZ_CTRL_TEST_BAT") ? "lxtaz-logout halt --dry-run"
+                                                : "lxtaz-logout halt");
     if (dbg())
         g_printerr("lxtaz-ctrl-debug: battery alert %d%% (level %d, id %u)\n",
                    b.pct, level, g_bat_notif);

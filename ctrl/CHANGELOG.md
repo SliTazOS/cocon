@@ -3,6 +3,11 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Low battery: first alert at 15 % instead of 10 %, and both alerts stay
+  on screen until closed or back on AC (they used to expire unseen). At
+  3 % the daemon shuts the system down cleanly through
+  `lxtaz-logout halt` (5 s dialog, Escape cancels) instead of letting
+  the battery cut out; with `LXTAZ_CTRL_TEST_BAT` it runs `--dry-run`.
 - Dark/light switch keeps one wallpaper per theme: the one in use is
   saved in files.conf (`wallpaper-dark`, `wallpaper-light`, with mode
   and background) and comes back when the user returns to that theme;
