@@ -1024,9 +1024,88 @@ static gboolean theme_is_dark(void) {
     return dark;
 }
 
+/* [desktop] keys of LXTaz Files, saved per theme as <key>-dark and
+ * <key>-light in the same group */
+static const char *desk_keys[] = { "wallpaper", "wallpaper-mode", "background" };
+
+static gboolean desk_slot_ok(GKeyFile *kf, const char *t) {
+    char *k = g_strdup_printf("wallpaper-%s", t);
+    char *m = g_strdup_printf("wallpaper-mode-%s", t);
+    char *w = g_key_file_get_string(kf, "desktop", k, NULL);
+    char *mode = g_key_file_get_string(kf, "desktop", m, NULL);
+    /* a plain color needs no file; an image must still be there */
+    gboolean ok = (mode && !strcmp(mode, "color"))
+        || (w && *w && g_file_test(w, G_FILE_TEST_EXISTS));
+    g_free(k);
+    g_free(m);
+    g_free(w);
+    g_free(mode);
+    return ok;
+}
+
+static void desk_switch(gboolean was_dark, gboolean dark) {
+    const char *from = was_dark ? "dark" : "light";
+    const char *to = dark ? "dark" : "light";
+    char *lf = home_path(".config/lxtaz/files.conf");
+    GKeyFile *kf = g_key_file_new();
+    g_key_file_load_from_file(kf, lf, G_KEY_FILE_KEEP_COMMENTS, NULL);
+
+    if (was_dark == dark) {
+        /* same theme again: the desktop in use is already this one,
+         * only a fresh account gets the default */
+        if (g_key_file_has_key(kf, "desktop", "wallpaper", NULL))
+            goto out;
+    } else {
+        for (int i = 0; i < 3; i++) {
+            char *v = g_key_file_get_string(kf, "desktop", desk_keys[i], NULL);
+            char *k = g_strdup_printf("%s-%s", desk_keys[i], from);
+            if (v)
+                g_key_file_set_string(kf, "desktop", k, v);
+            g_free(k);
+            g_free(v);
+        }
+    }
+
+    if (was_dark != dark && desk_slot_ok(kf, to)) {
+        for (int i = 0; i < 3; i++) {
+            char *k = g_strdup_printf("%s-%s", desk_keys[i], to);
+            char *v = g_key_file_get_string(kf, "desktop", k, NULL);
+            if (v)
+                g_key_file_set_string(kf, "desktop", desk_keys[i], v);
+            g_free(k);
+            g_free(v);
+        }
+    } else {
+        /* default: packaged image first, the user theme copy as a
+         * fallback for hand-installed themes */
+        char *dark_wall = home_path(".themes/" THEME_DARK "/wallpaper/slitaz-dark.jpg");
+        const char *wall = dark
+            ? (g_file_test(WALL_DARK, G_FILE_TEST_EXISTS) ? WALL_DARK : dark_wall)
+            : WALL_LIGHT;
+        if (g_file_test(wall, G_FILE_TEST_EXISTS)) {
+            g_key_file_set_string(kf, "desktop", "wallpaper", wall);
+            g_key_file_set_string(kf, "desktop", "wallpaper-mode", "fill");
+            g_key_file_set_string(kf, "desktop", "background",
+                dark ? DARK_DESK_BG : "#000000");
+        }
+        g_free(dark_wall);
+    }
+
+    char *d = g_path_get_dirname(lf);
+    g_mkdir_with_parents(d, 0755);
+    g_key_file_save_to_file(kf, lf, NULL);
+    g_free(d);
+out:
+    g_key_file_free(kf);
+    g_free(lf);
+}
+
 static void theme_apply(gboolean dark) {
     const char *T = dark ? THEME_DARK : THEME_LIGHT;
     const char *I = dark ? ICONS_DARK : ICONS_LIGHT;
+    /* read before settings.ini is rewritten: the wallpaper slots need
+     * the theme we leave */
+    gboolean was_dark = theme_is_dark();
 
     /* GTK2 */
     char *gtk2 = home_path(".gtkrc-2.0");
@@ -1182,70 +1261,14 @@ static void theme_apply(gboolean dark) {
     }
     g_free(panel);
 
-    /* Wallpaper (only when the target file exists): packaged image first,
-     * the user theme copy as a fallback for hand-installed themes */
-    char *dark_wall = home_path(".themes/" THEME_DARK "/wallpaper/slitaz-dark.jpg");
-    const char *wall = dark
-        ? (g_file_test(WALL_DARK, G_FILE_TEST_EXISTS) ? WALL_DARK : dark_wall)
-        : WALL_LIGHT;
-    if (g_file_test(wall, G_FILE_TEST_EXISTS)) {
-        /* LXTaz Files watches its files.conf and redraws the desktop */
-        char *lf = home_path(".config/lxtaz/files.conf");
-        if (g_find_program_in_path("lxtaz-files")) {
-            GKeyFile *kf = g_key_file_new();
-            char *d = g_path_get_dirname(lf);
-            g_key_file_load_from_file(kf, lf, G_KEY_FILE_KEEP_COMMENTS, NULL);
-            g_key_file_set_string(kf, "desktop", "wallpaper", wall);
-            g_key_file_set_string(kf, "desktop", "wallpaper-mode", "fill");
-            g_key_file_set_string(kf, "desktop", "background",
-                dark ? DARK_DESK_BG : "#000000");
-            g_mkdir_with_parents(d, 0755);
-            g_key_file_save_to_file(kf, lf, NULL);
-            g_key_file_free(kf);
-            g_free(d);
-        } else if (!getenv("LXTAZ_CTRL_TEST_THEME")) {
-            /* pcmanfm --desktop of the live session answers this, even
-             * with a staged $HOME: only configs are rewritten in test mode */
-            char *cmd = g_strdup_printf(
-                "pcmanfm --set-wallpaper=\"%s\" --wallpaper-mode=crop", wall);
-            run_async(cmd);
-            g_free(cmd);
-        }
-        g_free(lf);
-        /* keep pcmanfm configs in sync */
-        const char *confs[] = {
-            ".config/pcmanfm/default/desktop-items-0.conf",
-            ".config/pcmanfm/main.lxde",
-            NULL
-        };
-        for (int i = 0; confs[i]; i++) {
-            char *p = home_path(confs[i]);
-            if (g_file_test(p, G_FILE_TEST_EXISTS)) {
-                char *c = NULL;
-                gsize len = 0;
-                if (g_file_get_contents(p, &c, &len, NULL) && c) {
-                    GString *gs = g_string_new(NULL);
-                    char **lines = g_strsplit(c, "\n", -1);
-                    for (int j = 0; lines[j]; j++) {
-                        if (!lines[j][0] && !lines[j + 1])
-                            continue; /* trailing empty from final newline */
-                        if (!strncmp(lines[j], "wallpaper=", 10))
-                            g_string_append_printf(gs, "wallpaper=%s\n", wall);
-                        else {
-                            g_string_append(gs, lines[j]);
-                            g_string_append_c(gs, '\n');
-                        }
-                    }
-                    g_file_set_contents(p, gs->str, -1, NULL);
-                    g_strfreev(lines);
-                    g_string_free(gs, TRUE);
-                }
-                g_free(c);
-            }
-            g_free(p);
-        }
-    }
-    g_free(dark_wall);
+    /* Wallpaper: LXTaz Files only (it watches its files.conf and redraws
+     * the desktop). Each theme keeps its own desktop: switching saves the
+     * one in use under the theme we leave and brings back the one of the
+     * new theme, else the SliTaz default. */
+    char *lxf = g_find_program_in_path("lxtaz-files");
+    if (lxf)
+        desk_switch(was_dark, dark);
+    g_free(lxf);
 
     /* TazTerm: its own light/dark themes, new windows pick it up */
     {
@@ -1262,14 +1285,10 @@ static void theme_apply(gboolean dark) {
         g_free(tt);
     }
 
-    /* Sakura + pcmanfm desktop text: known values for both modes */
+    /* Sakura: known values for both modes */
     {
         const char *sak_fore = dark ? DARK_FG : LIGHT_FG;
         const char *sak_back = dark ? DARK_BASE : LIGHT_BASE;
-        /* on a photo wallpaper (light) white text with a shadow stays
-         * readable; on the dark wallpaper use the theme palette */
-        const char *desk_bg = dark ? DARK_DESK_BG : "#000000";
-        const char *desk_fg = dark ? DARK_FG : "#ffffff";
         char *sak = home_path(".config/sakura/sakura.conf");
         if (g_file_test(sak, G_FILE_TEST_EXISTS)) {
             char *c = NULL;
@@ -1296,34 +1315,6 @@ static void theme_apply(gboolean dark) {
             g_free(c);
         }
         g_free(sak);
-        char *pc = home_path(".config/pcmanfm/default/desktop-items-0.conf");
-        if (g_file_test(pc, G_FILE_TEST_EXISTS)) {
-            char *c = NULL;
-            gsize len = 0;
-            if (g_file_get_contents(pc, &c, &len, NULL) && c) {
-                GString *gs = g_string_new(NULL);
-                char **lines = g_strsplit(c, "\n", -1);
-                for (int j = 0; lines[j]; j++) {
-                    if (!lines[j][0] && !lines[j + 1])
-                        continue; /* trailing empty from final newline */
-                    if (!strncmp(lines[j], "desktop_bg=", 11))
-                        g_string_append_printf(gs, "desktop_bg=%s\n", desk_bg);
-                    else if (!strncmp(lines[j], "desktop_fg=", 11))
-                        g_string_append_printf(gs, "desktop_fg=%s\n", desk_fg);
-                    else if (!strncmp(lines[j], "desktop_shadow=", 15))
-                        g_string_append_printf(gs, "desktop_shadow=%s\n", desk_bg);
-                    else {
-                        g_string_append(gs, lines[j]);
-                        g_string_append_c(gs, '\n');
-                    }
-                }
-                g_file_set_contents(pc, gs->str, -1, NULL);
-                g_strfreev(lines);
-                g_string_free(gs, TRUE);
-            }
-            g_free(c);
-        }
-        g_free(pc);
     }
 
     /* Live reload (best effort, like apply.sh). Skipped in staging mode:

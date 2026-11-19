@@ -3,6 +3,13 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Dark/light switch keeps one wallpaper per theme: the one in use is
+  saved in files.conf (`wallpaper-dark`, `wallpaper-light`, with mode
+  and background) and comes back when the user returns to that theme;
+  the SliTaz default is only used when nothing was saved or the image
+  is gone. Applying the same theme again leaves the wallpaper alone.
+- Dark mode no longer touches pcmanfm: no `pcmanfm --set-wallpaper`,
+  no rewrite of its desktop configs; the desktop is LXTaz Files.
 - Sound without PulseAudio: the slider no longer drives Master only. A
   flat selector after the volume picks the ALSA control (shown when
   the card has several outputs, saved in ~/.config/lxtaz/ctrl.conf);

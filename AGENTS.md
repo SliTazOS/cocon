@@ -165,9 +165,11 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 - Theme flip (apply.sh parity in C): deterministic string flips both ways
   for gtkrc/settings.ini/desktop.conf/openbox/panel
   (panel: `tintcolor=#222222 ↔ #1c1e22`, `fontcolor=#cfcfcf ↔ #e6e8ed`,
-  `background=1 ↔ 0`, two-space indent match). Sakura/pcmanfm colors have no
-  known stock values → snapshot to `~/.cache/lxtaz-ctrl/` on first
-  dark-apply, restore on light. Wallpaper only when target file exists.
+  `background=1 ↔ 0`, two-space indent match). Sakura colors: known
+  values for both modes. Wallpaper: LXTaz Files only (files.conf), the
+  one in use is saved per theme (`wallpaper-dark`, `wallpaper-mode-dark`,
+  `background-dark`, same for `-light`) and restored on the way back,
+  else the SliTaz default; pcmanfm configs are never touched.
   Test safely: `HOME=/tmp/stage` (copies of configs) +
   `LXTAZ_CTRL_TEST_THEME=dark|light` + `--quit` (see `ctrl/README.md`).
 - lxpanel surgery rules: `lxpanelctl restart` often no-ops (silently);
@@ -195,7 +197,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 - Wok audit (parallel session, Sep 2026): `cook` refuses
   `CATEGORY="X-window"` — receipts must say `x-window` (fixed in both).
   Still open per that audit: `MAINTAINER` address, `WGET_URL` hg-depot
-  model, ctrl wallpaper path (`~/.themes` → package path once themed),
+  model,
   light theme lacking gtk-3.0 (Adwaita fallback).
 
 ## 9. lxtaz-dock lessons (Sep 2026)
