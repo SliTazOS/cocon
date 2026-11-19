@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Office category tile: a white page with text lines, a SliTaz orange title.
+       Same dark tile as the other LXTaz tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <path d="M16 10 H38 L48 20 V54 H16 Z" fill="#ffffff"/>
+  <path d="M38 10 V20 H48" fill="#c9ccd2"/>
+  <line x1="22" y1="28" x2="34" y2="28" stroke="#f09609" stroke-width="4"
+        stroke-linecap="round"/>
+  <g stroke="#22252b" stroke-width="3" stroke-linecap="round">
+    <line x1="22" y1="37" x2="42" y2="37"/><line x1="22" y1="45" x2="42" y2="45"/>
+  </g>
+</svg>

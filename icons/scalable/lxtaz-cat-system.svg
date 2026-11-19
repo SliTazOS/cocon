@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- System category tile: a white gear around a SliTaz orange hub.
+       Same dark tile as the other LXTaz tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#ffffff" stroke-width="7"
+          stroke-dasharray="7.5 7.42" stroke-dashoffset="-3.7"/>
+  <circle cx="32" cy="32" r="15" fill="none" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="32" cy="32" r="5" fill="#f09609"/>
+</svg>
