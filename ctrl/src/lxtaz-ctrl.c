@@ -87,6 +87,7 @@ static GtkWidget *g_bt_dev_btn;
 static GtkWidget *g_wifi_row, *g_bt_row;
 static GtkWidget *g_bl_row, *g_bl_scale, *g_bl_label;
 static GtkWidget *g_mute_btn, *g_vol_scale;
+static GtkWidget *g_ctl_combo;  /* ALSA control selector, see snd_ctl_sync() */
 static GtkWidget *g_st_bat, *g_st_net, *g_st_mem;
 static GtkWidget *g_box_bat;
 static gboolean g_daemon = FALSE;
@@ -546,17 +547,51 @@ typedef struct {
 } SndInfo;
 
 static gboolean g_snd_alsa;     /* backend picked by the last snd_info() */
-static int g_alsa_card = -1;    /* card holding Master, -1 = the default one */
+static int g_alsa_card = -1;    /* card found by snd_info_alsa(), -1 = default */
+/* ALSA control the slider drives: the user's pick (ctrl.conf, sound
+ * selector) or Master, then PCM. Some AC97 cards (ICH4) have a Master
+ * that changes nothing: only PCM sets the level, bug #1060. */
+static char g_alsa_pref[64];    /* from ctrl.conf, "" = automatic */
+static char g_alsa_ctl[64] = "Master";
 
-/* Master control via amixer: last line holds "[63%] ... [on]" */
-static SndInfo snd_info_card(int card) {
+#define CTRL_CONF ".config/lxtaz/ctrl.conf"
+
+static void snd_conf_load(void) {
+    char *path = home_path(CTRL_CONF);
+    GKeyFile *kf = g_key_file_new();
+    if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL)) {
+        char *c = g_key_file_get_string(kf, "sound", "control", NULL);
+        if (c) {
+            g_strlcpy(g_alsa_pref, g_strstrip(c), sizeof g_alsa_pref);
+            g_free(c);
+        }
+    }
+    g_key_file_free(kf);
+    g_free(path);
+}
+
+static void snd_conf_save(void) {
+    char *path = home_path(CTRL_CONF);
+    char *dir = g_path_get_dirname(path);
+    g_mkdir_with_parents(dir, 0755);
+    GKeyFile *kf = g_key_file_new();
+    g_key_file_load_from_file(kf, path, G_KEY_FILE_KEEP_COMMENTS, NULL);
+    g_key_file_set_string(kf, "sound", "control", g_alsa_pref);
+    g_key_file_save_to_file(kf, path, NULL);
+    g_key_file_free(kf);
+    g_free(dir);
+    g_free(path);
+}
+
+/* One control via amixer: last line holds "[63%] ... [on]" */
+static SndInfo snd_info_card(int card, const char *ctl) {
     SndInfo s;
     memset(&s, 0, sizeof s);
     s.vol = -1;
     char num[16];
     g_snprintf(num, sizeof num, "%d", card);
-    const char *def_argv[] = { "amixer", "sget", "Master", NULL };
-    const char *card_argv[] = { "amixer", "-c", num, "sget", "Master", NULL };
+    const char *def_argv[] = { "amixer", "sget", ctl, NULL };
+    const char *card_argv[] = { "amixer", "-c", num, "sget", ctl, NULL };
     char *out = run_capture(card < 0 ? def_argv : card_argv);
     if (!out)
         return s;
@@ -569,17 +604,17 @@ static SndInfo snd_info_card(int card) {
             p--;
         s.vol = atoi(p);
         s.mute = strstr(line, "[off]") != NULL;
-        g_strlcpy(s.sink, "Master", sizeof s.sink);
+        g_strlcpy(s.sink, ctl, sizeof s.sink);
         s.ok = TRUE;
     }
     g_free(out);
     return s;
 }
 
-/* The default card may have no Master: on many laptops card 0 is the HDMI
- * output of the GPU and the speakers are on card 1. */
-static SndInfo snd_info_alsa(void) {
-    SndInfo s = snd_info_card(g_alsa_card);
+/* ctl on the last card that answered, then on every card: on many
+ * laptops card 0 is the HDMI output of the GPU, the speakers are card 1. */
+static SndInfo snd_info_ctl(const char *ctl) {
+    SndInfo s = snd_info_card(g_alsa_card, ctl);
     if (s.ok)
         return s;
     for (int card = 0; card < 8; card++) {
@@ -588,7 +623,7 @@ static SndInfo snd_info_alsa(void) {
         g_free(dir);
         if (!present)
             continue;
-        s = snd_info_card(card);
+        s = snd_info_card(card, ctl);
         if (s.ok) {
             g_alsa_card = card;
             return s;
@@ -597,11 +632,77 @@ static SndInfo snd_info_alsa(void) {
     return s;
 }
 
-/* amixer command line for the card found by snd_info_alsa() */
-static char *amixer_cmd(const char *args) {
-    if (g_alsa_card < 0)
-        return g_strdup_printf("amixer %s", args);
-    return g_strdup_printf("amixer -c %d %s", g_alsa_card, args);
+/* The user's control first, then Master, then PCM (cards without Master) */
+static SndInfo snd_info_alsa(void) {
+    const char *try[] = { g_alsa_pref, "Master", "PCM" };
+    SndInfo s;
+    memset(&s, 0, sizeof s);
+    s.vol = -1;
+    for (size_t i = 0; i < G_N_ELEMENTS(try); i++) {
+        if (!try[i][0])
+            continue;
+        s = snd_info_ctl(try[i]);
+        if (s.ok) {
+            g_strlcpy(g_alsa_ctl, try[i], sizeof g_alsa_ctl);
+            return s;
+        }
+    }
+    return s;
+}
+
+/* Playback controls with a volume on the card in use, one per line in the
+ * returned array ("Master", "PCM", "Headphone"...). NULL on error. */
+static char **snd_alsa_controls(void) {
+    char num[16];
+    g_snprintf(num, sizeof num, "%d", g_alsa_card);
+    const char *def_argv[] = { "amixer", "scontents", NULL };
+    const char *card_argv[] = { "amixer", "-c", num, "scontents", NULL };
+    char *out = run_capture(g_alsa_card < 0 ? def_argv : card_argv);
+    if (!out)
+        return NULL;
+    GPtrArray *a = g_ptr_array_new();
+    char *name = NULL;
+    char **lines = g_strsplit(out, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        /* Simple mixer control 'Master',0 */
+        if (!strncmp(lines[i], "Simple mixer control '", 22)) {
+            g_free(name);
+            name = NULL;
+            const char *b = lines[i] + 22;
+            const char *e = strrchr(b, '\'');
+            /* index 0 only: "Name,1" controls are rare duplicates */
+            if (e && !strcmp(e, "',0"))
+                name = g_strndup(b, e - b);
+        } else if (name && strstr(lines[i], "Capabilities:")) {
+            /* Outputs have a volume and a mute switch: that leaves out
+             * codec effects (AC97 "3D Control") and SOF DSP gains
+             * ("PGA1.0 1 Master"). Master and PCM are always kept. */
+            gboolean out = strstr(lines[i], " pvolume")
+                && (strstr(lines[i], " pswitch")
+                    || !strcmp(name, "Master") || !strcmp(name, "PCM"));
+            if (out)
+                g_ptr_array_add(a, name);
+            else
+                g_free(name);
+            name = NULL;
+        }
+    }
+    g_free(name);
+    g_strfreev(lines);
+    g_free(out);
+    g_ptr_array_add(a, NULL);
+    return (char **)g_ptr_array_free(a, FALSE);
+}
+
+/* amixer command line on the card and control found by snd_info_alsa() */
+static char *amixer_cmd(const char *verb, const char *args) {
+    char *q = g_shell_quote(g_alsa_ctl);
+    char *cmd = g_alsa_card < 0
+        ? g_strdup_printf("amixer -q %s %s %s", verb, q, args)
+        : g_strdup_printf("amixer -q -c %d %s %s %s", g_alsa_card, verb, q,
+            args);
+    g_free(q);
+    return cmd;
 }
 
 static SndInfo snd_info(void) {
@@ -660,9 +761,8 @@ static SndInfo snd_info(void) {
 
 static void snd_set_vol(int pct) {
     if (g_snd_alsa) {
-        char *args = g_strdup_printf("-q sset Master %d%% unmute",
-            CLAMP(pct, 0, 100));
-        char *cmd = amixer_cmd(args);
+        char *args = g_strdup_printf("%d%% unmute", CLAMP(pct, 0, 100));
+        char *cmd = amixer_cmd("sset", args);
         run_async(cmd);
         g_free(cmd);
         g_free(args);
@@ -681,7 +781,7 @@ static void snd_set_vol(int pct) {
 static void snd_mute_toggle(void) {
     /* No shell here (g_spawn_command_line_async): no redirection. */
     if (g_snd_alsa) {
-        char *cmd = amixer_cmd("-q sset Master toggle");
+        char *cmd = amixer_cmd("sset", "toggle");
         run_async(cmd);
         g_free(cmd);
         return;
@@ -1336,6 +1436,34 @@ static void show_if(GtkWidget *w, gboolean on) {
         gtk_widget_hide(w);
 }
 
+/* ALSA control selector next to the Sound title: only without PulseAudio
+ * (PA has its own default sink) and only when the card has more than one
+ * playback volume. Filled once per card, then follows g_alsa_ctl. */
+static void snd_ctl_sync(gboolean ok) {
+    static int filled_card = -2;
+    static int count;
+    if (!g_ctl_combo)
+        return;
+    if (!ok || !g_snd_alsa) {
+        show_if(g_ctl_combo, FALSE);
+        return;
+    }
+    g_syncing = TRUE;
+    if (filled_card != g_alsa_card) {
+        filled_card = g_alsa_card;
+        gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(g_ctl_combo));
+        char **ctls = snd_alsa_controls();
+        count = ctls ? (int)g_strv_length(ctls) : 0;
+        for (int i = 0; i < count; i++)
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(g_ctl_combo),
+                ctls[i], ctls[i]);
+        g_strfreev(ctls);
+    }
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(g_ctl_combo), g_alsa_ctl);
+    g_syncing = FALSE;
+    show_if(g_ctl_combo, count > 1);
+}
+
 /* Network stat: IP address, link details in the tooltip */
 static void net_stat_set(const char *t, const char *tip) {
     gtk_label_set_text(GTK_LABEL(g_st_net), t);
@@ -1444,6 +1572,7 @@ static void refresh_stats(void) {
         gtk_range_set_value(GTK_RANGE(g_vol_scale), s.vol);
         g_syncing = FALSE;
     }
+    snd_ctl_sync(s.ok);
 
     /* Brightness: row hidden without backlight, slider left alone while
      * a drag is pending */
@@ -1615,6 +1744,18 @@ static GtkWidget *app_button(const char *desktop_id, const char *label) {
     return b;
 }
 
+/* Pick the ALSA control: saved in ctrl.conf, slider resynced on it */
+static void on_ctl_changed(GtkComboBox *c, gpointer u) {
+    (void)u;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (g_syncing || !id || !strcmp(id, g_alsa_ctl))
+        return;
+    g_strlcpy(g_alsa_pref, id, sizeof g_alsa_pref);
+    g_strlcpy(g_alsa_ctl, id, sizeof g_alsa_ctl);
+    snd_conf_save();
+    refresh_stats();
+}
+
 static void on_vol_changed(GtkRange *r, gpointer u) {
     (void)u;
     if (g_syncing)
@@ -1706,12 +1847,24 @@ static gboolean on_win_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
     return FALSE;
 }
 
+/* The sound selector's menu takes the focus when it opens: checked once
+ * the popup is up, so opening it does not hide the panel. */
+static gboolean focus_out_hide(gpointer u) {
+    (void)u;
+    gboolean popup = FALSE;
+    if (g_ctl_combo)
+        g_object_get(g_ctl_combo, "popup-shown", &popup, NULL);
+    if (!popup && !gtk_window_is_active(GTK_WINDOW(g_win)))
+        ctrl_hide();
+    return G_SOURCE_REMOVE;
+}
+
 static gboolean on_win_focus_out(GtkWidget *w, GdkEventFocus *e, gpointer u) {
     (void)w;
     (void)e;
     (void)u;
     DBG("focus-out\n");
-    ctrl_hide();
+    g_idle_add(focus_out_hide, NULL);
     return FALSE;
 }
 
@@ -1817,6 +1970,14 @@ static void build_ui(void) {
         "#lxtaz-ctrl button.sess { padding: 8px; }"
         "#lxtaz-ctrl button.rowbtn { padding: 0; border-width: 0; min-width: 0; min-height: 0; }"
         "#lxtaz-ctrl button.power { color: @error_color; }"
+        /* ALSA control selector: flat, reads like the value next to it */
+        "#lxtaz-ctrl combobox.ctlsel button { background: none; border: none; "
+        "box-shadow: none; padding: 0 2px; min-height: 0; "
+        "color: @insensitive_fg_color; font-size: 11px; }"
+        "#lxtaz-ctrl combobox.ctlsel arrow { color: @insensitive_fg_color; "
+        "min-width: 12px; min-height: 12px; }"
+        "#lxtaz-ctrl combobox.ctlsel button:hover, "
+        "#lxtaz-ctrl combobox.ctlsel button:hover arrow { color: @fg_color; }"
         /* Switches: stock theme slider (16px in a 20px trough) leaves an
          * uneven orange sliver at the knob end when ON. A full-bleed
          * slider + 1px margin gives a deliberate uniform ring instead. */
@@ -1895,6 +2056,17 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(vbox),
         slider_row(g_mute_btn, _("Sound"), &g_vol_label, g_vol_scale),
         FALSE, FALSE, 0);
+    /* ALSA control selector, flat, after the volume value: hidden until
+     * snd_ctl_sync() finds a card with several playback volumes */
+    g_ctl_combo = gtk_combo_box_text_new();
+    gtk_style_context_add_class(gtk_widget_get_style_context(g_ctl_combo),
+        "ctlsel");
+    gtk_widget_set_tooltip_text(g_ctl_combo, _("Mixer control driven by the slider"));
+    gtk_widget_set_valign(g_ctl_combo, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(gtk_widget_get_parent(g_vol_label)), g_ctl_combo,
+        FALSE, FALSE, 0);
+    show_if(g_ctl_combo, FALSE);
+    g_signal_connect(g_ctl_combo, "changed", G_CALLBACK(on_ctl_changed), NULL);
 
     /* Brightness row: same layout as sound */
     g_bl_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 5, 100, 1);
@@ -2052,6 +2224,14 @@ static void debug_dump(void) {
     SndInfo s = snd_info();
     g_printerr("lxtaz-ctrl-debug: snd ok=%d sink='%s' vol=%d mute=%d\n",
         s.ok, s.sink, s.vol, s.mute);
+    if (g_snd_alsa && s.ok) {
+        char **ctls = snd_alsa_controls();
+        char *j = ctls ? g_strjoinv(",", ctls) : g_strdup("");
+        g_printerr("lxtaz-ctrl-debug: alsa card=%d ctl='%s' pref='%s' "
+            "controls='%s'\n", g_alsa_card, g_alsa_ctl, g_alsa_pref, j);
+        g_free(j);
+        g_strfreev(ctls);
+    }
     BatInfo b = bat_info();
     g_printerr("lxtaz-ctrl-debug: bat present=%d pct=%d status='%s'\n",
         b.present, b.pct, b.status);
@@ -2141,6 +2321,7 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "--daemon"))
             g_daemon = TRUE;
+    snd_conf_load();
 
     g_app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
     g_signal_connect(g_app, "startup", G_CALLBACK(on_startup), NULL);

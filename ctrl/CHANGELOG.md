@@ -3,6 +3,11 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Sound without PulseAudio: the slider no longer drives Master only. A
+  flat selector after the volume picks the ALSA control (shown when
+  the card has several outputs, saved in ~/.config/lxtaz/ctrl.conf);
+  cards without Master fall back to PCM.
+  Fixes AC97 cards where only PCM sets the level, bug #1060.
 - Monitor button next to Packages and System: opens lxtaz-mon (graphs
   and processes), hidden when it is not installed.
 - Row icons (Wi-Fi, Bluetooth, dark mode, sound, brightness) and the low

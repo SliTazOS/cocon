@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-ctrl 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 03:54+0200\n"
+"POT-Creation-Date: 2026-11-19 00:53+0100\n"
 "PO-Revision-Date: 2026-09-15 21:18+0200\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,167 +17,172 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-ctrl.c:835
+#: ../src/lxtaz-ctrl.c:965
 #, c-format
 msgid "%d%% left, plug in the charger."
 msgstr "%d%% restants, branchez le chargeur."
 
-#: ../src/lxtaz-ctrl.c:837
+#: ../src/lxtaz-ctrl.c:967
 msgid "Battery critically low"
 msgstr "Batterie très faible"
 
-#: ../src/lxtaz-ctrl.c:837
+#: ../src/lxtaz-ctrl.c:967
 msgid "Battery low"
 msgstr "Batterie faible"
 
-#: ../src/lxtaz-ctrl.c:1340
+#: ../src/lxtaz-ctrl.c:1420
 msgid "Easier on the eyes"
 msgstr "Plus doux pour les yeux"
 
-#: ../src/lxtaz-ctrl.c:1340
+#: ../src/lxtaz-ctrl.c:1420
 msgid "Bright and clear"
 msgstr "Écran plus lumineux"
 
-#: ../src/lxtaz-ctrl.c:1366
+#: ../src/lxtaz-ctrl.c:1474
 #, c-format
 msgid "%s · %d%%"
 msgstr "%s · %d%%"
 
-#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
-#: ../src/lxtaz-ctrl.c:1542
+#: ../src/lxtaz-ctrl.c:1477 ../src/lxtaz-ctrl.c:1537 ../src/lxtaz-ctrl.c:1546
+#: ../src/lxtaz-ctrl.c:1651
 msgid "On"
 msgstr "Activé"
 
-#: ../src/lxtaz-ctrl.c:1369 ../src/lxtaz-ctrl.c:1429 ../src/lxtaz-ctrl.c:1438
-#: ../src/lxtaz-ctrl.c:1542
+#: ../src/lxtaz-ctrl.c:1477 ../src/lxtaz-ctrl.c:1537 ../src/lxtaz-ctrl.c:1546
+#: ../src/lxtaz-ctrl.c:1651
 msgid "Off"
 msgstr "Coupé"
 
-#: ../src/lxtaz-ctrl.c:1379
+#: ../src/lxtaz-ctrl.c:1487
 msgid "Offline"
 msgstr "Hors ligne"
 
-#: ../src/lxtaz-ctrl.c:1389
+#: ../src/lxtaz-ctrl.c:1497
 #, c-format
 msgid "Wired · %d Gb/s"
 msgstr "Filaire · %d Gb/s"
 
-#: ../src/lxtaz-ctrl.c:1390
+#: ../src/lxtaz-ctrl.c:1498
 #, c-format
 msgid "Wired · %d Mb/s"
 msgstr "Filaire · %d Mb/s"
 
-#: ../src/lxtaz-ctrl.c:1391
+#: ../src/lxtaz-ctrl.c:1499
 msgid "Wired"
 msgstr "Filaire"
 
-#: ../src/lxtaz-ctrl.c:1405
+#: ../src/lxtaz-ctrl.c:1513
 #, c-format
 msgid "%.1f / %.1f GB"
 msgstr "%.1f / %.1f Go"
 
-#: ../src/lxtaz-ctrl.c:1448
+#: ../src/lxtaz-ctrl.c:1556
 msgid "No sound device"
 msgstr "Aucun périphérique audio"
 
-#: ../src/lxtaz-ctrl.c:1452
+#: ../src/lxtaz-ctrl.c:1560
 msgid "Muted"
 msgstr "Muet"
 
-#: ../src/lxtaz-ctrl.c:1453 ../src/lxtaz-ctrl.c:1467 ../src/lxtaz-ctrl.c:1587
-#: ../src/lxtaz-ctrl.c:1637
+#: ../src/lxtaz-ctrl.c:1561 ../src/lxtaz-ctrl.c:1576 ../src/lxtaz-ctrl.c:1696
+#: ../src/lxtaz-ctrl.c:1758
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
-#: ../src/lxtaz-ctrl.c:1479
+#: ../src/lxtaz-ctrl.c:1588
 msgid "Charging"
 msgstr "En charge"
 
-#: ../src/lxtaz-ctrl.c:1480
+#: ../src/lxtaz-ctrl.c:1589
 msgid "Discharging"
 msgstr "En décharge"
 
-#: ../src/lxtaz-ctrl.c:1481
+#: ../src/lxtaz-ctrl.c:1590
 msgid "Full"
 msgstr "Pleine"
 
-#: ../src/lxtaz-ctrl.c:1481
+#: ../src/lxtaz-ctrl.c:1590
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: ../src/lxtaz-ctrl.c:1483
+#: ../src/lxtaz-ctrl.c:1592
 #, c-format
 msgid "%d%% · %s"
 msgstr "%d%% · %s"
 
-#: ../src/lxtaz-ctrl.c:1858
+#: ../src/lxtaz-ctrl.c:1991
 msgid "Networks…"
 msgstr "Réseaux…"
 
-#: ../src/lxtaz-ctrl.c:1863
+#: ../src/lxtaz-ctrl.c:1996
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/lxtaz-ctrl.c:1871
+#: ../src/lxtaz-ctrl.c:2004
 msgid "Devices…"
 msgstr "Appareils…"
 
-#: ../src/lxtaz-ctrl.c:1876
+#: ../src/lxtaz-ctrl.c:2009
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../src/lxtaz-ctrl.c:1884
+#: ../src/lxtaz-ctrl.c:2017
 msgid "Dark mode"
 msgstr "Mode sombre"
 
-#: ../src/lxtaz-ctrl.c:1890
+#: ../src/lxtaz-ctrl.c:2023
 msgid "Theme not installed"
 msgstr "Thème non installé"
 
-#: ../src/lxtaz-ctrl.c:1905
+#: ../src/lxtaz-ctrl.c:2038
 msgid "Open mixer (right-click: mute)"
 msgstr "Ouvrir le mixeur (clic droit : muet)"
 
-#: ../src/lxtaz-ctrl.c:1910
+#: ../src/lxtaz-ctrl.c:2043
 msgid "Sound"
 msgstr "Son"
 
-#: ../src/lxtaz-ctrl.c:1919
+#: ../src/lxtaz-ctrl.c:2048
+msgid "Mixer control driven by the slider"
+msgstr "Contrôle du mixeur piloté par le curseur"
+
+#: ../src/lxtaz-ctrl.c:2061
 msgid "Brightness"
 msgstr "Luminosité"
 
-#: ../src/lxtaz-ctrl.c:1929
+#: ../src/lxtaz-ctrl.c:2071
 msgid "Battery"
 msgstr "Batterie"
 
-#: ../src/lxtaz-ctrl.c:1931
+#: ../src/lxtaz-ctrl.c:2073
 msgid "Network"
 msgstr "Réseau"
 
-#: ../src/lxtaz-ctrl.c:1932
+#: ../src/lxtaz-ctrl.c:2074
 msgid "Memory"
 msgstr "Mémoire"
 
-#: ../src/lxtaz-ctrl.c:1941
+#: ../src/lxtaz-ctrl.c:2083
 msgid "Packages"
 msgstr "Paquets"
 
-msgid "Monitor"
-msgstr "Moniteur"
-
-#: ../src/lxtaz-ctrl.c:1942
+#: ../src/lxtaz-ctrl.c:2084
 msgid "System"
 msgstr "Système"
 
-#: ../src/lxtaz-ctrl.c:1961
+#: ../src/lxtaz-ctrl.c:2085
+msgid "Monitor"
+msgstr "Moniteur"
+
+#: ../src/lxtaz-ctrl.c:2106
 msgid "Log Out"
 msgstr "Déconnexion"
 
-#: ../src/lxtaz-ctrl.c:1962
+#: ../src/lxtaz-ctrl.c:2107
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: ../src/lxtaz-ctrl.c:1963
+#: ../src/lxtaz-ctrl.c:2108
 msgid "Shut Down"
 msgstr "Éteindre"
