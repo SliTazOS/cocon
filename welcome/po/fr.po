@@ -48,6 +48,12 @@ msgstr "Signaler un problème"
 msgid "Something broken? Tell us in two clicks"
 msgstr "Quelque chose cloche ? Dites-le-nous en deux clics"
 
+msgid "Manage files"
+msgstr "Gérer les fichiers"
+
+msgid "Browse and open files"
+msgstr "Parcourir et ouvrir des fichiers"
+
 msgid "Forum"
 msgstr "Forum"
 

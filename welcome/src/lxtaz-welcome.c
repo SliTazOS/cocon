@@ -72,6 +72,9 @@ static const Entry entries[] = {
     { N_("Report a problem"),
       N_("Something broken? Tell us in two clicks"),
       "filature-report", "filature-report-gtk", "filature-report-gtk", FALSE },
+    { N_("Manage files"),
+      N_("Browse and open files"),
+      "lxtaz-files", "lxtaz-files", "lxtaz-files", FALSE },
 };
 
 static const Link links[] = {
