@@ -153,7 +153,13 @@ for name in lxtaz-files-desktop lxtaz-dock-daemon lxtaz-dash-daemon \
 	[ -f "$f" ] || continue
 	[ -f "/etc/xdg/autostart/$name.desktop" ] || continue
 	if grep -q '^[A-Za-z]*ShowIn=.*LXTaz' "$f"; then
-		ok "$f (LXTaz-aware copy)"
+		# lxtaz-panel replaced lxpanel in the session: a copy that still
+		# runs lxpanel is the user's choice, kept
+		if [ "$name" = lxtaz-panel ] && grep -q '^Exec=lxpanel' "$f"; then
+			note "$f: keeps lxpanel instead of lxtaz-panel (your choice)"
+		else
+			ok "$f (LXTaz-aware copy)"
+		fi
 	else
 		bad "$f: old copy, overrides /etc/xdg/autostart/$name.desktop"
 		[ "$fix" ] && mv -f "$f" "$f.old"

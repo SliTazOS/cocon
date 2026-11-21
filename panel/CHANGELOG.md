@@ -1,0 +1,73 @@
+# lxtaz-panel — CHANGELOG
+
+## Unreleased (2026-11-20)
+
+- Spec agreed with pankso (README.md): three fixed zones, panel on top
+  and dock at the bottom, one panel per monitor, window list in the panel,
+  notifications in v1, X11 first with a Wayland (tisse) backend in mind.
+- Skeleton: DOCK window per monitor with `_NET_WM_STRUT_PARTIAL`, SliTaz
+  button (`lxtaz-dash --toggle`), desktop dots (click, scroll on the start
+  zone), window list driven by PropertyNotify (activate, minimize on click
+  when active, middle click closes, right-click menu: minimize, maximize,
+  move to desktop, close; urgent and minimized styles), clock at the exact
+  center (`gtk_box_set_center_widget`), calendar popup (month grid, locale
+  first weekday, optional week numbers, arrows / scroll / keys, title goes
+  back to today), quick-settings button (`lxtaz-ctrl --toggle`).
+- `panel.conf` reloaded live, colors follow the GTK theme, French
+  translation.
+- Tested under Xvfb + Openbox: strut (maximized windows stop under the
+  panel), minimize/restore, close, desktop switch, calendar, menu.
+
+## Unreleased (2026-11-21)
+
+- 8 px gap between the screen edges and the side zones.
+- Status block replaces the quick-settings button, one click opens
+  `lxtaz-ctrl --toggle`: network icon from the default route (wired, Wi-Fi
+  with 4 signal levels from `/proc/net/wireless`, offline), Bluetooth when
+  powered (adapter, not rfkill-blocked, bluetoothd running: trame's rule),
+  sound (ALSA mixer events on "default", ctrl.conf control, else Master,
+  else PCM; scroll ±5 %, middle click mutes), battery (10 levels, charging,
+  red under 15 %). Adwaita symbolic icons (gtk+3 dependency). Tooltip:
+  ESSID (iwgetid, on hover only), IPv4, volume, battery. New dep: alsa-lib.
+- lxtaz-ctrl icon at the end of the status block.
+- Battery drawn with cairo, horizontal (no icon theme has one): fill at the
+  exact percent, accent color + bolt when charging, red when low.
+  `LXTAZ_PANEL_TEST_BAT=PCT[c]` fakes the level for tests.
+- Tooltip rebuilt: one row per device (icon, bold title, detail line:
+  ESSID, signal, IPv4 / volume / battery state) and a hint for the
+  click, scroll and middle click actions. ESSID cached 10 s.
+- Notifications: org.freedesktop.Notifications 1.2 server (GetCapabilities:
+  body, body-markup, actions, icon-static, persistence), owned without
+  replacing anyone (queued if another daemon has it). Popups top-right of
+  the primary monitor, 3 max (the oldest goes to the history), newest on
+  top: icon (image-data, image-path, app_icon, desktop-entry), app name
+  (hidden for notify-send), summary, body (b/i/u markup, links and images
+  stripped), action buttons, click = default action, hover pauses the
+  timeout, critical stays with a red edge, replaces_id updates in place.
+- Clock popup: notification history (last 20, time, click = default
+  action, × and Clear), Do Not Disturb switch (popups muted except
+  critical); open popups go to the history when it opens. Clock marks: a
+  muted bell left when DND is on, an accent dot right for unseen
+  notifications, always allocated so the clock never moves.
+- Calendar days a bit larger.
+- System tray (XEmbed, freedesktop System Tray 0.3): owns
+  `_NET_SYSTEM_TRAY_S<n>` unless another tray has it, icons in GtkSockets
+  on the primary monitor's panel, left of the status block, ParentRelative
+  over the panel background, `_NET_SYSTEM_TRAY_COLORS` from the text
+  color; a rebuild drops and retakes the selection so clients dock again.
+  Balloon messages ignored. Tested under Xvfb with GtkStatusIcon clients:
+  dock, click, re-dock after `--reload`, removal.
+- Clock without bold (date and time read as one centered block).
+- Window buttons: titles up to 16 characters (was 22), still shrinking
+  when many windows are open.
+- Corner pixels at the top of the panel came from the Openbox rounded
+  corners patch, fixed there (wok openbox: no rounding for dock and desktop
+  windows).
+- Switch from lxpanel: in the LXTaz session a running lxpanel is stopped
+  (`lxpanelctl exit`) at startup, the LXDE session keeps its own. The tray
+  takes the selection when the other tray's manager window is destroyed.
+  Package `lxtaz-panel`; the session autostart runs it.
+- Sound through PulseAudio when it runs, like lxtaz-ctrl: a middle-click
+  unmute on the card mixer did not reach PulseAudio, the sink stayed muted
+  and lxtaz-ctrl showed "Muted". `pactl subscribe` follows the default
+  sink, scroll and mute go through `pactl`; ALSA mixer without PulseAudio.
