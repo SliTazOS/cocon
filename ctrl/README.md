@@ -42,6 +42,7 @@ Runtime deps: `gtk+3`, X11 — already present on SliTaz LXDE.
 ```sh
 ./src/lxtaz-ctrl            # toggle the panel (single-instance)
 ./src/lxtaz-ctrl --toggle   # same
+./src/lxtaz-ctrl --theme dark   # or light: the dark mode switch, from scripts and lxtaz-prefs
 ./src/lxtaz-ctrl --show     # force show
 ./src/lxtaz-ctrl --hide     # hide
 ./src/lxtaz-ctrl --daemon   # background + Ctrl+Super (default via autostart)

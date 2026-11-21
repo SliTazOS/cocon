@@ -3,6 +3,10 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- `--theme dark|light` switches the mode from the command line, same
+  code as the switch (lxtaz-prefs Appearance uses it). A gear button at
+  the end of the Packages / System / Monitor row opens lxtaz-prefs when
+  it is installed.
 - Low battery: first alert at 15 % instead of 10 %, and both alerts stay
   on screen until closed or back on AC (they used to expire unseen). At
   3 % the daemon shuts the system down cleanly through

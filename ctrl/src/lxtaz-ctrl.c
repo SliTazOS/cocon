@@ -1840,6 +1840,13 @@ static void on_session_clicked(GtkButton *b, gpointer u) {
     ctrl_hide();
 }
 
+static void on_prefs_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    (void)u;
+    run_async("lxtaz-prefs");
+    ctrl_hide();
+}
+
 static gboolean on_win_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
     (void)w;
     (void)u;
@@ -2096,9 +2103,21 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
         FALSE, FALSE, 2);
 
-    /* Apps row: Packages / System / Monitor, each only if installed */
+    /* Apps row: Packages / System / Monitor, each only if installed, then
+     * the desktop preferences gear (square) when lxtaz-prefs is */
+    GtkWidget *arow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *apps = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_set_homogeneous(GTK_BOX(apps), TRUE);
+    gtk_box_pack_start(GTK_BOX(arow), apps, TRUE, TRUE, 0);
+    char *prefs = g_find_program_in_path("lxtaz-prefs");
+    if (prefs) {
+        GtkWidget *g = gtk_button_new_from_icon_name("emblem-system-symbolic",
+            GTK_ICON_SIZE_BUTTON);
+        gtk_widget_set_tooltip_text(g, _("Desktop Preferences"));
+        gtk_style_context_add_class(gtk_widget_get_style_context(g), "sess");
+        g_signal_connect(g, "clicked", G_CALLBACK(on_prefs_clicked), NULL);
+        gtk_box_pack_end(GTK_BOX(arow), g, FALSE, FALSE, 0);
+    }
     GtkWidget *pkg_btn = app_button("spk-gui.desktop", _("Packages"));
     GtkWidget *sys_btn = app_button("trame-gui.desktop", _("System"));
     GtkWidget *mon_btn = app_button("lxtaz-mon.desktop", _("Monitor"));
@@ -2108,10 +2127,11 @@ static void build_ui(void) {
         gtk_box_pack_start(GTK_BOX(apps), sys_btn, TRUE, TRUE, 0);
     if (mon_btn)
         gtk_box_pack_start(GTK_BOX(apps), mon_btn, TRUE, TRUE, 0);
-    if (pkg_btn || sys_btn || mon_btn)
-        gtk_box_pack_start(GTK_BOX(vbox), apps, FALSE, FALSE, 0);
+    if (pkg_btn || sys_btn || mon_btn || prefs)
+        gtk_box_pack_start(GTK_BOX(vbox), arow, FALSE, FALSE, 0);
     else
-        gtk_widget_destroy(apps);
+        gtk_widget_destroy(arow);
+    g_free(prefs);
 
     /* Session row */
     GtkWidget *sess = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
@@ -2282,7 +2302,13 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer 
     int argc;
     char **argv = g_application_command_line_get_arguments(cl, &argc);
     gboolean do_toggle = FALSE, do_show = FALSE, do_hide = FALSE, do_quit = FALSE;
+    int theme = -1;
     for (int i = 1; i < argc; i++) {
+        /* --theme dark|light: lxtaz-prefs (Appearance) uses this mode */
+        if (!strcmp(argv[i], "--theme") && i + 1 < argc) {
+            theme = !strcmp(argv[++i], "dark");
+            continue;
+        }
         if (!strcmp(argv[i], "--toggle"))
             do_toggle = TRUE;
         else if (!strcmp(argv[i], "--show"))
@@ -2297,6 +2323,16 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer 
     g_strfreev(argv);
     if (do_quit) {
         g_application_quit(app);
+        return 0;
+    }
+    if (theme >= 0) {
+        theme_apply(theme);
+        dark_row_sync(theme);
+        if (g_sw_dark) {
+            g_syncing = TRUE;
+            gtk_switch_set_active(GTK_SWITCH(g_sw_dark), theme);
+            g_syncing = FALSE;
+        }
         return 0;
     }
     if (do_hide)

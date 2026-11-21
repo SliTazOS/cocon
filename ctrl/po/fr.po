@@ -191,3 +191,6 @@ msgstr "Redémarrer"
 #: ../src/lxtaz-ctrl.c:2127
 msgid "Shut Down"
 msgstr "Éteindre"
+
+msgid "Desktop Preferences"
+msgstr "Préférences du bureau"
