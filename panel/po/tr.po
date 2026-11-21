@@ -15,7 +15,6 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
 #: ../src/lxtaz-panel.c:480
@@ -71,7 +70,7 @@ msgstr "Bugün"
 #: ../src/lxtaz-panel.c:2206
 #, c-format
 msgid "%d%%"
-msgstr "%%d%"
+msgstr "%d%%"
 
 #: ../src/lxtaz-panel.c:2328
 msgid ""
@@ -92,7 +91,7 @@ msgstr "Ağ bağlantısı yok"
 #: ../src/lxtaz-panel.c:2350
 #, c-format
 msgid "Signal %d%%"
-msgstr "Sinyal %%d%"
+msgstr "Sinyal %d%%"
 
 #: ../src/lxtaz-panel.c:2352
 msgid "Wi-Fi"
@@ -113,7 +112,7 @@ msgstr "Açık"
 #: ../src/lxtaz-panel.c:2364
 #, c-format
 msgid "Volume %d%%"
-msgstr "Ses %%d%"
+msgstr "Ses %d%%"
 
 #: ../src/lxtaz-panel.c:2365
 msgid "Sound muted"
@@ -122,7 +121,7 @@ msgstr "Sessiz"
 #: ../src/lxtaz-panel.c:2370
 #, c-format
 msgid "Battery %d%%"
-msgstr "Pil %%d%"
+msgstr "Pil %d%%"
 
 #: ../src/lxtaz-panel.c:2371
 msgid "Charging"
