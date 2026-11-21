@@ -1,0 +1,141 @@
+# Turkish translation for lxtaz-panel paketi için Türkçe çeviriler.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-panel package.
+# Mehmet Akif <madanadam@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-panel\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-21 22:31+0300\n"
+"PO-Revision-Date: 2026-11-21 22:50+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: ../src/lxtaz-panel.c:480
+msgid "Restore"
+msgstr "Düzelt"
+
+#: ../src/lxtaz-panel.c:480
+msgid "Minimize"
+msgstr "Küçült"
+
+#: ../src/lxtaz-panel.c:482
+msgid "Unmaximize"
+msgstr "Büyütme"
+
+#: ../src/lxtaz-panel.c:482
+msgid "Maximize"
+msgstr "Büyüt"
+
+#: ../src/lxtaz-panel.c:485
+msgid "Move to desktop"
+msgstr "Masaüstüne taşı"
+
+#: ../src/lxtaz-panel.c:488 ../src/lxtaz-panel.c:587
+#, c-format
+msgid "Desktop %lu"
+msgstr "Masaüstü %lu"
+
+#: ../src/lxtaz-panel.c:498
+msgid "Close"
+msgstr "Kapat"
+
+#: ../src/lxtaz-panel.c:1356
+msgid "Notifications"
+msgstr "Bildirimler"
+
+#: ../src/lxtaz-panel.c:1359
+msgid "Clear"
+msgstr "Temizle"
+
+#: ../src/lxtaz-panel.c:1380
+msgid "No notifications"
+msgstr "Bildirim yok"
+
+#: ../src/lxtaz-panel.c:1391
+msgid "Do Not Disturb"
+msgstr "Rahatsız Etme"
+
+#: ../src/lxtaz-panel.c:1613
+msgid "Today"
+msgstr "Bugün"
+
+#. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
+#: ../src/lxtaz-panel.c:2206
+#, c-format
+msgid "%d%%"
+msgstr "%%d%"
+
+#: ../src/lxtaz-panel.c:2328
+msgid ""
+"Click: quick settings\n"
+"Scroll: volume   Middle click: mute"
+msgstr ""
+"Tıkla: hızlı ayarlar\n"
+"Kaydırma: ses düzeyi Orta tık: sessize al"
+
+#: ../src/lxtaz-panel.c:2345
+msgid "Offline"
+msgstr "Çevrimdışı"
+
+#: ../src/lxtaz-panel.c:2345
+msgid "No network connection"
+msgstr "Ağ bağlantısı yok"
+
+#: ../src/lxtaz-panel.c:2350
+#, c-format
+msgid "Signal %d%%"
+msgstr "Sinyal %%d%"
+
+#: ../src/lxtaz-panel.c:2352
+msgid "Wi-Fi"
+msgstr "Kablosuz"
+
+#: ../src/lxtaz-panel.c:2356
+msgid "Wired"
+msgstr "Kablolu"
+
+#: ../src/lxtaz-panel.c:2361
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../src/lxtaz-panel.c:2361
+msgid "On"
+msgstr "Açık"
+
+#: ../src/lxtaz-panel.c:2364
+#, c-format
+msgid "Volume %d%%"
+msgstr "Ses %%d%"
+
+#: ../src/lxtaz-panel.c:2365
+msgid "Sound muted"
+msgstr "Sessiz"
+
+#: ../src/lxtaz-panel.c:2370
+#, c-format
+msgid "Battery %d%%"
+msgstr "Pil %%d%"
+
+#: ../src/lxtaz-panel.c:2371
+msgid "Charging"
+msgstr "Doluyor"
+
+#: ../src/lxtaz-panel.c:2372
+msgid "Full"
+msgstr "Dolu"
+
+#: ../src/lxtaz-panel.c:2372
+msgid "On battery"
+msgstr "Pilde"
+
+#: ../src/lxtaz-panel.c:2666
+msgid "Applications"
+msgstr "Uygulamalar"

@@ -6,87 +6,114 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-welcome1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-15 21:18+0200\n"
-"PO-Revision-Date: 2026-09-15 21:18+0200\n"
-"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-05 08:57+0300\n"
+"PO-Revision-Date: 2026-11-21 22:45+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.10\n"
 
+#: ../src/lxtaz-welcome.c:52
 msgid "Install software"
 msgstr "Uygulama yükle"
 
+#: ../src/lxtaz-welcome.c:53
 msgid "Browse and add thousands of packages"
 msgstr "Binlerce paketi inceleyin ve yükleyin"
 
+#: ../src/lxtaz-welcome.c:55
 msgid "Settings"
 msgstr "Ayarlar"
 
+#: ../src/lxtaz-welcome.c:56
 msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
 msgstr "Ağ, kullanıcılar, dil, donanım... Hızlı ayarlar: Ctrl+Super"
 
+#: ../src/lxtaz-welcome.c:58
 msgid "Install SliTaz"
 msgstr "SliTaz kur"
 
+#: ../src/lxtaz-welcome.c:59
 msgid "Copy this live system to a disk or a USB key"
 msgstr "Çalışan sistemi diske veya USB aygıta kur"
 
+#: ../src/lxtaz-welcome.c:61
 msgid "Terminal"
 msgstr "Uçbirim"
 
+#: ../src/lxtaz-welcome.c:62
 msgid "The command line, su for admin tasks"
-msgstr "Komut satırı, yönetici görevleri için su ile"
+msgstr "Komut satırı, yönetici görevleri için su ile kullanın"
 
+#: ../src/lxtaz-welcome.c:64
 msgid "Report a problem"
 msgstr "Sorun bildir"
 
+#: ../src/lxtaz-welcome.c:65
 msgid "Something broken? Tell us in two clicks"
 msgstr "Birşeyler bozuk mu? İki tıkla bize bildirin"
 
+#: ../src/lxtaz-welcome.c:70
 msgid "Forum"
 msgstr "Forum"
 
+#: ../src/lxtaz-welcome.c:71
 msgid "Ask questions, help each other"
 msgstr "Sorularınızı sorun, birbirinize yardım edin"
 
+#: ../src/lxtaz-welcome.c:73
 msgid "Documentation"
 msgstr "Belgelendirme"
 
+#: ../src/lxtaz-welcome.c:74
 msgid "Handbook, guides and how-tos"
 msgstr "El kitabı, rehber ve nasıl-yapılır belgeleri"
 
+#: ../src/lxtaz-welcome.c:256
 msgid "Welcome to SliTaz"
 msgstr "SliTaz hoşgeldiniz"
 
+#: ../src/lxtaz-welcome.c:274
 #, c-format
 msgid "Welcome to SliTaz %s"
 msgstr "SliTaz %s hoşgeldiniz"
 
+#: ../src/lxtaz-welcome.c:280
 msgid "Small, fast and yours. Here is where to start."
 msgstr "Küçük, hızlı ve sizin. Başlanacak yer burası."
 
+#. Tools, only for what this flavor ships.
+#: ../src/lxtaz-welcome.c:288
 msgid "Get started"
 msgstr "Başlangıç"
 
+#. Help on the web. Release notes only for a numbered release.
+#: ../src/lxtaz-welcome.c:304
 msgid "Help and community"
 msgstr "Yardım ve topluluk"
 
+#: ../src/lxtaz-welcome.c:312
 msgid "Release notes"
 msgstr "Sürüm notları"
 
+#: ../src/lxtaz-welcome.c:313
 msgid "What is new in this release"
 msgstr "Bu sürümde neler yeni"
 
+#: ../src/lxtaz-welcome.c:319
 msgid "Show at startup"
 msgstr "Başlangıçta göster"
 
+#: ../src/lxtaz-welcome.c:326
 msgid "Close"
 msgstr "Kapat"
 
+#: ../src/lxtaz-welcome.c:341
 msgid ""
 "Usage: lxtaz-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."
