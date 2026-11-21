@@ -1,0 +1,1309 @@
+/* lxtaz-prefs — desktop preferences of LXTaz (see ../README.md).
+ *
+ * - One window, a sidebar, one page per topic; a page shows only when its
+ *   tool is installed.
+ * - Each tool keeps its own file (panel.conf, dock.conf, files.conf…):
+ *   prefs writes only the keys changed, comments and other keys are kept,
+ *   the tools reload their file live. No "Apply" button.
+ * - A first user file starts as a copy of /etc/xdg/lxtaz/<file> so the
+ *   system (ISO, flavor) defaults are kept.
+ * - `lxtaz-prefs <page>` opens on a page; `lxtaz-prefs --apply` sets the
+ *   mouse, keyboard and touchpad at login (autostart, no window).
+ *
+ * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11.
+ * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+ * Author: Christophe Lincoln <pankso@slitaz.org>
+ * AI assistant: Claude (Anthropic)
+ */
+#include <gtk/gtk.h>
+#include <gdk/gdkx.h>
+#include <gio/gdesktopappinfo.h>
+#include <glib/gi18n.h>
+#include <glib/gstdio.h>
+#include <X11/XKBlib.h>
+#include <locale.h>
+#include <string.h>
+#include <stdlib.h>
+
+#define APP_ID      "org.slitaz.lxtaz.prefs"
+#define THEME_DARK  "SliTaz-Dark"
+#define SYS_DIR     "/etc/xdg/lxtaz"
+
+static GtkApplication *g_app;
+static GtkWidget *g_win, *g_stack;
+static gboolean g_syncing;          /* widgets set from files: no write back */
+
+/* ---------- files ---------- */
+
+static char *user_conf(const char *name) {
+    return g_build_filename(g_get_user_config_dir(), "lxtaz", name, NULL);
+}
+
+static gboolean have(const char *prog) {
+    char *p = g_find_program_in_path(prog);
+    g_free(p);
+    return p != NULL;
+}
+
+static void spawn(const char *cmd) {
+    GError *e = NULL;
+    if (!g_spawn_command_line_async(cmd, &e)) {
+        g_printerr("lxtaz-prefs: %s: %s\n", cmd, e->message);
+        g_error_free(e);
+    }
+}
+
+/* the user file, else the system one, else empty */
+static GKeyFile *kf_open(const char *user, const char *sys) {
+    GKeyFile *kf = g_key_file_new();
+    int fl = G_KEY_FILE_KEEP_COMMENTS | G_KEY_FILE_KEEP_TRANSLATIONS;
+    if (!g_key_file_load_from_file(kf, user, fl, NULL) && sys)
+        g_key_file_load_from_file(kf, sys, fl, NULL);
+    return kf;
+}
+
+/* Written in place, not through a temporary file renamed over it (what
+ * g_file_set_contents does): the tools watch their file with WATCH_MOVES
+ * and an atomic rename reaches them as RENAMED, an event lxtaz-panel and
+ * lxtaz-dock ignore. In place gives CHANGES_DONE, like a text editor. */
+static gboolean file_write(const char *path, const char *data) {
+    char *dir = g_path_get_dirname(path);
+    g_mkdir_with_parents(dir, 0755);
+    g_free(dir);
+    FILE *fp = fopen(path, "w");
+    gboolean ok = fp && fputs(data, fp) >= 0;
+    if (fp && fclose(fp) != 0) ok = FALSE;
+    if (!ok) g_printerr("lxtaz-prefs: cannot write %s\n", path);
+    return ok;
+}
+
+static void kf_save(GKeyFile *kf, const char *path) {
+    char *data = g_key_file_to_data(kf, NULL, NULL);
+    file_write(path, data);
+    g_free(data);
+}
+
+static gboolean kf_bool(GKeyFile *kf, const char *g, const char *k, gboolean def) {
+    GError *e = NULL;
+    gboolean v = g_key_file_get_boolean(kf, g, k, &e);
+    if (e) { g_error_free(e); return def; }
+    return v;
+}
+
+static int kf_int(GKeyFile *kf, const char *g, const char *k, int def) {
+    GError *e = NULL;
+    int v = g_key_file_get_integer(kf, g, k, &e);
+    if (e) { g_error_free(e); return def; }
+    return v;
+}
+
+/* One setting: a key in a tool's file. `name` is the file in
+ * ~/.config/lxtaz (and /etc/xdg/lxtaz), or an absolute user path with
+ * `sys` as its system copy. */
+typedef struct {
+    const char *name, *sys, *group, *key;
+    int def;                         /* boolean or integer default */
+} Key;
+
+static char *key_user(const Key *k) {
+    return k->name[0] == '/' ? g_strdup(k->name) : user_conf(k->name);
+}
+
+static char *key_sys(const Key *k) {
+    if (k->sys) return g_strdup(k->sys);
+    return k->name[0] == '/' ? NULL : g_build_filename(SYS_DIR, k->name, NULL);
+}
+
+static GKeyFile *key_open(const Key *k, char **user) {
+    char *sys = key_sys(k);
+    *user = key_user(k);
+    GKeyFile *kf = kf_open(*user, sys);
+    g_free(sys);
+    return kf;
+}
+
+/* boolean: TRUE/FALSE, or `boolean` itself when the key is missing and
+ * `boolean` is not TRUE (lets a caller tell "not set" apart) */
+static int key_get(const Key *k, int boolean) {
+    char *user;
+    GKeyFile *kf = key_open(k, &user);
+    int def = boolean == TRUE ? k->def : boolean;
+    int v = boolean ? kf_bool(kf, k->group, k->key, def)
+                    : kf_int(kf, k->group, k->key, k->def);
+    g_key_file_free(kf);
+    g_free(user);
+    return v;
+}
+
+static void key_set(const Key *k, gboolean boolean, int v) {
+    char *user;
+    GKeyFile *kf = key_open(k, &user);
+    if (boolean) g_key_file_set_boolean(kf, k->group, k->key, v);
+    else g_key_file_set_integer(kf, k->group, k->key, v);
+    kf_save(kf, user);
+    g_key_file_free(kf);
+    g_free(user);
+}
+
+static char *key_get_str(const Key *k) {
+    char *user;
+    GKeyFile *kf = key_open(k, &user);
+    char *v = g_key_file_get_string(kf, k->group, k->key, NULL);
+    g_key_file_free(kf);
+    g_free(user);
+    return v;
+}
+
+static void key_set_str(const Key *k, const char *v) {
+    char *user;
+    GKeyFile *kf = key_open(k, &user);
+    g_key_file_set_string(kf, k->group, k->key, v);
+    kf_save(kf, user);
+    g_key_file_free(kf);
+    g_free(user);
+}
+
+/* ---------- page layout ---------- */
+
+/* A page: scrolled column of sections; a section: bold title over a
+ * framed list of rows (title + optional detail on the left, control on
+ * the right). */
+static GtkWidget *page_new(const char *id, const char *title, GtkWidget **box) {
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER,
+                                   GTK_POLICY_AUTOMATIC);
+    *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    gtk_widget_set_margin_start(*box, 32);
+    gtk_widget_set_margin_end(*box, 32);
+    gtk_widget_set_margin_top(*box, 18);
+    gtk_widget_set_margin_bottom(*box, 24);
+    gtk_container_add(GTK_CONTAINER(sw), *box);
+    gtk_stack_add_titled(GTK_STACK(g_stack), sw, id, title);
+    return sw;
+}
+
+static GtkWidget *section(GtkWidget *box, const char *title) {
+    GtkWidget *l = gtk_label_new(title);
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(l), "section");
+    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
+    GtkWidget *list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_NONE);
+    GtkWidget *fr = gtk_frame_new(NULL);
+    gtk_container_add(GTK_CONTAINER(fr), list);
+    gtk_box_pack_start(GTK_BOX(box), fr, FALSE, FALSE, 0);
+    return list;
+}
+
+static GtkWidget *row(GtkWidget *list, const char *title, const char *detail,
+                      GtkWidget *ctl) {
+    GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
+    gtk_widget_set_margin_start(h, 14);
+    gtk_widget_set_margin_end(h, 14);
+    gtk_widget_set_margin_top(h, 10);
+    gtk_widget_set_margin_bottom(h, 10);
+    GtkWidget *v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_valign(v, GTK_ALIGN_CENTER);
+    GtkWidget *t = gtk_label_new(title);
+    gtk_label_set_xalign(GTK_LABEL(t), 0);
+    gtk_box_pack_start(GTK_BOX(v), t, FALSE, FALSE, 0);
+    if (detail) {
+        GtkWidget *d = gtk_label_new(detail);
+        gtk_label_set_xalign(GTK_LABEL(d), 0);
+        gtk_label_set_line_wrap(GTK_LABEL(d), TRUE);
+        gtk_label_set_max_width_chars(GTK_LABEL(d), 48);
+        gtk_style_context_add_class(gtk_widget_get_style_context(d), "detail");
+        gtk_box_pack_start(GTK_BOX(v), d, FALSE, FALSE, 0);
+    }
+    gtk_box_pack_start(GTK_BOX(h), v, TRUE, TRUE, 0);
+    if (ctl) {
+        gtk_widget_set_valign(ctl, GTK_ALIGN_CENTER);
+        gtk_box_pack_end(GTK_BOX(h), ctl, FALSE, FALSE, 0);
+    }
+    gtk_container_add(GTK_CONTAINER(list), h);
+    return h;
+}
+
+/* a switch bound to a boolean key */
+static void on_key_switch(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps;
+    if (g_syncing) return;
+    key_set(u, TRUE, gtk_switch_get_active(GTK_SWITCH(o)));
+}
+
+static GtkWidget *key_switch(const Key *k) {
+    GtkWidget *s = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(s), key_get(k, TRUE));
+    g_signal_connect(s, "notify::active", G_CALLBACK(on_key_switch), (gpointer)k);
+    return s;
+}
+
+/* a spin button bound to an integer key */
+static void on_key_spin(GtkSpinButton *b, gpointer u) {
+    if (g_syncing) return;
+    key_set(u, FALSE, gtk_spin_button_get_value_as_int(b));
+}
+
+static GtkWidget *key_spin(const Key *k, int min, int max, int step) {
+    GtkWidget *s = gtk_spin_button_new_with_range(min, max, step);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(s), CLAMP(key_get(k, FALSE), min, max));
+    g_signal_connect(s, "value-changed", G_CALLBACK(on_key_spin), (gpointer)k);
+    return s;
+}
+
+static void on_run(GtkButton *b, gpointer u) {
+    (void)b;
+    spawn(u);
+}
+
+static GtkWidget *run_button(const char *label, const char *cmd) {
+    GtkWidget *b = gtk_button_new_with_label(label);
+    g_signal_connect(b, "clicked", G_CALLBACK(on_run), (gpointer)cmd);
+    return b;
+}
+
+/* ---------- Appearance ---------- */
+
+static GtkWidget *g_light_btn, *g_dark_btn;
+
+static gboolean theme_is_dark(void) {
+    char *name = NULL;
+    g_object_get(gtk_settings_get_default(), "gtk-theme-name", &name, NULL);
+    gboolean dark = name && !strcmp(name, THEME_DARK);
+    g_free(name);
+    return dark;
+}
+
+/* follows lxtaz-ctrl too: the theme reaches us through xsettings */
+static void style_sync(void) {
+    gboolean dark = theme_is_dark();
+    g_syncing = TRUE;
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(g_dark_btn), dark);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(g_light_btn), !dark);
+    g_syncing = FALSE;
+}
+
+static void on_theme_notify(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)o; (void)ps; (void)u;
+    if (g_dark_btn) style_sync();
+}
+
+/* one implementation of the dark mode: lxtaz-ctrl's (GTK2/3, icons,
+ * Openbox, terminals, per-theme wallpaper) */
+static void on_style(GtkToggleButton *b, gpointer u) {
+    if (g_syncing) return;
+    if (!gtk_toggle_button_get_active(b)) {      /* stays pressed */
+        g_syncing = TRUE;
+        gtk_toggle_button_set_active(b, TRUE);
+        g_syncing = FALSE;
+        return;
+    }
+    gboolean dark = GPOINTER_TO_INT(u);
+    g_syncing = TRUE;
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(dark ? g_light_btn : g_dark_btn), FALSE);
+    g_syncing = FALSE;
+    spawn(dark ? "lxtaz-ctrl --theme dark" : "lxtaz-ctrl --theme light");
+}
+
+static const Key K_WALL = { "files.conf", NULL, "desktop", "wallpaper", 0 };
+static const Key K_WALL_MODE = { "files.conf", NULL, "desktop", "wallpaper-mode", 0 };
+static const Key K_BG = { "files.conf", NULL, "desktop", "background", 0 };
+static const char *wall_modes[] = { "fill", "fit", "center", "tile", "stretch", "color" };
+static GtkWidget *g_wall_btn, *g_wall_mode, *g_bg_btn;
+
+static void wall_sync(void) {
+    if (!g_wall_btn) return;
+    g_syncing = TRUE;
+    char *w = key_get_str(&K_WALL);
+    if (w && *w) gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(g_wall_btn), w);
+    else gtk_file_chooser_unselect_all(GTK_FILE_CHOOSER(g_wall_btn));
+    g_free(w);
+    char *m = key_get_str(&K_WALL_MODE);
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(g_wall_mode), m && *m ? m : "fill");
+    g_free(m);
+    char *c = key_get_str(&K_BG);
+    GdkRGBA rgba;
+    if (!c || !gdk_rgba_parse(&rgba, c)) gdk_rgba_parse(&rgba, "#0b0d10");
+    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(g_bg_btn), &rgba);
+    g_free(c);
+    g_syncing = FALSE;
+}
+
+static void on_wall_file(GtkFileChooserButton *b, gpointer u) {
+    (void)u;
+    if (g_syncing) return;
+    char *f = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(b));
+    if (f) key_set_str(&K_WALL, f);
+    g_free(f);
+}
+
+static void on_wall_mode(GtkComboBox *c, gpointer u) {
+    (void)u;
+    if (g_syncing) return;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (id) key_set_str(&K_WALL_MODE, id);
+}
+
+static void on_bg_color(GtkColorButton *b, gpointer u) {
+    (void)u;
+    if (g_syncing) return;
+    GdkRGBA c;
+    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(b), &c);
+    char *s = g_strdup_printf("#%02x%02x%02x", (int)(c.red * 255 + .5),
+                              (int)(c.green * 255 + .5), (int)(c.blue * 255 + .5));
+    key_set_str(&K_BG, s);
+    g_free(s);
+}
+
+/* lxtaz-ctrl swaps the wallpaper with the theme: follow files.conf */
+static void on_files_conf(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, gpointer u) {
+    (void)m; (void)f; (void)o; (void)u;
+    if (e == G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT || e == G_FILE_MONITOR_EVENT_CREATED)
+        wall_sync();
+}
+
+static void page_appearance(void) {
+    GtkWidget *box;
+    page_new("appearance", _("Appearance"), &box);
+
+    if (have("lxtaz-ctrl")) {
+        GtkWidget *list = section(box, _("Style"));
+        GtkWidget *bb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+        gtk_style_context_add_class(gtk_widget_get_style_context(bb), "linked");
+        g_light_btn = gtk_toggle_button_new_with_label(_("Light"));
+        g_dark_btn = gtk_toggle_button_new_with_label(_("Dark"));
+        gtk_box_pack_start(GTK_BOX(bb), g_light_btn, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(bb), g_dark_btn, FALSE, FALSE, 0);
+        style_sync();
+        g_signal_connect(g_light_btn, "toggled", G_CALLBACK(on_style), GINT_TO_POINTER(0));
+        g_signal_connect(g_dark_btn, "toggled", G_CALLBACK(on_style), GINT_TO_POINTER(1));
+        g_signal_connect(gtk_settings_get_default(), "notify::gtk-theme-name",
+                         G_CALLBACK(on_theme_notify), NULL);
+        row(list, _("Mode"), _("Windows, icons, panel and terminals"), bb);
+        if (have("lxappearance"))
+            row(list, _("Theme, icons and font"), _("Every GTK theme setting"),
+                run_button(_("More options…"), "lxappearance"));
+    }
+
+    if (have("lxtaz-files")) {
+        GtkWidget *list = section(box, _("Wallpaper"));
+        g_wall_btn = gtk_file_chooser_button_new(_("Choose a wallpaper"),
+                                                 GTK_FILE_CHOOSER_ACTION_OPEN);
+        GtkFileFilter *ff = gtk_file_filter_new();
+        gtk_file_filter_set_name(ff, _("Images"));
+        gtk_file_filter_add_pixbuf_formats(ff);
+        gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(g_wall_btn), ff);
+        if (g_file_test("/usr/share/lxtaz/wallpapers", G_FILE_TEST_IS_DIR))
+            gtk_file_chooser_add_shortcut_folder(GTK_FILE_CHOOSER(g_wall_btn),
+                                                 "/usr/share/lxtaz/wallpapers", NULL);
+        gtk_widget_set_size_request(g_wall_btn, 220, -1);
+        row(list, _("Image"), NULL, g_wall_btn);
+
+        g_wall_mode = gtk_combo_box_text_new();
+        const char *labels[] = { N_("Fill"), N_("Fit"), N_("Center"), N_("Tile"),
+                                 N_("Stretch"), N_("Color only") };
+        for (int i = 0; i < 6; i++)
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(g_wall_mode), wall_modes[i],
+                                      _(labels[i]));
+        row(list, _("Placement"), NULL, g_wall_mode);
+
+        g_bg_btn = gtk_color_button_new();
+        row(list, _("Background color"), _("Around the image, or alone"), g_bg_btn);
+        wall_sync();
+        g_signal_connect(g_wall_btn, "file-set", G_CALLBACK(on_wall_file), NULL);
+        g_signal_connect(g_wall_mode, "changed", G_CALLBACK(on_wall_mode), NULL);
+        g_signal_connect(g_bg_btn, "color-set", G_CALLBACK(on_bg_color), NULL);
+
+        char *path = user_conf("files.conf");
+        GFile *f = g_file_new_for_path(path);
+        GFileMonitor *mon = g_file_monitor_file(f, G_FILE_MONITOR_NONE, NULL, NULL);
+        if (mon) g_signal_connect(mon, "changed", G_CALLBACK(on_files_conf), NULL);
+        g_object_unref(f);
+        g_free(path);
+    }
+}
+
+/* ---------- Panel ---------- */
+
+static const Key K_P_HEIGHT = { "panel.conf", NULL, "panel", "height", 30 };
+static const Key K_P_DATE = { "panel.conf", NULL, "clock", "date", TRUE };
+static const Key K_P_SECONDS = { "panel.conf", NULL, "clock", "seconds", FALSE };
+static const Key K_P_WEEKS = { "panel.conf", NULL, "clock", "weeks", FALSE };
+static const Key K_P_TITLES = { "panel.conf", NULL, "windows", "titles", TRUE };
+static const Key K_P_ALLDESK = { "panel.conf", NULL, "windows", "all-desktops", FALSE };
+static const Key K_P_NOTIFY = { "panel.conf", NULL, "notify", "enabled", TRUE };
+static const Key K_P_TIMEOUT = { "panel.conf", NULL, "notify", "timeout", 5 };
+
+static void page_panel(void) {
+    GtkWidget *box, *list;
+    page_new("panel", _("Panel"), &box);
+    list = section(box, _("Panel"));
+    row(list, _("Height"), _("In pixels"), key_spin(&K_P_HEIGHT, 24, 48, 2));
+    list = section(box, _("Clock"));
+    row(list, _("Date"), _("Short date before the time"), key_switch(&K_P_DATE));
+    row(list, _("Seconds"), NULL, key_switch(&K_P_SECONDS));
+    row(list, _("Week numbers"), _("In the calendar"), key_switch(&K_P_WEEKS));
+    list = section(box, _("Windows"));
+    row(list, _("Window titles"), _("Off: icons only"), key_switch(&K_P_TITLES));
+    row(list, _("Windows of every desktop"), NULL, key_switch(&K_P_ALLDESK));
+    list = section(box, _("Notifications"));
+    row(list, _("Show notifications"),
+        _("Off: another notification daemon can be used"), key_switch(&K_P_NOTIFY));
+    row(list, _("Duration"), _("Seconds on screen, unless the app sets it"),
+        key_spin(&K_P_TIMEOUT, 1, 60, 1));
+}
+
+/* ---------- Dock ---------- */
+
+static const Key K_D_ON = { "dock.conf", NULL, "dock", "enabled", TRUE };
+static const Key K_D_SIZE = { "dock.conf", NULL, "dock", "size", 48 };
+
+/* the running dock only reads "enabled" at start: start or stop it */
+static void on_dock_on(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps; (void)u;
+    if (g_syncing) return;
+    gboolean on = gtk_switch_get_active(GTK_SWITCH(o));
+    key_set(&K_D_ON, TRUE, on);
+    spawn(on ? "lxtaz-dock --daemon" : "lxtaz-dock --quit");
+}
+
+/* Favorites: ~/.config/lxtaz/favorites, one desktop id per line, shared
+ * with lxtaz-dash and lxtaz-dock (both reload it live). Read like the
+ * dock: user file, else /etc/xdg/lxtaz/favorites, else the built-in
+ * list. Ids of apps not installed stay in the file, not shown. */
+static const char *DOCK_FAVS[] = {
+    "tazterm.desktop", "lxtaz-files.desktop", "tazhelper.desktop",
+    "filature-report.desktop", NULL
+};
+#define FAV_ICON 24
+static GtkWidget *g_fav_list, *g_fav_cands, *g_fav_search;
+static guint g_fav_idle;
+
+static char *fav_path(void) {
+    return user_conf("favorites");
+}
+
+static GPtrArray *fav_read(void) {
+    GPtrArray *ids = g_ptr_array_new_with_free_func(g_free);
+    char *p = fav_path(), *c = NULL;
+    gboolean ok = g_file_get_contents(p, &c, NULL, NULL);
+    g_free(p);
+    const char * const *dirs = g_get_system_config_dirs();
+    for (int i = 0; !ok && dirs[i]; i++) {
+        p = g_build_filename(dirs[i], "lxtaz", "favorites", NULL);
+        ok = g_file_get_contents(p, &c, NULL, NULL);
+        g_free(p);
+    }
+    if (!ok) {
+        for (int i = 0; DOCK_FAVS[i]; i++)
+            g_ptr_array_add(ids, g_strdup(DOCK_FAVS[i]));
+        return ids;
+    }
+    char **lines = g_strsplit(c, "\n", -1);
+    g_free(c);
+    for (int i = 0; lines[i]; i++) {
+        g_strstrip(lines[i]);
+        if (!lines[i][0] || lines[i][0] == '#') continue;
+        char *base = g_path_get_basename(lines[i]);
+        gboolean dup = FALSE;
+        for (guint k = 0; k < ids->len; k++)
+            if (!strcmp(ids->pdata[k], base)) dup = TRUE;
+        if (g_str_has_suffix(base, ".desktop") && !dup)
+            g_ptr_array_add(ids, base);
+        else
+            g_free(base);
+    }
+    g_strfreev(lines);
+    return ids;
+}
+
+static void fav_write(GPtrArray *ids) {
+    char *p = fav_path();
+    GString *s = g_string_new(NULL);
+    for (guint i = 0; i < ids->len; i++)
+        g_string_append_printf(s, "%s\n", (char *)ids->pdata[i]);
+    file_write(p, s->str);
+    g_string_free(s, TRUE);
+    g_free(p);
+}
+
+static gint fav_index(GPtrArray *ids, const char *id) {
+    for (guint i = 0; i < ids->len; i++)
+        if (!strcmp(ids->pdata[i], id)) return i;
+    return -1;
+}
+
+/* an app the dock can show (same filter as the dock and the dash) */
+static GDesktopAppInfo *fav_app(const char *id) {
+    GDesktopAppInfo *a = g_desktop_app_info_new(id);
+    if (a && (g_desktop_app_info_get_nodisplay(a)
+              || !g_app_info_should_show(G_APP_INFO(a))))
+        g_clear_object(&a);
+    return a;
+}
+
+static void fav_refresh(void);
+
+static gboolean fav_idle(gpointer u) {
+    (void)u;
+    g_fav_idle = 0;
+    fav_refresh();
+    return G_SOURCE_REMOVE;
+}
+
+/* rebuilt from idle: never under a button of the list being cleared */
+static void fav_queue(void) {
+    if (!g_fav_idle) g_fav_idle = g_idle_add(fav_idle, NULL);
+}
+
+static void on_fav_file(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent e, gpointer u) {
+    (void)m; (void)f; (void)o; (void)e; (void)u;
+    fav_queue();
+}
+
+static void on_fav_add(GtkButton *b, gpointer u) {
+    (void)u;
+    GPtrArray *ids = fav_read();
+    const char *id = g_object_get_data(G_OBJECT(b), "fid");
+    if (fav_index(ids, id) < 0) {
+        g_ptr_array_add(ids, g_strdup(id));
+        fav_write(ids);
+    }
+    g_ptr_array_free(ids, TRUE);
+    fav_queue();
+}
+
+static void on_fav_remove(GtkButton *b, gpointer u) {
+    (void)u;
+    GPtrArray *ids = fav_read();
+    gint i = fav_index(ids, g_object_get_data(G_OBJECT(b), "fid"));
+    if (i >= 0) {
+        g_ptr_array_remove_index(ids, i);
+        fav_write(ids);
+    }
+    g_ptr_array_free(ids, TRUE);
+    fav_queue();
+}
+
+/* swap with the next shown neighbor (ids of missing apps are skipped) */
+static void on_fav_move(GtkButton *b, gpointer u) {
+    int dir = GPOINTER_TO_INT(u);
+    GPtrArray *ids = fav_read();
+    gint i = fav_index(ids, g_object_get_data(G_OBJECT(b), "fid"));
+    for (gint j = i + dir; i >= 0 && j >= 0 && j < (gint)ids->len; j += dir) {
+        GDesktopAppInfo *a = fav_app(ids->pdata[j]);
+        if (!a) continue;
+        g_object_unref(a);
+        gpointer t = ids->pdata[i];
+        ids->pdata[i] = ids->pdata[j];
+        ids->pdata[j] = t;
+        fav_write(ids);
+        break;
+    }
+    g_ptr_array_free(ids, TRUE);
+    fav_queue();
+}
+
+static GtkWidget *fav_button(const char *icon, const char *tip, const char *id,
+                             GCallback cb, gpointer u) {
+    GtkWidget *b = gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON);
+    gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+    gtk_widget_set_tooltip_text(b, tip);
+    g_object_set_data_full(G_OBJECT(b), "fid", g_strdup(id), g_free);
+    g_signal_connect(b, "clicked", cb, u);
+    return b;
+}
+
+/* a row: app icon, name, then the buttons */
+static void fav_row(GtkWidget *list, GDesktopAppInfo *a, GtkWidget *ctl) {
+    GtkWidget *h = row(list, g_app_info_get_name(G_APP_INFO(a)), NULL, ctl);
+    gtk_widget_set_margin_top(h, 5);
+    gtk_widget_set_margin_bottom(h, 5);
+    GIcon *gi = g_app_info_get_icon(G_APP_INFO(a));
+    GtkWidget *img = gi ? gtk_image_new_from_gicon(gi, GTK_ICON_SIZE_BUTTON)
+                        : gtk_image_new_from_icon_name("application-x-executable",
+                                                       GTK_ICON_SIZE_BUTTON);
+    gtk_image_set_pixel_size(GTK_IMAGE(img), FAV_ICON);
+    gtk_box_pack_start(GTK_BOX(h), img, FALSE, FALSE, 0);
+    gtk_box_reorder_child(GTK_BOX(h), img, 0);
+}
+
+static void list_clear(GtkWidget *list) {
+    GList *kids = gtk_container_get_children(GTK_CONTAINER(list));
+    for (GList *l = kids; l; l = l->next)
+        gtk_widget_destroy(l->data);
+    g_list_free(kids);
+}
+
+static int name_cmp(gconstpointer a, gconstpointer b) {
+    return g_utf8_collate(g_app_info_get_name(G_APP_INFO(a)),
+                          g_app_info_get_name(G_APP_INFO(b)));
+}
+
+static void fav_refresh(void) {
+    if (!g_fav_list) return;
+    GPtrArray *ids = fav_read();
+    GPtrArray *shown = g_ptr_array_new_with_free_func(g_object_unref);
+    for (guint i = 0; i < ids->len; i++) {
+        GDesktopAppInfo *a = fav_app(ids->pdata[i]);
+        if (a) g_ptr_array_add(shown, a);
+    }
+    list_clear(g_fav_list);
+    for (guint i = 0; i < shown->len; i++) {
+        GDesktopAppInfo *a = shown->pdata[i];
+        const char *id = g_app_info_get_id(G_APP_INFO(a));
+        GtkWidget *ctl = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+        GtkWidget *up = fav_button("go-up-symbolic", _("Move up"), id,
+                                   G_CALLBACK(on_fav_move), GINT_TO_POINTER(-1));
+        GtkWidget *down = fav_button("go-down-symbolic", _("Move down"), id,
+                                     G_CALLBACK(on_fav_move), GINT_TO_POINTER(1));
+        gtk_widget_set_sensitive(up, i > 0);
+        gtk_widget_set_sensitive(down, i + 1 < shown->len);
+        gtk_box_pack_start(GTK_BOX(ctl), up, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(ctl), down, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(ctl), fav_button("list-remove-symbolic",
+            _("Remove from the dock"), id, G_CALLBACK(on_fav_remove), NULL),
+            FALSE, FALSE, 0);
+        fav_row(g_fav_list, a, ctl);
+    }
+    if (!shown->len) row(g_fav_list, _("No favorite yet: add one below"), NULL, NULL);
+    gtk_widget_show_all(g_fav_list);
+
+    /* candidates: installed apps not in the dock, matching the search */
+    list_clear(g_fav_cands);
+    char *q = g_utf8_casefold(gtk_entry_get_text(GTK_ENTRY(g_fav_search)), -1);
+    GList *all = g_list_sort(g_app_info_get_all(), name_cmp);
+    for (GList *l = all; l; l = l->next) {
+        GAppInfo *ai = l->data;
+        const char *id = g_app_info_get_id(ai);
+        if (!G_IS_DESKTOP_APP_INFO(ai) || !id || fav_index(ids, id) >= 0
+            || g_desktop_app_info_get_nodisplay(G_DESKTOP_APP_INFO(ai))
+            || !g_app_info_should_show(ai))
+            continue;
+        char *n = g_utf8_casefold(g_app_info_get_name(ai), -1);
+        gboolean match = strstr(n, q) != NULL;
+        g_free(n);
+        if (!match) continue;
+        fav_row(g_fav_cands, G_DESKTOP_APP_INFO(ai), fav_button("list-add-symbolic",
+            _("Add to the dock"), id, G_CALLBACK(on_fav_add), NULL));
+    }
+    g_list_free_full(all, g_object_unref);
+    g_free(q);
+    gtk_widget_show_all(g_fav_cands);
+    g_ptr_array_free(shown, TRUE);
+    g_ptr_array_free(ids, TRUE);
+}
+
+static void page_dock(void) {
+    GtkWidget *box, *list;
+    page_new("dock", _("Dock"), &box);
+    list = section(box, _("Dock"));
+    GtkWidget *on = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(on), key_get(&K_D_ON, TRUE));
+    g_signal_connect(on, "notify::active", G_CALLBACK(on_dock_on), NULL);
+    row(list, _("Show the dock"), _("At the bottom, hidden when a window covers it"), on);
+    row(list, _("Icon size"), _("In pixels"), key_spin(&K_D_SIZE, 32, 96, 8));
+
+    g_fav_list = section(box, _("Favorites"));
+    GtkWidget *note = gtk_label_new(_("Shared with the Dash: the same list shows in its Favorites"));
+    gtk_label_set_xalign(GTK_LABEL(note), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(note), "detail");
+    gtk_box_pack_start(GTK_BOX(box), note, FALSE, FALSE, 2);
+
+    GtkWidget *l = gtk_label_new(_("Add an application"));
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(l), "section");
+    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
+    g_fav_search = gtk_search_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(g_fav_search), _("Search applications…"));
+    g_signal_connect_swapped(g_fav_search, "search-changed", G_CALLBACK(fav_refresh), NULL);
+    gtk_box_pack_start(GTK_BOX(box), g_fav_search, FALSE, FALSE, 4);
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER,
+                                   GTK_POLICY_AUTOMATIC);
+    /* no overlay scrollbar: it covers the [+] buttons */
+    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(sw), FALSE);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
+    gtk_widget_set_size_request(sw, -1, 240);
+    g_fav_cands = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(g_fav_cands), GTK_SELECTION_NONE);
+    gtk_container_add(GTK_CONTAINER(sw), g_fav_cands);
+    gtk_box_pack_start(GTK_BOX(box), sw, FALSE, FALSE, 0);
+
+    char *p = fav_path();
+    GFile *f = g_file_new_for_path(p);
+    GFileMonitor *m = g_file_monitor_file(f, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (m) g_signal_connect(m, "changed", G_CALLBACK(on_fav_file), NULL);
+    g_object_unref(f);
+    g_free(p);
+    fav_refresh();
+}
+
+/* ---------- Applications ---------- */
+
+/* ~/.config/slitaz/applications.conf is a shell file: KEY="value" lines,
+ * some followed by fallbacks ("which $TERMINAL || TERMINAL=sakura"). Only
+ * the first assignment of a key is rewritten. */
+
+typedef struct {
+    const char *key, *category, *label;
+} AppKind;
+
+static const AppKind app_kinds[] = {
+    { "BROWSER", "WebBrowser", N_("Web browser") },
+    { "TERMINAL", "TerminalEmulator", N_("Terminal") },
+    { "EDITOR", "TextEditor", N_("Text editor") },
+};
+
+static char *apps_conf(void) {
+    return g_build_filename(g_get_user_config_dir(), "slitaz", "applications.conf", NULL);
+}
+
+static char *apps_text(void) {
+    char *c = NULL, *path = apps_conf();
+    if (!g_file_get_contents(path, &c, NULL, NULL)
+        && !g_file_get_contents("/etc/skel/.config/slitaz/applications.conf", &c, NULL, NULL)
+        && !g_file_get_contents("/etc/slitaz/applications.conf", &c, NULL, NULL))
+        c = g_strdup("");
+    g_free(path);
+    return c;
+}
+
+static char *apps_get(const char *key) {
+    char *c = apps_text(), *v = NULL;
+    char **lines = g_strsplit(c, "\n", -1);
+    size_t kl = strlen(key);
+    for (int i = 0; lines[i] && !v; i++) {
+        if (strncmp(lines[i], key, kl) || lines[i][kl] != '=') continue;
+        char *s = g_strstrip(g_strdup(lines[i] + kl + 1));
+        size_t n = strlen(s);
+        if (n >= 2 && s[0] == '"' && s[n - 1] == '"') { s[n - 1] = 0; memmove(s, s + 1, n - 1); }
+        v = s;
+    }
+    g_strfreev(lines);
+    g_free(c);
+    return v;
+}
+
+static void apps_set(const char *key, const char *val) {
+    char *c = apps_text();
+    char **lines = g_strsplit(c, "\n", -1);
+    GString *out = g_string_new(NULL);
+    size_t kl = strlen(key);
+    gboolean done = FALSE;
+    for (int i = 0; lines[i]; i++) {
+        if (!lines[i + 1] && !lines[i][0]) break;       /* final newline */
+        if (!done && !strncmp(lines[i], key, kl) && lines[i][kl] == '=') {
+            g_string_append_printf(out, "%s=\"%s\"\n", key, val);
+            done = TRUE;
+        } else {
+            g_string_append_printf(out, "%s\n", lines[i]);
+        }
+    }
+    if (!done) g_string_append_printf(out, "%s=\"%s\"\n", key, val);
+    char *path = apps_conf();
+    file_write(path, out->str);
+    g_free(path);
+    g_string_free(out, TRUE);
+    g_strfreev(lines);
+    g_free(c);
+}
+
+static void on_app_changed(GtkComboBox *c, gpointer u) {
+    if (g_syncing) return;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (id) apps_set(((const AppKind *)u)->key, id);
+}
+
+static int app_cmp(gconstpointer a, gconstpointer b) {
+    return g_utf8_collate(g_app_info_get_display_name(*(GAppInfo **)a),
+                          g_app_info_get_display_name(*(GAppInfo **)b));
+}
+
+/* an entry with options ("firefox-official --private-window") is a variant
+ * of the plain one ("firefox-official %u") */
+static gboolean app_has_options(GAppInfo *a) {
+    const char *cl = g_app_info_get_commandline(a);
+    const char *sp = cl ? strchr(cl, ' ') : NULL;
+    return sp && strstr(sp, " -") != NULL;
+}
+
+/* installed apps of a category: id = command name (what the scripts run),
+ * one entry per command, the plain one when there are variants */
+static GtkWidget *app_combo(const AppKind *k, GList *all) {
+    GtkWidget *c = gtk_combo_box_text_new();
+    GPtrArray *a = g_ptr_array_new();
+    for (GList *l = all; l; l = l->next) {
+        const char *cats = g_desktop_app_info_get_categories(l->data);
+        if (cats && strstr(cats, k->category) && g_app_info_get_executable(l->data))
+            g_ptr_array_add(a, l->data);
+    }
+    g_ptr_array_sort(a, app_cmp);
+    GHashTable *seen = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    for (guint i = 0; i < a->len; i++) {             /* command -> entry */
+        char *cmd = g_path_get_basename(g_app_info_get_executable(a->pdata[i]));
+        GAppInfo *had = g_hash_table_lookup(seen, cmd);
+        if (!had || (app_has_options(had) && !app_has_options(a->pdata[i])))
+            g_hash_table_replace(seen, cmd, a->pdata[i]);
+        else
+            g_free(cmd);
+    }
+    for (guint i = 0; i < a->len; i++) {             /* in name order */
+        char *cmd = g_path_get_basename(g_app_info_get_executable(a->pdata[i]));
+        if (g_hash_table_lookup(seen, cmd) == a->pdata[i])
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), cmd,
+                                      g_app_info_get_display_name(a->pdata[i]));
+        g_free(cmd);
+    }
+    char *cur = apps_get(k->key);
+    if (cur && *cur && !gtk_combo_box_set_active_id(GTK_COMBO_BOX(c), cur)) {
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), cur, cur);   /* by hand */
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(c), cur);
+    }
+    g_free(cur);
+    g_hash_table_destroy(seen);
+    g_ptr_array_free(a, TRUE);
+    g_signal_connect(c, "changed", G_CALLBACK(on_app_changed), (gpointer)k);
+    return c;
+}
+
+static void page_apps(void) {
+    GtkWidget *box;
+    page_new("apps", _("Applications"), &box);
+    GtkWidget *list = section(box, _("Default applications"));
+    GList *all = g_app_info_get_all();
+    for (size_t i = 0; i < G_N_ELEMENTS(app_kinds); i++)
+        row(list, _(app_kinds[i].label), NULL, app_combo(&app_kinds[i], all));
+    g_list_free_full(all, g_object_unref);
+}
+
+/* ---------- Mouse and keyboard ---------- */
+
+/* Mouse and keyboard keys are lxsession's own (it applies them at login,
+ * as lxinput writes them); the LXTaz profile is a link to LXDE. The
+ * touchpad (synaptics, no lxsession key) lives in desktop.conf and is
+ * applied by `lxtaz-prefs --apply` at login. */
+
+static char *lxs_user(void) {
+    return g_build_filename(g_get_user_config_dir(), "lxsession", "LXDE", "desktop.conf", NULL);
+}
+
+static const Key K_M_ACC = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Mouse", "AccFactor", 20 };
+static const Key K_M_THR = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Mouse", "AccThreshold", 10 };
+static const Key K_M_LEFT = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Mouse", "LeftHanded", 0 };
+static const Key K_K_DELAY = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Keyboard", "Delay", 500 };
+static const Key K_K_INTERVAL = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Keyboard", "Interval", 30 };
+static const Key K_K_BEEP = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Keyboard", "Beep", 1 };
+/* def 2 = not set: see touch_tap() */
+static const Key K_T_TAP = { "desktop.conf", NULL, "touchpad", "tap", 2 };
+static const Key K_T_NATURAL = { "desktop.conf", NULL, "touchpad", "natural-scroll", 2 };
+
+/* lxsession keys: name filled at run time (the user path) */
+static Key lxk(const Key *k, char *path) {
+    Key r = *k;
+    r.name = path;
+    return r;
+}
+
+static int lx_get(const Key *k) {
+    char *p = lxs_user();
+    Key r = lxk(k, p);
+    int v = key_get(&r, FALSE);
+    g_free(p);
+    return v;
+}
+
+static void lx_set(const Key *k, int v) {
+    char *p = lxs_user();
+    Key r = lxk(k, p);
+    key_set(&r, FALSE, v);
+    g_free(p);
+}
+
+static void apply_pointer(Display *d) {
+    int acc = CLAMP(lx_get(&K_M_ACC), 1, 100), thr = CLAMP(lx_get(&K_M_THR), 1, 100);
+    XChangePointerControl(d, True, True, acc, 10, thr);
+    unsigned char map[32];
+    int n = XGetPointerMapping(d, map, sizeof map);
+    if (n >= 3) {
+        gboolean left = lx_get(&K_M_LEFT) != 0;
+        map[0] = left ? 3 : 1;
+        map[2] = left ? 1 : 3;
+        XSetPointerMapping(d, map, n);
+    }
+}
+
+static void apply_keyboard(Display *d) {
+    int delay = CLAMP(lx_get(&K_K_DELAY), 100, 2000);
+    int interval = CLAMP(lx_get(&K_K_INTERVAL), 5, 200);
+    XkbSetAutoRepeatRate(d, XkbUseCoreKbd, delay, interval);
+    XKeyboardControl kc;
+    kc.bell_percent = lx_get(&K_K_BEEP) ? -1 : 0;
+    XChangeKeyboardControl(d, KBBellPercent, &kc);
+}
+
+/* synclient value of a parameter, -1 if unknown */
+static int syn_get(const char *name) {
+    char *out = NULL;
+    const char *argv[] = { "synclient", "-l", NULL };
+    if (!g_spawn_sync(NULL, (char **)argv, NULL,
+                      G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL,
+                      NULL, NULL, &out, NULL, NULL, NULL) || !out)
+        return -1;
+    int v = -1;
+    char **lines = g_strsplit(out, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        char *l = g_strstrip(lines[i]);
+        size_t n = strlen(name);
+        if (!strncmp(l, name, n) && (l[n] == ' ' || l[n] == '=')) {
+            char *eq = strchr(l, '=');
+            if (eq) v = atoi(eq + 1);
+        }
+    }
+    g_strfreev(lines);
+    g_free(out);
+    return v;
+}
+
+static gboolean touchpad_present(void) {
+    return have("synclient") && syn_get("TapButton1") >= 0;
+}
+
+/* the user's choice, else what the driver does now */
+static gboolean touch_tap(void) {
+    return key_get(&K_T_TAP, 2) == 2 ? syn_get("TapButton1") > 0 : key_get(&K_T_TAP, TRUE);
+}
+
+static gboolean touch_natural(void) {
+    return key_get(&K_T_NATURAL, 2) == 2 ? syn_get("VertScrollDelta") < 0
+                                         : key_get(&K_T_NATURAL, TRUE);
+}
+
+/* only once set here: an untouched touchpad keeps the Xorg setup */
+static void apply_touchpad(void) {
+    char *path = user_conf("desktop.conf");
+    GKeyFile *kf = kf_open(path, NULL);
+    gboolean set = g_key_file_has_group(kf, "touchpad");
+    g_key_file_free(kf);
+    g_free(path);
+    if (!set || !touchpad_present()) return;
+    gboolean tap = touch_tap(), nat = touch_natural();
+    int v = abs(syn_get("VertScrollDelta")), h = abs(syn_get("HorizScrollDelta"));
+    char *cmd = g_strdup_printf("synclient TapButton1=%d VertScrollDelta=%d HorizScrollDelta=%d",
+                                tap ? 1 : 0, nat ? -v : v, nat ? -h : h);
+    spawn(cmd);
+    g_free(cmd);
+}
+
+static Display *xdpy(void) {
+    GdkDisplay *d = gdk_display_get_default();
+    return d && GDK_IS_X11_DISPLAY(d) ? gdk_x11_display_get_xdisplay(d) : NULL;
+}
+
+static void apply_input(void) {
+    Display *d = xdpy();
+    if (d) {
+        apply_pointer(d);
+        apply_keyboard(d);
+        XFlush(d);
+    }
+    apply_touchpad();
+}
+
+/* scales: value shown as the user thinks of it, stored as lxsession's */
+static void on_speed(GtkRange *r, gpointer u) {
+    (void)u;
+    if (g_syncing) return;
+    lx_set(&K_M_ACC, (int)(gtk_range_get_value(r) * 10 + .5));
+    Display *d = xdpy();
+    if (d) { apply_pointer(d); XFlush(d); }
+}
+
+static void on_left(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps; (void)u;
+    if (g_syncing) return;
+    lx_set(&K_M_LEFT, gtk_switch_get_active(GTK_SWITCH(o)));
+    Display *d = xdpy();
+    if (d) { apply_pointer(d); XFlush(d); }
+}
+
+static void on_kb_scale(GtkRange *r, gpointer u) {
+    if (g_syncing) return;
+    int v = (int)(gtk_range_get_value(r) + .5);
+    if (GPOINTER_TO_INT(u)) lx_set(&K_K_INTERVAL, 1000 / MAX(v, 1));  /* keys per second */
+    else lx_set(&K_K_DELAY, v);
+    Display *d = xdpy();
+    if (d) { apply_keyboard(d); XFlush(d); }
+}
+
+static void on_beep(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps; (void)u;
+    if (g_syncing) return;
+    lx_set(&K_K_BEEP, gtk_switch_get_active(GTK_SWITCH(o)));
+    Display *d = xdpy();
+    if (d) { apply_keyboard(d); XFlush(d); }
+}
+
+static void on_touch(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps;
+    if (g_syncing) return;
+    key_set(u, TRUE, gtk_switch_get_active(GTK_SWITCH(o)));
+    apply_touchpad();
+}
+
+static GtkWidget *scale(double min, double max, double step, double val,
+                        const char *lo, const char *hi) {
+    GtkWidget *s = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, min, max, step);
+    gtk_scale_set_draw_value(GTK_SCALE(s), FALSE);
+    gtk_range_set_value(GTK_RANGE(s), val);
+    gtk_widget_set_size_request(s, 220, -1);
+    if (lo) gtk_scale_add_mark(GTK_SCALE(s), min, GTK_POS_BOTTOM, lo);
+    if (hi) gtk_scale_add_mark(GTK_SCALE(s), max, GTK_POS_BOTTOM, hi);
+    return s;
+}
+
+static void page_input(void) {
+    GtkWidget *box, *list, *w;
+    page_new("input", _("Mouse and keyboard"), &box);
+
+    list = section(box, _("Mouse"));
+    w = scale(1, 10, .5, lx_get(&K_M_ACC) / 10.0, _("Slow"), _("Fast"));
+    g_signal_connect(w, "value-changed", G_CALLBACK(on_speed), NULL);
+    row(list, _("Pointer speed"), NULL, w);
+    w = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(w), lx_get(&K_M_LEFT) != 0);
+    g_signal_connect(w, "notify::active", G_CALLBACK(on_left), NULL);
+    row(list, _("Left-handed"), _("Swap the left and right buttons"), w);
+
+    if (touchpad_present()) {
+        list = section(box, _("Touchpad"));
+        w = gtk_switch_new();
+        gtk_switch_set_active(GTK_SWITCH(w), touch_tap());
+        g_signal_connect(w, "notify::active", G_CALLBACK(on_touch), (gpointer)&K_T_TAP);
+        row(list, _("Tap to click"), NULL, w);
+        w = gtk_switch_new();
+        gtk_switch_set_active(GTK_SWITCH(w), touch_natural());
+        g_signal_connect(w, "notify::active", G_CALLBACK(on_touch), (gpointer)&K_T_NATURAL);
+        row(list, _("Natural scrolling"), _("Content follows the fingers"), w);
+    }
+
+    list = section(box, _("Keyboard"));
+    w = scale(150, 1000, 10, lx_get(&K_K_DELAY), _("Short"), _("Long"));
+    g_signal_connect(w, "value-changed", G_CALLBACK(on_kb_scale), GINT_TO_POINTER(0));
+    row(list, _("Repeat delay"), _("Before a held key repeats"), w);
+    w = scale(5, 60, 1, 1000.0 / MAX(lx_get(&K_K_INTERVAL), 1), _("Slow"), _("Fast"));
+    g_signal_connect(w, "value-changed", G_CALLBACK(on_kb_scale), GINT_TO_POINTER(1));
+    row(list, _("Repeat speed"), NULL, w);
+    w = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(w), lx_get(&K_K_BEEP) != 0);
+    g_signal_connect(w, "notify::active", G_CALLBACK(on_beep), NULL);
+    row(list, _("Beep"), _("Error sound of the keyboard"), w);
+    GtkWidget *hint = gtk_label_new(_("The keyboard layout is a system setting: see trame."));
+    gtk_label_set_xalign(GTK_LABEL(hint), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(hint), "detail");
+    gtk_box_pack_start(GTK_BOX(box), hint, FALSE, FALSE, 4);
+}
+
+/* ---------- Startup ---------- */
+
+/* Autostart entries of the LXTaz session, one switch each. Off: a user
+ * copy with Hidden=true (spec: it hides the system entry). On: that copy
+ * is removed when it only served to hide a system entry. The desktop's
+ * own parts are not listed: the dock has its own switch. */
+
+static const char *core_entries[] = {
+    "lxtaz-panel", "lxtaz-files-desktop", "lxtaz-ctrl-daemon", "lxtaz-dash-daemon",
+    "lxtaz-dock-daemon", "lxtaz-prefs-apply", NULL
+};
+
+static gboolean list_has(char **l, const char *s) {
+    for (int i = 0; l && l[i]; i++)
+        if (!strcmp(l[i], s)) return TRUE;
+    return FALSE;
+}
+
+static char *auto_user(const char *base) {
+    return g_build_filename(g_get_user_config_dir(), "autostart", base, NULL);
+}
+
+static void on_auto(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps;
+    if (g_syncing) return;
+    const char *src = u;                         /* entry shown: its file */
+    char *base = g_path_get_basename(src), *user = auto_user(base);
+    char *sys = g_build_filename("/etc/xdg/autostart", base, NULL);
+    gboolean on = gtk_switch_get_active(GTK_SWITCH(o));
+    GKeyFile *kf = kf_open(user, sys);
+    if (on && g_file_test(sys, G_FILE_TEST_EXISTS)
+        && kf_bool(kf, "Desktop Entry", "Hidden", FALSE)) {
+        g_unlink(user);                          /* back to the system entry */
+    } else {
+        g_key_file_set_boolean(kf, "Desktop Entry", "Hidden", !on);
+        kf_save(kf, user);
+    }
+    g_key_file_free(kf);
+    g_free(sys);
+    g_free(user);
+    g_free(base);
+}
+
+static void page_startup(void) {
+    GtkWidget *box;
+    page_new("startup", _("Startup"), &box);
+    GtkWidget *list = section(box, _("Started with the session"));
+    /* user entries override system ones of the same name */
+    GHashTable *files = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    char *udir = g_build_filename(g_get_user_config_dir(), "autostart", NULL);
+    const char *dirs[] = { "/etc/xdg/autostart", udir };
+    for (int i = 0; i < 2; i++) {
+        GDir *d = g_dir_open(dirs[i], 0, NULL);
+        const char *n;
+        while (d && (n = g_dir_read_name(d)))
+            if (g_str_has_suffix(n, ".desktop"))
+                g_hash_table_replace(files, g_strdup(n), g_build_filename(dirs[i], n, NULL));
+        if (d) g_dir_close(d);
+    }
+    g_free(udir);
+    GList *names = g_list_sort(g_hash_table_get_keys(files), (GCompareFunc)strcmp);
+    int shown = 0;
+    for (GList *l = names; l; l = l->next) {
+        char *id = g_strndup(l->data, strlen(l->data) - 8);
+        gboolean core = list_has((char **)core_entries, id);
+        g_free(id);
+        if (core) continue;
+        const char *path = g_hash_table_lookup(files, l->data);
+        GKeyFile *kf = g_key_file_new();
+        if (!g_key_file_load_from_file(kf, path, G_KEY_FILE_KEEP_TRANSLATIONS, NULL)) {
+            g_key_file_free(kf);
+            continue;
+        }
+        const char *G = "Desktop Entry";
+        char **only = g_key_file_get_string_list(kf, G, "OnlyShowIn", NULL, NULL);
+        char **not = g_key_file_get_string_list(kf, G, "NotShowIn", NULL, NULL);
+        char *tryexec = g_key_file_get_string(kf, G, "TryExec", NULL);
+        gboolean in = (!only || list_has(only, "LXTaz")) && !list_has(not, "LXTaz");
+        if (tryexec && !have(tryexec)) in = FALSE;
+        char *name = g_key_file_get_locale_string(kf, G, "Name", NULL, NULL);
+        char *comment = g_key_file_get_locale_string(kf, G, "Comment", NULL, NULL);
+        if (in && name) {
+            GtkWidget *s = gtk_switch_new();
+            gtk_switch_set_active(GTK_SWITCH(s), !kf_bool(kf, G, "Hidden", FALSE));
+            g_signal_connect_data(s, "notify::active", G_CALLBACK(on_auto),
+                                  g_strdup(path), (GClosureNotify)(void (*)(void))g_free, 0);
+            row(list, name, comment, s);
+            shown++;
+        }
+        g_free(name);
+        g_free(comment);
+        g_free(tryexec);
+        g_strfreev(only);
+        g_strfreev(not);
+        g_key_file_free(kf);
+    }
+    if (!shown) row(list, _("Nothing to start besides the desktop itself"), NULL, NULL);
+    g_list_free(names);
+    g_hash_table_destroy(files);
+}
+
+/* ---------- window ---------- */
+
+static const char *CSS =
+    ".section { font-weight: bold; margin-top: 18px; margin-bottom: 4px; }\n"
+    ".detail { opacity: 0.65; font-size: 0.9em; }\n"
+    "stacksidebar row { padding: 6px 14px; }\n";
+
+static void win_build(void) {
+    GtkCssProvider *p = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(p, CSS, -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(p), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    g_object_unref(p);
+
+    g_win = gtk_application_window_new(g_app);
+    gtk_window_set_title(GTK_WINDOW(g_win), _("LXTaz Desktop Preferences"));
+    gtk_window_set_icon_name(GTK_WINDOW(g_win), "preferences-desktop");
+    /* roomy, but never larger than the work area (1024x768 screens) */
+    GdkRectangle wa = { 0, 0, 1366, 768 };
+    GdkMonitor *mon = gdk_display_get_primary_monitor(gdk_display_get_default());
+    if (!mon) mon = gdk_display_get_monitor(gdk_display_get_default(), 0);
+    if (mon) gdk_monitor_get_workarea(mon, &wa);
+    gtk_window_set_default_size(GTK_WINDOW(g_win), MIN(960, wa.width - 60),
+                                MIN(700, wa.height - 90));
+    gtk_window_set_position(GTK_WINDOW(g_win), GTK_WIN_POS_CENTER);
+    g_stack = gtk_stack_new();
+    gtk_stack_set_transition_type(GTK_STACK(g_stack), GTK_STACK_TRANSITION_TYPE_CROSSFADE);
+    GtkWidget *side = gtk_stack_sidebar_new();
+    gtk_stack_sidebar_set_stack(GTK_STACK_SIDEBAR(side), GTK_STACK(g_stack));
+    gtk_widget_set_size_request(side, 200, -1);
+    GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_pack_start(GTK_BOX(h), side, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(h), g_stack, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(g_win), h);
+
+    page_appearance();
+    if (have("lxtaz-panel")) page_panel();
+    if (have("lxtaz-dock")) page_dock();
+    page_apps();
+    page_input();
+    page_startup();
+    gtk_widget_show_all(g_win);
+}
+
+static void show_page(const char *page) {
+    if (!g_win) win_build();
+    if (page && !gtk_stack_get_child_by_name(GTK_STACK(g_stack), page))
+        g_printerr("lxtaz-prefs: no page '%s'\n", page);
+    else if (page)
+        gtk_stack_set_visible_child_name(GTK_STACK(g_stack), page);
+    gtk_window_present(GTK_WINDOW(g_win));
+}
+
+static void on_activate(GApplication *app, gpointer u) {
+    (void)app; (void)u;
+    show_page(NULL);
+}
+
+static const char *USAGE =
+    "Usage: lxtaz-prefs [PAGE]\n"
+    "       lxtaz-prefs --apply   set mouse, keyboard and touchpad (login)\n"
+    "Pages: appearance panel dock apps input startup\n";
+
+static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
+    (void)app; (void)u;
+    int argc;
+    char **argv = g_application_command_line_get_arguments(cl, &argc);
+    const char *page = NULL;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h"))
+            g_application_command_line_print(cl, "%s", USAGE);
+        else if (argv[i][0] != '-')
+            page = argv[i];
+    }
+    if (argc < 2 || page) show_page(page);
+    g_strfreev(argv);
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    /* No accessibility bus on SliTaz: cut the atk bridge before GTK init. */
+    g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    setlocale(LC_ALL, "");
+    bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
+    bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+    textdomain(GETTEXT_PACKAGE);
+
+    /* login: apply and leave, no instance, no window */
+    if (argc > 1 && !strcmp(argv[1], "--apply")) {
+        gdk_set_allowed_backends("x11");
+        if (!gtk_init_check(&argc, &argv)) return 1;
+        apply_input();
+        return 0;
+    }
+
+    g_app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
+    g_signal_connect(g_app, "activate", G_CALLBACK(on_activate), NULL);
+    g_signal_connect(g_app, "command-line", G_CALLBACK(on_cmdline), NULL);
+    int st = g_application_run(G_APPLICATION(g_app), argc, argv);
+    g_object_unref(g_app);
+    return st;
+}

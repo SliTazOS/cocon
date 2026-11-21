@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LXTaz Input Settings
+Name[fr]=Réglages d'entrée LXTaz
+Comment=Apply the mouse, keyboard and touchpad preferences
+Comment[fr]=Applique les préférences de souris, clavier et pavé tactile
+Exec=lxtaz-prefs --apply
+NoDisplay=true
+OnlyShowIn=LXTaz;

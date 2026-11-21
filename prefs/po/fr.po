@@ -1,0 +1,346 @@
+# French translation for lxtaz-prefs.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-prefs package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-prefs 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-21 23:58+0100\n"
+"PO-Revision-Date: 2026-11-21\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: ../src/lxtaz-prefs.c:367
+msgid "Appearance"
+msgstr "Apparence"
+
+#: ../src/lxtaz-prefs.c:370
+msgid "Style"
+msgstr "Style"
+
+#: ../src/lxtaz-prefs.c:373
+msgid "Light"
+msgstr "Clair"
+
+#: ../src/lxtaz-prefs.c:374
+msgid "Dark"
+msgstr "Sombre"
+
+#: ../src/lxtaz-prefs.c:382
+msgid "Mode"
+msgstr "Mode"
+
+#: ../src/lxtaz-prefs.c:382
+msgid "Windows, icons, panel and terminals"
+msgstr "Fenêtres, icônes, panel et terminaux"
+
+#: ../src/lxtaz-prefs.c:384
+msgid "Theme, icons and font"
+msgstr "Thème, icônes et police"
+
+#: ../src/lxtaz-prefs.c:384
+msgid "Every GTK theme setting"
+msgstr "Tous les réglages du thème GTK"
+
+#: ../src/lxtaz-prefs.c:385
+msgid "More options…"
+msgstr "Plus d'options…"
+
+#: ../src/lxtaz-prefs.c:389
+msgid "Wallpaper"
+msgstr "Fond d'écran"
+
+#: ../src/lxtaz-prefs.c:390
+msgid "Choose a wallpaper"
+msgstr "Choisir un fond d'écran"
+
+#: ../src/lxtaz-prefs.c:393
+msgid "Images"
+msgstr "Images"
+
+#: ../src/lxtaz-prefs.c:400
+msgid "Image"
+msgstr "Image"
+
+#: ../src/lxtaz-prefs.c:403
+msgid "Fill"
+msgstr "Remplir"
+
+#: ../src/lxtaz-prefs.c:403
+msgid "Fit"
+msgstr "Ajuster"
+
+#: ../src/lxtaz-prefs.c:403
+msgid "Center"
+msgstr "Centrer"
+
+#: ../src/lxtaz-prefs.c:403
+msgid "Tile"
+msgstr "Mosaïque"
+
+#: ../src/lxtaz-prefs.c:404
+msgid "Stretch"
+msgstr "Étirer"
+
+#: ../src/lxtaz-prefs.c:404
+msgid "Color only"
+msgstr "Couleur seule"
+
+#: ../src/lxtaz-prefs.c:408
+msgid "Placement"
+msgstr "Disposition"
+
+#: ../src/lxtaz-prefs.c:411
+msgid "Background color"
+msgstr "Couleur de fond"
+
+#: ../src/lxtaz-prefs.c:411
+msgid "Around the image, or alone"
+msgstr "Autour de l'image, ou seule"
+
+#: ../src/lxtaz-prefs.c:439 ../src/lxtaz-prefs.c:440
+msgid "Panel"
+msgstr "Panel"
+
+#: ../src/lxtaz-prefs.c:441
+msgid "Height"
+msgstr "Hauteur"
+
+#: ../src/lxtaz-prefs.c:441 ../src/lxtaz-prefs.c:705
+msgid "In pixels"
+msgstr "En pixels"
+
+#: ../src/lxtaz-prefs.c:442
+msgid "Clock"
+msgstr "Horloge"
+
+#: ../src/lxtaz-prefs.c:443
+msgid "Date"
+msgstr "Date"
+
+#: ../src/lxtaz-prefs.c:443
+msgid "Short date before the time"
+msgstr "Date courte avant l'heure"
+
+#: ../src/lxtaz-prefs.c:444
+msgid "Seconds"
+msgstr "Secondes"
+
+#: ../src/lxtaz-prefs.c:445
+msgid "Week numbers"
+msgstr "Numéros de semaine"
+
+#: ../src/lxtaz-prefs.c:445
+msgid "In the calendar"
+msgstr "Dans le calendrier"
+
+#: ../src/lxtaz-prefs.c:446
+msgid "Windows"
+msgstr "Fenêtres"
+
+#: ../src/lxtaz-prefs.c:447
+msgid "Window titles"
+msgstr "Titres des fenêtres"
+
+#: ../src/lxtaz-prefs.c:447
+msgid "Off: icons only"
+msgstr "Désactivé : icônes seules"
+
+#: ../src/lxtaz-prefs.c:448
+msgid "Windows of every desktop"
+msgstr "Fenêtres de tous les bureaux"
+
+#: ../src/lxtaz-prefs.c:449
+msgid "Notifications"
+msgstr "Notifications"
+
+#: ../src/lxtaz-prefs.c:450
+msgid "Show notifications"
+msgstr "Afficher les notifications"
+
+#: ../src/lxtaz-prefs.c:451
+msgid "Off: another notification daemon can be used"
+msgstr "Désactivé : un autre démon de notifications peut servir"
+
+#: ../src/lxtaz-prefs.c:452
+msgid "Duration"
+msgstr "Durée"
+
+#: ../src/lxtaz-prefs.c:452
+msgid "Seconds on screen, unless the app sets it"
+msgstr "Secondes à l'écran, sauf si l'application la fixe"
+
+#: ../src/lxtaz-prefs.c:656
+msgid "Move up"
+msgstr "Monter"
+
+#: ../src/lxtaz-prefs.c:658
+msgid "Move down"
+msgstr "Descendre"
+
+#: ../src/lxtaz-prefs.c:665
+msgid "Remove from the dock"
+msgstr "Retirer du dock"
+
+#: ../src/lxtaz-prefs.c:669
+msgid "No favorite yet: add one below"
+msgstr "Aucun favori : ajoutez-en un ci-dessous"
+
+#: ../src/lxtaz-prefs.c:688
+msgid "Add to the dock"
+msgstr "Ajouter au dock"
+
+#: ../src/lxtaz-prefs.c:699 ../src/lxtaz-prefs.c:700
+msgid "Dock"
+msgstr "Dock"
+
+#: ../src/lxtaz-prefs.c:704
+msgid "Show the dock"
+msgstr "Afficher le dock"
+
+#: ../src/lxtaz-prefs.c:704
+msgid "At the bottom, hidden when a window covers it"
+msgstr "En bas, masqué quand une fenêtre le recouvre"
+
+#: ../src/lxtaz-prefs.c:705
+msgid "Icon size"
+msgstr "Taille des icônes"
+
+#: ../src/lxtaz-prefs.c:707
+msgid "Favorites"
+msgstr "Favoris"
+
+#: ../src/lxtaz-prefs.c:708
+msgid "Shared with the Dash: the same list shows in its Favorites"
+msgstr "Partagés avec le Dash : la même liste s'affiche dans ses Favoris"
+
+#: ../src/lxtaz-prefs.c:713
+msgid "Add an application"
+msgstr "Ajouter une application"
+
+#: ../src/lxtaz-prefs.c:718
+msgid "Search applications…"
+msgstr "Rechercher une application…"
+
+#: ../src/lxtaz-prefs.c:753
+msgid "Web browser"
+msgstr "Navigateur web"
+
+#: ../src/lxtaz-prefs.c:754
+msgid "Terminal"
+msgstr "Terminal"
+
+#: ../src/lxtaz-prefs.c:755
+msgid "Text editor"
+msgstr "Éditeur de texte"
+
+#: ../src/lxtaz-prefs.c:872
+msgid "Applications"
+msgstr "Applications"
+
+#: ../src/lxtaz-prefs.c:873
+msgid "Default applications"
+msgstr "Applications par défaut"
+
+#: ../src/lxtaz-prefs.c:1067
+msgid "Mouse and keyboard"
+msgstr "Souris et clavier"
+
+#: ../src/lxtaz-prefs.c:1069
+msgid "Mouse"
+msgstr "Souris"
+
+#: ../src/lxtaz-prefs.c:1070 ../src/lxtaz-prefs.c:1094
+msgid "Slow"
+msgstr "Lent"
+
+#: ../src/lxtaz-prefs.c:1070 ../src/lxtaz-prefs.c:1094
+msgid "Fast"
+msgstr "Rapide"
+
+#: ../src/lxtaz-prefs.c:1072
+msgid "Pointer speed"
+msgstr "Vitesse du pointeur"
+
+#: ../src/lxtaz-prefs.c:1076
+msgid "Left-handed"
+msgstr "Gaucher"
+
+#: ../src/lxtaz-prefs.c:1076
+msgid "Swap the left and right buttons"
+msgstr "Inverse les boutons gauche et droit"
+
+#: ../src/lxtaz-prefs.c:1079
+msgid "Touchpad"
+msgstr "Pavé tactile"
+
+#: ../src/lxtaz-prefs.c:1083
+msgid "Tap to click"
+msgstr "Toucher pour cliquer"
+
+#: ../src/lxtaz-prefs.c:1087
+msgid "Natural scrolling"
+msgstr "Défilement naturel"
+
+#: ../src/lxtaz-prefs.c:1087
+msgid "Content follows the fingers"
+msgstr "Le contenu suit les doigts"
+
+#: ../src/lxtaz-prefs.c:1090
+msgid "Keyboard"
+msgstr "Clavier"
+
+#: ../src/lxtaz-prefs.c:1091
+msgid "Short"
+msgstr "Court"
+
+#: ../src/lxtaz-prefs.c:1091
+msgid "Long"
+msgstr "Long"
+
+#: ../src/lxtaz-prefs.c:1093
+msgid "Repeat delay"
+msgstr "Délai de répétition"
+
+#: ../src/lxtaz-prefs.c:1093
+msgid "Before a held key repeats"
+msgstr "Avant qu'une touche maintenue se répète"
+
+#: ../src/lxtaz-prefs.c:1096
+msgid "Repeat speed"
+msgstr "Vitesse de répétition"
+
+#: ../src/lxtaz-prefs.c:1100
+msgid "Beep"
+msgstr "Bip"
+
+#: ../src/lxtaz-prefs.c:1100
+msgid "Error sound of the keyboard"
+msgstr "Son d'erreur du clavier"
+
+#: ../src/lxtaz-prefs.c:1101
+msgid "The keyboard layout is a system setting: see trame."
+msgstr "La disposition du clavier est un réglage système : voir trame."
+
+#: ../src/lxtaz-prefs.c:1152
+msgid "Startup"
+msgstr "Démarrage"
+
+#: ../src/lxtaz-prefs.c:1153
+msgid "Started with the session"
+msgstr "Lancés avec la session"
+
+#: ../src/lxtaz-prefs.c:1203
+msgid "Nothing to start besides the desktop itself"
+msgstr "Rien d'autre à lancer que le bureau lui-même"
+
+#: ../src/lxtaz-prefs.c:1223
+msgid "LXTaz Desktop Preferences"
+msgstr "Préférences du bureau LXTaz"

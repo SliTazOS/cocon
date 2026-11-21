@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LXTaz Desktop Preferences
+Name[fr]=Préférences du bureau LXTaz
+Comment=Appearance, panel, dock, default applications, mouse and keyboard, startup
+Name[tr]=LXTaz Masaüstü Tercihleri
+Comment[fr]=Apparence, panel, dock, applications par défaut, souris et clavier, démarrage
+Exec=lxtaz-prefs
+Icon=preferences-desktop
+Categories=Settings;DesktopSettings;GTK;
+OnlyShowIn=LXTaz;

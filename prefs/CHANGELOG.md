@@ -1,0 +1,31 @@
+# lxtaz-prefs — CHANGELOG
+
+## Unreleased (2026-11-21)
+
+- Spec agreed with pankso (README.md): one window gathering the desktop
+  settings, each tool keeps its own file, lxtaz-ctrl = state now,
+  lxtaz-prefs = how the desktop behaves, trame-gui = hardware.
+- Phase 1: sidebar window, pages Appearance (light/dark through
+  `lxtaz-ctrl --theme`, wallpaper, placement, background color,
+  lxappearance for the rest), Panel, Dock (favorites still in
+  `lxtaz-dock --prefs`), Applications (`applications.conf`), Mouse and
+  keyboard (lxsession keys, applied live; synaptics touchpad tap and
+  natural scrolling), Startup (autostart switches, `Hidden=true` copies).
+  `lxtaz-prefs <page>`, `--apply` at login. French translation.
+- Tested under Xvfb with a throwaway HOME: every page, writes of
+  panel.conf, applications.conf and an autostart copy, theme switch.
+- Dock page holds the favorites: up, down, remove per row, a searchable
+  list of installed apps to add (same file and filter as the dock and
+  the dash, live reload both ways). `lxtaz-dock --prefs` opens this page.
+  The "Show the dock" switch starts or stops the running dock (it only
+  read the key at login).
+- More room: window 960×700 (was 780×560), capped to the work area and
+  centered, wider margins and sidebar.
+- Applications: no File manager row. LXTaz always opens folders in LXTaz
+  Files; `FILE_MANAGER` only serves the `file-manager` script of plain
+  Openbox and LXDE, the row suggested a choice that changed nothing.
+- Dock page: a note says the favorites are shared with the Dash.
+  lxtaz-dock no longer has its own preferences window.
+- Files written in place: an atomic rename (g_file_set_contents) reached
+  lxtaz-panel and lxtaz-dock as RENAMED, which they ignore, so panel
+  changes only showed after a new login. Tested with the released panel.
