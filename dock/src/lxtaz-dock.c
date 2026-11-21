@@ -9,9 +9,9 @@
  *   their geometry (EWMH polling over Xlib, no extra dependency).
  * - Single-instance via GtkApplication: `lxtaz-dock --toggle` etc.
  * - `lxtaz-dock --daemon`: background + autohide loop (XDG autostart).
- * - `lxtaz-dock --prefs`: on/off switch, favorites list + icon size
- *   (menu entry). Off is `enabled=false` in ~/.config/lxtaz/dock.conf:
- *   the autostarted daemon then exits at once.
+ * - Settings (on/off, icon size, favorites) are in lxtaz-prefs, page Dock:
+ *   `lxtaz-dock --prefs` and the right-click Preferences open it. Off is
+ *   `enabled=false` in ~/.config/lxtaz/dock.conf: the daemon then exits.
  *
  * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz).
  * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
@@ -81,16 +81,9 @@ static gboolean g_pending_hide = FALSE; /* icon clicked: hide once its window ma
 static gboolean g_size_cli = FALSE; /* --size given: file changes ignored */
 static Display *g_xdpy = NULL;
 static GFileMonitor *g_fav_mon = NULL, *g_dir_mon = NULL, *g_conf_mon = NULL;
-static GtkWidget *g_prefs = NULL, *g_prefs_list = NULL, *g_prefs_size = NULL;
-static GtkWidget *g_prefs_search = NULL, *g_prefs_cands = NULL;
-static const char *g_selected_id = NULL; /* fav id selected in prefs (stable
-  across rebuilds; points into LxtazFav.id, valid for app lifetime) */
 static guint g_fav_debounce = 0; /* coalesce monitor event bursts */
 static guint g_apps_debounce = 0; /* same, for installed apps changes */
-static GHashTable *g_icon24 = NULL; /* id -> 24px GdkPixbuf, prefs session cache */
-static void prefs_refresh(void);
 static void prefs_show(void);
-static void prefs_cands_refresh(void);
 static void dock_position(void);
 static gboolean mapped_in_x(void);
 static void dock_shape(void);
@@ -239,23 +232,7 @@ static int config_load_size(void) {
     return size;
 }
 
-static void config_save_size(int size) {
-    char *p = conf_path();
-    char *dir = g_path_get_dirname(p);
-    g_mkdir_with_parents(dir, 0700);
-    g_free(dir);
-    GKeyFile *kf = g_key_file_new();
-    g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL); /* keep other keys */
-    g_key_file_set_integer(kf, "dock", "size", clamp_size(size));
-    gsize len = 0;
-    char *data = g_key_file_to_data(kf, &len, NULL);
-    if (data) g_file_set_contents(p, data, -1, NULL);
-    g_free(data);
-    g_key_file_free(kf);
-    g_free(p);
-}
-
-/* [dock] enabled=false: the user turned the dock off in the preferences,
+/* [dock] enabled=false: the user turned the dock off in lxtaz-prefs,
  * the autostarted daemon exits at once. Default on. */
 static gboolean config_load_enabled(void) {
     char *p = conf_path();
@@ -270,22 +247,6 @@ static gboolean config_load_enabled(void) {
     g_key_file_free(kf);
     g_free(p);
     return on;
-}
-
-static void config_save_enabled(gboolean on) {
-    char *p = conf_path();
-    char *dir = g_path_get_dirname(p);
-    g_mkdir_with_parents(dir, 0700);
-    g_free(dir);
-    GKeyFile *kf = g_key_file_new();
-    g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL); /* keep other keys */
-    g_key_file_set_boolean(kf, "dock", "enabled", on);
-    gsize len = 0;
-    char *data = g_key_file_to_data(kf, &len, NULL);
-    if (data) g_file_set_contents(p, data, -1, NULL);
-    g_free(data);
-    g_key_file_free(kf);
-    g_free(p);
 }
 
 /* ---------- apps ---------- */
@@ -464,22 +425,6 @@ static GdkPixbuf *raw_icon_at(LxtazFav *a, int size) {
             size, 0, NULL);
     return raw;
 }
-
-/* 24px normalized icon for prefs rows, cached per prefs session. */
-#define CAND_ICON 24
-static GdkPixbuf *icon24_for(LxtazFav *a) {
-    if (!g_icon24)
-        g_icon24 = g_hash_table_new_full(g_str_hash, g_str_equal,
-            g_free, g_object_unref);
-    GdkPixbuf *pb = g_hash_table_lookup(g_icon24, a->id);
-    if (pb) return pb;
-    GdkPixbuf *raw = raw_icon_at(a, CAND_ICON);
-    GdkPixbuf *norm = icon_normalized(raw, CAND_ICON);
-    if (raw) g_object_unref(raw);
-    if (norm) g_hash_table_insert(g_icon24, g_strdup(a->id), norm);
-    return norm; /* NULL ok: caller falls back to icon name */
-}
-
 static GtkWidget *make_btn(LxtazFav *a) {
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
@@ -528,8 +473,6 @@ static void rebuild_dock(void) {
         gtk_container_add(GTK_CONTAINER(g_box), a->btn);
     }
     gtk_widget_show_all(g_box);
-    if (g_prefs && gtk_widget_is_visible(g_prefs))
-        prefs_refresh();
     dock_position();
 }
 
@@ -910,201 +853,9 @@ static void on_data_received(GtkWidget *w, GdkDragContext *ctx,
     gtk_drag_finish(ctx, ok, FALSE, time);
 }
 
-/* ---------- preferences: favorites list + icon size ---------- */
+/* ---------- daemon and preferences ---------- */
 
-static gint prefs_selected(void) {
-    if (!g_prefs_list) return -1;
-    GList *rows = gtk_container_get_children(GTK_CONTAINER(g_prefs_list));
-    gint idx = -1;
-    int i = 0;
-    for (GList *l = rows; l; l = l->next, i++) {
-        GtkListBoxRow *r = GTK_LIST_BOX_ROW(l->data);
-        if (gtk_list_box_row_is_selected(r)) { idx = i; break; }
-    }
-    g_list_free(rows);
-    return idx;
-}
-
-static void prefs_refresh(void) {
-    if (!g_prefs) return;
-    /* Snapshot: clearing the rows below fires selected-rows-changed(NULL). */
-    const char *want = g_selected_id;
-    GList *rows = gtk_container_get_children(GTK_CONTAINER(g_prefs_list));
-    for (GList *l = rows; l; l = l->next)
-        gtk_container_remove(GTK_CONTAINER(g_prefs_list), GTK_WIDGET(l->data));
-    g_list_free(rows);
-    sync_order();
-    for (guint i = 0; i < g_order->len; i++) {
-        LxtazFav *a = g_order->pdata[i];
-        GtkWidget *row = gtk_list_box_row_new();
-        g_object_set_data(G_OBJECT(row), "fid", a->id);
-        GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-        gtk_container_add(GTK_CONTAINER(row), h);
-        GtkWidget *lab = gtk_label_new(a->name);
-        gtk_widget_set_halign(lab, GTK_ALIGN_START);
-        gtk_box_pack_start(GTK_BOX(h), lab, TRUE, TRUE, 0);
-        GtkWidget *id = gtk_label_new(a->id);
-        gtk_style_context_add_class(gtk_widget_get_style_context(id),
-            "dim-label");
-        gtk_box_pack_start(GTK_BOX(h), id, FALSE, FALSE, 0);
-        gtk_container_add(GTK_CONTAINER(g_prefs_list), row);
-    }
-    gtk_widget_show_all(g_prefs_list);
-    /* Restore the selection by id: survives any number of rebuilds
-     * (monitor bursts, external dash edits, moves). */
-    if (want) {
-        GList *rs = gtk_container_get_children(GTK_CONTAINER(g_prefs_list));
-        for (GList *l = rs; l; l = l->next) {
-            const char *fid = g_object_get_data(G_OBJECT(l->data), "fid");
-            if (fid && !strcmp(fid, want)) {
-                gtk_list_box_select_row(GTK_LIST_BOX(g_prefs_list),
-                    GTK_LIST_BOX_ROW(l->data));
-                break;
-            }
-        }
-        g_list_free(rs);
-    }
-    prefs_cands_refresh();
-}
-
-/* Track the user's selection (user-driven AND programmatic: same id). */
-static void on_favlist_sel(GtkListBox *box, gpointer u) {
-    (void)u;
-    GtkListBoxRow *sel = gtk_list_box_get_selected_row(box);
-    g_selected_id = sel ?
-        g_object_get_data(G_OBJECT(sel), "fid") : NULL;
-}
-
-/* Candidate rows: non-favorite apps matching the search, icon + [+].
- * Fixed-height scrolled list, no fullscreen popup. */
-static void prefs_cands_refresh(void) {
-    if (!g_prefs_cands) return;
-    GList *rows = gtk_container_get_children(GTK_CONTAINER(g_prefs_cands));
-    for (GList *l = rows; l; l = l->next)
-        gtk_container_remove(GTK_CONTAINER(g_prefs_cands), GTK_WIDGET(l->data));
-    g_list_free(rows);
-    const char *q = g_prefs_search ?
-        gtk_entry_get_text(GTK_ENTRY(g_prefs_search)) : "";
-    char *fq = g_utf8_casefold(q, -1);
-    GPtrArray *ids = favorites_read_ids();
-    for (guint i = 0; i < g_apps->len; i++) {
-        LxtazFav *a = g_apps->pdata[i];
-        gboolean has = FALSE;
-        if (!ids) {
-            for (int k = 0; DEFAULT_FAVS[k]; k++)
-                if (!strcmp(DEFAULT_FAVS[k], a->id)) { has = TRUE; break; }
-        } else {
-            for (guint k = 0; k < ids->len; k++)
-                if (!strcmp(ids->pdata[k], a->id)) { has = TRUE; break; }
-        }
-        if (has) continue;
-        if (fq[0]) {
-            char *fn = g_utf8_casefold(a->name, -1);
-            gboolean ok = strstr(fn, fq) != NULL;
-            g_free(fn);
-            if (!ok) continue;
-        }
-        GtkWidget *row = gtk_list_box_row_new();
-        gtk_widget_set_can_focus(row, FALSE);
-        GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-        gtk_container_add(GTK_CONTAINER(row), h);
-        GtkWidget *img = gtk_image_new();
-        gtk_widget_set_size_request(img, CAND_ICON, CAND_ICON);
-        GdkPixbuf *pb = icon24_for(a);
-        if (pb)
-            gtk_image_set_from_pixbuf(GTK_IMAGE(img), pb);
-        else {
-            gtk_image_set_from_icon_name(GTK_IMAGE(img),
-                "application-x-executable", GTK_ICON_SIZE_MENU);
-            gtk_image_set_pixel_size(GTK_IMAGE(img), CAND_ICON);
-        }
-        gtk_box_pack_start(GTK_BOX(h), img, FALSE, FALSE, 0);
-        GtkWidget *lab = gtk_label_new(a->name);
-        gtk_widget_set_halign(lab, GTK_ALIGN_START);
-        gtk_label_set_ellipsize(GTK_LABEL(lab), PANGO_ELLIPSIZE_END);
-        gtk_box_pack_start(GTK_BOX(h), lab, TRUE, TRUE, 0);
-        GtkWidget *add = gtk_button_new_from_icon_name("list-add",
-            GTK_ICON_SIZE_MENU);
-        gtk_button_set_relief(GTK_BUTTON(add), GTK_RELIEF_NONE);
-        gtk_widget_set_can_focus(add, FALSE);
-        gtk_widget_set_tooltip_text(add, a->id);
-        g_signal_connect_swapped(add, "clicked",
-            G_CALLBACK(favorites_add), a->id);
-        gtk_box_pack_start(GTK_BOX(h), add, FALSE, FALSE, 0);
-        gtk_container_add(GTK_CONTAINER(g_prefs_cands), row);
-    }
-    if (ids) g_ptr_array_free(ids, TRUE);
-    g_free(fq);
-    gtk_widget_show_all(g_prefs_cands);
-}
-
-static void on_prefs_destroy(GtkWidget *w, gpointer u) {
-    (void)w; (void)u;
-    g_prefs = g_prefs_list = g_prefs_search = g_prefs_cands = g_prefs_size = NULL;
-    g_clear_pointer(&g_icon24, g_hash_table_destroy);
-    /* the hidden dock window keeps the application alive: without the
-     * daemon (prefs from the menu, or dock just turned off) leave now */
-    if (!g_daemon)
-        g_application_quit(G_APPLICATION(g_app));
-}
-
-static void on_prefs_remove(GtkButton *b, gpointer u) {
-    (void)b; (void)u;
-    gint idx = prefs_selected();
-    if (idx < 0 || (guint)idx >= g_order->len) return;
-    /* Pre-select the neighbor: it survives the rebuild by id. */
-    guint n = g_order->len;
-    LxtazFav *next = (guint)(idx + 1) < n ?
-        g_order->pdata[idx + 1] : NULL;
-    if (!next && idx > 0)
-        next = g_order->pdata[idx - 1];
-    g_selected_id = next ? next->id : NULL;
-    favorites_remove(((LxtazFav *)g_order->pdata[idx])->id);
-}
-
-static void on_prefs_move(GtkButton *b, gpointer u) {
-    (void)b;
-    int dir = GPOINTER_TO_INT(u);
-    gint idx = prefs_selected();
-    if (idx < 0 || (guint)idx >= g_order->len) return;
-    gint j = idx + dir;
-    if (j < 0 || (guint)j >= g_order->len) return;
-    GPtrArray *ids = favorites_read_ids();
-    if (!ids) {
-        ids = g_ptr_array_new_with_free_func(g_free);
-        for (guint i = 0; i < g_order->len; i++)
-            g_ptr_array_add(ids, g_strdup(((LxtazFav *)g_order->pdata[i])->id));
-    }
-    /* Locate both rows by id: the file may hold ids with no installed
-     * app (skipped by g_order), so list indexes are not file indexes. */
-    const char *a = ((LxtazFav *)g_order->pdata[idx])->id;
-    const char *c = ((LxtazFav *)g_order->pdata[j])->id;
-    gint ia = -1, ic = -1;
-    for (guint i = 0; i < ids->len; i++) {
-        if (!strcmp(ids->pdata[i], a)) ia = i;
-        else if (!strcmp(ids->pdata[i], c)) ic = i;
-    }
-    if (ia >= 0 && ic >= 0) {
-        gpointer tmp = ids->pdata[ia];
-        ids->pdata[ia] = ids->pdata[ic];
-        ids->pdata[ic] = tmp;
-        favorites_write_ids(ids);
-    }
-    g_ptr_array_free(ids, TRUE);
-}
-
-static void prefs_apply_size(void) {
-    int s = clamp_size(gtk_spin_button_get_value_as_int(
-        GTK_SPIN_BUTTON(g_prefs_size)));
-    if (s == g_icon_size) return;
-    g_icon_size = s;
-    config_save_size(s); /* monitor fires too; direct rebuild wins the race */
-    rebuild_dock();
-}
-
-/* Daemon mode on/off inside the running instance: the preferences switch
- * starts the dock right away (prefs opened from the menu, no daemon) or
- * stops it (the process ends when the preferences window closes). */
+/* Autohide loop; the instance stays alive without any window shown. */
 static guint g_poll_id = 0;
 static gboolean g_held = FALSE;
 
@@ -1123,127 +874,16 @@ static void daemon_start(void) {
     }
 }
 
-static void daemon_stop(void) {
-    g_daemon = FALSE;
-    dock_hide();
-    if (g_held) {
-        g_application_release(G_APPLICATION(g_app));
-        g_held = FALSE;
-    }
-}
-
-static void on_prefs_enabled(GObject *sw, GParamSpec *ps, gpointer u) {
-    (void)ps; (void)u;
-    gboolean on = gtk_switch_get_active(GTK_SWITCH(sw));
-    config_save_enabled(on);
-    if (on) daemon_start();
-    else daemon_stop();
-}
-
+/* The dock settings (on/off, icon size, favorites) live in lxtaz-prefs,
+ * page Dock: one editor for the dock and the dash favorites. */
 static void prefs_show(void) {
-    if (g_prefs) {
-        gtk_window_present(GTK_WINDOW(g_prefs));
-        return;
+    GError *e = NULL;
+    if (!g_spawn_command_line_async("lxtaz-prefs dock", &e)) {
+        g_printerr("lxtaz-dock: lxtaz-prefs: %s\n", e->message);
+        g_error_free(e);
     }
-    g_prefs = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(g_prefs), _("LXTaz Dock preferences"));
-    gtk_window_set_icon_name(GTK_WINDOW(g_prefs), "lxtaz-dock");
-    /* roomy, but never taller than the work area (768 px screens) */
-    GdkRectangle wa = { 0, 0, 1024, 768 };
-    GdkMonitor *mon = gdk_display_get_primary_monitor(gdk_display_get_default());
-    if (mon) gdk_monitor_get_workarea(mon, &wa);
-    gtk_window_set_default_size(GTK_WINDOW(g_prefs), 680, MIN(720, wa.height - 80));
-    gtk_window_set_position(GTK_WINDOW(g_prefs), GTK_WIN_POS_CENTER);
-    gtk_window_set_skip_taskbar_hint(GTK_WINDOW(g_prefs), TRUE);
-    gtk_window_stick(GTK_WINDOW(g_prefs));
-    GtkWidget *v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
-    gtk_container_set_border_width(GTK_CONTAINER(v), 12);
-    gtk_container_add(GTK_CONTAINER(g_prefs), v);
-
-    GtkWidget *erow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    gtk_box_pack_start(GTK_BOX(v), erow, FALSE, FALSE, 0);
-    GtkWidget *elab = gtk_label_new(_("Show the dock (started with the session)"));
-    gtk_widget_set_halign(elab, GTK_ALIGN_START);
-    gtk_box_pack_start(GTK_BOX(erow), elab, TRUE, TRUE, 0);
-    GtkWidget *esw = gtk_switch_new();
-    gtk_switch_set_active(GTK_SWITCH(esw), config_load_enabled());
-    gtk_widget_set_valign(esw, GTK_ALIGN_CENTER);
-    gtk_box_pack_end(GTK_BOX(erow), esw, FALSE, FALSE, 0);
-    g_signal_connect(esw, "notify::active", G_CALLBACK(on_prefs_enabled), NULL);
-
-    GtkWidget *llab = gtk_label_new(_("Favorite applications:"));
-    gtk_widget_set_halign(llab, GTK_ALIGN_START);
-    gtk_box_pack_start(GTK_BOX(v), llab, FALSE, FALSE, 0);
-
-    GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll),
-        GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    /* No overlay scrolling: the floating arrows eat clicks on row buttons. */
-    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(scroll),
-        FALSE);
-    gtk_widget_set_vexpand(scroll, TRUE);
-    gtk_box_pack_start(GTK_BOX(v), scroll, TRUE, TRUE, 0);
-    g_prefs_list = gtk_list_box_new();
-    gtk_list_box_set_selection_mode(GTK_LIST_BOX(g_prefs_list),
-        GTK_SELECTION_SINGLE);
-    /* NOTE: no show-separators API in GTK 3.22 — row CSS carries affordance */
-    gtk_style_context_add_class(gtk_widget_get_style_context(g_prefs_list),
-        "fav-list");
-    g_signal_connect(g_prefs_list, "selected-rows-changed",
-        G_CALLBACK(on_favlist_sel), NULL);
-    gtk_container_add(GTK_CONTAINER(scroll), g_prefs_list);
-
-    GtkWidget *alab = gtk_label_new(_("Add an application:"));
-    gtk_widget_set_halign(alab, GTK_ALIGN_START);
-    gtk_box_pack_start(GTK_BOX(v), alab, FALSE, FALSE, 0);
-    g_prefs_search = gtk_search_entry_new();
-    gtk_entry_set_placeholder_text(GTK_ENTRY(g_prefs_search),
-        _("Search applications…"));
-    gtk_box_pack_start(GTK_BOX(v), g_prefs_search, FALSE, FALSE, 0);
-    g_signal_connect_swapped(g_prefs_search, "search-changed",
-        G_CALLBACK(prefs_cands_refresh), NULL);
-    GtkWidget *cscroll = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(cscroll),
-        GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    /* Same: overlay arrows cover the [+] buttons of the first rows. */
-    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(cscroll),
-        FALSE);
-    /* Scrolls inside prefs (no fullscreen popup), shares the height
-     * with the favorites list. */
-    gtk_widget_set_size_request(cscroll, -1, 180);
-    gtk_box_pack_start(GTK_BOX(v), cscroll, TRUE, TRUE, 0);
-    g_prefs_cands = gtk_list_box_new();
-    gtk_list_box_set_selection_mode(GTK_LIST_BOX(g_prefs_cands),
-        GTK_SELECTION_NONE);
-    gtk_container_add(GTK_CONTAINER(cscroll), g_prefs_cands);
-
-    GtkWidget *ops = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    gtk_box_pack_start(GTK_BOX(v), ops, FALSE, FALSE, 0);
-    GtkWidget *up = gtk_button_new_with_label(_("Up"));
-    GtkWidget *down = gtk_button_new_with_label(_("Down"));
-    GtkWidget *rm = gtk_button_new_with_label(_("Remove"));
-    gtk_box_pack_start(GTK_BOX(ops), up, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(ops), down, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(ops), rm, TRUE, TRUE, 0);
-    g_signal_connect(up, "clicked", G_CALLBACK(on_prefs_move),
-        GINT_TO_POINTER(-1));
-    g_signal_connect(down, "clicked", G_CALLBACK(on_prefs_move),
-        GINT_TO_POINTER(1));
-    g_signal_connect(rm, "clicked", G_CALLBACK(on_prefs_remove), NULL);
-
-    GtkWidget *srow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    gtk_box_pack_start(GTK_BOX(v), srow, FALSE, FALSE, 0);
-    GtkWidget *slab = gtk_label_new(_("Icon size (px):"));
-    gtk_box_pack_start(GTK_BOX(srow), slab, FALSE, FALSE, 0);
-    g_prefs_size = gtk_spin_button_new_with_range(SIZE_MIN, SIZE_MAX, 8);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(g_prefs_size), g_icon_size);
-    gtk_box_pack_start(GTK_BOX(srow), g_prefs_size, FALSE, FALSE, 0);
-    g_signal_connect_swapped(g_prefs_size, "value-changed",
-        G_CALLBACK(prefs_apply_size), NULL);
-
-    g_signal_connect(g_prefs, "destroy", G_CALLBACK(on_prefs_destroy), NULL);
-    prefs_refresh();
-    gtk_widget_show_all(g_prefs);
+    if (!g_daemon)
+        g_application_quit(G_APPLICATION(g_app));
 }
 
 /* ---------- UI construction ---------- */
@@ -1315,11 +955,7 @@ static void build_ui(void) {
 
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
-        "#lxtaz-dock button { border-radius: 12px; padding: 0; }"
-        /* prefs favorites list: hover and selection colors come from
-         * the theme (SliTaz themes style list rows since 2026-10) */
-        ".fav-list row { padding: 3px 6px; }"
-        ".dim-label { color: #888; font-size: 11px; }", -1, NULL);
+        "#lxtaz-dock button { border-radius: 12px; padding: 0; }", -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     gtk_widget_set_name(g_win, "lxtaz-dock");
@@ -1373,12 +1009,10 @@ static void on_fav_changed(GFileMonitor *m, GFile *f, GFile *o,
 
 /* Installed apps changed (spk-add/spk-rm): re-read the .desktop list, so a
  * favorite added from the dash for a new app shows up, and a removed app
- * drops out. Buttons and prefs rows point into g_apps: detach the buttons
- * first, keep the prefs selection by id. */
+ * drops out. Buttons point into g_apps: detach them first. */
 static gboolean apps_debounced(gpointer u) {
     (void)u;
     g_apps_debounce = 0;
-    char *sel = g_strdup(g_selected_id);
     GList *kids = gtk_container_get_children(GTK_CONTAINER(g_box));
     for (GList *l = kids; l; l = l->next)
         gtk_container_remove(GTK_CONTAINER(g_box), GTK_WIDGET(l->data));
@@ -1386,9 +1020,6 @@ static gboolean apps_debounced(gpointer u) {
     g_ptr_array_free(g_order, TRUE);
     g_ptr_array_free(g_apps, TRUE);
     load_apps();
-    LxtazFav *a = sel ? find_app(sel) : NULL;
-    g_selected_id = a ? a->id : NULL;
-    g_free(sel);
     rebuild_dock();
     if (dbg()) g_printerr("lxtaz-dock-debug: apps changed, %u apps, %u favs\n",
         g_apps->len, g_order->len);
@@ -1533,7 +1164,7 @@ int main(int argc, char **argv) {
     }
 
     /* turned off in the preferences: the autostart entry stays, the
-     * daemon just does not run (menu entry: lxtaz-dock --prefs) */
+     * daemon just does not run (lxtaz-prefs turns it back on) */
     if (g_daemon && !config_load_enabled())
         return 0;
 

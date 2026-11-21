@@ -1,6 +1,10 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Preferences window removed: on/off, icon size and favorites are in
+  lxtaz-prefs (page Dock), `--prefs` and the right-click Preferences run
+  `lxtaz-prefs dock`. The menu entry Settings > LXTaz Dock goes too
+  (Desktop Preferences has it). New runtime dep: lxtaz-prefs.
 - The dock can be turned off: a switch at the top of the preferences
   writes `enabled=false` in ~/.config/lxtaz/dock.conf, the running dock
   stops and the autostarted daemon exits at once on next login. The

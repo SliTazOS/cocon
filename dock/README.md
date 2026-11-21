@@ -9,13 +9,12 @@ pointer. Third tool of the [lxtaz](../README.md) monorepo
 ```
 dock/                    <- this tool (package + binary: lxtaz-dock)
 ├── src/
-│   ├── lxtaz-dock.c     <- the whole program (C, ~1000 lines, 0 exotic deps)
+│   ├── lxtaz-dock.c     <- the whole program (C, ~1150 lines, 0 exotic deps)
 │   └── Makefile
 ├── po/                  <- translations (gettext .po -> .mo, see Translate)
 │   ├── LINGUAS, POTFILES.in, Makefile
 │   └── fr.po            <- French translation
 ├── data/
-│   ├── lxtaz-dock.desktop          <- menu entry Settings > LXTaz Dock (preferences)
 │   ├── lxtaz-dock-daemon.desktop   <- XDG autostart (LXDE/Openbox at login)
 │   └── icons/hicolor/...           <- project icon (SVG + PNG fallbacks)
 └── stuff/               <- (empty for now)
@@ -43,8 +42,9 @@ Three ways to manage them:
 1. **lxtaz-dash**: right-click a tile → add/remove; `Favorites` sidebar entry.
 2. **Dock**: right-click an icon → remove; drag a `.desktop` file (file manager)
    or a dash tile onto the bar → add.
-3. **`lxtaz-dock --prefs`** (menu Settings > LXTaz Dock): on/off switch,
-   list with Add/Remove/Up/Down + icon size.
+3. **lxtaz-prefs, page Dock** (`lxtaz-dock --prefs`, right-click Preferences):
+   on/off switch, icon size, favorites with up/down/remove and a searchable
+   list to add.
 
 ## Build
 
@@ -55,7 +55,7 @@ cd src && make
 cd ../po && make   # .po -> .mo (msgfmt --check validates format strings)
 ```
 
-Runtime deps: `gtk+3`, X11 — already present on SliTaz LXDE.
+Runtime deps: `gtk+3`, X11, `lxtaz-prefs` (settings).
 
 ## Use
 
@@ -64,7 +64,7 @@ Runtime deps: `gtk+3`, X11 — already present on SliTaz LXDE.
 ./src/lxtaz-dock --show         # force show (no autohide)
 ./src/lxtaz-dock --hide         # hide
 ./src/lxtaz-dock --daemon       # background + autohide (default via autostart)
-./src/lxtaz-dock --prefs        # on/off, favorites + icon size
+./src/lxtaz-dock --prefs        # runs lxtaz-prefs dock
 ./src/lxtaz-dock --size 48      # one-shot icon size (overrides dock.conf)
 ./src/lxtaz-dock --quit         # quit the instance
 ```

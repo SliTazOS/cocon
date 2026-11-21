@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-dock 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 08:54+0300\n"
+"POT-Creation-Date: 2026-11-22 00:12+0100\n"
 "PO-Revision-Date: 2026-11-21 22:44+0300\n"
 "Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -18,45 +18,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/lxtaz-dock.c:394
+#: ../src/lxtaz-dock.c:390
 msgid "Preferences"
 msgstr "Ayarlar"
 
-#: ../src/lxtaz-dock.c:398
+#: ../src/lxtaz-dock.c:394
 #, c-format
 msgid "Remove '%s' from favorites"
 msgstr "'%s' favorilerden çıkar"
-
-#: ../src/lxtaz-dock.c:1086
-msgid "Favorite applications:"
-msgstr "Favori uygulamalar:"
-
-#: ../src/lxtaz-dock.c:1108
-msgid "Add an application:"
-msgstr "Uygulama ekle :"
-
-#: ../src/lxtaz-dock.c:1113
-msgid "Search applications…"
-msgstr "Uygulamaları ara…"
-
-#: ../src/lxtaz-dock.c:1134
-msgid "Up"
-msgstr "Üste"
-
-#: ../src/lxtaz-dock.c:1135
-msgid "Down"
-msgstr "Alta"
-
-#: ../src/lxtaz-dock.c:1136
-msgid "Remove"
-msgstr "Çıkar"
-
-#: ../src/lxtaz-dock.c:1148
-msgid "Icon size (px):"
-msgstr "Simge boyutu (px) :"
-
-#~ msgid "LXTaz Dock preferences"
-#~ msgstr "LXTaz Dock tercihleri"
-
-#~ msgid "Show the dock (started with the session)"
-#~ msgstr "Yuvayı göster (oturumla başlatılır)"

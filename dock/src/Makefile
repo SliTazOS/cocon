@@ -28,7 +28,6 @@ clean:
 
 install: lxtaz-dock
 	install -Dm755 lxtaz-dock $(DESTDIR)$(BINDIR)/lxtaz-dock
-	install -Dm644 ../data/lxtaz-dock.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-dock.desktop
 	install -Dm644 ../data/lxtaz-dock-daemon.desktop $(DESTDIR)/etc/xdg/autostart/lxtaz-dock-daemon.desktop
 	install -Dm644 ../data/favorites $(DESTDIR)/etc/xdg/lxtaz/favorites
 	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-dock.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-dock.svg
