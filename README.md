@@ -1,9 +1,32 @@
-# lxtaz — Modern tools from SliTaz for LXDE
+# LXTaz — the SliTaz desktop
 
-Monorepo of small, fast, dependency-light **GTK3 tools** that modernize the
-SliTaz LXDE/Openbox desktop. Each tool lives in its own directory and is
-packaged as `lxtaz-<tool>` (receipts live in the SliTaz wok only,
-`lxtaz-<tool>/receipt`, `VERSION` = lxtaz hg rev).
+LXTaz is the desktop of SliTaz: a light GTK3 desktop built on Openbox and
+lxsession, with its own panel, dock, app menu, quick settings, file
+manager, login manager and preferences. It runs as the "LXTaz Desktop"
+session, next to the classic "LXDE Desktop" that stays untouched.
+
+This monorepo holds its small, fast, dependency-light **GTK3 tools**. Each
+tool lives in its own directory and is packaged as `lxtaz-<tool>`
+(receipts live in the SliTaz wok only, `lxtaz-<tool>/receipt`, `VERSION`
+= lxtaz hg rev).
+
+## Origins and thanks
+
+LXTaz was born in 2026 as a handful of apps to modernize the LXDE desktop
+of SliTaz, and grew, one tool at a time, into a full desktop. It owes a
+lot to the projects it stands on:
+
+- **LXDE**: for many years the light desktop of SliTaz. LXTaz keeps its
+  spirit (small, fast, one tool per job) and still runs on its parts:
+  lxsession starts the session, lxappearance and the LXDE session itself
+  stay available. The `LX` in the name is a nod to it.
+- **Openbox**: the window manager underneath, with obconf for its themes.
+- **GTK** and **GLib**, which every tool is written with.
+
+LXTaz is **not an LXDE project**: it is made by the SliTaz team, and its
+bugs belong to SliTaz (https://bugs.slitaz.org, forum.slitaz.org), not to
+LXDE or LXQt. Many thanks to the LXDE and Openbox developers for the
+ground we build on.
 
 ```
 lxtaz/
@@ -41,6 +64,8 @@ lxtaz/
 ├── mon/                <- lxtaz-mon: system monitor (graphs + apps grouped by .desktop)
 │   ├── src/lxtaz-mon.c, po/fr.po, data/lxtaz-mon.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
+├── panel/              <- lxtaz-panel: top panel (windows, clock, status, notifications, tray)
+├── prefs/              <- lxtaz-prefs: LXTaz Desktop Preferences (one window for every setting)
 ├── icons/              <- lxtaz-icons: shared lxtaz-* tiles in hicolor (Wi-Fi, disk, battery...)
 ├── session/            <- lxtaz: "LXTaz Desktop" session (lxtaz-session) + meta package
 └── wallpapers/         <- lxtaz-wallpapers: slitaz-dark.jpg, slitaz-light.jpg
@@ -58,9 +83,10 @@ lxtaz/
 | `shot/` | `lxtaz-shot` | Screenshot of the whole screen, the active window or a mouse-picked area, preview to save / copy / open, script mode (`-o`, `-c`); replaces the `mtpaint -s` Print keybind | In test |
 | `mon/` | `lxtaz-mon` | System monitor: live graphs for processor, memory, network and disks in a 2x2 grid, a Processes page with the applications grouped with their icon (Firefox and its helpers on one row), search, end process; replaces `lxtask` | In test |
 | `panel/` | `lxtaz-panel` | Top panel: SliTaz button, desktops, window list, clock at the exact center with calendar and notification history, status block (network, Bluetooth, sound, battery), notification server, XEmbed tray; replaces lxpanel in the LXTaz session | In test |
+| `prefs/` | `lxtaz-prefs` | Desktop preferences: one window for appearance (light/dark, wallpaper), panel, dock, default applications, mouse/keyboard/touchpad and startup entries; each tool keeps its own config file (spec in `prefs/README.md`); opened from the lxtaz-ctrl gear | In test |
 | `session/` | `lxtaz` | "LXTaz Desktop" session next to the classic "LXDE Desktop": `lxtaz-session` runs lxsession with the LXTaz profile, the LXTaz tools autostart only there; meta package pulling every tool | In test |
 | `wallpapers/` | `lxtaz-wallpapers` | SliTaz dark and light wallpapers in `/usr/share/lxtaz/wallpapers`, no dependencies: used by lxtaz-files, lxtaz-ctrl dark mode and the `/usr/share/images` links of slitaz-configs | Done |
-| … | `lxtaz-…` | Future LXDE tools (panel helpers, config utilities, …) go here | Planned |
+| … | `lxtaz-…` | Future desktop tools go here | Planned |
 
 ## Conventions for new tools
 
