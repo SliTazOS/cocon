@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-prefs 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 03:50+0100\n"
+"POT-Creation-Date: 2026-11-22 04:54+0100\n"
 "PO-Revision-Date: 2026-11-21\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -113,7 +113,7 @@ msgstr "Thème, icônes et police"
 msgid "Every GTK theme setting"
 msgstr "Tous les réglages du thème GTK"
 
-#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1335
+#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1348
 msgid "More options…"
 msgstr "Plus d'options…"
 
@@ -125,7 +125,7 @@ msgstr "Panel"
 msgid "Height"
 msgstr "Hauteur"
 
-#: ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:756
+#: ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:787
 msgid "In pixels"
 msgstr "En pixels"
 
@@ -153,7 +153,7 @@ msgstr "Numéros de semaine"
 msgid "In the calendar"
 msgstr "Dans le calendrier"
 
-#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1310 ../src/lxtaz-prefs.c:1311
+#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1323 ../src/lxtaz-prefs.c:1324
 msgid "Windows"
 msgstr "Fenêtres"
 
@@ -189,235 +189,235 @@ msgstr "Durée"
 msgid "Seconds on screen, unless the app sets it"
 msgstr "Secondes à l'écran, sauf si l'application la fixe"
 
-#: ../src/lxtaz-prefs.c:707
-msgid "Move up"
-msgstr "Monter"
-
-#: ../src/lxtaz-prefs.c:709
-msgid "Move down"
-msgstr "Descendre"
-
-#: ../src/lxtaz-prefs.c:716
-msgid "Remove from the dock"
-msgstr "Retirer du dock"
-
-#: ../src/lxtaz-prefs.c:720
-msgid "No favorite yet: add one below"
-msgstr "Aucun favori : ajoutez-en un ci-dessous"
-
-#: ../src/lxtaz-prefs.c:739
-msgid "Add to the dock"
-msgstr "Ajouter au dock"
-
-#: ../src/lxtaz-prefs.c:750 ../src/lxtaz-prefs.c:751
-msgid "Dock"
-msgstr "Dock"
-
-#: ../src/lxtaz-prefs.c:755
-msgid "Show the dock"
-msgstr "Afficher le dock"
-
-#: ../src/lxtaz-prefs.c:755
-msgid "At the bottom, hidden when a window covers it"
-msgstr "En bas, masqué quand une fenêtre le recouvre"
-
-#: ../src/lxtaz-prefs.c:756
-msgid "Icon size"
-msgstr "Taille des icônes"
-
-#: ../src/lxtaz-prefs.c:758
-msgid "Favorites"
-msgstr "Favoris"
-
-#: ../src/lxtaz-prefs.c:759
-msgid "Shared with the Dash: the same list shows in its Favorites"
-msgstr "Partagés avec le Dash : la même liste s'affiche dans ses Favoris"
-
-#: ../src/lxtaz-prefs.c:764
+#: ../src/lxtaz-prefs.c:697
 msgid "Add an application"
 msgstr "Ajouter une application"
 
-#: ../src/lxtaz-prefs.c:769
+#: ../src/lxtaz-prefs.c:702
 msgid "Search applications…"
 msgstr "Rechercher une application…"
 
-#: ../src/lxtaz-prefs.c:804
+#: ../src/lxtaz-prefs.c:745
+msgid "Move up"
+msgstr "Monter"
+
+#: ../src/lxtaz-prefs.c:747
+msgid "Move down"
+msgstr "Descendre"
+
+#: ../src/lxtaz-prefs.c:754
+msgid "Remove from the dock"
+msgstr "Retirer du dock"
+
+#: ../src/lxtaz-prefs.c:758
+msgid "No favorite yet: add one below"
+msgstr "Aucun favori : ajoutez-en un ci-dessous"
+
+#: ../src/lxtaz-prefs.c:770
+msgid "Add to the dock"
+msgstr "Ajouter au dock"
+
+#: ../src/lxtaz-prefs.c:781 ../src/lxtaz-prefs.c:782
+msgid "Dock"
+msgstr "Dock"
+
+#: ../src/lxtaz-prefs.c:786
+msgid "Show the dock"
+msgstr "Afficher le dock"
+
+#: ../src/lxtaz-prefs.c:786
+msgid "At the bottom, hidden when a window covers it"
+msgstr "En bas, masqué quand une fenêtre le recouvre"
+
+#: ../src/lxtaz-prefs.c:787
+msgid "Icon size"
+msgstr "Taille des icônes"
+
+#: ../src/lxtaz-prefs.c:789
+msgid "Favorites"
+msgstr "Favoris"
+
+#: ../src/lxtaz-prefs.c:790
+msgid "Shared with the Dash: the same list shows in its Favorites"
+msgstr "Partagés avec le Dash : la même liste s'affiche dans ses Favoris"
+
+#: ../src/lxtaz-prefs.c:817
 msgid "Web browser"
 msgstr "Navigateur web"
 
-#: ../src/lxtaz-prefs.c:805
+#: ../src/lxtaz-prefs.c:818
 msgid "Terminal"
 msgstr "Terminal"
 
-#: ../src/lxtaz-prefs.c:806
+#: ../src/lxtaz-prefs.c:819
 msgid "Text editor"
 msgstr "Éditeur de texte"
 
-#: ../src/lxtaz-prefs.c:923
+#: ../src/lxtaz-prefs.c:936
 msgid "Applications"
 msgstr "Applications"
 
-#: ../src/lxtaz-prefs.c:924
+#: ../src/lxtaz-prefs.c:937
 msgid "Default applications"
 msgstr "Applications par défaut"
 
-#: ../src/lxtaz-prefs.c:1129
+#: ../src/lxtaz-prefs.c:1142
 msgid "Mouse and keyboard"
 msgstr "Souris et clavier"
 
-#: ../src/lxtaz-prefs.c:1131
+#: ../src/lxtaz-prefs.c:1144
 msgid "Mouse"
 msgstr "Souris"
 
-#: ../src/lxtaz-prefs.c:1132 ../src/lxtaz-prefs.c:1156
+#: ../src/lxtaz-prefs.c:1145 ../src/lxtaz-prefs.c:1169
 msgid "Slow"
 msgstr "Lent"
 
-#: ../src/lxtaz-prefs.c:1132 ../src/lxtaz-prefs.c:1156
+#: ../src/lxtaz-prefs.c:1145 ../src/lxtaz-prefs.c:1169
 msgid "Fast"
 msgstr "Rapide"
 
-#: ../src/lxtaz-prefs.c:1134
+#: ../src/lxtaz-prefs.c:1147
 msgid "Pointer speed"
 msgstr "Vitesse du pointeur"
 
-#: ../src/lxtaz-prefs.c:1138
+#: ../src/lxtaz-prefs.c:1151
 msgid "Left-handed"
 msgstr "Gaucher"
 
-#: ../src/lxtaz-prefs.c:1138
+#: ../src/lxtaz-prefs.c:1151
 msgid "Swap the left and right buttons"
 msgstr "Inverse les boutons gauche et droit"
 
-#: ../src/lxtaz-prefs.c:1141
+#: ../src/lxtaz-prefs.c:1154
 msgid "Touchpad"
 msgstr "Pavé tactile"
 
-#: ../src/lxtaz-prefs.c:1145
+#: ../src/lxtaz-prefs.c:1158
 msgid "Tap to click"
 msgstr "Toucher pour cliquer"
 
-#: ../src/lxtaz-prefs.c:1149
+#: ../src/lxtaz-prefs.c:1162
 msgid "Natural scrolling"
 msgstr "Défilement naturel"
 
-#: ../src/lxtaz-prefs.c:1149
+#: ../src/lxtaz-prefs.c:1162
 msgid "Content follows the fingers"
 msgstr "Le contenu suit les doigts"
 
-#: ../src/lxtaz-prefs.c:1152
+#: ../src/lxtaz-prefs.c:1165
 msgid "Keyboard"
 msgstr "Clavier"
 
-#: ../src/lxtaz-prefs.c:1153
+#: ../src/lxtaz-prefs.c:1166
 msgid "Short"
 msgstr "Court"
 
-#: ../src/lxtaz-prefs.c:1153
+#: ../src/lxtaz-prefs.c:1166
 msgid "Long"
 msgstr "Long"
 
-#: ../src/lxtaz-prefs.c:1155
+#: ../src/lxtaz-prefs.c:1168
 msgid "Repeat delay"
 msgstr "Délai de répétition"
 
-#: ../src/lxtaz-prefs.c:1155
+#: ../src/lxtaz-prefs.c:1168
 msgid "Before a held key repeats"
 msgstr "Avant qu'une touche maintenue se répète"
 
-#: ../src/lxtaz-prefs.c:1158
+#: ../src/lxtaz-prefs.c:1171
 msgid "Repeat speed"
 msgstr "Vitesse de répétition"
 
-#: ../src/lxtaz-prefs.c:1159
+#: ../src/lxtaz-prefs.c:1172
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "La disposition du clavier est un réglage système : voir trame."
 
-#: ../src/lxtaz-prefs.c:1317
+#: ../src/lxtaz-prefs.c:1330
 msgid "Rounded corners"
 msgstr "Coins arrondis"
 
-#: ../src/lxtaz-prefs.c:1317
+#: ../src/lxtaz-prefs.c:1330
 msgid "Maximized windows keep square corners"
 msgstr "Les fenêtres maximisées gardent des coins carrés"
 
-#: ../src/lxtaz-prefs.c:1323
+#: ../src/lxtaz-prefs.c:1336
 msgid "Focus follows the mouse"
 msgstr "Le focus suit la souris"
 
-#: ../src/lxtaz-prefs.c:1324
+#: ../src/lxtaz-prefs.c:1337
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "Une fenêtre reçoit le clavier dès que le pointeur y entre"
 
-#: ../src/lxtaz-prefs.c:1325
+#: ../src/lxtaz-prefs.c:1338
 msgid "Desktops"
 msgstr "Bureaux"
 
-#: ../src/lxtaz-prefs.c:1331
+#: ../src/lxtaz-prefs.c:1344
 msgid "Number of desktops"
 msgstr "Nombre de bureaux"
 
-#: ../src/lxtaz-prefs.c:1331
+#: ../src/lxtaz-prefs.c:1344
 msgid "Shown as buttons in the panel"
 msgstr "Affichés comme boutons dans le panel"
 
-#: ../src/lxtaz-prefs.c:1333
+#: ../src/lxtaz-prefs.c:1346
 msgid "More"
 msgstr "Plus"
 
-#: ../src/lxtaz-prefs.c:1334
+#: ../src/lxtaz-prefs.c:1347
 msgid "Openbox settings"
 msgstr "Réglages d'Openbox"
 
-#: ../src/lxtaz-prefs.c:1334
+#: ../src/lxtaz-prefs.c:1347
 msgid "Window themes, title bar, margins…"
 msgstr "Thèmes de fenêtres, barre de titre, marges…"
 
-#: ../src/lxtaz-prefs.c:1447
+#: ../src/lxtaz-prefs.c:1460
 msgid "Saved"
 msgstr "Enregistré"
 
-#: ../src/lxtaz-prefs.c:1447
+#: ../src/lxtaz-prefs.c:1460
 msgid "Not saved"
 msgstr "Non enregistré"
 
-#: ../src/lxtaz-prefs.c:1528
+#: ../src/lxtaz-prefs.c:1541
 msgid "Login"
 msgstr "Connexion"
 
-#: ../src/lxtaz-prefs.c:1529
+#: ../src/lxtaz-prefs.c:1542
 msgid "Automatic login"
 msgstr "Connexion automatique"
 
-#: ../src/lxtaz-prefs.c:1531
+#: ../src/lxtaz-prefs.c:1544
 msgid "Nobody"
 msgstr "Personne"
 
-#: ../src/lxtaz-prefs.c:1539
+#: ../src/lxtaz-prefs.c:1552
 msgid "User"
 msgstr "Utilisateur"
 
-#: ../src/lxtaz-prefs.c:1539
+#: ../src/lxtaz-prefs.c:1552
 msgid "Logged in without a password, once per boot"
 msgstr "Connecté sans mot de passe, une fois par démarrage"
 
-#: ../src/lxtaz-prefs.c:1540
+#: ../src/lxtaz-prefs.c:1553
 msgid "Last session used"
 msgstr "Dernière session utilisée"
 
-#: ../src/lxtaz-prefs.c:1541
+#: ../src/lxtaz-prefs.c:1554
 msgid "Session"
 msgstr "Session"
 
-#: ../src/lxtaz-prefs.c:1545
+#: ../src/lxtaz-prefs.c:1558
 msgid "Save"
 msgstr "Enregistrer"
 
-#: ../src/lxtaz-prefs.c:1550
+#: ../src/lxtaz-prefs.c:1563
 msgid "Needs the administrator password"
 msgstr "Demande le mot de passe administrateur"
 
-#: ../src/lxtaz-prefs.c:1559
+#: ../src/lxtaz-prefs.c:1572
 msgid ""
 "The login manager is not lxtaz-dm: these settings apply once "
 "LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
@@ -425,18 +425,26 @@ msgstr ""
 "Le gestionnaire de connexion n'est pas lxtaz-dm : ces réglages s'appliquent "
 "une fois LOGIN_MANAGER=\"lxtaz-dm\" posé dans /etc/rcS.conf."
 
-#: ../src/lxtaz-prefs.c:1611
-msgid "Startup"
-msgstr "Démarrage"
+#: ../src/lxtaz-prefs.c:1713
+msgid "Remove from startup"
+msgstr "Retirer du démarrage"
 
-#: ../src/lxtaz-prefs.c:1612
-msgid "Started with the session"
-msgstr "Lancés avec la session"
-
-#: ../src/lxtaz-prefs.c:1662
+#: ../src/lxtaz-prefs.c:1726
 msgid "Nothing to start besides the desktop itself"
 msgstr "Rien d'autre à lancer que le bureau lui-même"
 
-#: ../src/lxtaz-prefs.c:1682
+#: ../src/lxtaz-prefs.c:1738
+msgid "Start with the session"
+msgstr "Lancer avec la session"
+
+#: ../src/lxtaz-prefs.c:1749
+msgid "Startup"
+msgstr "Démarrage"
+
+#: ../src/lxtaz-prefs.c:1750
+msgid "Started with the session"
+msgstr "Lancés avec la session"
+
+#: ../src/lxtaz-prefs.c:1770
 msgid "LXTaz Desktop Preferences"
 msgstr "Préférences du bureau LXTaz"

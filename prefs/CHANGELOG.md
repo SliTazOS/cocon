@@ -2,6 +2,12 @@
 
 ## Unreleased (2026-11-22)
 
+- Startup: "Add an application" (search + [+], the dock favorites
+  picker, now shared). The entry is a user autostart file with
+  `OnlyShowIn=LXTaz;`, Exec without field codes and `X-LXTaz-Prefs=true`;
+  only those get a [-] that deletes them. Switches stay lined up.
+- `Keywords=` in the .desktop (English, French, Turkish): wallpaper,
+  mouse, autologin… find prefs in the Dash search.
 - Appearance: a wallpaper per mode, "Dark mode" and "Light mode"
   sections (the one in use is marked). The mode in use writes the live
   `[desktop]` keys of files.conf and its slot (`wallpaper-dark`…), the

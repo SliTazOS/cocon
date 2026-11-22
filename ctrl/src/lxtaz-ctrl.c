@@ -2111,8 +2111,10 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(arow), apps, TRUE, TRUE, 0);
     char *prefs = g_find_program_in_path("lxtaz-prefs");
     if (prefs) {
-        GtkWidget *g = gtk_button_new_from_icon_name("emblem-system-symbolic",
-            GTK_ICON_SIZE_BUTTON);
+        /* its own icon, like the app buttons beside it */
+        GtkWidget *g = gtk_button_new_from_icon_name(
+            gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "lxtaz-prefs")
+            ? "lxtaz-prefs" : "emblem-system-symbolic", GTK_ICON_SIZE_BUTTON);
         gtk_widget_set_tooltip_text(g, _("Desktop Preferences"));
         gtk_style_context_add_class(gtk_widget_get_style_context(g), "sess");
         g_signal_connect(g, "clicked", G_CALLBACK(on_prefs_clicked), NULL);

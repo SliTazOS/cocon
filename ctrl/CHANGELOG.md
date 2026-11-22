@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- The preferences gear shows the lxtaz-prefs icon (was the theme's
+  generic emblem-system).
 - `lxtaz-ctrl-symbolic`: the two sliders alone, flat, for lxtaz-panel
   (text color + accent); the tiled `lxtaz-ctrl` stays the app icon (menu,
   Dash).

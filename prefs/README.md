@@ -131,6 +131,11 @@ configuration tools leave the LXTaz menu.
   options is listed. A value set by hand that no `.desktop` provides is
   kept and shown as is. Only the first `KEY=` line of
   `applications.conf` is rewritten (the `which … ||` fallbacks stay).
+- Startup: "Add an application" writes `~/.config/autostart/<id>.desktop`
+  (Name, Comment, Icon of the app, Exec without `%U`-style field codes,
+  `OnlyShowIn=LXTaz;`, `X-LXTaz-Prefs=true`); only entries with that mark
+  have a [-], which deletes the file. Entries of the system or set by
+  hand keep the switch alone.
 - Startup: the desktop's own entries (panel, files desktop, ctrl, dash
   and dock daemons, `--apply`) are not listed. Off writes a user copy
   with `Hidden=true`; on removes that copy when it only hid a system

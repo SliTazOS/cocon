@@ -96,13 +96,21 @@ static char *build_folded(GAppInfo *info, const char *cats) {
     g_string_append(gs, d); g_string_append_c(gs, ' ');
     g_string_append(gs, e); g_string_append_c(gs, ' ');
     if (cats) { char *c = fold_str(cats); g_string_append(gs, c); g_free(c); }
-    /* Keywords= via GDesktopAppInfo */
+    /* Keywords= in English and in the user language (get_string only
+     * gives the untranslated value), GenericName localized */
     if (G_IS_DESKTOP_APP_INFO(info)) {
-        const char *kw = g_desktop_app_info_get_string(
-            G_DESKTOP_APP_INFO(info), "Keywords");
+        GDesktopAppInfo *di = G_DESKTOP_APP_INFO(info);
+        char *kw = g_desktop_app_info_get_string(di, "Keywords");
         if (kw) { char *k = fold_str(kw); g_string_append_c(gs, ' '); g_string_append(gs, k); g_free(k); }
-        const char *gn = g_desktop_app_info_get_string(
-            G_DESKTOP_APP_INFO(info), "GenericName");
+        g_free(kw);
+        const char * const *lk = g_desktop_app_info_get_keywords(di);
+        for (int i = 0; lk && lk[i]; i++) {
+            char *k = fold_str(lk[i]);
+            g_string_append_c(gs, ' ');
+            g_string_append(gs, k);
+            g_free(k);
+        }
+        const char *gn = g_desktop_app_info_get_generic_name(di);
         if (gn) { char *k = fold_str(gn); g_string_append_c(gs, ' '); g_string_append(gs, k); g_free(k); }
     }
     g_free(n); g_free(d); g_free(e);

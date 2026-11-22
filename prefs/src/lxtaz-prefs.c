@@ -691,6 +691,44 @@ static int name_cmp(gconstpointer a, gconstpointer b) {
                           g_app_info_get_name(G_APP_INFO(b)));
 }
 
+/* "Add an application": a search entry over a scrolled list of
+ * candidates, each row with a [+] (dock favorites, startup) */
+static GtkWidget *app_picker(GtkWidget *box, GtkWidget **search, GCallback refresh) {
+    GtkWidget *l = gtk_label_new(_("Add an application"));
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(l), "section");
+    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
+    *search = gtk_search_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(*search), _("Search applications…"));
+    g_signal_connect_swapped(*search, "search-changed", refresh, NULL);
+    gtk_box_pack_start(GTK_BOX(box), *search, FALSE, FALSE, 4);
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER,
+                                   GTK_POLICY_AUTOMATIC);
+    /* no overlay scrollbar: it covers the [+] buttons */
+    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(sw), FALSE);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
+    gtk_widget_set_size_request(sw, -1, 240);
+    GtkWidget *cands = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(cands), GTK_SELECTION_NONE);
+    gtk_container_add(GTK_CONTAINER(sw), cands);
+    gtk_box_pack_start(GTK_BOX(box), sw, FALSE, FALSE, 0);
+    return cands;
+}
+
+/* the apps a picker offers: shown in menus, matching the search */
+static gboolean app_offered(GAppInfo *ai, const char *q) {
+    const char *id = g_app_info_get_id(ai);
+    if (!G_IS_DESKTOP_APP_INFO(ai) || !id
+        || g_desktop_app_info_get_nodisplay(G_DESKTOP_APP_INFO(ai))
+        || !g_app_info_should_show(ai))
+        return FALSE;
+    char *n = g_utf8_casefold(g_app_info_get_name(ai), -1);
+    gboolean match = strstr(n, q) != NULL;
+    g_free(n);
+    return match;
+}
+
 static void fav_refresh(void) {
     if (!g_fav_list) return;
     GPtrArray *ids = fav_read();
@@ -727,14 +765,7 @@ static void fav_refresh(void) {
     for (GList *l = all; l; l = l->next) {
         GAppInfo *ai = l->data;
         const char *id = g_app_info_get_id(ai);
-        if (!G_IS_DESKTOP_APP_INFO(ai) || !id || fav_index(ids, id) >= 0
-            || g_desktop_app_info_get_nodisplay(G_DESKTOP_APP_INFO(ai))
-            || !g_app_info_should_show(ai))
-            continue;
-        char *n = g_utf8_casefold(g_app_info_get_name(ai), -1);
-        gboolean match = strstr(n, q) != NULL;
-        g_free(n);
-        if (!match) continue;
+        if (!app_offered(ai, q) || fav_index(ids, id) >= 0) continue;
         fav_row(g_fav_cands, G_DESKTOP_APP_INFO(ai), fav_button("list-add-symbolic",
             _("Add to the dock"), id, G_CALLBACK(on_fav_add), NULL));
     }
@@ -761,25 +792,7 @@ static void page_dock(void) {
     gtk_style_context_add_class(gtk_widget_get_style_context(note), "detail");
     gtk_box_pack_start(GTK_BOX(box), note, FALSE, FALSE, 2);
 
-    GtkWidget *l = gtk_label_new(_("Add an application"));
-    gtk_label_set_xalign(GTK_LABEL(l), 0);
-    gtk_style_context_add_class(gtk_widget_get_style_context(l), "section");
-    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
-    g_fav_search = gtk_search_entry_new();
-    gtk_entry_set_placeholder_text(GTK_ENTRY(g_fav_search), _("Search applications…"));
-    g_signal_connect_swapped(g_fav_search, "search-changed", G_CALLBACK(fav_refresh), NULL);
-    gtk_box_pack_start(GTK_BOX(box), g_fav_search, FALSE, FALSE, 4);
-    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER,
-                                   GTK_POLICY_AUTOMATIC);
-    /* no overlay scrollbar: it covers the [+] buttons */
-    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(sw), FALSE);
-    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
-    gtk_widget_set_size_request(sw, -1, 240);
-    g_fav_cands = gtk_list_box_new();
-    gtk_list_box_set_selection_mode(GTK_LIST_BOX(g_fav_cands), GTK_SELECTION_NONE);
-    gtk_container_add(GTK_CONTAINER(sw), g_fav_cands);
-    gtk_box_pack_start(GTK_BOX(box), sw, FALSE, FALSE, 0);
+    g_fav_cands = app_picker(box, &g_fav_search, G_CALLBACK(fav_refresh));
 
     char *p = fav_path();
     GFile *f = g_file_new_for_path(p);
@@ -1606,10 +1619,52 @@ static void on_auto(GObject *o, GParamSpec *ps, gpointer u) {
     g_free(base);
 }
 
-static void page_startup(void) {
-    GtkWidget *box;
-    page_new("startup", _("Startup"), &box);
-    GtkWidget *list = section(box, _("Started with the session"));
+/* Apps added here: a user entry marked X-LXTaz-Prefs, removed by its
+ * [-]; Exec without field codes (%U… mean nothing at login). */
+#define AUTO_MARK "X-LXTaz-Prefs"
+static GtkWidget *g_auto_list, *g_auto_cands, *g_auto_search;
+static void startup_refresh(void);
+
+static void on_auto_add(GtkButton *b, gpointer u) {
+    (void)u;
+    const char *id = g_object_get_data(G_OBJECT(b), "fid");
+    GDesktopAppInfo *a = g_desktop_app_info_new(id);
+    if (!a) return;
+    const char *exec = g_app_info_get_commandline(G_APP_INFO(a));
+    GRegex *re = g_regex_new("\\s*%[a-zA-Z]", 0, 0, NULL);
+    char *cmd = g_regex_replace_literal(re, exec ? exec : "", -1, 0, "", 0, NULL);
+    g_regex_unref(re);
+    GKeyFile *kf = g_key_file_new();
+    const char *G = G_KEY_FILE_DESKTOP_GROUP;
+    g_key_file_set_string(kf, G, "Type", "Application");
+    g_key_file_set_string(kf, G, "Name", g_app_info_get_name(G_APP_INFO(a)));
+    const char *c = g_app_info_get_description(G_APP_INFO(a));
+    if (c) g_key_file_set_string(kf, G, "Comment", c);
+    GIcon *gi = g_app_info_get_icon(G_APP_INFO(a));
+    char *icon = gi ? g_icon_to_string(gi) : NULL;
+    if (icon) g_key_file_set_string(kf, G, "Icon", icon);
+    g_key_file_set_string(kf, G, "Exec", g_strstrip(cmd));
+    g_key_file_set_string(kf, G, "OnlyShowIn", "LXTaz;");
+    g_key_file_set_boolean(kf, G, AUTO_MARK, TRUE);
+    char *user = auto_user(id);
+    kf_save(kf, user);
+    g_free(user);
+    g_free(icon);
+    g_free(cmd);
+    g_key_file_free(kf);
+    g_object_unref(a);
+    startup_refresh();
+}
+
+static void on_auto_remove(GtkButton *b, gpointer u) {
+    (void)u;
+    g_unlink(g_object_get_data(G_OBJECT(b), "fid"));   /* the user file */
+    startup_refresh();
+}
+
+static void startup_refresh(void) {
+    if (!g_auto_list) return;
+    list_clear(g_auto_list);
     /* user entries override system ones of the same name */
     GHashTable *files = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     char *udir = g_build_filename(g_get_user_config_dir(), "autostart", NULL);
@@ -1625,6 +1680,7 @@ static void page_startup(void) {
     g_free(udir);
     GList *names = g_list_sort(g_hash_table_get_keys(files), (GCompareFunc)strcmp);
     int shown = 0;
+    g_syncing = TRUE;
     for (GList *l = names; l; l = l->next) {
         char *id = g_strndup(l->data, strlen(l->data) - 8);
         gboolean core = list_has((char **)core_entries, id);
@@ -1645,11 +1701,18 @@ static void page_startup(void) {
         char *name = g_key_file_get_locale_string(kf, G, "Name", NULL, NULL);
         char *comment = g_key_file_get_locale_string(kf, G, "Comment", NULL, NULL);
         if (in && name) {
+            GtkWidget *ctl = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
             GtkWidget *s = gtk_switch_new();
+            gtk_widget_set_valign(s, GTK_ALIGN_CENTER);
             gtk_switch_set_active(GTK_SWITCH(s), !kf_bool(kf, G, "Hidden", FALSE));
             g_signal_connect_data(s, "notify::active", G_CALLBACK(on_auto),
                                   g_strdup(path), (GClosureNotify)(void (*)(void))g_free, 0);
-            row(list, name, comment, s);
+            gtk_box_pack_end(GTK_BOX(ctl), s, FALSE, FALSE, 0);  /* switches lined up */
+            if (kf_bool(kf, G, AUTO_MARK, FALSE))
+                gtk_box_pack_end(GTK_BOX(ctl), fav_button("list-remove-symbolic",
+                    _("Remove from startup"), path, G_CALLBACK(on_auto_remove), NULL),
+                    FALSE, FALSE, 0);
+            row(g_auto_list, name, comment, ctl);
             shown++;
         }
         g_free(name);
@@ -1659,9 +1722,34 @@ static void page_startup(void) {
         g_strfreev(not);
         g_key_file_free(kf);
     }
-    if (!shown) row(list, _("Nothing to start besides the desktop itself"), NULL, NULL);
+    g_syncing = FALSE;
+    if (!shown) row(g_auto_list, _("Nothing to start besides the desktop itself"), NULL, NULL);
+    gtk_widget_show_all(g_auto_list);
+
+    /* candidates: apps without an autostart entry of the same id */
+    list_clear(g_auto_cands);
+    char *q = g_utf8_casefold(gtk_entry_get_text(GTK_ENTRY(g_auto_search)), -1);
+    GList *all = g_list_sort(g_app_info_get_all(), name_cmp);
+    for (GList *l = all; l; l = l->next) {
+        GAppInfo *ai = l->data;
+        if (!app_offered(ai, q) || g_hash_table_contains(files, g_app_info_get_id(ai)))
+            continue;
+        fav_row(g_auto_cands, G_DESKTOP_APP_INFO(ai), fav_button("list-add-symbolic",
+            _("Start with the session"), g_app_info_get_id(ai), G_CALLBACK(on_auto_add), NULL));
+    }
+    g_list_free_full(all, g_object_unref);
+    g_free(q);
+    gtk_widget_show_all(g_auto_cands);
     g_list_free(names);
     g_hash_table_destroy(files);
+}
+
+static void page_startup(void) {
+    GtkWidget *box;
+    page_new("startup", _("Startup"), &box);
+    g_auto_list = section(box, _("Started with the session"));
+    g_auto_cands = app_picker(box, &g_auto_search, G_CALLBACK(startup_refresh));
+    startup_refresh();
 }
 
 /* ---------- window ---------- */

@@ -1,6 +1,10 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Search reads `Keywords=` in the user language too (the localized list
+  via g_desktop_app_info_get_keywords): French and Turkish keywords of
+  mon, shot, prefs were never matched. GenericName localized, the
+  returned strings freed.
 - `lxtaz-dash-symbolic`: the grid alone, flat, for lxtaz-panel (text
   color + accent); the tiled `lxtaz-dash` stays the app icon.
 - Shut down button: the lxtaz-shutdown tile of lxtaz-icons.
