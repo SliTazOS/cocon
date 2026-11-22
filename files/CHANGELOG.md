@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Desktop Background (desktop right-click) opens `lxtaz-prefs
+  appearance` instead of a dialog of its own: one editor for the
+  wallpaper, with a wallpaper per light/dark mode. The package depends
+  on lxtaz-prefs.
+- Properties of one file of the user: an "Executable" box (chmod +x
+  where r is set, or -x), applied at once, the Permissions line follows.
+  Owner and group stay for a terminal, root files for Open as Root.
 - Paste from a program that offers only `text/uri-list` on the clipboard
   no longer crashes LXTaz Files, desktop included (double free of the URI
   list). Entries that are not URIs are skipped: xfreerdp 2.0 answers with

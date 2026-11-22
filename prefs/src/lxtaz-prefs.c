@@ -155,24 +155,6 @@ static void key_set(const Key *k, gboolean boolean, int v) {
     g_free(user);
 }
 
-static char *key_get_str(const Key *k) {
-    char *user;
-    GKeyFile *kf = key_open(k, &user);
-    char *v = g_key_file_get_string(kf, k->group, k->key, NULL);
-    g_key_file_free(kf);
-    g_free(user);
-    return v;
-}
-
-static void key_set_str(const Key *k, const char *v) {
-    char *user;
-    GKeyFile *kf = key_open(k, &user);
-    g_key_file_set_string(kf, k->group, k->key, v);
-    kf_save(kf, user);
-    g_key_file_free(kf);
-    g_free(user);
-}
-
 /* ---------- page layout ---------- */
 
 /* A page: scrolled column of sections; a section: bold title over a
@@ -293,9 +275,12 @@ static void style_sync(void) {
     g_syncing = FALSE;
 }
 
+static void wall_sync(void);
+
 static void on_theme_notify(GObject *o, GParamSpec *ps, gpointer u) {
     (void)o; (void)ps; (void)u;
     if (g_dark_btn) style_sync();
+    wall_sync();                          /* "(in use)" follows the mode */
 }
 
 /* one implementation of the dark mode: lxtaz-ctrl's (GTK2/3, icons,
@@ -315,54 +300,128 @@ static void on_style(GtkToggleButton *b, gpointer u) {
     spawn(dark ? "lxtaz-ctrl --theme dark" : "lxtaz-ctrl --theme light");
 }
 
-static const Key K_WALL = { "files.conf", NULL, "desktop", "wallpaper", 0 };
-static const Key K_WALL_MODE = { "files.conf", NULL, "desktop", "wallpaper-mode", 0 };
-static const Key K_BG = { "files.conf", NULL, "desktop", "background", 0 };
+/* Wallpaper: one per mode. lxtaz-ctrl keeps the [desktop] keys of
+ * files.conf in use for the current mode and saves each mode in
+ * <key>-dark / <key>-light, swapped on a theme switch. The mode in use
+ * writes both (LXTaz Files redraws at once), the other one only its
+ * slot. All three keys of a mode are written together: ctrl takes a slot
+ * only when its image exists or its placement is "color". */
+#define WALL_DIR "/usr/share/lxtaz/wallpapers"
+static const char *wall_keys[] = { "wallpaper", "wallpaper-mode", "background" };
 static const char *wall_modes[] = { "fill", "fit", "center", "tile", "stretch", "color" };
-static GtkWidget *g_wall_btn, *g_wall_mode, *g_bg_btn;
+
+typedef struct {
+    gboolean dark;
+    GtkWidget *file, *mode, *bg, *title;
+} Wall;
+static Wall g_walls[2];               /* [0] light, [1] dark */
+
+static char *wall_key(const Wall *w, int i, gboolean slot) {
+    return slot ? g_strdup_printf("%s-%s", wall_keys[i], w->dark ? "dark" : "light")
+                : g_strdup(wall_keys[i]);
+}
+
+/* the mode in use reads the live keys, the other its slot; packaged
+ * defaults (ctrl's) when unset */
+static char *wall_get(GKeyFile *kf, const Wall *w, int i) {
+    gboolean slot = w->dark != theme_is_dark();
+    char *k = wall_key(w, i, slot);
+    char *v = g_key_file_get_string(kf, "desktop", k, NULL);
+    g_free(k);
+    if (v && *v) return v;
+    g_free(v);
+    if (i == 0) return g_strdup(w->dark ? WALL_DIR "/slitaz-dark.jpg" : WALL_DIR "/slitaz-light.jpg");
+    if (i == 1) return g_strdup("fill");
+    return g_strdup(w->dark ? "#0b0d10" : "#000000");
+}
 
 static void wall_sync(void) {
-    if (!g_wall_btn) return;
+    if (!g_walls[0].file) return;
+    char *path = user_conf("files.conf"), *sys = g_build_filename(SYS_DIR, "files.conf", NULL);
+    GKeyFile *kf = kf_open(path, sys);
+    gboolean dark = theme_is_dark();
     g_syncing = TRUE;
-    char *w = key_get_str(&K_WALL);
-    if (w && *w) gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(g_wall_btn), w);
-    else gtk_file_chooser_unselect_all(GTK_FILE_CHOOSER(g_wall_btn));
-    g_free(w);
-    char *m = key_get_str(&K_WALL_MODE);
-    gtk_combo_box_set_active_id(GTK_COMBO_BOX(g_wall_mode), m && *m ? m : "fill");
-    g_free(m);
-    char *c = key_get_str(&K_BG);
-    GdkRGBA rgba;
-    if (!c || !gdk_rgba_parse(&rgba, c)) gdk_rgba_parse(&rgba, "#0b0d10");
-    gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(g_bg_btn), &rgba);
-    g_free(c);
+    for (int n = 0; n < 2; n++) {
+        Wall *w = &g_walls[n];
+        char *v = wall_get(kf, w, 0);
+        if (g_file_test(v, G_FILE_TEST_EXISTS))
+            gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(w->file), v);
+        else
+            gtk_file_chooser_unselect_all(GTK_FILE_CHOOSER(w->file));
+        g_free(v);
+        v = wall_get(kf, w, 1);
+        if (!gtk_combo_box_set_active_id(GTK_COMBO_BOX(w->mode), v))
+            gtk_combo_box_set_active_id(GTK_COMBO_BOX(w->mode), "fill");
+        g_free(v);
+        v = wall_get(kf, w, 2);
+        GdkRGBA rgba;
+        if (!gdk_rgba_parse(&rgba, v)) gdk_rgba_parse(&rgba, "#000000");
+        gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(w->bg), &rgba);
+        g_free(v);
+        gtk_label_set_text(GTK_LABEL(w->title), w->dark == dark
+            ? (w->dark ? _("Dark mode (in use)") : _("Light mode (in use)"))
+            : (w->dark ? _("Dark mode") : _("Light mode")));
+    }
     g_syncing = FALSE;
+    g_key_file_free(kf);
+    g_free(sys);
+    g_free(path);
 }
 
-static void on_wall_file(GtkFileChooserButton *b, gpointer u) {
-    (void)u;
+static void wall_save(Wall *w) {
     if (g_syncing) return;
-    char *f = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(b));
-    if (f) key_set_str(&K_WALL, f);
-    g_free(f);
-}
-
-static void on_wall_mode(GtkComboBox *c, gpointer u) {
-    (void)u;
-    if (g_syncing) return;
-    const char *id = gtk_combo_box_get_active_id(c);
-    if (id) key_set_str(&K_WALL_MODE, id);
-}
-
-static void on_bg_color(GtkColorButton *b, gpointer u) {
-    (void)u;
-    if (g_syncing) return;
+    char *v[3];
+    v[0] = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(w->file));
+    v[1] = g_strdup(gtk_combo_box_get_active_id(GTK_COMBO_BOX(w->mode)));
     GdkRGBA c;
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(b), &c);
-    char *s = g_strdup_printf("#%02x%02x%02x", (int)(c.red * 255 + .5),
-                              (int)(c.green * 255 + .5), (int)(c.blue * 255 + .5));
-    key_set_str(&K_BG, s);
-    g_free(s);
+    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(w->bg), &c);
+    v[2] = g_strdup_printf("#%02x%02x%02x", (int)(c.red * 255 + .5),
+                           (int)(c.green * 255 + .5), (int)(c.blue * 255 + .5));
+    char *path = user_conf("files.conf"), *sys = g_build_filename(SYS_DIR, "files.conf", NULL);
+    GKeyFile *kf = kf_open(path, sys);
+    gboolean live = w->dark == theme_is_dark();
+    for (int i = 0; i < 3; i++) {
+        if (!v[i]) continue;
+        char *k = wall_key(w, i, TRUE);
+        g_key_file_set_string(kf, "desktop", k, v[i]);
+        g_free(k);
+        if (live) g_key_file_set_string(kf, "desktop", wall_keys[i], v[i]);
+    }
+    kf_save(kf, path);
+    g_key_file_free(kf);
+    g_free(sys);
+    g_free(path);
+    for (int i = 0; i < 3; i++) g_free(v[i]);
+}
+
+static void on_wall_changed(GtkWidget *wd, gpointer u) {
+    (void)wd;
+    wall_save(u);
+}
+
+static void wall_section(GtkWidget *box, Wall *w) {
+    GtkWidget *list = section(box, "");
+    /* the section title is the label just packed before the frame */
+    GList *ch = gtk_container_get_children(GTK_CONTAINER(box));
+    w->title = g_list_nth_data(ch, g_list_length(ch) - 2);
+    g_list_free(ch);
+    w->file = gtk_file_chooser_button_new(_("Choose a wallpaper"), GTK_FILE_CHOOSER_ACTION_OPEN);
+    GtkFileFilter *ff = gtk_file_filter_new();
+    gtk_file_filter_set_name(ff, _("Images"));
+    gtk_file_filter_add_pixbuf_formats(ff);
+    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(w->file), ff);
+    if (g_file_test(WALL_DIR, G_FILE_TEST_IS_DIR))
+        gtk_file_chooser_add_shortcut_folder(GTK_FILE_CHOOSER(w->file), WALL_DIR, NULL);
+    gtk_widget_set_size_request(w->file, 220, -1);
+    row(list, _("Image"), NULL, w->file);
+    w->mode = gtk_combo_box_text_new();
+    const char *labels[] = { N_("Fill"), N_("Fit"), N_("Center"), N_("Tile"),
+                             N_("Stretch"), N_("Color only") };
+    for (int i = 0; i < 6; i++)
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(w->mode), wall_modes[i], _(labels[i]));
+    row(list, _("Placement"), NULL, w->mode);
+    w->bg = gtk_color_button_new();
+    row(list, _("Background color"), _("Around the image, or alone"), w->bg);
 }
 
 /* lxtaz-ctrl swaps the wallpaper with the theme: follow files.conf */
@@ -396,33 +455,15 @@ static void page_appearance(void) {
     }
 
     if (have("lxtaz-files")) {
-        GtkWidget *list = section(box, _("Wallpaper"));
-        g_wall_btn = gtk_file_chooser_button_new(_("Choose a wallpaper"),
-                                                 GTK_FILE_CHOOSER_ACTION_OPEN);
-        GtkFileFilter *ff = gtk_file_filter_new();
-        gtk_file_filter_set_name(ff, _("Images"));
-        gtk_file_filter_add_pixbuf_formats(ff);
-        gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(g_wall_btn), ff);
-        if (g_file_test("/usr/share/lxtaz/wallpapers", G_FILE_TEST_IS_DIR))
-            gtk_file_chooser_add_shortcut_folder(GTK_FILE_CHOOSER(g_wall_btn),
-                                                 "/usr/share/lxtaz/wallpapers", NULL);
-        gtk_widget_set_size_request(g_wall_btn, 220, -1);
-        row(list, _("Image"), NULL, g_wall_btn);
-
-        g_wall_mode = gtk_combo_box_text_new();
-        const char *labels[] = { N_("Fill"), N_("Fit"), N_("Center"), N_("Tile"),
-                                 N_("Stretch"), N_("Color only") };
-        for (int i = 0; i < 6; i++)
-            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(g_wall_mode), wall_modes[i],
-                                      _(labels[i]));
-        row(list, _("Placement"), NULL, g_wall_mode);
-
-        g_bg_btn = gtk_color_button_new();
-        row(list, _("Background color"), _("Around the image, or alone"), g_bg_btn);
+        g_walls[1].dark = TRUE;
+        wall_section(box, &g_walls[1]);
+        wall_section(box, &g_walls[0]);
         wall_sync();
-        g_signal_connect(g_wall_btn, "file-set", G_CALLBACK(on_wall_file), NULL);
-        g_signal_connect(g_wall_mode, "changed", G_CALLBACK(on_wall_mode), NULL);
-        g_signal_connect(g_bg_btn, "color-set", G_CALLBACK(on_bg_color), NULL);
+        for (int n = 0; n < 2; n++) {
+            g_signal_connect(g_walls[n].file, "file-set", G_CALLBACK(on_wall_changed), &g_walls[n]);
+            g_signal_connect(g_walls[n].mode, "changed", G_CALLBACK(on_wall_changed), &g_walls[n]);
+            g_signal_connect(g_walls[n].bg, "color-set", G_CALLBACK(on_wall_changed), &g_walls[n]);
+        }
 
         char *path = user_conf("files.conf");
         GFile *f = g_file_new_for_path(path);

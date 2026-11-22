@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-files 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 21:31+0100\n"
+"POT-Creation-Date: 2026-11-22 03:59+0100\n"
 "PO-Revision-Date: 2026-10-13\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,168 +17,168 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-files.c:82
+#: ../src/lxtaz-files.c:84
 msgid "Copying"
 msgstr "Copie de"
 
-#: ../src/lxtaz-files.c:82
+#: ../src/lxtaz-files.c:84
 msgid "Moving"
 msgstr "Déplacement de"
 
-#: ../src/lxtaz-files.c:82
+#: ../src/lxtaz-files.c:84
 msgid "Linking"
 msgstr "Lien vers"
 
-#: ../src/lxtaz-files.c:82
+#: ../src/lxtaz-files.c:84
 msgid "Moving to trash"
 msgstr "Mise à la corbeille de"
 
-#: ../src/lxtaz-files.c:83
+#: ../src/lxtaz-files.c:85
 msgid "Deleting"
 msgstr "Suppression de"
 
-#: ../src/lxtaz-files.c:276 ../src/lxtaz-files.c:1453 ../src/lxtaz-files.c:1625
+#: ../src/lxtaz-files.c:302 ../src/lxtaz-files.c:1479 ../src/lxtaz-files.c:1651
 msgid "_Cancel"
 msgstr "_Annuler"
 
-#: ../src/lxtaz-files.c:298 ../src/lxtaz-files.c:1233
+#: ../src/lxtaz-files.c:324 ../src/lxtaz-files.c:1259
 msgid "Home"
 msgstr "Dossier personnel"
 
-#: ../src/lxtaz-files.c:307 ../src/lxtaz-files.c:1236
+#: ../src/lxtaz-files.c:333 ../src/lxtaz-files.c:1262
 msgid "Trash"
 msgstr "Corbeille"
 
-#: ../src/lxtaz-files.c:362 ../src/lxtaz-files.c:363
+#: ../src/lxtaz-files.c:388 ../src/lxtaz-files.c:389
 msgid "copy"
 msgstr "copie"
 
-#: ../src/lxtaz-files.c:833 ../src/lxtaz-files.c:871
+#: ../src/lxtaz-files.c:859 ../src/lxtaz-files.c:897
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: ../src/lxtaz-files.c:835 ../src/lxtaz-files.c:2626
+#: ../src/lxtaz-files.c:861 ../src/lxtaz-files.c:2699
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d élément"
 msgstr[1] "%d éléments"
 
-#: ../src/lxtaz-files.c:853
+#: ../src/lxtaz-files.c:879
 #, c-format
 msgid "“%s” selected"
 msgstr "« %s » sélectionné"
 
-#: ../src/lxtaz-files.c:856
+#: ../src/lxtaz-files.c:882
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
 msgstr[0] "%d élément sélectionné"
 msgstr[1] "%d éléments sélectionnés"
 
-#: ../src/lxtaz-files.c:858
+#: ../src/lxtaz-files.c:884
 #, c-format
 msgid "%d item selected (%s)"
 msgid_plural "%d items selected (%s)"
 msgstr[0] "%d élément sélectionné (%s)"
 msgstr[1] "%d éléments sélectionnés (%s)"
 
-#: ../src/lxtaz-files.c:873
+#: ../src/lxtaz-files.c:899
 msgid "No results"
 msgstr "Aucun résultat"
 
-#: ../src/lxtaz-files.c:873
+#: ../src/lxtaz-files.c:899
 msgid "Folder is empty"
 msgstr "Le dossier est vide"
 
-#: ../src/lxtaz-files.c:1403
+#: ../src/lxtaz-files.c:1429
 msgid "Could not open the file"
 msgstr "Impossible d'ouvrir le fichier"
 
-#: ../src/lxtaz-files.c:1439
+#: ../src/lxtaz-files.c:1465
 msgid "Could not run the program"
 msgstr "Impossible de lancer le programme"
 
-#: ../src/lxtaz-files.c:1450
+#: ../src/lxtaz-files.c:1476
 #, c-format
 msgid "Run “%s” or display its content?"
 msgstr "Lancer « %s » ou afficher son contenu ?"
 
-#: ../src/lxtaz-files.c:1452
+#: ../src/lxtaz-files.c:1478
 msgid "This text file is executable."
 msgstr "Ce fichier texte est exécutable."
 
-#: ../src/lxtaz-files.c:1453
+#: ../src/lxtaz-files.c:1479
 msgid "_Display"
 msgstr "A_fficher"
 
-#: ../src/lxtaz-files.c:1454
+#: ../src/lxtaz-files.c:1480
 msgid "_Run"
 msgstr "_Lancer"
 
-#: ../src/lxtaz-files.c:1560
+#: ../src/lxtaz-files.c:1586
 msgid "Could not open a terminal"
 msgstr "Impossible d'ouvrir un terminal"
 
-#: ../src/lxtaz-files.c:1618
+#: ../src/lxtaz-files.c:1644
 #, c-format
 msgid "A folder named “%s” already exists"
 msgstr "Un dossier nommé « %s » existe déjà"
 
-#: ../src/lxtaz-files.c:1619
+#: ../src/lxtaz-files.c:1645
 #, c-format
 msgid "A file named “%s” already exists"
 msgstr "Un fichier nommé « %s » existe déjà"
 
-#: ../src/lxtaz-files.c:1620
+#: ../src/lxtaz-files.c:1646
 #, c-format
 msgid "in %s"
 msgstr "dans %s"
 
-#: ../src/lxtaz-files.c:1621
+#: ../src/lxtaz-files.c:1647
 msgid "Apply to _all"
 msgstr "Appliquer à _tous"
 
-#: ../src/lxtaz-files.c:1625
+#: ../src/lxtaz-files.c:1651
 msgid "_Skip"
 msgstr "_Ignorer"
 
-#: ../src/lxtaz-files.c:1626
+#: ../src/lxtaz-files.c:1652
 msgid "_Keep Both"
 msgstr "_Garder les deux"
 
-#: ../src/lxtaz-files.c:1627
+#: ../src/lxtaz-files.c:1653
 msgid "_Merge"
 msgstr "_Fusionner"
 
-#: ../src/lxtaz-files.c:1627
+#: ../src/lxtaz-files.c:1653
 msgid "_Replace"
 msgstr "_Remplacer"
 
-#: ../src/lxtaz-files.c:1938
+#: ../src/lxtaz-files.c:1964
 msgid "Cannot copy a folder into itself"
 msgstr "Impossible de copier un dossier dans lui-même"
 
-#: ../src/lxtaz-files.c:1950
+#: ../src/lxtaz-files.c:1976
 msgid "Cannot move a folder into itself"
 msgstr "Impossible de déplacer un dossier dans lui-même"
 
-#: ../src/lxtaz-files.c:2001
+#: ../src/lxtaz-files.c:2027
 msgid "Cancel"
 msgstr "Annuler"
 
-#: ../src/lxtaz-files.c:2040
+#: ../src/lxtaz-files.c:2066
 #, c-format
 msgid "%d error during the operation"
 msgid_plural "%d errors during the operation"
 msgstr[0] "%d erreur pendant l'opération"
 msgstr[1] "%d erreurs pendant l'opération"
 
-#: ../src/lxtaz-files.c:2043
+#: ../src/lxtaz-files.c:2069
 msgid "The operation failed"
 msgstr "L'opération a échoué"
 
-#: ../src/lxtaz-files.c:2050
+#: ../src/lxtaz-files.c:2076
 #, c-format
 msgid "%d item cannot be moved to the trash. Delete it permanently?"
 msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
@@ -188,348 +188,312 @@ msgstr[1] ""
 "%d éléments ne peuvent pas être mis à la corbeille. Les supprimer "
 "définitivement ?"
 
-#: ../src/lxtaz-files.c:2052 ../src/lxtaz-files.c:2101
-#: ../src/lxtaz-files.c:2145
+#: ../src/lxtaz-files.c:2078 ../src/lxtaz-files.c:2127
+#: ../src/lxtaz-files.c:2171
 msgid "Deleted items cannot be recovered."
 msgstr "Les éléments supprimés ne peuvent pas être récupérés."
 
-#: ../src/lxtaz-files.c:2052 ../src/lxtaz-files.c:2102
+#: ../src/lxtaz-files.c:2078 ../src/lxtaz-files.c:2128
 msgid "_Delete"
 msgstr "_Supprimer"
 
-#: ../src/lxtaz-files.c:2098
+#: ../src/lxtaz-files.c:2124
 #, c-format
 msgid "Permanently delete “%s”?"
 msgstr "Supprimer définitivement « %s » ?"
 
-#: ../src/lxtaz-files.c:2099
+#: ../src/lxtaz-files.c:2125
 #, c-format
 msgid "Permanently delete %d item?"
 msgid_plural "Permanently delete %d items?"
 msgstr[0] "Supprimer définitivement %d élément ?"
 msgstr[1] "Supprimer définitivement %d éléments ?"
 
-#: ../src/lxtaz-files.c:2120
+#: ../src/lxtaz-files.c:2146
 msgid "Could not restore the item"
 msgstr "Impossible de restaurer l'élément"
 
-#: ../src/lxtaz-files.c:2144
+#: ../src/lxtaz-files.c:2170
 msgid "Empty the trash?"
 msgstr "Vider la corbeille ?"
 
-#: ../src/lxtaz-files.c:2145 ../src/lxtaz-files.c:3018
+#: ../src/lxtaz-files.c:2171 ../src/lxtaz-files.c:3097
 msgid "_Empty Trash"
 msgstr "_Vider la corbeille"
 
-#: ../src/lxtaz-files.c:2328
+#: ../src/lxtaz-files.c:2358
 msgid "Please enter a valid name."
 msgstr "Veuillez saisir un nom valide."
 
-#: ../src/lxtaz-files.c:2330
+#: ../src/lxtaz-files.c:2360
 msgid "Names cannot contain “/”."
 msgstr "Les noms ne peuvent pas contenir « / »."
 
-#: ../src/lxtaz-files.c:2336
+#: ../src/lxtaz-files.c:2366
 #, c-format
 msgid "“%s” already exists."
 msgstr "« %s » existe déjà."
 
-#: ../src/lxtaz-files.c:2428
+#: ../src/lxtaz-files.c:2458
 msgid "Folder name"
 msgstr "Nom du dossier"
 
-#: ../src/lxtaz-files.c:2429
+#: ../src/lxtaz-files.c:2459
 msgid "File name"
 msgstr "Nom du fichier"
 
-#: ../src/lxtaz-files.c:2429
+#: ../src/lxtaz-files.c:2459
 msgid "Rename"
 msgstr "Renommer"
 
-#: ../src/lxtaz-files.c:2436
+#: ../src/lxtaz-files.c:2466
 msgid "C_reate"
 msgstr "C_réer"
 
-#: ../src/lxtaz-files.c:2436
+#: ../src/lxtaz-files.c:2466
 msgid "_Rename"
 msgstr "_Renommer"
 
-#: ../src/lxtaz-files.c:2480
+#: ../src/lxtaz-files.c:2510
 msgid "New Folder"
 msgstr "Nouveau dossier"
 
-#: ../src/lxtaz-files.c:2480
+#: ../src/lxtaz-files.c:2510
 msgid "New File"
 msgstr "Nouveau fichier"
 
-#: ../src/lxtaz-files.c:2559
+#: ../src/lxtaz-files.c:2589
 #, c-format
 msgid "%s, %d item inside"
 msgid_plural "%s, %d items inside"
 msgstr[0] "%s, %d élément à l'intérieur"
 msgstr[1] "%s, %d éléments à l'intérieur"
 
-#: ../src/lxtaz-files.c:2616
+#: ../src/lxtaz-files.c:2648
+msgid "Could not change the permissions"
+msgstr "Impossible de changer les permissions"
+
+#: ../src/lxtaz-files.c:2664
+msgid "Executable"
+msgstr "Exécutable"
+
+#: ../src/lxtaz-files.c:2667
+msgid "Allow running it as a program"
+msgstr "Autoriser son exécution comme un programme"
+
+#: ../src/lxtaz-files.c:2689
 msgid "Properties"
 msgstr "Propriétés"
 
-#: ../src/lxtaz-files.c:2666 ../src/lxtaz-files.c:4016
+#: ../src/lxtaz-files.c:2739 ../src/lxtaz-files.c:4095
 msgid "Type"
 msgstr "Type"
 
-#: ../src/lxtaz-files.c:2669 ../src/lxtaz-files.c:2672
-#: ../src/lxtaz-files.c:2689 ../src/lxtaz-files.c:4015
+#: ../src/lxtaz-files.c:2742 ../src/lxtaz-files.c:2745
+#: ../src/lxtaz-files.c:2768 ../src/lxtaz-files.c:4094
 msgid "Size"
 msgstr "Taille"
 
-#: ../src/lxtaz-files.c:2672 ../src/lxtaz-files.c:2689
+#: ../src/lxtaz-files.c:2745 ../src/lxtaz-files.c:2768
 msgid "Computing…"
 msgstr "Calcul…"
 
-#: ../src/lxtaz-files.c:2675
+#: ../src/lxtaz-files.c:2748
 msgid "Link to"
 msgstr "Lien vers"
 
-#: ../src/lxtaz-files.c:2676
+#: ../src/lxtaz-files.c:2749
 msgid "Location"
 msgstr "Emplacement"
 
-#: ../src/lxtaz-files.c:2677
+#: ../src/lxtaz-files.c:2750
 msgid "Original location"
 msgstr "Emplacement d'origine"
 
-#: ../src/lxtaz-files.c:2679 ../src/lxtaz-files.c:4017
+#: ../src/lxtaz-files.c:2752 ../src/lxtaz-files.c:4096
 msgid "Modified"
 msgstr "Modifié"
 
-#: ../src/lxtaz-files.c:2680
+#: ../src/lxtaz-files.c:2753
 msgid "Permissions"
 msgstr "Permissions"
 
-#: ../src/lxtaz-files.c:2776
+#: ../src/lxtaz-files.c:2855
 msgid "Could not open as root"
 msgstr "Impossible d'ouvrir en root"
 
-#: ../src/lxtaz-files.c:2863
+#: ../src/lxtaz-files.c:2942
 msgid "Could not take a screenshot"
 msgstr "Impossible de faire une capture d'écran"
 
-#: ../src/lxtaz-files.c:2940
+#: ../src/lxtaz-files.c:3019
 msgid "_Restore"
 msgstr "_Restaurer"
 
-#: ../src/lxtaz-files.c:2942
+#: ../src/lxtaz-files.c:3021
 msgid "_Delete Permanently"
 msgstr "_Supprimer définitivement"
 
-#: ../src/lxtaz-files.c:2944 ../src/lxtaz-files.c:2987
-#: ../src/lxtaz-files.c:3038
+#: ../src/lxtaz-files.c:3023 ../src/lxtaz-files.c:3066
+#: ../src/lxtaz-files.c:3117
 msgid "_Properties"
 msgstr "_Propriétés"
 
-#: ../src/lxtaz-files.c:2949
+#: ../src/lxtaz-files.c:3028
 msgid "_Open"
 msgstr "_Ouvrir"
 
-#: ../src/lxtaz-files.c:2951
+#: ../src/lxtaz-files.c:3030
 msgid "Open in New _Window"
 msgstr "Ouvrir dans une nouvelle _fenêtre"
 
-#: ../src/lxtaz-files.c:2953
+#: ../src/lxtaz-files.c:3032
 msgid "Open _With"
 msgstr "Ouvrir a_vec"
 
-#: ../src/lxtaz-files.c:2973
+#: ../src/lxtaz-files.c:3052
 msgid "Other _Application…"
 msgstr "Autre _application…"
 
-#: ../src/lxtaz-files.c:2978
+#: ../src/lxtaz-files.c:3057
 msgid "Cu_t"
 msgstr "Cou_per"
 
-#: ../src/lxtaz-files.c:2979
+#: ../src/lxtaz-files.c:3058
 msgid "_Copy"
 msgstr "_Copier"
 
-#: ../src/lxtaz-files.c:2981
+#: ../src/lxtaz-files.c:3060
 msgid "_Paste Into Folder"
 msgstr "Co_ller dans le dossier"
 
-#: ../src/lxtaz-files.c:2984
+#: ../src/lxtaz-files.c:3063
 msgid "Rena_me…"
 msgstr "Reno_mmer…"
 
-#: ../src/lxtaz-files.c:2985
+#: ../src/lxtaz-files.c:3064
 msgid "Move to T_rash"
 msgstr "Mettre à la _corbeille"
 
-#: ../src/lxtaz-files.c:2995 ../src/lxtaz-files.c:3022
-#: ../src/lxtaz-files.c:3909
+#: ../src/lxtaz-files.c:3074 ../src/lxtaz-files.c:3101
+#: ../src/lxtaz-files.c:3988
 msgid "New _Folder…"
 msgstr "Nouveau _dossier…"
 
-#: ../src/lxtaz-files.c:2997 ../src/lxtaz-files.c:3024
-#: ../src/lxtaz-files.c:3910
+#: ../src/lxtaz-files.c:3076 ../src/lxtaz-files.c:3103
+#: ../src/lxtaz-files.c:3989
 msgid "New _Empty File…"
 msgstr "Nouveau _fichier vide…"
 
-#: ../src/lxtaz-files.c:2998 ../src/lxtaz-files.c:3025
+#: ../src/lxtaz-files.c:3077 ../src/lxtaz-files.c:3104
 msgid "_Paste"
 msgstr "Co_ller"
 
-#: ../src/lxtaz-files.c:2999 ../src/lxtaz-files.c:3027
+#: ../src/lxtaz-files.c:3078 ../src/lxtaz-files.c:3106
 msgid "Select _All"
 msgstr "_Tout sélectionner"
 
-#: ../src/lxtaz-files.c:3001 ../src/lxtaz-files.c:3035
-#: ../src/lxtaz-files.c:3912
+#: ../src/lxtaz-files.c:3080 ../src/lxtaz-files.c:3114
+#: ../src/lxtaz-files.c:3991
 msgid "Open _Terminal Here"
 msgstr "Ouvrir un _terminal ici"
 
-#: ../src/lxtaz-files.c:3006
+#: ../src/lxtaz-files.c:3085
 msgid "Add a _Desktop"
 msgstr "_Ajouter un bureau"
 
-#: ../src/lxtaz-files.c:3008
+#: ../src/lxtaz-files.c:3087
 msgid "_Remove a Desktop"
 msgstr "_Retirer un bureau"
 
-#: ../src/lxtaz-files.c:3011
+#: ../src/lxtaz-files.c:3090
 msgid "Desktop _Background…"
 msgstr "_Fond d'écran du bureau…"
 
-#: ../src/lxtaz-files.c:3013
+#: ../src/lxtaz-files.c:3092
 msgid "Take a _Screenshot…"
 msgstr "Faire une _capture d'écran…"
 
-#: ../src/lxtaz-files.c:3028 ../src/lxtaz-files.c:3919
+#: ../src/lxtaz-files.c:3107 ../src/lxtaz-files.c:3998
 msgid "Show _Hidden Files"
 msgstr "Afficher les fichiers _cachés"
 
-#: ../src/lxtaz-files.c:3037 ../src/lxtaz-files.c:3914
+#: ../src/lxtaz-files.c:3116 ../src/lxtaz-files.c:3993
 msgid "Open as _Root"
 msgstr "Ouvrir en _root"
 
-#: ../src/lxtaz-files.c:3870
+#: ../src/lxtaz-files.c:3949
 msgid "Simple and fast file manager for SliTaz"
 msgstr "Gestionnaire de fichiers simple et rapide pour SliTaz"
 
-#: ../src/lxtaz-files.c:3894
+#: ../src/lxtaz-files.c:3973
 msgid "Zoom Out"
 msgstr "Réduire"
 
-#: ../src/lxtaz-files.c:3898
+#: ../src/lxtaz-files.c:3977
 msgid "Zoom In"
 msgstr "Agrandir"
 
-#: ../src/lxtaz-files.c:3911
+#: ../src/lxtaz-files.c:3990
 msgid "New _Window"
 msgstr "Nouvelle _fenêtre"
 
-#: ../src/lxtaz-files.c:3924
+#: ../src/lxtaz-files.c:4003
 msgid "Sort by _Name"
 msgstr "Trier par _nom"
 
-#: ../src/lxtaz-files.c:3925
+#: ../src/lxtaz-files.c:4004
 msgid "Sort by _Size"
 msgstr "Trier par _taille"
 
-#: ../src/lxtaz-files.c:3926
+#: ../src/lxtaz-files.c:4005
 msgid "Sort by _Date"
 msgstr "Trier par _date"
 
-#: ../src/lxtaz-files.c:3927
+#: ../src/lxtaz-files.c:4006
 msgid "Sort by _Type"
 msgstr "Trier par t_ype"
 
-#: ../src/lxtaz-files.c:3928
+#: ../src/lxtaz-files.c:4007
 msgid "_Reversed Order"
 msgstr "Ordre _inversé"
 
-#: ../src/lxtaz-files.c:3933
+#: ../src/lxtaz-files.c:4012
 msgid "_About LXTaz Files"
 msgstr "À _propos de LXTaz Files"
 
-#: ../src/lxtaz-files.c:4014
+#: ../src/lxtaz-files.c:4093
 msgid "Name"
 msgstr "Nom"
 
-#: ../src/lxtaz-files.c:4122
+#: ../src/lxtaz-files.c:4201
 msgid "Back"
 msgstr "Précédent"
 
-#: ../src/lxtaz-files.c:4123
+#: ../src/lxtaz-files.c:4202
 msgid "Forward"
 msgstr "Suivant"
 
-#: ../src/lxtaz-files.c:4155
+#: ../src/lxtaz-files.c:4234
 msgid "Grid or list (Ctrl+1, Ctrl+2)"
 msgstr "Grille ou liste (Ctrl+1, Ctrl+2)"
 
-#: ../src/lxtaz-files.c:4161
+#: ../src/lxtaz-files.c:4240
 msgid "Search (Ctrl+F)"
 msgstr "Rechercher (Ctrl+F)"
 
-#: ../src/lxtaz-files.c:4170
+#: ../src/lxtaz-files.c:4249
 msgid "Root"
 msgstr "Root"
 
-#: ../src/lxtaz-files.c:4284
-msgid "Fill the screen"
-msgstr "Remplir l'écran"
-
-#: ../src/lxtaz-files.c:4284
-msgid "Fit"
-msgstr "Ajuster"
-
-#: ../src/lxtaz-files.c:4284
-msgid "Center"
-msgstr "Centrer"
-
-#: ../src/lxtaz-files.c:4284
-msgid "Tile"
-msgstr "Mosaïque"
-
-#: ../src/lxtaz-files.c:4284
-msgid "Stretch"
-msgstr "Étirer"
-
-#: ../src/lxtaz-files.c:4285
-msgid "Color only"
-msgstr "Couleur seule"
-
-#: ../src/lxtaz-files.c:4791
+#: ../src/lxtaz-files.c:4875
 msgid "Desktop"
 msgstr "Bureau"
 
-#: ../src/lxtaz-files.c:4945
-msgid "Desktop Background"
-msgstr "Fond d'écran du bureau"
+#: ../src/lxtaz-files.c:4995
+msgid "Could not open the preferences"
+msgstr "Impossible d'ouvrir les préférences"
 
-#: ../src/lxtaz-files.c:4946
-msgid "_Close"
-msgstr "_Fermer"
-
-#: ../src/lxtaz-files.c:4961
-msgid "Choose an Image"
-msgstr "Choisir une image"
-
-#: ../src/lxtaz-files.c:4964
-msgid "Images"
-msgstr "Images"
-
-#: ../src/lxtaz-files.c:4976
-msgid "_Image"
-msgstr "_Image"
-
-#: ../src/lxtaz-files.c:4978
-msgid "_Mode"
-msgstr "_Mode"
-
-#: ../src/lxtaz-files.c:4980
-msgid "_Color"
-msgstr "_Couleur"
-
-#: ../src/lxtaz-files.c:5098
+#: ../src/lxtaz-files.c:5116
 msgid "Show the desktop icons and the wallpaper"
 msgstr "Afficher les icônes du bureau et le fond d'écran"

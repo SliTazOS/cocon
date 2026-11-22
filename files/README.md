@@ -28,8 +28,8 @@ files/
   cache `~/.cache/thumbnails/normal`.
 - Copy, cut, paste (clipboard format compatible with pcmanfm/nautilus),
   trash, delete, restore, empty trash, rename, new folder and new empty
-  file in a popover, properties with recursive folder size, Open With,
-  terminal here (the SliTaz `terminal` wrapper by default, TazTerm; it
+  file in a popover, properties with recursive folder size and an
+  Executable box for your own files, Open With, terminal here (the SliTaz `terminal` wrapper by default, TazTerm; it
   starts in the folder).
 - File operations run in a worker thread: progress row with cancel
   after 0.5 s, conflict dialog (Skip, Keep Both, Replace / Merge,
@@ -74,7 +74,7 @@ or a sidebar place.
 `view=grid|list`, `icon-size`, `show-hidden`, `sort=name|size|mtime|type`,
 `sort-reversed`, `width`, `height`, `sidebar`, `terminal=terminal`.
 
-`[desktop]`, written by the background dialog: `wallpaper=/path`,
+`[desktop]`, written by lxtaz-prefs (Appearance): `wallpaper=/path`,
 `wallpaper-mode=fill|fit|center|tile|stretch|color`,
 `background=#rrggbb`. Without it, the first run reads pcmanfm's
 `~/.config/pcmanfm/{default,LXDE}/desktop-items-0.conf`, else our own
@@ -121,8 +121,8 @@ desktop and a window is plain in-process drag and drop.
   root menu is never shown.
 - Folders open in a new window. Keys: arrows (Shift extends), Enter,
   F2, Delete, Ctrl+A/C/X/V, Ctrl+Shift+N, Alt+Enter, F4, F5, Esc.
-- Desktop Background dialog: image, mode (fill, fit, center, tile,
-  stretch, color only), color; applied live.
+- Desktop Background opens lxtaz-prefs on its Appearance page (one
+  wallpaper per light/dark mode); the desktop follows `files.conf` live.
 
 Session: the package installs `/etc/xdg/autostart/lxtaz-files-desktop.desktop`
 with `OnlyShowIn=LXTaz`: it draws the desktop in the LXTaz session (`lxtaz`

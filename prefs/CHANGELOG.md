@@ -2,6 +2,12 @@
 
 ## Unreleased (2026-11-22)
 
+- Appearance: a wallpaper per mode, "Dark mode" and "Light mode"
+  sections (the one in use is marked). The mode in use writes the live
+  `[desktop]` keys of files.conf and its slot (`wallpaper-dark`…), the
+  other mode only its slot, all three keys together so lxtaz-ctrl takes
+  it on the next switch. LXTaz Files "Desktop Background" opens this
+  page (its own dialog is gone).
 - Own icon `lxtaz-prefs`: SliTaz orange gear with a white hub on the
   dark tile of dash/ctrl/mon (was `preferences-desktop`), SVG + PNG
   22/24/32/48.

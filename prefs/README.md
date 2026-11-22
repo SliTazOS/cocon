@@ -47,7 +47,7 @@ when its tool is installed (no Dock page without lxtaz-dock).
 
 | Page | Settings | File | Version |
 |------|----------|------|---------|
-| Appearance | light/dark (through `lxtaz-ctrl --theme`), wallpaper image, placement, background color; "More options…" runs lxappearance (theme, icons, font) | lxtaz-ctrl's theme files, `files.conf [desktop]` | v1 |
+| Appearance | light/dark (through `lxtaz-ctrl --theme`), a wallpaper per mode (image, placement, background color: the mode in use and the slot lxtaz-ctrl swaps in); "More options…" runs lxappearance (theme, icons, font) | lxtaz-ctrl's theme files, `files.conf [desktop]` | v1 |
 | Panel | height, date, seconds, week numbers, window titles, windows of every desktop, notifications (on, duration) | `panel.conf` | v1 |
 | Dock | on/off (starts or stops the dock), icon size, favorites: up, down, remove, add from a searchable list of apps | `dock.conf`, `favorites` (shared with the dash) | v1 |
 | Applications | browser, terminal, text editor (no file manager: LXTaz always opens folders in LXTaz Files, `FILE_MANAGER` only serves the `file-manager` script of plain Openbox and LXDE) | `~/.config/slitaz/applications.conf` | v1 |

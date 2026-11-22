@@ -41,6 +41,7 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <locale.h>
+#include <errno.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -284,6 +285,7 @@ static void error_dialog(GtkWindow *parent, const char *msg, const char *detail)
     GtkWidget *d = gtk_message_dialog_new(parent,
         GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
         GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", msg);
+    gtk_window_set_title(GTK_WINDOW(d), g_get_application_name());
     if (detail)
         gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", detail);
     gtk_dialog_run(GTK_DIALOG(d));
@@ -2629,6 +2631,49 @@ static char *perm_string(guint32 mode) {
     return g_strdup(s);
 }
 
+/* Properties, one file of the user: "Executable" sets or clears x where
+ * r is set (chmod +x / -x), applied at once. Owner, group and the other
+ * bits stay for a terminal; root files go through Open as Root. */
+static void on_exec_toggled(GtkToggleButton *b, gpointer u) {
+    (void)u;
+    const char *path = g_object_get_data(G_OBJECT(b), "path");
+    const char *user = g_object_get_data(G_OBJECT(b), "user");
+    GtkWidget *lbl = g_object_get_data(G_OBJECT(b), "perm-label");
+    GStatBuf st;
+    if (g_stat(path, &st) != 0) return;
+    mode_t m = st.st_mode & 07777;
+    m = gtk_toggle_button_get_active(b) ? m | ((m & 0444) >> 2) : m & ~0111;
+    if (g_chmod(path, m) != 0) {
+        error_dialog(GTK_WINDOW(gtk_widget_get_toplevel(GTK_WIDGET(b))),
+                     _("Could not change the permissions"), g_strerror(errno));
+        g_signal_handlers_block_by_func(b, on_exec_toggled, NULL);
+        gtk_toggle_button_set_active(b, (st.st_mode & 0111) != 0);
+        g_signal_handlers_unblock_by_func(b, on_exec_toggled, NULL);
+        return;
+    }
+    char *ps = perm_string(m);
+    char *txt = user ? g_strdup_printf("%s  (%s)", ps, user) : g_strdup(ps);
+    if (GTK_IS_LABEL(lbl)) gtk_label_set_text(GTK_LABEL(lbl), txt);
+    g_free(txt);
+    g_free(ps);
+}
+
+static void exec_row(GtkWidget *grid, int row, GFile *f, guint32 mode, const char *user) {
+    char *path = g_file_get_path(f);
+    if (!path) return;
+    GtkWidget *k = gtk_label_new(_("Executable"));
+    gtk_label_set_xalign(GTK_LABEL(k), 1);
+    gtk_style_context_add_class(gtk_widget_get_style_context(k), "dim-label");
+    GtkWidget *x = gtk_check_button_new_with_label(_("Allow running it as a program"));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(x), (mode & 0111) != 0);
+    g_object_set_data_full(G_OBJECT(x), "path", path, g_free);
+    g_object_set_data_full(G_OBJECT(x), "user", g_strdup(user), g_free);
+    g_object_set_data(G_OBJECT(x), "perm-label", gtk_grid_get_child_at(GTK_GRID(grid), 1, row - 1));
+    g_signal_connect(x, "toggled", G_CALLBACK(on_exec_toggled), NULL);
+    gtk_grid_attach(GTK_GRID(grid), k, 0, row, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), x, 1, row, 1, 1);
+}
+
 static void show_properties(Win *w, GList *files) {
     gboolean folder = FALSE;
     if (!files) {
@@ -2639,7 +2684,7 @@ static void show_properties(Win *w, GList *files) {
     }
     int n = g_list_length(files);
     GFileInfo *i = g_file_query_info(files->data,
-        "standard::*,time::modified,unix::mode,owner::user,trash::orig-path",
+        "standard::*,time::modified,unix::mode,unix::uid,owner::user,trash::orig-path",
         G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, NULL);
     GtkWidget *d = gtk_dialog_new_with_buttons(_("Properties"), GTK_WINDOW(w->window),
         GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_USE_HEADER_BAR, NULL, NULL);
@@ -2706,6 +2751,12 @@ static void show_properties(Win *w, GList *files) {
             g_file_info_get_attribute_byte_string(i, G_FILE_ATTRIBUTE_TRASH_ORIG_PATH));
         props_row(grid, row++, _("Modified"), date);
         props_row(grid, row++, _("Permissions"), perm);
+        if (perm && !dir && !g_file_info_get_is_symlink(i) && !in_trash(files->data)
+            && (as_root || g_file_info_get_attribute_uint32(i, G_FILE_ATTRIBUTE_UNIX_UID)
+                           == getuid()))
+            exec_row(grid, row++, files->data, g_file_info_get_attribute_uint32(i,
+                     G_FILE_ATTRIBUTE_UNIX_MODE),
+                     g_file_info_get_attribute_string(i, G_FILE_ATTRIBUTE_OWNER_USER));
         if (dir && !in_trash(files->data))
             p->size_lbl = gtk_grid_get_child_at(GTK_GRID(grid), 1, 1);
         g_free(loc);
@@ -4308,10 +4359,6 @@ done:
 
 enum { WP_FILL, WP_FIT, WP_CENTER, WP_TILE, WP_STRETCH, WP_COLOR, N_WP };
 static const char *wp_modes[] = { "fill", "fit", "center", "tile", "stretch", "color" };
-static const char *wp_labels[] = {
-    N_("Fill the screen"), N_("Fit"), N_("Center"), N_("Tile"), N_("Stretch"),
-    N_("Color only")
-};
 
 static struct {
     char *wallpaper;
@@ -4320,7 +4367,6 @@ static struct {
 } dcfg;
 
 static GList *desk_bgs;         /* wallpaper-only windows, other monitors */
-static GtkWidget *bg_dialog;
 static gboolean desktop_mode;   /* --desktop given to the primary instance */
 
 static int wp_mode(const char *s) {
@@ -4388,24 +4434,6 @@ static void desk_cfg_load(void) {
     g_free(s);
     g_key_file_free(kf);
     g_free(p);
-}
-
-static void desk_cfg_save(void) {
-    GKeyFile *kf = g_key_file_new();
-    char *p = cfg_path(), *d = g_path_get_dirname(p);
-    char *c = g_strdup_printf("#%02x%02x%02x", (int)(dcfg.color.red * 255 + 0.5),
-                              (int)(dcfg.color.green * 255 + 0.5),
-                              (int)(dcfg.color.blue * 255 + 0.5));
-    g_key_file_load_from_file(kf, p, G_KEY_FILE_KEEP_COMMENTS, NULL);
-    g_key_file_set_string(kf, "desktop", "wallpaper", dcfg.wallpaper ? dcfg.wallpaper : "");
-    g_key_file_set_string(kf, "desktop", "wallpaper-mode", wp_modes[dcfg.mode]);
-    g_key_file_set_string(kf, "desktop", "background", c);
-    g_mkdir_with_parents(d, 0755);
-    g_key_file_save_to_file(kf, p, NULL);
-    g_key_file_free(kf);
-    g_free(c);
-    g_free(p);
-    g_free(d);
 }
 
 static GdkPixbuf *wp_load(void) {
@@ -4955,84 +4983,18 @@ static void desk_start(void) {
     g_free(path);
 }
 
-/* ---------- desktop background dialog ---------- */
+/* ---------- desktop background ---------- */
 
-static void bg_file_set(GtkFileChooserButton *b, GtkComboBox *mode) {
-    g_free(dcfg.wallpaper);
-    dcfg.wallpaper = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(b));
-    if (dcfg.mode == WP_COLOR)
-        gtk_combo_box_set_active(mode, WP_FILL);   /* applies */
-    desk_cfg_save();
-    desk_bg_changed();
-}
-
-static void bg_mode_changed(GtkComboBox *c) {
-    dcfg.mode = CLAMP(gtk_combo_box_get_active(c), 0, N_WP - 1);
-    desk_cfg_save();
-    desk_bg_changed();
-}
-
-static void bg_color_set(GtkColorButton *b) {
-    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(b), &dcfg.color);
-    desk_cfg_save();
-    desk_bg_changed();
-}
-
-static void bg_label(GtkWidget *grid, int row, const char *text) {
-    GtkWidget *l = gtk_label_new_with_mnemonic(text);
-    gtk_label_set_xalign(GTK_LABEL(l), 1);
-    gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
-    gtk_grid_attach(GTK_GRID(grid), l, 0, row, 1, 1);
-}
-
+/* Set in lxtaz-prefs, Appearance (one wallpaper per light/dark mode, the
+ * slots lxtaz-ctrl swaps): no second editor here. The desktop follows
+ * files.conf live (desk_cfg_changed). */
 static void act_background(Win *w) {
-    (void)w;
-    if (bg_dialog) {
-        gtk_window_present(GTK_WINDOW(bg_dialog));
-        return;
+    char *argv[] = { "lxtaz-prefs", "appearance", NULL };
+    GError *e = NULL;
+    if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &e)) {
+        error_dialog(GTK_WINDOW(w->window), _("Could not open the preferences"), e->message);
+        g_error_free(e);
     }
-    bg_dialog = gtk_dialog_new_with_buttons(_("Desktop Background"), NULL, 0,
-                                            _("_Close"), GTK_RESPONSE_CLOSE, NULL);
-    gtk_window_set_icon_name(GTK_WINDOW(bg_dialog), "lxtaz-files");
-    gtk_window_set_resizable(GTK_WINDOW(bg_dialog), FALSE);
-    g_object_add_weak_pointer(G_OBJECT(bg_dialog), (gpointer *)&bg_dialog);
-    g_signal_connect(bg_dialog, "response", G_CALLBACK(gtk_widget_destroy), NULL);
-    GtkWidget *grid = gtk_grid_new();
-    gtk_grid_set_row_spacing(GTK_GRID(grid), 10);
-    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
-    gtk_container_set_border_width(GTK_CONTAINER(grid), 16);
-
-    GtkWidget *mode = gtk_combo_box_text_new();
-    for (int i = 0; i < N_WP; i++)
-        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(mode), _(wp_labels[i]));
-    gtk_combo_box_set_active(GTK_COMBO_BOX(mode), dcfg.mode);
-
-    GtkWidget *file = gtk_file_chooser_button_new(_("Choose an Image"),
-                                                  GTK_FILE_CHOOSER_ACTION_OPEN);
-    GtkFileFilter *f = gtk_file_filter_new();
-    gtk_file_filter_set_name(f, _("Images"));
-    gtk_file_filter_add_pixbuf_formats(f);
-    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(file), f);
-    if (dcfg.wallpaper && *dcfg.wallpaper)
-        gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(file), dcfg.wallpaper);
-    else
-        gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(file), WALLDIR);
-    gtk_widget_set_size_request(file, 280, -1);
-
-    GtkWidget *color = gtk_color_button_new_with_rgba(&dcfg.color);
-    gtk_widget_set_halign(color, GTK_ALIGN_START);
-
-    bg_label(grid, 0, _("_Image"));
-    gtk_grid_attach(GTK_GRID(grid), file, 1, 0, 1, 1);
-    bg_label(grid, 1, _("_Mode"));
-    gtk_grid_attach(GTK_GRID(grid), mode, 1, 1, 1, 1);
-    bg_label(grid, 2, _("_Color"));
-    gtk_grid_attach(GTK_GRID(grid), color, 1, 2, 1, 1);
-    g_signal_connect(file, "file-set", G_CALLBACK(bg_file_set), mode);
-    g_signal_connect(mode, "changed", G_CALLBACK(bg_mode_changed), NULL);
-    g_signal_connect(color, "color-set", G_CALLBACK(bg_color_set), NULL);
-    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(bg_dialog))), grid);
-    gtk_widget_show_all(bg_dialog);
 }
 
 /* ---------- application ---------- */
