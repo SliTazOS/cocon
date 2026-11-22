@@ -20,5 +20,6 @@
   drag and drop, several files played in a row, volume saved.
 - Keeps the screen awake while a video plays (session inhibit, X screen
   saver reset).
-- Own icon in the lxtaz line, menu entry with MIME types, French and
+- Own icon in the lxtaz line (white play triangle in an orange disc),
+  menu entry with MIME types, French and
   Turkish translations.
