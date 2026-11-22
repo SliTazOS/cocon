@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-panel 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 01:37+0100\n"
+"POT-Creation-Date: 2026-11-22 00:27+0100\n"
 "PO-Revision-Date: 2026-11-21\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,62 +17,62 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-panel.c:473
+#: ../src/lxtaz-panel.c:480
 msgid "Restore"
 msgstr "Restaurer"
 
-#: ../src/lxtaz-panel.c:473
+#: ../src/lxtaz-panel.c:480
 msgid "Minimize"
 msgstr "Réduire"
 
-#: ../src/lxtaz-panel.c:475
+#: ../src/lxtaz-panel.c:482
 msgid "Unmaximize"
 msgstr "Restaurer la taille"
 
-#: ../src/lxtaz-panel.c:475
+#: ../src/lxtaz-panel.c:482
 msgid "Maximize"
 msgstr "Agrandir"
 
-#: ../src/lxtaz-panel.c:478
+#: ../src/lxtaz-panel.c:485
 msgid "Move to desktop"
 msgstr "Déplacer vers le bureau"
 
-#: ../src/lxtaz-panel.c:481 ../src/lxtaz-panel.c:580
+#: ../src/lxtaz-panel.c:488 ../src/lxtaz-panel.c:587
 #, c-format
 msgid "Desktop %lu"
 msgstr "Bureau %lu"
 
-#: ../src/lxtaz-panel.c:491
+#: ../src/lxtaz-panel.c:498
 msgid "Close"
 msgstr "Fermer"
 
-#: ../src/lxtaz-panel.c:1345
+#: ../src/lxtaz-panel.c:1356
 msgid "Notifications"
 msgstr "Notifications"
 
-#: ../src/lxtaz-panel.c:1348
+#: ../src/lxtaz-panel.c:1359
 msgid "Clear"
 msgstr "Effacer"
 
-#: ../src/lxtaz-panel.c:1369
+#: ../src/lxtaz-panel.c:1380
 msgid "No notifications"
 msgstr "Aucune notification"
 
-#: ../src/lxtaz-panel.c:1380
+#: ../src/lxtaz-panel.c:1391
 msgid "Do Not Disturb"
 msgstr "Ne pas déranger"
 
-#: ../src/lxtaz-panel.c:1602
+#: ../src/lxtaz-panel.c:1613
 msgid "Today"
 msgstr "Aujourd'hui"
 
 #. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
-#: ../src/lxtaz-panel.c:2064
+#: ../src/lxtaz-panel.c:2206
 #, c-format
 msgid "%d%%"
 msgstr "%d %%"
 
-#: ../src/lxtaz-panel.c:2183
+#: ../src/lxtaz-panel.c:2328
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
@@ -80,61 +80,65 @@ msgstr ""
 "Clic : réglages rapides\n"
 "Molette : volume   Clic milieu : muet"
 
-#: ../src/lxtaz-panel.c:2200
+#: ../src/lxtaz-panel.c:2345
 msgid "Offline"
 msgstr "Hors ligne"
 
-#: ../src/lxtaz-panel.c:2200
+#: ../src/lxtaz-panel.c:2345
 msgid "No network connection"
 msgstr "Aucune connexion réseau"
 
-#: ../src/lxtaz-panel.c:2205
+#: ../src/lxtaz-panel.c:2350
 #, c-format
 msgid "Signal %d%%"
 msgstr "Signal %d %%"
 
-#: ../src/lxtaz-panel.c:2207
+#: ../src/lxtaz-panel.c:2352
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/lxtaz-panel.c:2211
+#: ../src/lxtaz-panel.c:2356
 msgid "Wired"
 msgstr "Filaire"
 
-#: ../src/lxtaz-panel.c:2216
+#: ../src/lxtaz-panel.c:2361
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../src/lxtaz-panel.c:2216
+#: ../src/lxtaz-panel.c:2361
 msgid "On"
 msgstr "Activé"
 
-#: ../src/lxtaz-panel.c:2219
+#: ../src/lxtaz-panel.c:2364
 #, c-format
 msgid "Volume %d%%"
 msgstr "Volume %d %%"
 
-#: ../src/lxtaz-panel.c:2220
+#: ../src/lxtaz-panel.c:2365
 msgid "Sound muted"
 msgstr "Son coupé"
 
-#: ../src/lxtaz-panel.c:2225
+#: ../src/lxtaz-panel.c:2370
 #, c-format
 msgid "Battery %d%%"
 msgstr "Batterie %d %%"
 
-#: ../src/lxtaz-panel.c:2226
+#: ../src/lxtaz-panel.c:2371
 msgid "Charging"
 msgstr "En charge"
 
-#: ../src/lxtaz-panel.c:2227
+#: ../src/lxtaz-panel.c:2372
 msgid "Full"
 msgstr "Pleine"
 
-#: ../src/lxtaz-panel.c:2227
+#: ../src/lxtaz-panel.c:2372
 msgid "On battery"
 msgstr "Sur batterie"
 
-#: ../src/lxtaz-panel.c:2367
+#: ../src/lxtaz-panel.c:2630
+msgid "Panel Preferences"
+msgstr "Préférences du panel"
+
+#: ../src/lxtaz-panel.c:2688
 msgid "Applications"
 msgstr "Applications"

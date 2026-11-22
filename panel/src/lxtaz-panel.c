@@ -2616,6 +2616,26 @@ static gboolean tray_event(XEvent *e) {
     return FALSE;
 }
 
+/* Right-click on the panel (window buttons keep their own menu):
+ * the panel settings live in lxtaz-prefs. */
+static void on_prefs_item(GtkMenuItem *it, gpointer u) {
+    (void)it; (void)u;
+    spawn("lxtaz-prefs panel");
+}
+
+static gboolean on_panel_press(GtkWidget *w, GdkEventButton *e, gpointer u) {
+    (void)w; (void)u;
+    if (e->type != GDK_BUTTON_PRESS || e->button != 3) return FALSE;
+    GtkWidget *menu = gtk_menu_new();
+    GtkWidget *it = gtk_menu_item_new_with_label(_("Panel Preferences"));
+    g_signal_connect(it, "activate", G_CALLBACK(on_prefs_item), NULL);
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), it);
+    g_signal_connect(menu, "deactivate", G_CALLBACK(menu_destroy), NULL);
+    gtk_widget_show_all(menu);
+    gtk_menu_popup_at_pointer(GTK_MENU(menu), (GdkEvent *)e);
+    return TRUE;
+}
+
 /* reserve the top of the monitor: maximized windows stop under the panel */
 static void on_panel_realize(GtkWidget *w, gpointer u) {
     Panel *p = u;
@@ -2652,6 +2672,8 @@ static void panel_build(int i, GdkMonitor *mon) {
     gtk_widget_set_size_request(p->win, p->geo.width, g_cfg.height);
     gtk_window_move(GTK_WINDOW(p->win), p->geo.x, p->geo.y);
     g_signal_connect(p->win, "realize", G_CALLBACK(on_panel_realize), p);
+    gtk_widget_add_events(p->win, GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(p->win, "button-press-event", G_CALLBACK(on_panel_press), NULL);
 
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
 

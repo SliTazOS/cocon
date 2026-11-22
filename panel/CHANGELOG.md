@@ -71,3 +71,10 @@
   unmute on the card mixer did not reach PulseAudio, the sink stayed muted
   and lxtaz-ctrl showed "Muted". `pactl subscribe` follows the default
   sink, scroll and mute go through `pactl`; ALSA mixer without PulseAudio.
+
+## Unreleased (2026-11-22)
+
+- Right-click on the panel (outside the window buttons): "Panel
+  Preferences" opens `lxtaz-prefs panel`. Tray checked again under Xvfb:
+  GtkStatusIcon and yad icons dock, a click reaches the client.
+- Turkish translation (madanadam).

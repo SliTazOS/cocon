@@ -74,7 +74,7 @@ No separate Desktop page: lxtaz-files has no desktop option besides the
 wallpaper, which sits in Appearance.
 
 `lxtaz-prefs <page>` opens on a page: `lxtaz-dock --prefs` runs
-`lxtaz-prefs dock`, a future "Panel preferences" right-click item runs
+`lxtaz-prefs dock`, the panel right-click "Panel Preferences" runs
 `lxtaz-prefs panel`.
 
 ## Rules
