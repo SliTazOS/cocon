@@ -998,8 +998,11 @@ static int daemon_main(gboolean background) {
             /* once per boot: /var/run is cleaned at boot */
             close(open(AUTOLOGGED, O_WRONLY | O_CREAT, 0600));
             user = g_strdup(conf.autologin_user);
-            sid = g_strdup(conf.autologin_session ? conf.autologin_session
-                                                  : conf.default_session);
+            /* no session set: the last one used, like the greeter */
+            sid = conf.autologin_session ? g_strdup(conf.autologin_session)
+                                         : state_get("session");
+            if (!sid)
+                sid = g_strdup(conf.default_session);
             action = g_strdup("login");
         } else {
             action = run_greeter(&user, &sid);

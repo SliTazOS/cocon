@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Autologin with no `autologin-session`: the last session used (as the
+  greeter preselects it), `default-session` only when none is known yet.
+  It took `default-session`, an old `lxde` there logged an LXTaz user
+  into LXDE.
 - Default session: `lxtaz` (LXTaz Desktop) instead of `lxde`.
 - Prototype: root daemon (X server with cookie, shadow + crypt login,
   X11 and Wayland sessions, autologin once per boot, last user and

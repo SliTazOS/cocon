@@ -54,7 +54,7 @@ when its tool is installed (no Dock page without lxtaz-dock).
 | Mouse and keyboard | pointer speed, left-handed, touchpad tap and natural scrolling, key repeat delay and speed, beep | lxsession `desktop.conf` (`[Mouse]`, `[Keyboard]`), touchpad: `~/.config/lxtaz/desktop.conf [touchpad]` | v1 |
 | Windows | Openbox, hidden under Wayland: rounded corners, focus follows the mouse, number of desktops (also sent to the running WM); "More options…" runs obconf (themes) | `~/.config/openbox/rc.xml` (values edited as text) + `openbox --reconfigure` | v1.1 |
 | Startup | autostart entries of the LXTaz session, one switch each (welcome, compositor…); off = a user copy with `Hidden=true` | `~/.config/autostart` | v1 |
-| Login (root) | lxtaz-dm default session, autologin user and session; "Save" through lxtaz-su (see below) | `/etc/lxtaz/dm.conf` | v1.1 |
+| Login (root) | lxtaz-dm automatic login: user and session; "Save" through lxtaz-su (see below) | `/etc/lxtaz/dm.conf` | v1.1 |
 
 Keyboard **layout** stays in trame-gui (console and X, system-wide); the
 Mouse and keyboard page only holds per-user feel. Pointer acceleration
@@ -143,10 +143,12 @@ configuration tools leave the LXTaz menu.
   is `cornerRadius` 0; on gives back the last radius (4 by default).
 - Login: `/etc/lxtaz/dm.conf` is root's, the one place prefs writes as
   root, so this page is the exception to "no Apply button". The combos
-  edit three keys (`default-session`, `autologin-user`,
-  `autologin-session`; session ids `x11/<file>` or `wayland/<file>`
-  like the greeter, bare names already in the file are matched the same
-  way) and "Save" runs `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…` with
+  edit `autologin-user` and `autologin-session` (session ids
+  `x11/<file>` or `wayland/<file>` like the greeter, bare names already
+  in the file are matched the same way; an empty session is
+  "Last session used", what lxtaz-dm then logs in to). No `default-session`
+  row: it only serves a first login, the greeter then preselects the
+  last session, and whoever opens prefs has logged in already and "Save" runs `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…` with
   the keys changed. The root side needs no display, refuses any other
   key, values outside `[A-Za-z0-9._/-]` and an autologin user under uid
   1000, and writes the file in place (comments and other keys kept).

@@ -9,14 +9,16 @@
   `/etc/xdg/openbox/rc.xml`), then `openbox --reconfigure`. The number
   of desktops also goes to the running window manager
   (`_NET_NUMBER_OF_DESKTOPS`): rc.xml only counts it at start.
-- Login page (lxtaz-dm installed): default session, automatic login
-  user and session. `/etc/lxtaz/dm.conf` belongs to root: "Save" runs
+- Login page (lxtaz-dm installed): automatic login user and session.
+  `/etc/lxtaz/dm.conf` belongs to root: "Save" runs
   `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…`, one password for the whole
-  change. As root prefs takes only those three keys, plain values, never
+  change. As root prefs takes only those two keys, plain values, never
   root as the autologin user. A note shows when lxtaz-dm is not the
-  login manager in `/etc/rcS.conf`. The default session only counts for
-  a first login: the greeter then preselects the last session used, the
-  row says so.
+  login manager in `/etc/rcS.conf`. No default session row: it only
+  counts for a first login (the greeter then preselects the last
+  session), and whoever opens prefs has logged in already. The session
+  combo is greyed while the user is "Nobody"; empty is "Last session
+  used" (lxtaz-dm r111 logs in to it).
 - Mouse and keyboard: the slider words sit beside the slider ("Slow
   [---o---] Fast", lined up from row to row) instead of GTK marks
   hanging under the trough ends. No Beep switch: the X bell rings only

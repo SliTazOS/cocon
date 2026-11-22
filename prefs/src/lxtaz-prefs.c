@@ -1297,15 +1297,16 @@ static void page_windows(void) {
 
 /* ---------- Login (lxtaz-dm) ---------- */
 
-/* /etc/lxtaz/dm.conf belongs to root. The page edits three keys and
- * "Save" runs `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…`: one password
+/* /etc/lxtaz/dm.conf belongs to root. The page edits the automatic
+ * login (no default-session row: whoever opens prefs has logged in
+ * already, and the greeter then preselects the last session) and "Save" runs `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…`: one password
  * (doas or su) for the whole change, and as root prefs only takes those
  * keys with checked plain values. Run as root, prefs writes it at once. */
 #define DM_CONF "/etc/lxtaz/dm.conf"
 
-static const char *dm_keys[] = { "default-session", "autologin-user", "autologin-session", NULL };
-static GtkWidget *g_dm_combo[3], *g_dm_save, *g_dm_note;
-static char *g_dm_cur[3];               /* combo ids matching the file */
+static const char *dm_keys[] = { "autologin-user", "autologin-session", NULL };
+static GtkWidget *g_dm_combo[2], *g_dm_save, *g_dm_note;
+static char *g_dm_cur[2];               /* combo ids matching the file */
 
 static gboolean dm_value_ok(const char *k, const char *v) {
     if (strlen(v) > 64) return FALSE;
@@ -1370,7 +1371,9 @@ static void dm_changed(GtkComboBox *c, gpointer u) {
     (void)c; (void)u;
     if (g_syncing) return;
     gboolean diff = FALSE;
-    for (int i = 0; i < 3; i++) {
+    const char *user = gtk_combo_box_get_active_id(GTK_COMBO_BOX(g_dm_combo[0]));
+    gtk_widget_set_sensitive(g_dm_combo[1], user && *user);
+    for (int i = 0; i < 2; i++) {
         const char *id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(g_dm_combo[i]));
         diff |= g_strcmp0(id, g_dm_cur[i]) != 0;
     }
@@ -1382,7 +1385,7 @@ static void dm_load(void) {
     GKeyFile *kf = g_key_file_new();
     g_key_file_load_from_file(kf, DM_CONF, G_KEY_FILE_NONE, NULL);
     g_syncing = TRUE;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 2; i++) {
         char *v = g_key_file_get_string(kf, "dm", dm_keys[i], NULL);
         dm_select(g_dm_combo[i], v ? g_strstrip(v) : "");
         g_free(v);
@@ -1391,15 +1394,15 @@ static void dm_load(void) {
     }
     g_syncing = FALSE;
     g_key_file_free(kf);
-    gtk_widget_set_sensitive(g_dm_save, FALSE);
+    dm_changed(NULL, NULL);
 }
 
 static void dm_done(GPid pid, gint st, gpointer u) {
     (void)u;
     g_spawn_close_pid(pid);
     gboolean ok = g_spawn_check_exit_status(st, NULL);
-    dm_load();
-    if (!ok) dm_changed(NULL, NULL);      /* keep the edits to try again */
+    if (ok) dm_load();                    /* else the edits stay, to try again */
+    else gtk_widget_set_sensitive(g_dm_save, TRUE);
     gtk_label_set_text(GTK_LABEL(g_dm_note), ok ? _("Saved") : _("Not saved"));
 }
 
@@ -1410,7 +1413,7 @@ static void on_dm_save(GtkButton *b, gpointer u) {
     char *self = g_file_read_link("/proc/self/exe", NULL);
     g_ptr_array_add(av, self ? self : g_strdup("lxtaz-prefs"));
     g_ptr_array_add(av, g_strdup("--dm-set"));
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 2; i++) {
         const char *id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(g_dm_combo[i]));
         if (g_strcmp0(id, g_dm_cur[i]))
             g_ptr_array_add(av, g_strdup_printf("%s=%s", dm_keys[i], id ? id : ""));
@@ -1482,11 +1485,8 @@ static gboolean login_manager_is_dm(void) {
 static void page_login(void) {
     GtkWidget *box, *list, *c;
     page_new("login", _("Login"), &box);
-    list = section(box, _("Login screen"));
-    g_dm_combo[0] = c = dm_session_combo(NULL);
-    row(list, _("Default session"), _("For a first login: then the greeter preselects the last session used"), c);
     list = section(box, _("Automatic login"));
-    g_dm_combo[1] = c = gtk_combo_box_text_new();
+    g_dm_combo[0] = c = gtk_combo_box_text_new();
     gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), "", _("Nobody"));
     struct passwd *pw;
     setpwent();
@@ -1496,7 +1496,7 @@ static void page_login(void) {
             gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), pw->pw_name, pw->pw_name);
     endpwent();
     row(list, _("User"), _("Logged in without a password, once per boot"), c);
-    g_dm_combo[2] = c = dm_session_combo(_("Default session"));
+    g_dm_combo[1] = c = dm_session_combo(_("Last session used"));
     row(list, _("Session"), NULL, c);
 
     GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
@@ -1523,7 +1523,7 @@ static void page_login(void) {
         gtk_widget_set_margin_top(l, 14);
         gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
     }
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 2; i++)
         g_signal_connect(g_dm_combo[i], "changed", G_CALLBACK(dm_changed), NULL);
     dm_load();
 }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-prefs 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 01:47+0100\n"
+"POT-Creation-Date: 2026-11-22 02:11+0100\n"
 "PO-Revision-Date: 2026-11-21\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -49,7 +49,7 @@ msgstr "Thème, icônes et police"
 msgid "Every GTK theme setting"
 msgstr "Tous les réglages du thème GTK"
 
-#: ../src/lxtaz-prefs.c:395 ../src/lxtaz-prefs.c:1285
+#: ../src/lxtaz-prefs.c:395 ../src/lxtaz-prefs.c:1294
 msgid "More options…"
 msgstr "Plus d'options…"
 
@@ -141,7 +141,7 @@ msgstr "Numéros de semaine"
 msgid "In the calendar"
 msgstr "Dans le calendrier"
 
-#: ../src/lxtaz-prefs.c:456 ../src/lxtaz-prefs.c:1260 ../src/lxtaz-prefs.c:1261
+#: ../src/lxtaz-prefs.c:456 ../src/lxtaz-prefs.c:1269 ../src/lxtaz-prefs.c:1270
 msgid "Windows"
 msgstr "Fenêtres"
 
@@ -249,174 +249,163 @@ msgstr "Applications"
 msgid "Default applications"
 msgstr "Applications par défaut"
 
-#: ../src/lxtaz-prefs.c:1079
+#: ../src/lxtaz-prefs.c:1088
 msgid "Mouse and keyboard"
 msgstr "Souris et clavier"
 
-#: ../src/lxtaz-prefs.c:1081
+#: ../src/lxtaz-prefs.c:1090
 msgid "Mouse"
 msgstr "Souris"
 
-#: ../src/lxtaz-prefs.c:1082 ../src/lxtaz-prefs.c:1106
+#: ../src/lxtaz-prefs.c:1091 ../src/lxtaz-prefs.c:1115
 msgid "Slow"
 msgstr "Lent"
 
-#: ../src/lxtaz-prefs.c:1082 ../src/lxtaz-prefs.c:1106
+#: ../src/lxtaz-prefs.c:1091 ../src/lxtaz-prefs.c:1115
 msgid "Fast"
 msgstr "Rapide"
 
-#: ../src/lxtaz-prefs.c:1084
+#: ../src/lxtaz-prefs.c:1093
 msgid "Pointer speed"
 msgstr "Vitesse du pointeur"
 
-#: ../src/lxtaz-prefs.c:1088
+#: ../src/lxtaz-prefs.c:1097
 msgid "Left-handed"
 msgstr "Gaucher"
 
-#: ../src/lxtaz-prefs.c:1088
+#: ../src/lxtaz-prefs.c:1097
 msgid "Swap the left and right buttons"
 msgstr "Inverse les boutons gauche et droit"
 
-#: ../src/lxtaz-prefs.c:1091
+#: ../src/lxtaz-prefs.c:1100
 msgid "Touchpad"
 msgstr "Pavé tactile"
 
-#: ../src/lxtaz-prefs.c:1095
+#: ../src/lxtaz-prefs.c:1104
 msgid "Tap to click"
 msgstr "Toucher pour cliquer"
 
-#: ../src/lxtaz-prefs.c:1099
+#: ../src/lxtaz-prefs.c:1108
 msgid "Natural scrolling"
 msgstr "Défilement naturel"
 
-#: ../src/lxtaz-prefs.c:1099
+#: ../src/lxtaz-prefs.c:1108
 msgid "Content follows the fingers"
 msgstr "Le contenu suit les doigts"
 
-#: ../src/lxtaz-prefs.c:1102
+#: ../src/lxtaz-prefs.c:1111
 msgid "Keyboard"
 msgstr "Clavier"
 
-#: ../src/lxtaz-prefs.c:1103
+#: ../src/lxtaz-prefs.c:1112
 msgid "Short"
 msgstr "Court"
 
-#: ../src/lxtaz-prefs.c:1103
+#: ../src/lxtaz-prefs.c:1112
 msgid "Long"
 msgstr "Long"
 
-#: ../src/lxtaz-prefs.c:1105
+#: ../src/lxtaz-prefs.c:1114
 msgid "Repeat delay"
 msgstr "Délai de répétition"
 
-#: ../src/lxtaz-prefs.c:1105
+#: ../src/lxtaz-prefs.c:1114
 msgid "Before a held key repeats"
 msgstr "Avant qu'une touche maintenue se répète"
 
-#: ../src/lxtaz-prefs.c:1108
+#: ../src/lxtaz-prefs.c:1117
 msgid "Repeat speed"
 msgstr "Vitesse de répétition"
 
-#: ../src/lxtaz-prefs.c:1109
+#: ../src/lxtaz-prefs.c:1118
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "La disposition du clavier est un réglage système : voir trame."
 
-#: ../src/lxtaz-prefs.c:1267
+#: ../src/lxtaz-prefs.c:1276
 msgid "Rounded corners"
 msgstr "Coins arrondis"
 
-#: ../src/lxtaz-prefs.c:1267
+#: ../src/lxtaz-prefs.c:1276
 msgid "Maximized windows keep square corners"
 msgstr "Les fenêtres maximisées gardent des coins carrés"
 
-#: ../src/lxtaz-prefs.c:1273
+#: ../src/lxtaz-prefs.c:1282
 msgid "Focus follows the mouse"
 msgstr "Le focus suit la souris"
 
-#: ../src/lxtaz-prefs.c:1274
+#: ../src/lxtaz-prefs.c:1283
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "Une fenêtre reçoit le clavier dès que le pointeur y entre"
 
-#: ../src/lxtaz-prefs.c:1275
+#: ../src/lxtaz-prefs.c:1284
 msgid "Desktops"
 msgstr "Bureaux"
 
-#: ../src/lxtaz-prefs.c:1281
+#: ../src/lxtaz-prefs.c:1290
 msgid "Number of desktops"
 msgstr "Nombre de bureaux"
 
-#: ../src/lxtaz-prefs.c:1281
+#: ../src/lxtaz-prefs.c:1290
 msgid "Shown as buttons in the panel"
 msgstr "Affichés comme boutons dans le panel"
 
-#: ../src/lxtaz-prefs.c:1283
+#: ../src/lxtaz-prefs.c:1292
 msgid "More"
 msgstr "Plus"
 
-#: ../src/lxtaz-prefs.c:1284
+#: ../src/lxtaz-prefs.c:1293
 msgid "Openbox settings"
 msgstr "Réglages d'Openbox"
 
-#: ../src/lxtaz-prefs.c:1284
+#: ../src/lxtaz-prefs.c:1293
 msgid "Window themes, title bar, margins…"
 msgstr "Thèmes de fenêtres, barre de titre, marges…"
 
-#. keep the edits to try again
-#: ../src/lxtaz-prefs.c:1394
+#: ../src/lxtaz-prefs.c:1406
 msgid "Saved"
 msgstr "Enregistré"
 
-#: ../src/lxtaz-prefs.c:1394
+#: ../src/lxtaz-prefs.c:1406
 msgid "Not saved"
 msgstr "Non enregistré"
 
-#: ../src/lxtaz-prefs.c:1475
+#: ../src/lxtaz-prefs.c:1487
 msgid "Login"
 msgstr "Connexion"
 
-#: ../src/lxtaz-prefs.c:1476
-msgid "Login screen"
-msgstr "Écran de connexion"
-
-#: ../src/lxtaz-prefs.c:1478 ../src/lxtaz-prefs.c:1490
-msgid "Default session"
-msgstr "Session par défaut"
-
-#: ../src/lxtaz-prefs.c:1478
-msgid "For a first login: then the greeter preselects the last session used"
-msgstr ""
-"Pour une première connexion : ensuite, la dernière session utilisée est "
-"présélectionnée"
-
-#: ../src/lxtaz-prefs.c:1479
+#: ../src/lxtaz-prefs.c:1488
 msgid "Automatic login"
 msgstr "Connexion automatique"
 
-#: ../src/lxtaz-prefs.c:1481
+#: ../src/lxtaz-prefs.c:1490
 msgid "Nobody"
 msgstr "Personne"
 
-#: ../src/lxtaz-prefs.c:1489
+#: ../src/lxtaz-prefs.c:1498
 msgid "User"
 msgstr "Utilisateur"
 
-#: ../src/lxtaz-prefs.c:1489
+#: ../src/lxtaz-prefs.c:1498
 msgid "Logged in without a password, once per boot"
 msgstr "Connecté sans mot de passe, une fois par démarrage"
 
-#: ../src/lxtaz-prefs.c:1491
+#: ../src/lxtaz-prefs.c:1499
+msgid "Last session used"
+msgstr "Dernière session utilisée"
+
+#: ../src/lxtaz-prefs.c:1500
 msgid "Session"
 msgstr "Session"
 
-#: ../src/lxtaz-prefs.c:1495
+#: ../src/lxtaz-prefs.c:1504
 msgid "Save"
 msgstr "Enregistrer"
 
-#: ../src/lxtaz-prefs.c:1500
+#: ../src/lxtaz-prefs.c:1509
 msgid "Needs the administrator password"
 msgstr "Demande le mot de passe administrateur"
 
-#: ../src/lxtaz-prefs.c:1509
+#: ../src/lxtaz-prefs.c:1518
 msgid ""
 "The login manager is not lxtaz-dm: these settings apply once "
 "LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
@@ -424,18 +413,18 @@ msgstr ""
 "Le gestionnaire de connexion n'est pas lxtaz-dm : ces réglages s'appliquent "
 "une fois LOGIN_MANAGER=\"lxtaz-dm\" posé dans /etc/rcS.conf."
 
-#: ../src/lxtaz-prefs.c:1561
+#: ../src/lxtaz-prefs.c:1570
 msgid "Startup"
 msgstr "Démarrage"
 
-#: ../src/lxtaz-prefs.c:1562
+#: ../src/lxtaz-prefs.c:1571
 msgid "Started with the session"
 msgstr "Lancés avec la session"
 
-#: ../src/lxtaz-prefs.c:1612
+#: ../src/lxtaz-prefs.c:1621
 msgid "Nothing to start besides the desktop itself"
 msgstr "Rien d'autre à lancer que le bureau lui-même"
 
-#: ../src/lxtaz-prefs.c:1632
+#: ../src/lxtaz-prefs.c:1641
 msgid "LXTaz Desktop Preferences"
 msgstr "Préférences du bureau LXTaz"
