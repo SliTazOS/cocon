@@ -36,7 +36,7 @@ the end of its Packages / System / Monitor row that opens lxtaz-prefs.
 ```sh
 cd src && make
 cd ../po && make            # .po -> .mo
-./src/lxtaz-prefs           # or a page: appearance panel dock apps input windows startup login
+./src/lxtaz-prefs           # or a page: appearance panel dock apps input windows startup login shortcuts
 ./src/lxtaz-prefs --apply   # what the login autostart runs
 ```
 
@@ -55,6 +55,7 @@ when its tool is installed (no Dock page without lxtaz-dock).
 | Windows | Openbox, hidden under Wayland: rounded corners, focus follows the mouse, number of desktops (also sent to the running WM); "More options…" runs obconf (themes) | `~/.config/openbox/rc.xml` (values edited as text) + `openbox --reconfigure` | v1.1 |
 | Startup | autostart entries of the LXTaz session, one switch each (welcome, compositor…); off = a user copy with `Hidden=true` | `~/.config/autostart` | v1 |
 | Login (root) | lxtaz-dm automatic login: user and session; "Save" through lxtaz-su (see below) | `/etc/lxtaz/dm.conf` | v1.1 |
+| Shortcuts | the most used ones, read-only (Super, Ctrl+Super, Alt+Tab, Print, desktops, wheel); an Openbox one only while rc.xml has it | `~/.config/openbox/rc.xml` (read) | v1.1 |
 
 Keyboard **layout** stays in trame-gui (console and X, system-wide); the
 Mouse and keyboard page only holds per-user feel. Pointer acceleration
@@ -146,6 +147,11 @@ configuration tools leave the LXTaz menu.
   `focus/followMouse`, `desktops/number`), a missing tag is added before
   `</section>`, everything else stays byte for byte. Rounded corners off
   is `cornerRadius` 0; on gives back the last radius (4 by default).
+- Shortcuts: a fixed short list (the most used, pankso's
+  pick), read-only. An Openbox entry is shown only when its binding is
+  still in rc.xml (`key="A-Tab"`…, mouse ones inside their `<context>`),
+  so a changed rc.xml never shows a wrong key. No shortcut editor: rc.xml
+  stays the place.
 - Login: `/etc/lxtaz/dm.conf` is root's, the one place prefs writes as
   root, so this page is the exception to "no Apply button". The combos
   edit `autologin-user` and `autologin-session` (session ids

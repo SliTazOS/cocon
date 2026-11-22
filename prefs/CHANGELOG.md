@@ -2,6 +2,16 @@
 
 ## Unreleased (2026-11-22)
 
+- Shortcuts page (last, help rather than a setting): read-only, the most used ones as
+  key caps (Super, Ctrl+Super, Alt+Tab, Alt+F4, Super+D, Print,
+  Super+F1…F4, Ctrl+Alt+arrows, wheel on the desktop, Alt+wheel on a
+  window). Each Openbox one shows only while rc.xml has it; Super and
+  Ctrl+Super when lxtaz-dash and lxtaz-ctrl are installed. Shift, Print
+  and Wheel are translated (Maj, Impr. écran, Molette).
+  Below: "Super is the key with the Windows logo", the one thing a new
+  user cannot guess, and "More help" opening lxtaz-welcome (handbook,
+  forum, report a problem).
+- Login: the Session row says what a session is (the desktop it opens).
 - Startup: "Add an application" (search + [+], the dock favorites
   picker, now shared). The entry is a user autostart file with
   `OnlyShowIn=LXTaz;`, Exec without field codes and `X-LXTaz-Prefs=true`;

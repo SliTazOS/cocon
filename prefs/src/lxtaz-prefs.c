@@ -1318,6 +1318,79 @@ static void on_follow(GObject *o, GParamSpec *ps, gpointer u) {
     rc_set("focus", "followMouse", gtk_switch_get_active(GTK_SWITCH(o)) ? "yes" : "no");
 }
 
+/* The most used shortcuts, read-only: a fixed short list, each Openbox
+ * one shown only when rc.xml still has it (`ctx` names a mouse context,
+ * else the binding is searched anywhere). Super and Ctrl+Super belong to
+ * lxtaz-dash and lxtaz-ctrl (XRecord, not rc.xml). Editing stays in
+ * rc.xml. */
+typedef struct {
+    const char *need, *ctx, *keys, *what;
+} Shortcut;
+
+static const Shortcut shortcuts[] = {
+    { "@lxtaz-dash", NULL, "Super", N_("Applications (Dash)") },
+    { "@lxtaz-ctrl", NULL, "Ctrl+Super", N_("Quick settings") },
+    { "key=\"A-Tab\"", NULL, "Alt+Tab", N_("Switch between windows") },
+    { "key=\"A-F4\"", NULL, "Alt+F4", N_("Close the window") },
+    { "key=\"W-d\"", NULL, "Super+D", N_("Show the desktop") },
+    { "key=\"Print\"", NULL, "Print", N_("Screenshot (with Alt: the window, Shift: an area)") },
+    { "key=\"W-F1\"", NULL, "Super+F1…F4", N_("Go to desktop 1 to 4") },
+    { "key=\"C-A-Left\"", NULL, "Ctrl+Alt+←/→", N_("Previous or next desktop") },
+    { "button=\"Up\"", "Desktop", "Wheel", N_("On the desktop: previous or next desktop") },
+    { "button=\"A-Up\"", "Frame", "Alt+Wheel", N_("On a window: previous or next desktop") },
+};
+/* key names that differ on French keyboards (Maj, Impr. écran…) */
+static const char *key_names[] = { N_("Shift"), N_("Print"), N_("Wheel") };
+
+static gboolean rc_has(const char *rc, const Shortcut *s) {
+    if (s->need[0] == '@') return have(s->need + 1);
+    if (!rc) return FALSE;
+    if (!s->ctx) return strstr(rc, s->need) != NULL;
+    char *open = g_strdup_printf("<context name=\"%s\">", s->ctx);
+    const char *a = strstr(rc, open), *e = a ? strstr(a, "</context>") : NULL;
+    g_free(open);
+    return e && g_strstr_len(a, e - a, s->need) != NULL;
+}
+
+/* "Ctrl+Alt+←/→" as key caps */
+static GtkWidget *key_caps(const char *keys) {
+    GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    char **k = g_strsplit(keys, "+", -1);
+    for (int i = 0; k[i]; i++) {
+        if (i) gtk_box_pack_start(GTK_BOX(h), gtk_label_new("+"), FALSE, FALSE, 0);
+        GtkWidget *l = gtk_label_new(_(k[i]));
+        gtk_style_context_add_class(gtk_widget_get_style_context(l), "keycap");
+        gtk_box_pack_start(GTK_BOX(h), l, FALSE, FALSE, 0);
+    }
+    g_strfreev(k);
+    return h;
+}
+
+static void page_shortcuts(void) {
+    (void)key_names;
+    GtkWidget *box;
+    page_new("shortcuts", _("Shortcuts"), &box);
+    char *rc = rc_text();
+    GtkWidget *list = section(box, _("Most used"));
+    for (guint i = 0; i < G_N_ELEMENTS(shortcuts); i++)
+        if (rc_has(rc, &shortcuts[i]))
+            row(list, _(shortcuts[i].what), NULL, key_caps(shortcuts[i].keys));
+    g_free(rc);
+    /* the one thing a new user cannot guess */
+    GtkWidget *hint = gtk_label_new(_("Super is the key with the Windows logo, "
+                                      "between Ctrl and Alt."));
+    gtk_label_set_xalign(GTK_LABEL(hint), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(hint), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(hint), "detail");
+    gtk_box_pack_start(GTK_BOX(box), hint, FALSE, FALSE, 4);
+    /* more help: lxtaz-welcome has the handbook, the forum, bug reports */
+    if (have("lxtaz-welcome")) {
+        list = section(box, _("More help"));
+        row(list, _("Welcome to SliTaz"), _("Where to start, handbook, forum, report a problem"),
+            run_button(_("Open"), "lxtaz-welcome"));
+    }
+}
+
 static void page_windows(void) {
     GtkWidget *box, *list, *w;
     page_new("windows", _("Windows"), &box);
@@ -1551,7 +1624,7 @@ static void page_login(void) {
     endpwent();
     row(list, _("User"), _("Logged in without a password, once per boot"), c);
     g_dm_combo[1] = c = dm_session_combo(_("Last session used"));
-    row(list, _("Session"), NULL, c);
+    row(list, _("Session"), _("The desktop it opens: LXTaz, LXDE, Openbox…"), c);
 
     GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_widget_set_margin_top(h, 14);
@@ -1757,7 +1830,9 @@ static void page_startup(void) {
 static const char *CSS =
     ".section { font-weight: bold; margin-top: 18px; margin-bottom: 4px; }\n"
     ".detail { opacity: 0.65; font-size: 0.9em; }\n"
-    "stacksidebar row { padding: 6px 14px; }\n";
+    "stacksidebar row { padding: 6px 14px; }\n"
+    ".keycap { padding: 2px 8px; border-radius: 5px; font-size: 0.9em;"
+    " border: 1px solid alpha(currentColor, 0.3); background: alpha(currentColor, 0.06); }\n";
 
 static void win_build(void) {
     GtkCssProvider *p = gtk_css_provider_new();
@@ -1796,6 +1871,7 @@ static void win_build(void) {
     if (xdpy() && have("openbox")) page_windows();
     page_startup();
     if (g_file_test(DM_CONF, G_FILE_TEST_EXISTS)) page_login();
+    page_shortcuts();                     /* help, not a setting: last */
     gtk_widget_show_all(g_win);
 }
 
@@ -1816,7 +1892,7 @@ static void on_activate(GApplication *app, gpointer u) {
 static const char *USAGE =
     "Usage: lxtaz-prefs [PAGE]\n"
     "       lxtaz-prefs --apply   set mouse, keyboard and touchpad (login)\n"
-    "Pages: appearance panel dock apps input windows startup login\n";
+    "Pages: appearance panel dock apps input windows startup login shortcuts\n";
 
 static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
     (void)app; (void)u;
