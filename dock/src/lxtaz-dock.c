@@ -58,12 +58,14 @@ typedef struct {
     GtkWidget *btn;         /* dock button (our ref while attached) */
 } LxtazFav;
 
-/* Last resort when neither ~/.config/lxtaz/favorites nor the system
- * default /etc/xdg/lxtaz/favorites exists (same list as data/favorites).
- * In-memory only: the user file is written on the first change. */
+/* Last resort when no favorites file exists (same list as
+ * data/favorites). In-memory only: the user file is written on the first
+ * change. Both browsers: each flavor has one, a missing app is not shown. */
 static const char *DEFAULT_FAVS[] = {
     "tazterm.desktop",
     "lxtaz-files.desktop",
+    "firefox-official.desktop",
+    "toile.desktop",
     "tazhelper.desktop",
     "filature-report.desktop",
     NULL
@@ -103,9 +105,9 @@ static char *conf_path(void) {
 }
 
 /* Ordered desktop-ids (dedup, "#" comments + blanks skipped) from the user
- * file, else from the system default /etc/xdg/lxtaz/favorites (shipped by
- * the package, overlaid by the distro flavors). NULL = neither exists
- * (caller falls back to DEFAULT_FAVS). */
+ * file, else /etc/xdg/lxtaz/favorites (the flavor's or the admin's, no
+ * package ships it: updates never overwrite it), else the package default
+ * /usr/share/lxtaz/favorites. NULL = none exists (DEFAULT_FAVS). */
 static GPtrArray *favorites_read_ids(void) {
     char *p = fav_path();
     char *c = NULL;
@@ -114,6 +116,13 @@ static GPtrArray *favorites_read_ids(void) {
     const char * const *dirs = g_get_system_config_dirs();
     for (int i = 0; !ok && dirs[i]; i++) {
         p = g_build_filename(dirs[i], "lxtaz", "favorites", NULL);
+        ok = g_file_get_contents(p, &c, NULL, NULL);
+        g_free(p);
+    }
+    /* then the package default, /usr/share/lxtaz/favorites */
+    const char * const *data = g_get_system_data_dirs();
+    for (int i = 0; !ok && data[i]; i++) {
+        p = g_build_filename(data[i], "lxtaz", "favorites", NULL);
         ok = g_file_get_contents(p, &c, NULL, NULL);
         g_free(p);
     }

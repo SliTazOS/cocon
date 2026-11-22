@@ -1,6 +1,14 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Default favorites moved to `/usr/share/lxtaz/favorites`, with both
+  browsers (firefox-official, toile: a missing app is not shown).
+  `/etc/xdg/lxtaz/favorites` is now for flavors, custom ISOs and admins:
+  no package ships it, so an update never replaces it. It did: a flavor
+  added its browser there and the next lxtaz-dock update wrote the
+  package copy over it, the browser left the dock (forum report). The
+  receipt post_install removes a leftover package copy (md5 of the old
+  versions), the browser comes back.
 - Preferences window removed: on/off, icon size and favorites are in
   lxtaz-prefs (page Dock), `--prefs` and the right-click Preferences run
   `lxtaz-prefs dock`. The menu entry Settings > LXTaz Dock goes too

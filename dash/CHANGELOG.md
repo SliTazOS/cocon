@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- Favorites: after the user file and `/etc/xdg/lxtaz/favorites`, the
+  package default `/usr/share/lxtaz/favorites`; built-in list with both
+  browsers.
 - Search reads `Keywords=` in the user language too (the localized list
   via g_desktop_app_info_get_keywords): French and Turkish keywords of
   mon, shot, prefs were never matched. GenericName localized, the

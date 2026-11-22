@@ -168,13 +168,13 @@ static char *fav_path(void) {
     return g_build_filename(g_get_user_config_dir(), "lxtaz", "favorites", NULL);
 }
 
-/* Reload the set from the user file, else from the system default
- * /etc/xdg/lxtaz/favorites (shipped by lxtaz-dock, overlaid by the distro
- * flavors). Neither = built-in defaults (in-memory). */
+/* Reload the set from the user file, else /etc/xdg/lxtaz/favorites (the
+ * flavor's or the admin's, no package ships it), else the package default
+ * /usr/share/lxtaz/favorites (lxtaz-dock). None = built-in defaults. */
 static void fav_reload(void) {
     static const char *defs[] = {
-        "tazterm.desktop", "lxtaz-files.desktop", "tazhelper.desktop",
-        "filature-report.desktop", NULL
+        "tazterm.desktop", "lxtaz-files.desktop", "firefox-official.desktop",
+        "toile.desktop", "tazhelper.desktop", "filature-report.desktop", NULL
     };
     if (!g_favs)
         g_favs = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
@@ -187,6 +187,13 @@ static void fav_reload(void) {
     const char * const *dirs = g_get_system_config_dirs();
     for (int i = 0; !ok && dirs[i]; i++) {
         p = g_build_filename(dirs[i], "lxtaz", "favorites", NULL);
+        ok = g_file_get_contents(p, &c, NULL, NULL);
+        g_free(p);
+    }
+    /* then the package default, /usr/share/lxtaz/favorites */
+    const char * const *data = g_get_system_data_dirs();
+    for (int i = 0; !ok && data[i]; i++) {
+        p = g_build_filename(data[i], "lxtaz", "favorites", NULL);
         ok = g_file_get_contents(p, &c, NULL, NULL);
         g_free(p);
     }

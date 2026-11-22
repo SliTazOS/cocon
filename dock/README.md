@@ -33,9 +33,20 @@ lxtaz-files.desktop
 ```
 
 Both tools watch the file (`GFileMonitor`) and reload live. No user file
-yet: the system default `/etc/xdg/lxtaz/favorites` (shipped by the package
-as `data/favorites`: tazterm, lxtaz-files, tazhelper, filature-report; the
-distro flavors overlay it to add their browser), else the same built-in list.
+yet, the first one found:
+
+| File | Belongs to | Updated by |
+|------|------------|------------|
+| `~/.config/lxtaz/favorites` | the user | the dock, the dash, lxtaz-prefs |
+| `/etc/xdg/lxtaz/favorites` | a flavor, a custom ISO, the admin | nobody: no package ships it |
+| `/usr/share/lxtaz/favorites` | lxtaz-dock (`data/favorites`) | each package update |
+
+The package list holds tazterm, lxtaz-files, firefox-official, toile,
+tazhelper, filature-report: an app not installed is not shown, so each
+flavor shows its own browser without a file of its own. None of the
+three: the same built-in list. Until lxtaz-dock 117 the package shipped
+the `/etc/xdg` file and an update replaced the flavor copy (the browser
+left the dock); its post_install removes such a leftover copy, by md5.
 
 Three ways to manage them:
 

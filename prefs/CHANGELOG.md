@@ -2,6 +2,8 @@
 
 ## Unreleased (2026-11-22)
 
+- Dock favorites read like the dock: user, `/etc/xdg/lxtaz` (flavor),
+  `/usr/share/lxtaz` (package).
 - Shortcuts page (last, help rather than a setting): read-only, the most used ones as
   key caps (Super, Ctrl+Super, Alt+Tab, Alt+F4, Super+D, Print,
   Super+F1…F4, Ctrl+Alt+arrows, wheel on the desktop, Alt+wheel on a

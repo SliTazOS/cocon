@@ -520,11 +520,12 @@ static void on_dock_on(GObject *o, GParamSpec *ps, gpointer u) {
 
 /* Favorites: ~/.config/lxtaz/favorites, one desktop id per line, shared
  * with lxtaz-dash and lxtaz-dock (both reload it live). Read like the
- * dock: user file, else /etc/xdg/lxtaz/favorites, else the built-in
- * list. Ids of apps not installed stay in the file, not shown. */
+ * dock: user file, else /etc/xdg/lxtaz/favorites (flavor, admin), else
+ * /usr/share/lxtaz/favorites (package), else the built-in list. Ids of
+ * apps not installed stay in the file, not shown. */
 static const char *DOCK_FAVS[] = {
-    "tazterm.desktop", "lxtaz-files.desktop", "tazhelper.desktop",
-    "filature-report.desktop", NULL
+    "tazterm.desktop", "lxtaz-files.desktop", "firefox-official.desktop",
+    "toile.desktop", "tazhelper.desktop", "filature-report.desktop", NULL
 };
 #define FAV_ICON 24
 static GtkWidget *g_fav_list, *g_fav_cands, *g_fav_search;
@@ -542,6 +543,13 @@ static GPtrArray *fav_read(void) {
     const char * const *dirs = g_get_system_config_dirs();
     for (int i = 0; !ok && dirs[i]; i++) {
         p = g_build_filename(dirs[i], "lxtaz", "favorites", NULL);
+        ok = g_file_get_contents(p, &c, NULL, NULL);
+        g_free(p);
+    }
+    /* then the package default, /usr/share/lxtaz/favorites */
+    const char * const *data = g_get_system_data_dirs();
+    for (int i = 0; !ok && data[i]; i++) {
+        p = g_build_filename(data[i], "lxtaz", "favorites", NULL);
         ok = g_file_get_contents(p, &c, NULL, NULL);
         g_free(p);
     }
