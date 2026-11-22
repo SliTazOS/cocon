@@ -1058,8 +1058,13 @@ static gboolean on_popup_cross(GtkWidget *w, GdkEventCrossing *e, gpointer u) {
     return FALSE;
 }
 
+static void corner_check(void);
+static void round_window(GtkWidget *w);
+
 static void popup_show(Notif *n) {
+    corner_check();
     GtkWidget *w = gtk_window_new(GTK_WINDOW_POPUP);
+    round_window(w);
     gtk_widget_set_name(w, "lxtaz-notif");
     gtk_window_set_type_hint(GTK_WINDOW(w), GDK_WINDOW_TYPE_HINT_NOTIFICATION);
     gtk_widget_set_size_request(w, NOTIF_W, -1);
@@ -1586,6 +1591,74 @@ static GtkWidget *flat_button(const char *icon) {
     return b;
 }
 
+/* ---------- rounded corners ---------- */
+
+/* The calendar and the notification popups follow the Openbox rounded
+ * corners (cornerRadius in rc.xml, the lxtaz-prefs Windows switch). The
+ * popups are not managed by Openbox and its 4 px cut of the calendar
+ * frame sliced the 1 px border: both are shaped here (X Shape, no
+ * compositor needed) and the CSS border follows the same radius. */
+static int g_radius;
+static gboolean theme_css(gpointer u);
+
+static int corner_radius(void) {
+    char *p = g_build_filename(g_get_user_config_dir(), "openbox", "rc.xml", NULL);
+    char *t = NULL;
+    if (!g_file_get_contents(p, &t, NULL, NULL))
+        g_file_get_contents("/etc/xdg/openbox/rc.xml", &t, NULL, NULL);
+    g_free(p);
+    int r = 0;
+    char *s = t ? strstr(t, "<cornerRadius") : NULL;
+    if (s && (s = strchr(s, '>'))) r = atoi(s + 1);
+    g_free(t);
+    /* a little rounder than the frame cut: the border has to curve */
+    return r > 0 ? CLAMP(r * 2, 6, 16) : 0;
+}
+
+/* radius changed (prefs switch): new CSS, then the shapes follow */
+static void corner_check(void) {
+    int r = corner_radius();
+    if (r != g_radius) {
+        g_radius = r;
+        theme_css(NULL);
+    }
+}
+
+static void round_shape(GtkWidget *w, GdkRectangle *al, gpointer u) {
+    (void)u;
+    GdkWindow *win = gtk_widget_get_window(w);
+    if (!win) return;
+    int W = al->width, H = al->height, r = MIN(g_radius, MIN(W, H) / 2);
+    if (r <= 0) {
+        gdk_window_shape_combine_region(win, NULL, 0, 0);
+        return;
+    }
+    cairo_region_t *rg = cairo_region_create();
+    cairo_rectangle_int_t mid = { 0, r, W, H - 2 * r };
+    cairo_region_union_rectangle(rg, &mid);
+    for (int y = 0; y < r; y++) {
+        double dy = r - y - 0.5;
+        int dx = (int)(r - sqrt((double)r * r - dy * dy) + 0.5);
+        cairo_rectangle_int_t top = { dx, y, W - 2 * dx, 1 };
+        cairo_rectangle_int_t bot = { dx, H - 1 - y, W - 2 * dx, 1 };
+        cairo_region_union_rectangle(rg, &top);
+        cairo_region_union_rectangle(rg, &bot);
+    }
+    gdk_window_shape_combine_region(win, rg, 0, 0);
+    cairo_region_destroy(rg);
+}
+
+static void round_realized(GtkWidget *w, gpointer u) {
+    GtkAllocation al;
+    gtk_widget_get_allocation(w, &al);
+    round_shape(w, &al, u);
+}
+
+static void round_window(GtkWidget *w) {
+    g_signal_connect(w, "size-allocate", G_CALLBACK(round_shape), NULL);
+    g_signal_connect(w, "realize", G_CALLBACK(round_realized), NULL);
+}
+
 static void cal_build(void) {
     g_cal = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(g_cal, "lxtaz-panel-cal");
@@ -1601,6 +1674,7 @@ static void cal_build(void) {
     g_signal_connect(g_cal, "key-press-event", G_CALLBACK(on_cal_key), NULL);
     g_signal_connect(g_cal, "scroll-event", G_CALLBACK(on_cal_scroll), NULL);
     g_signal_connect(g_cal, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
+    round_window(g_cal);
 
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_container_set_border_width(GTK_CONTAINER(box), 16);
@@ -1654,6 +1728,7 @@ static void cal_build(void) {
 }
 
 static void cal_show(Panel *p) {
+    corner_check();
     if (!g_cal) cal_build();
     cal_today();
     g_unseen = FALSE;
@@ -2861,20 +2936,20 @@ static gboolean theme_css(gpointer u) {
         "#lxtaz-panel button.task.urgent { background: rgba(%d,%d,%d,0.55); }"
         "#lxtaz-panel button.desk { background: rgba(%d,%d,%d,0.35); }"
         "#lxtaz-panel button.desk.current { background: rgb(%d,%d,%d); min-width: 18px; }"
-        "#lxtaz-panel-cal { background: rgb(%d,%d,%d); border: 1px solid rgba(%d,%d,%d,0.15); }"
+        "#lxtaz-panel-cal { background: rgb(%d,%d,%d); border: 1px solid rgba(%d,%d,%d,0.15); border-radius: %dpx; }"
         "#lxtaz-panel-cal .day.today { background: rgb(%d,%d,%d); color: #ffffff; }"
         "#lxtaz-panel-cal .day.other, #lxtaz-panel-cal .week,"
         " #lxtaz-panel-cal .wday { color: rgba(%d,%d,%d,0.45); }"
-        "#lxtaz-notif { background: rgb(%d,%d,%d); border: 1px solid rgba(%d,%d,%d,0.18); }"
+        "#lxtaz-notif { background: rgb(%d,%d,%d); border: 1px solid rgba(%d,%d,%d,0.18); border-radius: %dpx; }"
         "#lxtaz-notif label { color: rgb(%d,%d,%d); }"
         "#lxtaz-panel-cal .hist-item { background: rgba(%d,%d,%d,0.06); border-radius: 8px; }"
         "#lxtaz-panel-cal .hist-item:hover { background: rgba(%d,%d,%d,0.10); }"
         "#lxtaz-notif.critical { border-left: 4px solid #e01b24; }",
         br, bgg, bb, r, g, b, r, g, b, r, g, b, r, g, b, ar, ag, ab,
         r, g, b, ar, ag, ab,
-        br, bgg, bb, r, g, b,
+        br, bgg, bb, r, g, b, g_radius,
         ar, ag, ab, r, g, b,
-        br, bgg, bb, r, g, b, r, g, b, r, g, b, r, g, b);
+        br, bgg, bb, r, g, b, g_radius, r, g, b, r, g, b, r, g, b);
     gtk_css_provider_load_from_data(g_theme_css, css, -1, NULL);
     g_free(css);
     flat_reload();

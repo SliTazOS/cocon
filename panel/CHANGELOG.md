@@ -97,3 +97,10 @@
   `preferences-system-notifications` exists in none of the SliTaz icon
   themes. Now `lxtaz-notification` (new lxtaz-icons tile, orange bell),
   else `dialog-information`, else no icon.
+- Rounded corners on the calendar / notification history window and the
+  notification popups, like the other windows. The popups are not
+  managed by Openbox, and its 4 px cut of the calendar frame sliced the
+  1 px border (it looked square): both are shaped by the panel (X Shape,
+  no compositor) with the CSS border on the same radius, twice the
+  Openbox `cornerRadius` (6 to 16 px). Square when the lxtaz-prefs
+  "Rounded corners" switch is off; read again at each show.

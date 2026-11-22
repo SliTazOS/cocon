@@ -119,6 +119,9 @@ Implements the freedesktop Notifications spec 1.2 on the session bus
   (older ones go to history), app icon + summary + body + action buttons.
   No icon or an unknown one: `lxtaz-notification` (lxtaz-icons), else
   the theme `dialog-information`, else none (never GTK "image missing").
+- Popups and the calendar window have rounded corners (X Shape, no
+  compositor), radius from the Openbox `cornerRadius` (lxtaz-prefs
+  Windows switch), square when it is 0.
 - Timeout: the app's value, else 5 s; `urgency=critical` stays until
   dismissed (lxtaz-ctrl battery alerts rely on it). Hover pauses the timeout.
 - `replaces_id` updates a popup in place (volume, battery).
