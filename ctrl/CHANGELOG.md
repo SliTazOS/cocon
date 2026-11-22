@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- `lxtaz-ctrl-symbolic`: the two sliders alone, flat, for lxtaz-panel
+  (text color + accent); the tiled `lxtaz-ctrl` stays the app icon (menu,
+  Dash).
 - `--theme dark|light` switches the mode from the command line, same
   code as the switch (lxtaz-prefs Appearance uses it). A gear button at
   the end of the Packages / System / Monitor row opens lxtaz-prefs when

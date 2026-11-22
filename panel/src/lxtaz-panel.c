@@ -117,6 +117,7 @@ static unsigned long   g_cur_desk, g_ndesks = 1;
 static guint           g_sync_id, g_rebuild_id, g_clock_id;
 static GtkCssProvider *g_theme_css;
 static GdkRGBA         g_accent = { 0.91, 0.46, 0.17, 1.0 };  /* theme selected_bg */
+static GdkRGBA         g_fgc = { 0.93, 0.93, 0.93, 1.0 };     /* theme fg */
 static GdkRGBA         g_bgc = { 0.08, 0.09, 0.10, 1.0 };     /* theme bg */
 static GFileMonitor   *g_conf_mon[2];
 
@@ -2411,6 +2412,8 @@ static gboolean on_status_scroll(GtkWidget *w, GdkEventScroll *e, gpointer u) {
     return TRUE;
 }
 
+static GtkWidget *flat_image(const char *name);
+
 static GtkWidget *status_build(Panel *p) {
     GtkWidget *b = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
@@ -2429,8 +2432,7 @@ static GtkWidget *status_build(Panel *p) {
     gtk_box_pack_start(GTK_BOX(bat), p->bat_lbl, FALSE, FALSE, 0);
     /* the lxtaz-ctrl icon closes the block: color on the right too, and
      * says where the click goes */
-    GtkWidget *ctrl = gtk_image_new_from_icon_name("lxtaz-ctrl", GTK_ICON_SIZE_MENU);
-    gtk_image_set_pixel_size(GTK_IMAGE(ctrl), ICON_PX + 2);
+    GtkWidget *ctrl = flat_image("lxtaz-ctrl");
     gtk_widget_set_margin_start(ctrl, 2);
     gtk_box_pack_start(GTK_BOX(box), p->net_img, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), p->bt_img, FALSE, FALSE, 0);
@@ -2455,10 +2457,55 @@ static void status_start(void) {
         g_status_id = g_timeout_add_seconds(POLL_S, status_poll, NULL);
 }
 
+/* Flat panel icons: <name>-symbolic, no tile, so the glyph gets the
+ * whole size. Drawn in the panel text color, its class="warning" parts
+ * in the theme accent (light and dark panels alike); reloaded when the
+ * theme changes. The tiled <name> when there is no symbolic one. */
+static GSList *g_flat;
+
+static void flat_load(GtkWidget *img) {
+    const char *name = g_object_get_data(G_OBJECT(img), "flat-icon");
+    char *sym = g_strconcat(name, "-symbolic", NULL);
+    int px = ICON_PX + 2, sc = gtk_widget_get_scale_factor(img);
+    GtkIconInfo *ii = gtk_icon_theme_lookup_icon_for_scale(gtk_icon_theme_get_default(),
+        sym, px, sc, GTK_ICON_LOOKUP_FORCE_SIZE);
+    GdkPixbuf *pb = ii ? gtk_icon_info_load_symbolic(ii, &g_fgc, NULL, &g_accent,
+                                                     NULL, NULL, NULL) : NULL;
+    if (pb) {
+        cairo_surface_t *s = gdk_cairo_surface_create_from_pixbuf(pb, sc, NULL);
+        gtk_image_set_from_surface(GTK_IMAGE(img), s);
+        cairo_surface_destroy(s);
+        g_object_unref(pb);
+    } else {
+        gtk_image_set_from_icon_name(GTK_IMAGE(img), name, GTK_ICON_SIZE_MENU);
+        gtk_image_set_pixel_size(GTK_IMAGE(img), px);
+    }
+    if (ii) g_object_unref(ii);
+    g_free(sym);
+}
+
+static void flat_reload(void) {
+    for (GSList *l = g_flat; l; l = l->next) flat_load(l->data);
+}
+
+/* the panel is rebuilt on every panel.conf change: drop dead images */
+static void flat_gone(GtkWidget *img, gpointer u) {
+    (void)u;
+    g_flat = g_slist_remove(g_flat, img);
+}
+
+static GtkWidget *flat_image(const char *name) {
+    GtkWidget *img = gtk_image_new();
+    g_object_set_data_full(G_OBJECT(img), "flat-icon", g_strdup(name), g_free);
+    g_flat = g_slist_prepend(g_flat, img);
+    g_signal_connect(img, "destroy", G_CALLBACK(flat_gone), NULL);
+    flat_load(img);
+    return img;
+}
+
 static GtkWidget *icon_button(const char *icon, const char *tip, GCallback cb) {
     GtkWidget *b = gtk_button_new();
-    GtkWidget *img = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_LARGE_TOOLBAR);
-    gtk_image_set_pixel_size(GTK_IMAGE(img), ICON_PX + 2);
+    GtkWidget *img = flat_image(icon);
     gtk_container_add(GTK_CONTAINER(b), img);
     gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
     gtk_widget_set_can_focus(b, FALSE);
@@ -2790,6 +2837,7 @@ static gboolean theme_css(gpointer u) {
     theme_rgba(ctx, "fg_color", "#eeeeee", &fg);
     theme_rgba(ctx, "selected_bg_color", "#e8762b", &ac);
     g_accent = ac;
+    g_fgc = fg;
     g_bgc = bg;
     gtk_widget_destroy(probe);
     int br = bg.red * 255, bgg = bg.green * 255, bb = bg.blue * 255;
@@ -2820,6 +2868,7 @@ static gboolean theme_css(gpointer u) {
         br, bgg, bb, r, g, b, r, g, b, r, g, b, r, g, b);
     gtk_css_provider_load_from_data(g_theme_css, css, -1, NULL);
     g_free(css);
+    flat_reload();
     return G_SOURCE_REMOVE;
 }
 
@@ -2865,6 +2914,8 @@ static void css_init(void) {
     theme_css(NULL);
     g_signal_connect(gtk_settings_get_default(), "notify::gtk-theme-name",
                      G_CALLBACK(on_theme_changed), NULL);
+    g_signal_connect_swapped(gtk_icon_theme_get_default(), "changed",
+                             G_CALLBACK(flat_reload), NULL);
 }
 
 /* ---------- config watch ---------- */

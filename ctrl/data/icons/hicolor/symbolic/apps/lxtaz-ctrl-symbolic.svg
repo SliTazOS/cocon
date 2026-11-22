@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lxtaz Ctrl, flat (panel): the two sliders alone, no tile.
+       Symbolic like lxtaz-dash-symbolic: track in the text color at low
+       opacity, fill and knob ring class="warning" (accent), knob center
+       in the text color. -->
+  <rect x="4" y="13" width="56" height="10" rx="5" fill="#bebebe" opacity="0.35"/>
+  <rect x="4" y="41" width="56" height="10" rx="5" fill="#bebebe" opacity="0.35"/>
+  <rect x="4" y="13" width="38" height="10" rx="5" class="warning" fill="#f09609"/>
+  <rect x="4" y="41" width="18" height="10" rx="5" class="warning" fill="#f09609"/>
+  <circle cx="42" cy="18" r="10" class="warning" fill="#f09609"/>
+  <circle cx="42" cy="18" r="6" fill="#bebebe"/>
+  <circle cx="22" cy="46" r="10" class="warning" fill="#f09609"/>
+  <circle cx="22" cy="46" r="6" fill="#bebebe"/>
+</svg>

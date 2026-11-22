@@ -78,3 +78,14 @@
   Preferences" opens `lxtaz-prefs panel`. Tray checked again under Xvfb:
   GtkStatusIcon and yad icons dock, a click reaches the client.
 - Turkish translation (madanadam).
+
+## Unreleased (2026-11-22, later)
+
+- Flat dash and ctrl icons: `lxtaz-dash-symbolic` and
+  `lxtaz-ctrl-symbolic` (shipped by lxtaz-dash and lxtaz-ctrl), no tile,
+  so the glyph fills the 20 px instead of about 11. Loaded as symbolic:
+  plain parts in the panel text color, `class="warning"` parts in the
+  theme accent, readable on dark and light panels, reloaded on theme and
+  icon theme changes. Falls back to the tiled icon when absent.
+- Fix: the flat icon list kept the images of a destroyed panel (every
+  panel.conf change rebuilds it), the next reload crashed the panel.

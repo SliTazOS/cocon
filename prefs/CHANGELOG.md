@@ -2,6 +2,9 @@
 
 ## Unreleased (2026-11-22)
 
+- Own icon `lxtaz-prefs`: SliTaz orange gear with a white hub on the
+  dark tile of dash/ctrl/mon (was `preferences-desktop`), SVG + PNG
+  22/24/32/48.
 - Windows page (Openbox, hidden under Wayland): rounded corners,
   focus follows the mouse, number of desktops, "More options…" runs
   obconf. `~/.config/openbox/rc.xml` is edited as text (only the value

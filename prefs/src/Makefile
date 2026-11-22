@@ -29,5 +29,9 @@ install: lxtaz-prefs
 	install -Dm755 lxtaz-prefs $(DESTDIR)$(BINDIR)/lxtaz-prefs
 	install -Dm644 ../data/lxtaz-prefs.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-prefs.desktop
 	install -Dm644 ../data/lxtaz-prefs-apply.desktop $(DESTDIR)/etc/xdg/autostart/lxtaz-prefs-apply.desktop
+	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-prefs.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-prefs.svg
+	for s in 22 24 32 48; do \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-prefs.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-prefs.png; \
+	done
 
 .PHONY: all clean install

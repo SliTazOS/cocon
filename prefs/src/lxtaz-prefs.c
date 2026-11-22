@@ -1639,7 +1639,7 @@ static void win_build(void) {
 
     g_win = gtk_application_window_new(g_app);
     gtk_window_set_title(GTK_WINDOW(g_win), _("LXTaz Desktop Preferences"));
-    gtk_window_set_icon_name(GTK_WINDOW(g_win), "preferences-desktop");
+    gtk_window_set_icon_name(GTK_WINDOW(g_win), "lxtaz-prefs");
     /* roomy, but never larger than the work area (1024x768 screens) */
     GdkRectangle wa = { 0, 0, 1366, 768 };
     GdkMonitor *mon = gdk_display_get_primary_monitor(gdk_display_get_default());

@@ -31,6 +31,7 @@ install: lxtaz-dash
 	install -Dm644 ../data/lxtaz-dash.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-dash.desktop
 	install -Dm644 ../data/lxtaz-dash-daemon.desktop $(DESTDIR)/etc/xdg/autostart/lxtaz-dash-daemon.desktop
 	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-dash.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-dash.svg
+	install -Dm644 ../data/icons/hicolor/symbolic/apps/lxtaz-dash-symbolic.svg $(DESTDIR)$(DATADIR)/icons/hicolor/symbolic/apps/lxtaz-dash-symbolic.svg
 	for s in 22 24 32 48; do \
 		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-dash.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-dash.png; \
 	done

@@ -6,6 +6,6 @@ Comment=Appearance, panel, dock, default applications, mouse and keyboard, start
 Name[tr]=LXTaz Masaüstü Tercihleri
 Comment[fr]=Apparence, panel, dock, applications par défaut, souris et clavier, démarrage
 Exec=lxtaz-prefs
-Icon=preferences-desktop
+Icon=lxtaz-prefs
 Categories=Settings;DesktopSettings;GTK;
 OnlyShowIn=LXTaz;
