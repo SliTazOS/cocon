@@ -14,7 +14,9 @@
 - Smooth seek bar (moved on every display frame, left alone while
   dragged).
 - Keyboard shortcuts, mouse wheel volume (on the video or the volume
-  icon), middle click on the volume icon mutes, double click fullscreen,
+  icon), middle click on the volume icon mutes, click on the video
+  pauses (web player habit), double click fullscreen, click on the empty
+  window opens a file,
   drag and drop, several files played in a row, volume saved.
 - Keeps the screen awake while a video plays (session inhibit, X screen
   saver reset).

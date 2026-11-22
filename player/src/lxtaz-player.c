@@ -803,6 +803,7 @@ static void fit_window(void) {
 }
 
 static void play_index(int i);
+static void open_dialog(void);
 
 static void show_error(const char *path, gchar *err) {
     gchar *base = g_path_get_basename(path);
@@ -1122,8 +1123,17 @@ static gboolean on_motion(GtkWidget *w, GdkEvent *e, gpointer data) {
 
 static gboolean on_area_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
     (void)w; (void)data;
-    if (e->type == GDK_2BUTTON_PRESS && e->button == 1) {
+    if (e->button != 1) return FALSE;
+    /* Web player habit: click = pause at once, double click = fullscreen.
+     * A double click toggles the pause twice (press, press) then goes
+     * fullscreen, so the playback state is unchanged. */
+    if (e->type == GDK_2BUTTON_PRESS) {
         toggle_fullscreen();
+        return TRUE;
+    }
+    if (e->type == GDK_BUTTON_PRESS) {
+        if (pl.fc) toggle_pause();
+        else open_dialog();         /* empty window: click to open */
         return TRUE;
     }
     return FALSE;

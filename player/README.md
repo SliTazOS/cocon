@@ -47,7 +47,7 @@ lxtaz-player *.mp3            # play the files one after the other
 
 | Key | Action |
 |-----|--------|
-| Space, K | play / pause |
+| Space, K, click on the video | play / pause |
 | Left / Right | back / forward 10 s |
 | Home | back to the start |
 | Up / Down, mouse wheel (video or volume icon) | volume |
