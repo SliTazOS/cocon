@@ -1,0 +1,63 @@
+# Turkish translation of lxtaz-player.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-player package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-player 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-22 14:30+0100\n"
+"PO-Revision-Date: 2026-11-22 14:30+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "This file cannot be opened."
+msgstr "Bu dosya açılamıyor."
+
+msgid "No video or sound this player can decode."
+msgstr "Bu oynatıcının çözebileceği bir video veya ses yok."
+
+msgid "No sound device available."
+msgstr "Kullanılabilir ses aygıtı yok."
+
+msgid "Pause"
+msgstr "Duraklat"
+
+msgid "Play"
+msgstr "Oynat"
+
+msgid "Playing a video"
+msgstr "Video oynatılıyor"
+
+msgid "Media Player"
+msgstr "Medya Oynatıcı"
+
+msgid "Open or drop a video or sound file"
+msgstr "Bir video veya ses dosyası açın ya da buraya bırakın"
+
+msgid "Open a media file"
+msgstr "Bir medya dosyası aç"
+
+msgid "_Open"
+msgstr "_Aç"
+
+msgid "_Cancel"
+msgstr "_İptal"
+
+msgid "Video and sound files"
+msgstr "Video ve ses dosyaları"
+
+msgid "All files"
+msgstr "Tüm dosyalar"
+
+msgid "Fullscreen"
+msgstr "Tam ekran"
+
+msgid "Open"
+msgstr "Aç"

@@ -64,6 +64,9 @@ lxtaz/
 ├── mon/                <- lxtaz-mon: system monitor (graphs + apps grouped by .desktop)
 │   ├── src/lxtaz-mon.c, po/fr.po, data/lxtaz-mon.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
+├── player/             <- lxtaz-player: light media player (ffmpeg-lite + ALSA)
+│   ├── src/lxtaz-player.c, po/fr.po, data/lxtaz-player.desktop, data/icons/…
+│   └── README.md, CHANGELOG.md
 ├── panel/              <- lxtaz-panel: top panel (windows, clock, status, notifications, tray)
 ├── prefs/              <- lxtaz-prefs: LXTaz Desktop Preferences (one window for every setting)
 ├── icons/              <- lxtaz-icons: shared lxtaz-* tiles in hicolor (Wi-Fi, disk, battery...)
@@ -82,6 +85,7 @@ lxtaz/
 | `dm/` | `lxtaz-dm` | Login manager replacing slim: GTK3 greeter with theme colors (clock, user, password, session list, power), root daemon with shadow login, X11 and Wayland sessions, autologin once per boot | In test |
 | `shot/` | `lxtaz-shot` | Screenshot of the whole screen, the active window or a mouse-picked area, preview to save / copy / open, script mode (`-o`, `-c`); replaces the `mtpaint -s` Print keybind | In test |
 | `mon/` | `lxtaz-mon` | System monitor: live graphs for processor, memory, network and disks in a 2x2 grid, a Processes page with the applications grouped with their icon (Firefox and its helpers on one row), search, end process; replaces `lxtask` | In test |
+| `player/` | `lxtaz-player` | Light media player for video and sound files: decode-only FFmpeg from `ffmpeg-lite` (about 2 MB on the ISO) and ALSA, no SDL, gstreamer or pulseaudio; play/pause, seek bar, volume, fullscreen with autohidden controls, cover and title for music, drag and drop, files played in a row | In test |
 | `panel/` | `lxtaz-panel` | Top panel: SliTaz button, desktops, window list, clock at the exact center with calendar and notification history, status block (network, Bluetooth, sound, battery), notification server, XEmbed tray; replaces lxpanel in the LXTaz session | In test |
 | `prefs/` | `lxtaz-prefs` | Desktop preferences: one window for appearance (light/dark, wallpaper), panel, dock, default applications, mouse/keyboard/touchpad, Openbox windows, startup entries and login (lxtaz-dm); each tool keeps its own config file (spec in `prefs/README.md`); opened from the lxtaz-ctrl gear | In test |
 | `session/` | `lxtaz` | "LXTaz Desktop" session next to the classic "LXDE Desktop": `lxtaz-session` runs lxsession with the LXTaz profile, the LXTaz tools autostart only there; meta package pulling every tool | In test |

@@ -1,0 +1,63 @@
+# French translation of lxtaz-player.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-player package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-player 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-22 14:30+0100\n"
+"PO-Revision-Date: 2026-11-22 14:30+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "This file cannot be opened."
+msgstr "Impossible d'ouvrir ce fichier."
+
+msgid "No video or sound this player can decode."
+msgstr "Aucune vidéo ni aucun son que ce lecteur sait décoder."
+
+msgid "No sound device available."
+msgstr "Aucun périphérique audio disponible."
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Play"
+msgstr "Lecture"
+
+msgid "Playing a video"
+msgstr "Lecture d'une vidéo"
+
+msgid "Media Player"
+msgstr "Lecteur multimédia"
+
+msgid "Open or drop a video or sound file"
+msgstr "Ouvrez ou déposez un fichier vidéo ou audio"
+
+msgid "Open a media file"
+msgstr "Ouvrir un fichier multimédia"
+
+msgid "_Open"
+msgstr "_Ouvrir"
+
+msgid "_Cancel"
+msgstr "_Annuler"
+
+msgid "Video and sound files"
+msgstr "Fichiers vidéo et audio"
+
+msgid "All files"
+msgstr "Tous les fichiers"
+
+msgid "Fullscreen"
+msgstr "Plein écran"
+
+msgid "Open"
+msgstr "Ouvrir"

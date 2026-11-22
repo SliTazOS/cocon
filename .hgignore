@@ -18,3 +18,4 @@ syntax: glob
 */src/lxtaz-su
 */src/lxtaz-shot
 */src/lxtaz-mon
+*/src/lxtaz-player

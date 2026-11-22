@@ -1,0 +1,90 @@
+# lxtaz-player
+
+Light **media player** for the LXTaz desktop: video and sound files, one
+window, a control bar. Part of the [lxtaz](../README.md) monorepo. GTK3,
+works under Xorg and Wayland.
+
+Made for the core ISO: it decodes with **ffmpeg-lite** (FFmpeg built
+without encoders, filters, devices or network: about 7 MB installed,
+2 MB on the ISO, in its own `/usr/lib/ffmpeg-lite`) and plays the sound
+through **ALSA**. No SDL, no gstreamer, no pulseaudio. The full `mpv`
+route would add 43 MB installed, 12 MB on the ISO.
+
+```
+player/                  <- this tool (package + binary: lxtaz-player)
+├── src/
+│   ├── lxtaz-player.c   <- the whole program (C, gtk+3, alsa, ffmpeg-lite)
+│   └── Makefile
+├── po/                  <- translations (gettext .po -> .mo): fr, tr
+├── data/
+│   ├── lxtaz-player.desktop  <- menu entry (Sound & Video), MIME types
+│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/lxtaz-player.{svg,png}
+└── CHANGELOG.md
+```
+
+## Build
+
+```sh
+sudo tazpkg get-install gtk+3-dev alsa-lib-dev ffmpeg-lite-dev pkg-config gettext-tools
+cd src && make
+cd ../po && make
+```
+
+The Makefile reads the FFmpeg flags from `FFMPEG_PC`
+(`/usr/lib/ffmpeg-lite/pkgconfig`), so a full `ffmpeg-dev` installed
+next to it is never used. The rpath to the private libdir comes with
+the `.pc` files.
+
+Runtime deps: `gtk+3`, `alsa-lib`, `ffmpeg-lite`.
+
+## Use
+
+```sh
+lxtaz-player                  # empty window: open or drop a file
+lxtaz-player movie.mkv        # play a file
+lxtaz-player *.mp3            # play the files one after the other
+```
+
+| Key | Action |
+|-----|--------|
+| Space, K | play / pause |
+| Left / Right | back / forward 10 s |
+| Home | back to the start |
+| Up / Down, mouse wheel (video or volume icon) | volume |
+| Middle click on the volume icon | mute |
+| M | mute |
+| F, F11, double click | fullscreen (controls and cursor hide after 2 s) |
+| Escape | leave fullscreen |
+| Page Up / Page Down | previous / next file |
+| Ctrl+O | open files |
+| Q, Ctrl+Q, Ctrl+W | quit |
+
+The volume is kept in `~/.config/lxtaz/player.conf` (`[player] volume`).
+
+## What it plays
+
+The formats are those of the `ffmpeg-lite` receipt (wok):
+
+- video: H.264, HEVC, VP8, VP9, MPEG-1/2/4, MS-MPEG4 v3, Theora, MJPEG
+- sound: AAC, MP3, MP2, Vorbis, Opus, FLAC, AC-3, E-AC-3, PCM
+- files: MP4/MOV, MKV/WebM, AVI, MPEG-TS/PS, Ogg, FLV, WAV, MP3, AAC, FLAC
+
+No AV1 (needs dav1d), no network streams, no hardware decoding: an old
+32-bit machine plays SD video, not 1080p. Subtitles are not shown yet.
+
+## How it works
+
+Three threads per file. The **demuxer** reads packets into one queue per
+stream; each seek bumps a serial number and anything older is dropped.
+The **video** thread decodes and scales each frame straight to the size
+on screen (swscale to BGRA, the cairo RGB24 layout) into a 4-slot frame
+queue. The **audio** thread decodes, resamples to 48 kHz stereo and
+writes to ALSA; after each write it sets the master clock from the
+written timestamp minus the ALSA delay. A 5 ms GTK timer shows the frame
+due at the clock and drops late ones. Without a sound device the clock
+runs on its own and the video still plays.
+
+Debug: `LXTAZ_PLAYER_DEBUG=1` prints the streams, seeks and, each
+second, the clock with the frames shown and dropped.
+`LXTAZ_PLAYER_DEVICE=<alsa pcm>` picks another ALSA device than
+`default`.

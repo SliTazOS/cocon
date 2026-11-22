@@ -1,0 +1,2 @@
+# Translatable source files, relative to po/ (used by `make update-pot`).
+../src/lxtaz-player.c

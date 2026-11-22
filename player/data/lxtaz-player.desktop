@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Media Player
+Name[fr]=Lecteur multimédia
+Name[tr]=Medya Oynatıcı
+Comment=Play video and sound files
+Comment[fr]=Lire des fichiers vidéo et audio
+Comment[tr]=Video ve ses dosyalarını oynatın
+Exec=lxtaz-player %F
+Icon=lxtaz-player
+Terminal=false
+Categories=AudioVideo;Player;Video;Audio;
+Keywords=video;movie;music;audio;player;
+Keywords[fr]=vidéo;film;musique;audio;lecteur;
+Keywords[tr]=video;film;müzik;ses;oynatıcı;
+MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/avi;video/mpeg;video/mp2t;video/ogg;video/x-ogm+ogg;video/x-flv;video/quicktime;video/3gpp;video/x-theora+ogg;audio/mpeg;audio/mp4;audio/aac;audio/x-aac;audio/ogg;audio/x-vorbis+ogg;audio/opus;audio/x-opus+ogg;audio/flac;audio/x-flac;audio/x-wav;audio/wav;audio/x-matroska;audio/webm;audio/ac3;

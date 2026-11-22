@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lxtaz Player: white screen with a SliTaz orange play triangle and a
+       progress bar, on the dark tile shared with dash/ctrl/dock/shot.
+       Readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="11" y="14" width="42" height="28" rx="4" fill="#ffffff"/>
+  <path d="M27 20.5 L39 28 L27 35.5 Z" fill="#f09609"/>
+  <rect x="11" y="48" width="42" height="3.6" rx="1.8" fill="#3a3e46"/>
+  <rect x="11" y="48" width="17" height="3.6" rx="1.8" fill="#f09609"/>
+</svg>

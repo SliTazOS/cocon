@@ -1,0 +1,1449 @@
+/* lxtaz-player — light media player for the SliTaz LXTaz desktop (GTK3).
+ *
+ * Plays video and audio files with the decode-only FFmpeg libraries of the
+ * ffmpeg-lite package (private libdir, found through its .pc rpath) and
+ * ALSA, so it fits the core ISO: no SDL, no pulseaudio, no gstreamer.
+ * Works under Xorg and Wayland (plain GTK drawing, no X video extension).
+ *
+ * Usage:
+ *   lxtaz-player [FILE...]     play the files one after the other
+ *
+ * Keys: Space play/pause, Left/Right -/+10 s, Up/Down volume, M mute,
+ * F or double click fullscreen, Escape leave fullscreen, Ctrl+O open,
+ * Home restart, PageUp/PageDown previous/next file, Q or Ctrl+Q quit.
+ *
+ * How: three threads per file. The demuxer reads packets into one queue
+ * per stream (serial number bumped on each seek, stale packets and frames
+ * are dropped by comparing serials). The video thread decodes and scales
+ * each frame straight to the on-screen size (swscale, BGRA = cairo RGB24)
+ * into a 4-slot frame queue; the slot at the read index is the one on
+ * screen. The audio thread decodes, resamples to 48 kHz stereo s16 and
+ * writes to ALSA; after each write it sets the master clock from the
+ * written pts minus the ALSA delay. A 5 ms GTK timer shows the frame due
+ * at the clock and drops late ones. Without sound the clock runs free.
+ *
+ * Build: see src/Makefile. Runtime deps: gtk+3, alsa-lib, ffmpeg-lite.
+ * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+ * Author: Christophe Lincoln <pankso@slitaz.org>
+ * AI assistant: Claude (Anthropic)
+ */
+#include <gtk/gtk.h>
+#include <glib/gi18n.h>
+#ifdef GDK_WINDOWING_X11
+#include <gdk/gdkx.h>
+#include <X11/Xlib.h>
+#endif
+#include <alsa/asoundlib.h>
+#include <libavformat/avformat.h>
+#include <libavcodec/avcodec.h>
+#include <libavutil/channel_layout.h>
+#include <libswscale/swscale.h>
+#include <libswresample/swresample.h>
+#include <locale.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifndef GETTEXT_PACKAGE
+#define GETTEXT_PACKAGE "lxtaz-player"
+#endif
+#ifndef LOCALEDIR
+#define LOCALEDIR "/usr/share/locale"
+#endif
+
+#define APP_ID      "org.slitaz.lxtaz.player"
+#define FQ_SIZE     4           /* decoded frames, the one on screen included */
+#define OUT_RATE    48000       /* ALSA output, always stereo s16 */
+#define MAX_QBYTES  (16 * 1024 * 1024)
+#define SEEK_STEP   10.0
+#define HIDE_MS     2000        /* fullscreen: controls and cursor fade out */
+
+/* ---------- player state (one file at a time) ---------- */
+
+typedef struct PktNode {
+    AVPacket *pkt;              /* NULL = end of stream marker */
+    int serial;
+    struct PktNode *next;
+} PktNode;
+
+typedef struct {
+    PktNode *first, *last;
+    int nb, size;
+} PktQueue;
+
+typedef struct {
+    uint8_t *buf;
+    int w, h, stride, cap;
+    double pts;
+    int serial;
+} Frame;
+
+static struct {
+    GMutex lock;                /* guards everything below */
+    GCond cond;                 /* broadcast on any change */
+    gboolean abort;
+
+    AVFormatContext *fc;
+    AVCodecContext *vdec, *adec;
+    int vidx, aidx;             /* -1 = none */
+    double start, duration;     /* seconds, absolute pts of the start */
+    double dar;                 /* display aspect ratio */
+    double fdur;                /* nominal frame duration */
+
+    PktQueue vq, aq;
+    int serial;
+    gboolean seek_req;
+    double seek_to, skip_until;
+    gboolean eof, video_done, audio_done;
+    double audio_end;
+
+    Frame fq[FQ_SIZE];
+    int fq_r, fq_n;
+    gboolean fq_shown;          /* fq[fq_r] is on screen */
+    int dst_w, dst_h;           /* device pixels wanted by the widget */
+    gboolean force_show;        /* show the next frame even when paused */
+
+    gboolean paused, started, ended;
+    double clk_pts;
+    gint64 clk_time;
+    double volume;              /* 0..1, linear slider, cubic gain */
+
+    snd_pcm_t *pcm;
+    GThread *demux_th, *video_th, *audio_th;
+
+    cairo_surface_t *cover;     /* audio files: attached picture */
+    gchar *title, *artist;
+} pl = { .vidx = -1, .aidx = -1, .volume = 1.0 };
+
+/* ---------- GUI state ---------- */
+
+static GtkApplication *app;
+static GtkWidget *win, *area, *bar, *btn_play, *img_play, *btn_full, *img_full;
+static GtkWidget *scale, *lbl_pos, *lbl_dur, *vol;
+static GPtrArray *playlist;     /* gchar* paths */
+static int pl_index = -1;
+static gchar *error_text;       /* shown in the video area */
+static guint frame_timer, hide_timer;
+static gboolean is_fullscreen, scale_lock, scale_drag;
+static guint inhibit_cookie;
+static gint64 last_ss_reset;
+
+static gboolean dbg(void) {
+    return getenv("LXTAZ_PLAYER_DEBUG") != NULL;
+}
+
+static gboolean audio_on(void) {
+    return pl.aidx >= 0 && pl.pcm;
+}
+
+/* ---------- packet queue (caller holds pl.lock) ---------- */
+
+static void pq_put(PktQueue *q, AVPacket *pkt) {
+    PktNode *n = g_new0(PktNode, 1);
+    n->pkt = pkt;
+    n->serial = pl.serial;
+    if (q->last) q->last->next = n; else q->first = n;
+    q->last = n;
+    q->nb++;
+    if (pkt) q->size += pkt->size;
+    g_cond_broadcast(&pl.cond);
+}
+
+static PktNode *pq_take(PktQueue *q) {
+    PktNode *n = q->first;
+    if (!n) return NULL;
+    q->first = n->next;
+    if (!q->first) q->last = NULL;
+    q->nb--;
+    if (n->pkt) q->size -= n->pkt->size;
+    return n;
+}
+
+static void pq_flush(PktQueue *q) {
+    PktNode *n;
+    while ((n = pq_take(q))) {
+        av_packet_free(&n->pkt);
+        g_free(n);
+    }
+}
+
+/* ---------- clock (caller holds pl.lock) ---------- */
+
+static double clock_get(void) {
+    if (!pl.started || pl.paused) return pl.clk_pts;
+    return pl.clk_pts + (g_get_monotonic_time() - pl.clk_time) / 1e6;
+}
+
+static void clock_set(double pts) {
+    pl.clk_pts = pts;
+    pl.clk_time = g_get_monotonic_time();
+    pl.started = TRUE;
+}
+
+/* ---------- frame queue (caller holds pl.lock) ---------- */
+
+/* Put the next frame on screen, releasing the previous one. */
+static void fq_next(void) {
+    if (!pl.fq_shown) {
+        pl.fq_shown = TRUE;
+    } else {
+        pl.fq_r = (pl.fq_r + 1) % FQ_SIZE;
+        pl.fq_n--;
+    }
+    g_cond_broadcast(&pl.cond);
+}
+
+static int fq_pending(void) {
+    return pl.fq_n - (pl.fq_shown ? 1 : 0);
+}
+
+/* ---------- demuxer thread ---------- */
+
+static gpointer demux_thread(gpointer data) {
+    (void)data;
+    for (;;) {
+        g_mutex_lock(&pl.lock);
+        if (pl.abort) {
+            g_mutex_unlock(&pl.lock);
+            break;
+        }
+        if (pl.seek_req) {
+            double to = pl.seek_to;
+            pl.seek_req = FALSE;
+            g_mutex_unlock(&pl.lock);
+            int r = av_seek_frame(pl.fc, -1, (int64_t)(to * AV_TIME_BASE),
+                                  AVSEEK_FLAG_BACKWARD);
+            if (dbg()) g_printerr("lxtaz-player: seek %.2f -> %d\n", to, r);
+            g_mutex_lock(&pl.lock);
+            pl.serial++;
+            pq_flush(&pl.vq);
+            pq_flush(&pl.aq);
+            pl.fq_n = pl.fq_shown ? 1 : 0;      /* keep the frame on screen */
+            pl.skip_until = to;
+            pl.started = FALSE;
+            pl.clk_pts = to;
+            pl.eof = pl.video_done = pl.audio_done = pl.ended = FALSE;
+            pl.audio_end = 0;
+            pl.force_show = TRUE;
+            g_cond_broadcast(&pl.cond);
+            g_mutex_unlock(&pl.lock);
+            continue;
+        }
+        gboolean full = pl.vq.size + pl.aq.size > MAX_QBYTES ||
+            ((pl.vidx < 0 || pl.vq.nb > 32) && (!audio_on() || pl.aq.nb > 64));
+        if (full || pl.eof) {
+            g_cond_wait_until(&pl.cond, &pl.lock,
+                              g_get_monotonic_time() + 10 * G_TIME_SPAN_MILLISECOND);
+            g_mutex_unlock(&pl.lock);
+            continue;
+        }
+        g_mutex_unlock(&pl.lock);
+
+        AVPacket *pkt = av_packet_alloc();
+        int r = av_read_frame(pl.fc, pkt);
+        g_mutex_lock(&pl.lock);
+        if (r < 0) {
+            av_packet_free(&pkt);
+            if (!pl.seek_req) {     /* a seek made during the read wins */
+                pl.eof = TRUE;
+                if (pl.vidx >= 0) pq_put(&pl.vq, NULL);
+                if (audio_on()) pq_put(&pl.aq, NULL);
+            }
+        } else if (pkt->stream_index == pl.vidx) {
+            pq_put(&pl.vq, pkt);
+        } else if (pkt->stream_index == pl.aidx && audio_on()) {
+            pq_put(&pl.aq, pkt);
+        } else {
+            av_packet_free(&pkt);
+        }
+        g_mutex_unlock(&pl.lock);
+    }
+    return NULL;
+}
+
+/* Wait for a packet of the queue; FALSE on abort. */
+static gboolean next_packet(PktQueue *q, gboolean wait_play,
+                            AVPacket **pkt, int *serial) {
+    g_mutex_lock(&pl.lock);
+    while (!pl.abort && (!q->first || (wait_play && pl.paused)))
+        g_cond_wait(&pl.cond, &pl.lock);
+    if (pl.abort) {
+        g_mutex_unlock(&pl.lock);
+        return FALSE;
+    }
+    PktNode *n = pq_take(q);
+    g_cond_broadcast(&pl.cond);
+    g_mutex_unlock(&pl.lock);
+    *pkt = n->pkt;
+    *serial = n->serial;
+    g_free(n);
+    return TRUE;
+}
+
+/* ---------- video thread ---------- */
+
+static gpointer video_thread(gpointer data) {
+    (void)data;
+    AVRational tb = pl.fc->streams[pl.vidx]->time_base;
+    AVFrame *f = av_frame_alloc();
+    struct SwsContext *sws = NULL;
+    int serial = -1;
+    double last_pts = 0;
+    AVPacket *pkt;
+    int ps;
+
+    while (next_packet(&pl.vq, FALSE, &pkt, &ps)) {
+        if (ps != serial) {
+            avcodec_flush_buffers(pl.vdec);
+            serial = ps;
+        }
+        gboolean drain = pkt == NULL;
+        avcodec_send_packet(pl.vdec, pkt);
+        av_packet_free(&pkt);
+
+        while (avcodec_receive_frame(pl.vdec, f) >= 0) {
+            double pts = f->best_effort_timestamp == AV_NOPTS_VALUE ?
+                last_pts + pl.fdur : f->best_effort_timestamp * av_q2d(tb);
+            last_pts = pts;
+
+            g_mutex_lock(&pl.lock);
+            while (!pl.abort && serial == pl.serial && pl.fq_n >= FQ_SIZE)
+                g_cond_wait(&pl.cond, &pl.lock);
+            if (pl.abort || serial != pl.serial || pts + pl.fdur < pl.skip_until) {
+                g_mutex_unlock(&pl.lock);
+                av_frame_unref(f);
+                continue;
+            }
+            int idx = (pl.fq_r + pl.fq_n) % FQ_SIZE;
+            int dw = pl.dst_w > 0 ? pl.dst_w : f->width;
+            int dh = pl.dst_h > 0 ? pl.dst_h : f->height;
+            g_mutex_unlock(&pl.lock);
+
+            /* The write slot is invisible to the GUI until fq_n grows. */
+            Frame *s = &pl.fq[idx];
+            int stride = FFALIGN(dw * 4, 64);
+            if (s->cap < stride * dh) {
+                av_free(s->buf);
+                s->cap = stride * dh;
+                s->buf = av_malloc(s->cap);
+            }
+            sws = sws_getCachedContext(sws, f->width, f->height, f->format,
+                                       dw, dh, AV_PIX_FMT_BGRA, SWS_BILINEAR,
+                                       NULL, NULL, NULL);
+            if (sws && s->buf) {
+                uint8_t *dst[4] = { s->buf };
+                int dst_stride[4] = { stride };
+                sws_scale(sws, (const uint8_t * const *)f->data, f->linesize,
+                          0, f->height, dst, dst_stride);
+            }
+            av_frame_unref(f);
+
+            g_mutex_lock(&pl.lock);
+            if (!pl.abort && sws && s->buf && serial == pl.serial &&
+                idx == (pl.fq_r + pl.fq_n) % FQ_SIZE) {
+                s->w = dw;
+                s->h = dh;
+                s->stride = stride;
+                s->pts = pts;
+                s->serial = serial;
+                pl.fq_n++;
+                g_cond_broadcast(&pl.cond);
+            }
+            g_mutex_unlock(&pl.lock);
+        }
+        if (drain) {
+            g_mutex_lock(&pl.lock);
+            if (serial == pl.serial) pl.video_done = TRUE;
+            g_mutex_unlock(&pl.lock);
+        }
+    }
+    sws_freeContext(sws);
+    av_frame_free(&f);
+    return NULL;
+}
+
+/* ---------- audio thread ---------- */
+
+/* Write frames to ALSA, pausing on demand; FALSE on abort or seek. */
+static gboolean audio_write(const int16_t *buf, int frames, int serial) {
+    int off = 0;
+    while (off < frames) {
+        g_mutex_lock(&pl.lock);
+        if (pl.paused && !pl.abort && serial == pl.serial) {
+            g_mutex_unlock(&pl.lock);
+            snd_pcm_drop(pl.pcm);
+            g_mutex_lock(&pl.lock);
+            while (pl.paused && !pl.abort && serial == pl.serial)
+                g_cond_wait(&pl.cond, &pl.lock);
+            g_mutex_unlock(&pl.lock);
+            snd_pcm_prepare(pl.pcm);
+            g_mutex_lock(&pl.lock);
+        }
+        gboolean stop = pl.abort || serial != pl.serial;
+        g_mutex_unlock(&pl.lock);
+        if (stop) return FALSE;
+
+        snd_pcm_sframes_t n = snd_pcm_writei(pl.pcm, buf + off * 2, frames - off);
+        if (n < 0) {
+            if (snd_pcm_recover(pl.pcm, n, 1) < 0) return FALSE;
+            continue;
+        }
+        off += n;
+    }
+    return TRUE;
+}
+
+static gpointer audio_thread(gpointer data) {
+    (void)data;
+    AVRational tb = pl.fc->streams[pl.aidx]->time_base;
+    AVFrame *f = av_frame_alloc();
+    SwrContext *swr = NULL;
+    int64_t in_layout = 0;
+    int in_fmt = -1, in_rate = 0;
+    uint8_t *out = NULL;
+    int out_cap = 0, serial = -1;
+    double next_pts = pl.start;
+    AVPacket *pkt;
+    int ps;
+
+    while (next_packet(&pl.aq, TRUE, &pkt, &ps)) {
+        if (ps != serial) {
+            avcodec_flush_buffers(pl.adec);
+            if (serial != -1) {     /* seek: forget what ALSA still holds */
+                snd_pcm_drop(pl.pcm);
+                snd_pcm_prepare(pl.pcm);
+                swr_free(&swr);
+                g_mutex_lock(&pl.lock);
+                next_pts = pl.skip_until;
+                g_mutex_unlock(&pl.lock);
+            }
+            serial = ps;
+        }
+        gboolean drain = pkt == NULL;
+        avcodec_send_packet(pl.adec, pkt);
+        av_packet_free(&pkt);
+
+        while (avcodec_receive_frame(pl.adec, f) >= 0) {
+            double pts = f->best_effort_timestamp == AV_NOPTS_VALUE ?
+                next_pts : f->best_effort_timestamp * av_q2d(tb);
+            double end = pts + (double)f->nb_samples / f->sample_rate;
+            next_pts = end;
+
+            g_mutex_lock(&pl.lock);
+            gboolean skip = serial != pl.serial || end < pl.skip_until;
+            double gain = pl.volume * pl.volume * pl.volume;
+            g_mutex_unlock(&pl.lock);
+            if (skip) {
+                av_frame_unref(f);
+                continue;
+            }
+
+            int64_t layout = f->channel_layout ? (int64_t)f->channel_layout :
+                av_get_default_channel_layout(f->channels);
+            if (!swr || layout != in_layout || f->format != in_fmt ||
+                f->sample_rate != in_rate) {
+                swr_free(&swr);
+                swr = swr_alloc_set_opts(NULL, AV_CH_LAYOUT_STEREO,
+                                         AV_SAMPLE_FMT_S16, OUT_RATE, layout,
+                                         f->format, f->sample_rate, 0, NULL);
+                if (!swr || swr_init(swr) < 0) {
+                    swr_free(&swr);
+                    av_frame_unref(f);
+                    continue;
+                }
+                in_layout = layout;
+                in_fmt = f->format;
+                in_rate = f->sample_rate;
+            }
+            int max = swr_get_out_samples(swr, f->nb_samples);
+            if (max * 4 > out_cap) {
+                av_free(out);
+                out_cap = max * 4;
+                out = av_malloc(out_cap);
+            }
+            int n = swr_convert(swr, &out, max,
+                                (const uint8_t **)f->extended_data, f->nb_samples);
+            av_frame_unref(f);
+            if (n <= 0) continue;
+
+            int16_t *s = (int16_t *)out;
+            if (gain < 0.999)
+                for (int i = 0; i < n * 2; i++)
+                    s[i] = (int16_t)(s[i] * gain);
+            if (!audio_write(s, n, serial)) continue;
+
+            snd_pcm_sframes_t delay = 0;
+            if (snd_pcm_delay(pl.pcm, &delay) < 0) delay = 0;
+            g_mutex_lock(&pl.lock);
+            if (serial == pl.serial) {
+                if (!pl.paused) clock_set(end - (double)delay / OUT_RATE);
+                pl.audio_end = end;
+            }
+            g_mutex_unlock(&pl.lock);
+        }
+        if (drain) {
+            g_mutex_lock(&pl.lock);
+            if (serial == pl.serial) pl.audio_done = TRUE;
+            g_mutex_unlock(&pl.lock);
+        }
+    }
+    swr_free(&swr);
+    av_free(out);
+    av_frame_free(&f);
+    return NULL;
+}
+
+/* ---------- open / close ---------- */
+
+static AVCodecContext *open_decoder(int idx) {
+    AVStream *st = pl.fc->streams[idx];
+    const AVCodec *c = avcodec_find_decoder(st->codecpar->codec_id);
+    if (!c) return NULL;
+    AVCodecContext *ctx = avcodec_alloc_context3(c);
+    if (avcodec_parameters_to_context(ctx, st->codecpar) < 0 ||
+        (ctx->thread_count = 0, avcodec_open2(ctx, c, NULL) < 0)) {
+        avcodec_free_context(&ctx);
+        return NULL;
+    }
+    return ctx;
+}
+
+/* Audio files: decode the attached cover (JPEG) once. */
+static cairo_surface_t *decode_cover(int idx) {
+    AVStream *st = pl.fc->streams[idx];
+    AVCodecContext *ctx = open_decoder(idx);
+    cairo_surface_t *surf = NULL;
+    if (!ctx) return NULL;
+    AVFrame *f = av_frame_alloc();
+    if (avcodec_send_packet(ctx, &st->attached_pic) >= 0 &&
+        avcodec_receive_frame(ctx, f) >= 0) {
+        surf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, f->width, f->height);
+        struct SwsContext *sws = sws_getContext(f->width, f->height, f->format,
+            f->width, f->height, AV_PIX_FMT_BGRA, SWS_BILINEAR, NULL, NULL, NULL);
+        if (sws) {
+            cairo_surface_flush(surf);
+            uint8_t *dst[4] = { cairo_image_surface_get_data(surf) };
+            int dst_stride[4] = { cairo_image_surface_get_stride(surf) };
+            sws_scale(sws, (const uint8_t * const *)f->data, f->linesize,
+                      0, f->height, dst, dst_stride);
+            cairo_surface_mark_dirty(surf);
+            sws_freeContext(sws);
+        } else {
+            cairo_surface_destroy(surf);
+            surf = NULL;
+        }
+    }
+    av_frame_free(&f);
+    avcodec_free_context(&ctx);
+    return surf;
+}
+
+static snd_pcm_t *open_pcm(void) {
+    snd_pcm_t *pcm = NULL;
+    /* NONBLOCK for the open only: a busy device must not freeze the GUI */
+    const char *dev = getenv("LXTAZ_PLAYER_DEVICE");
+    if (snd_pcm_open(&pcm, dev && *dev ? dev : "default", SND_PCM_STREAM_PLAYBACK,
+                     SND_PCM_NONBLOCK) < 0)
+        return NULL;
+    snd_pcm_nonblock(pcm, 0);
+    if (snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE,
+                           SND_PCM_ACCESS_RW_INTERLEAVED, 2, OUT_RATE,
+                           1, 150000) < 0) {
+        snd_pcm_close(pcm);
+        return NULL;
+    }
+    return pcm;
+}
+
+static void player_close(void) {
+    if (!pl.fc) return;
+    g_mutex_lock(&pl.lock);
+    pl.abort = TRUE;
+    g_cond_broadcast(&pl.cond);
+    g_mutex_unlock(&pl.lock);
+    if (pl.demux_th) g_thread_join(pl.demux_th);
+    if (pl.video_th) g_thread_join(pl.video_th);
+    if (pl.audio_th) g_thread_join(pl.audio_th);
+    pl.demux_th = pl.video_th = pl.audio_th = NULL;
+
+    pq_flush(&pl.vq);
+    pq_flush(&pl.aq);
+    for (int i = 0; i < FQ_SIZE; i++) {
+        av_free(pl.fq[i].buf);
+        memset(&pl.fq[i], 0, sizeof(Frame));
+    }
+    avcodec_free_context(&pl.vdec);
+    avcodec_free_context(&pl.adec);
+    avformat_close_input(&pl.fc);
+    if (pl.pcm) {
+        snd_pcm_drop(pl.pcm);
+        snd_pcm_close(pl.pcm);
+        pl.pcm = NULL;
+    }
+    if (pl.cover) cairo_surface_destroy(pl.cover);
+    pl.cover = NULL;
+    g_clear_pointer(&pl.title, g_free);
+    g_clear_pointer(&pl.artist, g_free);
+    pl.vidx = pl.aidx = -1;
+    pl.fq_r = pl.fq_n = 0;
+    pl.fq_shown = pl.abort = pl.seek_req = FALSE;
+    pl.eof = pl.video_done = pl.audio_done = pl.ended = FALSE;
+    pl.paused = pl.started = pl.force_show = FALSE;
+    pl.duration = pl.start = 0;
+}
+
+static gchar *meta(const char *key) {
+    AVDictionaryEntry *e = av_dict_get(pl.fc->metadata, key, NULL, 0);
+    if (!e && pl.aidx >= 0)
+        e = av_dict_get(pl.fc->streams[pl.aidx]->metadata, key, NULL, 0);
+    return e && *e->value ? g_strdup(e->value) : NULL;
+}
+
+/* Open a file and start its threads; on failure *err says why. */
+static gboolean player_open(const char *path, gchar **err) {
+    if (avformat_open_input(&pl.fc, path, NULL, NULL) < 0) {
+        *err = g_strdup(_("This file cannot be opened."));
+        return FALSE;
+    }
+    avformat_find_stream_info(pl.fc, NULL);
+
+    int v = av_find_best_stream(pl.fc, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+    if (v >= 0 && pl.fc->streams[v]->disposition & AV_DISPOSITION_ATTACHED_PIC) {
+        pl.cover = decode_cover(v);
+        v = -1;
+    }
+    if (v >= 0 && (pl.vdec = open_decoder(v))) pl.vidx = v;
+    int a = av_find_best_stream(pl.fc, AVMEDIA_TYPE_AUDIO, -1, v, NULL, 0);
+    if (a >= 0 && (pl.adec = open_decoder(a))) pl.aidx = a;
+    if (pl.vidx < 0 && pl.aidx < 0) {
+        *err = g_strdup(_("No video or sound this player can decode."));
+        player_close();
+        avformat_close_input(&pl.fc);
+        return FALSE;
+    }
+    if (pl.aidx >= 0) {
+        pl.pcm = open_pcm();
+        if (!pl.pcm) {
+            g_printerr("lxtaz-player: no sound device, playing without sound\n");
+            if (pl.vidx < 0) {
+                *err = g_strdup(_("No sound device available."));
+                player_close();
+                return FALSE;
+            }
+        }
+    }
+
+    pl.start = pl.fc->start_time != AV_NOPTS_VALUE ?
+        pl.fc->start_time / (double)AV_TIME_BASE : 0;
+    pl.duration = pl.fc->duration > 0 ? pl.fc->duration / (double)AV_TIME_BASE : 0;
+    pl.dar = 16.0 / 9;
+    pl.fdur = 0.04;
+    if (pl.vidx >= 0) {
+        AVStream *st = pl.fc->streams[pl.vidx];
+        AVRational sar = av_guess_sample_aspect_ratio(pl.fc, st, NULL);
+        double s = sar.num > 0 && sar.den > 0 ? av_q2d(sar) : 1;
+        if (pl.vdec->height > 0) pl.dar = pl.vdec->width * s / pl.vdec->height;
+        AVRational fr = av_guess_frame_rate(pl.fc, st, NULL);
+        if (fr.num > 0 && fr.den > 0) pl.fdur = av_q2d(av_inv_q(fr));
+    }
+    pl.title = meta("title");
+    pl.artist = meta("artist");
+
+    pl.serial = 0;
+    pl.skip_until = pl.start;
+    pl.clk_pts = pl.start;
+    pl.force_show = TRUE;
+    pl.demux_th = g_thread_new("demux", demux_thread, NULL);
+    if (pl.vidx >= 0) pl.video_th = g_thread_new("video", video_thread, NULL);
+    if (audio_on()) pl.audio_th = g_thread_new("audio", audio_thread, NULL);
+    if (dbg())
+        g_printerr("lxtaz-player: %s video=%d audio=%d pcm=%s dur=%.1f dar=%.3f\n",
+                   path, pl.vidx, pl.aidx, pl.pcm ? "yes" : "no",
+                   pl.duration, pl.dar);
+    return TRUE;
+}
+
+/* ---------- GUI helpers ---------- */
+
+static void fmt_time(char *buf, size_t len, double t) {
+    int s = t > 0 ? (int)t : 0;
+    if (s >= 3600)
+        g_snprintf(buf, len, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+    else
+        g_snprintf(buf, len, "%d:%02d", s / 60, s % 60);
+}
+
+/* Video rectangle in widget coordinates, aspect kept. */
+static void video_rect(int aw, int ah, double *x, double *y, double *w, double *h) {
+    double dar = pl.dar > 0 ? pl.dar : 16.0 / 9;
+    *w = aw;
+    *h = aw / dar;
+    if (*h > ah) {
+        *h = ah;
+        *w = ah * dar;
+    }
+    *x = (aw - *w) / 2;
+    *y = (ah - *h) / 2;
+}
+
+static void update_dst(void) {
+    int sf = gtk_widget_get_scale_factor(area);
+    int aw = gtk_widget_get_allocated_width(area);
+    int ah = gtk_widget_get_allocated_height(area);
+    double x, y, w, h;
+    if (aw < 2 || ah < 2) return;
+    video_rect(aw, ah, &x, &y, &w, &h);
+    g_mutex_lock(&pl.lock);
+    pl.dst_w = MAX(2, (int)(w * sf));
+    pl.dst_h = MAX(2, (int)(h * sf));
+    g_mutex_unlock(&pl.lock);
+}
+
+static void set_play_icon(void) {
+    gboolean playing = pl.fc && !pl.paused;
+    gtk_image_set_from_icon_name(GTK_IMAGE(img_play),
+        playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic",
+        GTK_ICON_SIZE_BUTTON);
+    gtk_widget_set_tooltip_text(btn_play, playing ? _("Pause") : _("Play"));
+
+    /* Keep the screen awake while a video plays */
+    gboolean want = playing && pl.vidx >= 0;
+    if (want && !inhibit_cookie)
+        inhibit_cookie = gtk_application_inhibit(app, GTK_WINDOW(win),
+            GTK_APPLICATION_INHIBIT_IDLE, _("Playing a video"));
+    else if (!want && inhibit_cookie) {
+        gtk_application_uninhibit(app, inhibit_cookie);
+        inhibit_cookie = 0;
+    }
+}
+
+static gboolean on_frame_timer(gpointer data);
+
+static void ensure_timer(void) {
+    if (!frame_timer)
+        frame_timer = g_timeout_add(5, on_frame_timer, NULL);
+}
+
+static void request_seek(double rel) {
+    if (!pl.fc) return;
+    if (pl.duration > 0) rel = CLAMP(rel, 0, pl.duration);
+    else if (rel < 0) rel = 0;
+    g_mutex_lock(&pl.lock);
+    pl.seek_req = TRUE;
+    pl.seek_to = pl.start + rel;
+    pl.ended = FALSE;
+    g_cond_broadcast(&pl.cond);
+    g_mutex_unlock(&pl.lock);
+    ensure_timer();
+}
+
+static double position(void) {
+    if (!pl.fc) return 0;
+    g_mutex_lock(&pl.lock);
+    double t = (pl.seek_req ? pl.seek_to : clock_get()) - pl.start;
+    g_mutex_unlock(&pl.lock);
+    return t;
+}
+
+static void set_paused(gboolean paused) {
+    if (!pl.fc) return;
+    g_mutex_lock(&pl.lock);
+    if (paused != pl.paused) {
+        if (paused) {
+            pl.clk_pts = clock_get();
+            pl.paused = TRUE;
+        } else {
+            pl.clk_time = g_get_monotonic_time();
+            pl.paused = FALSE;
+        }
+        g_cond_broadcast(&pl.cond);
+    }
+    gboolean ended = pl.ended;
+    g_mutex_unlock(&pl.lock);
+    if (!paused && ended) request_seek(0);
+    set_play_icon();
+    ensure_timer();
+}
+
+static void toggle_pause(void) {
+    set_paused(!pl.paused);
+}
+
+static void set_window_title(const char *path) {
+    gchar *base = path ? g_path_get_basename(path) : NULL;
+    const char *name = pl.title ? pl.title : base;
+    gchar *t = name ? g_strdup_printf("%s - %s", name, _("Media Player"))
+                    : g_strdup(_("Media Player"));
+    gtk_window_set_title(GTK_WINDOW(win), t);
+    g_free(t);
+    g_free(base);
+}
+
+/* Size the window on the video, within 75 % of the monitor. */
+static void fit_window(void) {
+    if (is_fullscreen || !gtk_widget_get_realized(win) ||
+        gtk_window_is_maximized(GTK_WINDOW(win)))
+        return;
+    GdkDisplay *d = gtk_widget_get_display(win);
+    GdkMonitor *m = gdk_display_get_monitor_at_window(d, gtk_widget_get_window(win));
+    GdkRectangle wa = { 0, 0, 1280, 720 };
+    if (m) gdk_monitor_get_workarea(m, &wa);
+    int w = 480, h = 320;
+    if (pl.vidx >= 0) {
+        w = pl.vdec->width;
+        h = (int)(w / pl.dar);
+        double k = MIN(1.0, MIN(wa.width * 0.75 / w, wa.height * 0.75 / h));
+        w = MAX(320, (int)(w * k));
+        h = MAX(180, (int)(h * k));
+        int bh = 0;
+        gtk_widget_get_preferred_height(bar, NULL, &bh);
+        h += bh;
+    }
+    gtk_window_resize(GTK_WINDOW(win), w, h);
+}
+
+static void play_index(int i);
+
+static void show_error(const char *path, gchar *err) {
+    gchar *base = g_path_get_basename(path);
+    g_free(error_text);
+    error_text = g_strdup_printf("%s\n%s", base, err);
+    g_printerr("lxtaz-player: %s: %s\n", path, err);
+    g_free(base);
+    g_free(err);
+}
+
+static void play_index(int i) {
+    player_close();
+    g_clear_pointer(&error_text, g_free);
+    if (!playlist || i < 0 || i >= (int)playlist->len) {
+        set_window_title(NULL);
+        set_play_icon();
+        gtk_widget_queue_draw(area);
+        return;
+    }
+    pl_index = i;
+    const char *path = g_ptr_array_index(playlist, i);
+    gchar *err = NULL;
+    if (!player_open(path, &err)) {
+        show_error(path, err);
+        set_window_title(path);
+        set_play_icon();
+        gtk_widget_queue_draw(area);
+        return;
+    }
+    scale_lock = TRUE;
+    gtk_range_set_range(GTK_RANGE(scale), 0, pl.duration > 0 ? pl.duration : 1);
+    gtk_range_set_value(GTK_RANGE(scale), 0);
+    scale_lock = FALSE;
+    gtk_widget_set_sensitive(scale, pl.duration > 0);
+    char buf[32];
+    fmt_time(buf, sizeof buf, pl.duration);
+    gtk_label_set_text(GTK_LABEL(lbl_dur), buf);
+    set_window_title(path);
+    set_play_icon();
+    update_dst();
+    fit_window();
+    ensure_timer();
+    gtk_widget_queue_draw(area);
+}
+
+static void set_playlist(GPtrArray *paths) {
+    if (playlist) g_ptr_array_unref(playlist);
+    playlist = paths;
+    play_index(0);
+}
+
+/* ---------- GUI callbacks ---------- */
+
+static void on_end(void) {
+    if (playlist && pl_index + 1 < (int)playlist->len) {
+        play_index(pl_index + 1);
+        return;
+    }
+    g_mutex_lock(&pl.lock);
+    pl.clk_pts = clock_get();
+    pl.paused = TRUE;
+    pl.ended = TRUE;
+    g_cond_broadcast(&pl.cond);
+    g_mutex_unlock(&pl.lock);
+    set_play_icon();
+}
+
+static gboolean on_frame_timer(gpointer data) {
+    (void)data;
+    if (!pl.fc) {
+        frame_timer = 0;
+        return G_SOURCE_REMOVE;
+    }
+    gboolean redraw = FALSE, end = FALSE, keep;
+    int dropped = 0;
+
+    g_mutex_lock(&pl.lock);
+    while (pl.vidx >= 0 && fq_pending() > 0) {
+        Frame *nf = &pl.fq[(pl.fq_r + (pl.fq_shown ? 1 : 0)) % FQ_SIZE];
+        if (nf->serial != pl.serial) {
+            fq_next();
+            continue;
+        }
+        if (pl.force_show) {        /* first frame, or after a seek */
+            pl.force_show = FALSE;
+            if (!audio_on() || pl.paused) clock_set(nf->pts);
+            fq_next();
+            redraw = TRUE;
+            break;
+        }
+        if (!pl.started) {
+            if (audio_on() && !pl.audio_done) break; /* sound starts it */
+            clock_set(nf->pts);
+        }
+        if (pl.paused || nf->pts > clock_get()) break;
+        if (redraw) dropped++;      /* the previous one came too late */
+        fq_next();
+        redraw = TRUE;
+    }
+    if (pl.vidx < 0 && pl.force_show) {
+        pl.force_show = FALSE;
+        redraw = TRUE;
+    }
+    if (pl.eof && !pl.paused && !pl.ended) {
+        gboolean vend = pl.vidx < 0 || (pl.video_done && fq_pending() == 0);
+        gboolean aend = !audio_on() || (pl.audio_done && clock_get() >= pl.audio_end);
+        end = vend && aend;
+    }
+    keep = !pl.paused || pl.force_show || pl.seek_req;
+    g_mutex_unlock(&pl.lock);
+
+    if (dbg()) {                /* once a second: clock, shown, dropped */
+        static int n_shown, n_dropped;
+        static gint64 last;
+        gint64 now = g_get_monotonic_time();
+        n_shown += redraw ? 1 : 0;
+        n_dropped += dropped;
+        if (now - last > G_TIME_SPAN_SECOND) {
+            g_printerr("lxtaz-player: clock %.2f shown %d dropped %d\n",
+                       position(), n_shown, n_dropped);
+            n_shown = n_dropped = 0;
+            last = now;
+        }
+    }
+    if (redraw) gtk_widget_queue_draw(area);
+    if (end) on_end();
+
+#ifdef GDK_WINDOWING_X11
+    /* Reset the X screen saver/DPMS timer every 30 s during a video */
+    gint64 now = g_get_monotonic_time();
+    if (inhibit_cookie == 0 && pl.vidx >= 0 && !pl.paused &&
+        now - last_ss_reset > 30 * G_TIME_SPAN_SECOND &&
+        GDK_IS_X11_DISPLAY(gtk_widget_get_display(win))) {
+        XResetScreenSaver(GDK_DISPLAY_XDISPLAY(gtk_widget_get_display(win)));
+        last_ss_reset = now;
+    }
+#endif
+    if (!keep || !pl.fc) {
+        frame_timer = 0;
+        return G_SOURCE_REMOVE;
+    }
+    return G_SOURCE_CONTINUE;
+}
+
+static gboolean on_ui_timer(gpointer data) {
+    (void)data;
+    if (!win) return G_SOURCE_REMOVE;
+    double t = position();
+    char buf[32];
+    fmt_time(buf, sizeof buf, t);
+    gtk_label_set_text(GTK_LABEL(lbl_pos), buf);
+    return G_SOURCE_CONTINUE;
+}
+
+/* Seek bar: moved on every display frame for a smooth slide, left
+ * alone while the user drags it. */
+static gboolean on_scale_tick(GtkWidget *w, GdkFrameClock *fc, gpointer data) {
+    (void)w; (void)fc; (void)data;
+    if (!pl.fc || pl.duration <= 0 || pl.seek_req || scale_drag)
+        return G_SOURCE_CONTINUE;
+    double t = position();
+    if (fabs(t - gtk_range_get_value(GTK_RANGE(scale))) > 0.001) {
+        scale_lock = TRUE;
+        gtk_range_set_value(GTK_RANGE(scale), t);
+        scale_lock = FALSE;
+    }
+    return G_SOURCE_CONTINUE;
+}
+
+static gboolean on_scale_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
+    (void)w; (void)data;
+    scale_drag = e->type == GDK_BUTTON_PRESS;
+    return FALSE;
+}
+
+static void draw_text(cairo_t *cr, int aw, double y, const char *text,
+                      double size, double alpha) {
+    PangoLayout *lay = gtk_widget_create_pango_layout(area, text);
+    PangoFontDescription *fd = pango_font_description_from_string("Sans");
+    pango_font_description_set_absolute_size(fd, size * PANGO_SCALE);
+    pango_layout_set_font_description(lay, fd);
+    pango_layout_set_alignment(lay, PANGO_ALIGN_CENTER);
+    pango_layout_set_width(lay, (aw - 32) * PANGO_SCALE);
+    pango_layout_set_ellipsize(lay, PANGO_ELLIPSIZE_END);
+    int tw, th;
+    pango_layout_get_pixel_size(lay, &tw, &th);
+    cairo_set_source_rgba(cr, 1, 1, 1, alpha);
+    cairo_move_to(cr, 16, y);
+    pango_cairo_show_layout(cr, lay);
+    pango_font_description_free(fd);
+    g_object_unref(lay);
+}
+
+static gboolean on_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
+    (void)data;
+    int aw = gtk_widget_get_allocated_width(w);
+    int ah = gtk_widget_get_allocated_height(w);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+    cairo_paint(cr);
+
+    if (error_text) {
+        draw_text(cr, aw, ah / 2.0 - 24, error_text, 15, 0.85);
+        return TRUE;
+    }
+    if (!pl.fc) {
+        draw_text(cr, aw, ah / 2.0 - 10,
+                  _("Open or drop a video or sound file"), 15, 0.6);
+        return TRUE;
+    }
+    if (pl.vidx >= 0) {
+        if (!pl.fq_shown) return TRUE;
+        Frame *s = &pl.fq[pl.fq_r];     /* only the GUI moves fq_r */
+        double x, y, vw, vh;
+        video_rect(aw, ah, &x, &y, &vw, &vh);
+        cairo_surface_t *surf = cairo_image_surface_create_for_data(
+            s->buf, CAIRO_FORMAT_RGB24, s->w, s->h, s->stride);
+        cairo_save(cr);
+        cairo_translate(cr, x, y);
+        cairo_scale(cr, vw / s->w, vh / s->h);
+        cairo_set_source_surface(cr, surf, 0, 0);
+        cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+        cairo_paint(cr);
+        cairo_restore(cr);
+        cairo_surface_destroy(surf);
+        return TRUE;
+    }
+
+    /* Sound only: cover, title, artist */
+    double ty = ah / 2.0 - 20;
+    if (pl.cover) {
+        int cw = cairo_image_surface_get_width(pl.cover);
+        int ch = cairo_image_surface_get_height(pl.cover);
+        double side = MIN(aw - 32, ah - 110);
+        if (side > 32) {
+            double k = side / MAX(cw, ch);
+            double x = (aw - cw * k) / 2, y = 16 + (side - ch * k) / 2;
+            cairo_save(cr);
+            cairo_translate(cr, x, y);
+            cairo_scale(cr, k, k);
+            cairo_set_source_surface(cr, pl.cover, 0, 0);
+            cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+            cairo_paint(cr);
+            cairo_restore(cr);
+            ty = 16 + side + 14;
+        }
+    }
+    const char *title = pl.title;
+    gchar *base = NULL;
+    if (!title && playlist && pl_index >= 0)
+        title = base = g_path_get_basename(g_ptr_array_index(playlist, pl_index));
+    if (title) draw_text(cr, aw, ty, title, 17, 0.95);
+    if (pl.artist) draw_text(cr, aw, ty + 26, pl.artist, 14, 0.6);
+    g_free(base);
+    return TRUE;
+}
+
+static void on_area_size(GtkWidget *w, GdkRectangle *a, gpointer data) {
+    (void)w; (void)a; (void)data;
+    update_dst();               /* numbers only, no layout change */
+}
+
+static void toggle_fullscreen(void) {
+    if (is_fullscreen) gtk_window_unfullscreen(GTK_WINDOW(win));
+    else gtk_window_fullscreen(GTK_WINDOW(win));
+}
+
+static void set_cursor_hidden(gboolean hidden) {
+    GdkWindow *gw = gtk_widget_get_window(area);
+    if (!gw) return;
+    GdkCursor *c = hidden ?
+        gdk_cursor_new_for_display(gdk_window_get_display(gw), GDK_BLANK_CURSOR) : NULL;
+    gdk_window_set_cursor(gw, c);
+    if (c) g_object_unref(c);
+}
+
+static gboolean on_hide_timer(gpointer data) {
+    (void)data;
+    hide_timer = 0;
+    if (is_fullscreen) {
+        gtk_widget_hide(bar);
+        set_cursor_hidden(TRUE);
+    }
+    return G_SOURCE_REMOVE;
+}
+
+static void poke_controls(void) {
+    if (!is_fullscreen) return;
+    gtk_widget_show(bar);
+    set_cursor_hidden(FALSE);
+    if (hide_timer) g_source_remove(hide_timer);
+    hide_timer = g_timeout_add(HIDE_MS, on_hide_timer, NULL);
+}
+
+static gboolean on_window_state(GtkWidget *w, GdkEventWindowState *e, gpointer data) {
+    (void)w; (void)data;
+    if (!(e->changed_mask & GDK_WINDOW_STATE_FULLSCREEN)) return FALSE;
+    is_fullscreen = (e->new_window_state & GDK_WINDOW_STATE_FULLSCREEN) != 0;
+    gtk_image_set_from_icon_name(GTK_IMAGE(img_full),
+        is_fullscreen ? "view-restore-symbolic" : "view-fullscreen-symbolic",
+        GTK_ICON_SIZE_BUTTON);
+    if (is_fullscreen) {
+        poke_controls();
+    } else {
+        if (hide_timer) g_source_remove(hide_timer);
+        hide_timer = 0;
+        gtk_widget_show(bar);
+        set_cursor_hidden(FALSE);
+    }
+    return FALSE;
+}
+
+static gboolean on_motion(GtkWidget *w, GdkEvent *e, gpointer data) {
+    (void)w; (void)e; (void)data;
+    poke_controls();
+    return FALSE;
+}
+
+static gboolean on_area_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
+    (void)w; (void)data;
+    if (e->type == GDK_2BUTTON_PRESS && e->button == 1) {
+        toggle_fullscreen();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void volume_step(double d) {
+    gtk_scale_button_set_value(GTK_SCALE_BUTTON(vol),
+        CLAMP(gtk_scale_button_get_value(GTK_SCALE_BUTTON(vol)) + d, 0, 1));
+}
+
+static void toggle_mute(void) {
+    static double before = 1.0;
+    double v = gtk_scale_button_get_value(GTK_SCALE_BUTTON(vol));
+    if (v > 0) before = v;
+    gtk_scale_button_set_value(GTK_SCALE_BUTTON(vol), v > 0 ? 0 : before);
+}
+
+/* Volume button: wheel = volume without opening the popup, middle
+ * click = mute. */
+static gboolean on_vol_scroll(GtkWidget *w, GdkEventScroll *e, gpointer data) {
+    (void)w; (void)data;
+    if (e->direction == GDK_SCROLL_UP) volume_step(0.05);
+    else if (e->direction == GDK_SCROLL_DOWN) volume_step(-0.05);
+    else if (e->direction == GDK_SCROLL_SMOOTH) volume_step(-e->delta_y * 0.05);
+    return TRUE;
+}
+
+static gboolean on_vol_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
+    (void)w; (void)data;
+    if (e->type == GDK_BUTTON_PRESS && e->button == 2) {
+        toggle_mute();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static gboolean on_area_scroll(GtkWidget *w, GdkEventScroll *e, gpointer data) {
+    return on_vol_scroll(w, e, data);
+}
+
+static void on_volume(GtkScaleButton *b, double v, gpointer data) {
+    (void)b; (void)data;
+    g_mutex_lock(&pl.lock);
+    pl.volume = v;
+    g_mutex_unlock(&pl.lock);
+}
+
+static gboolean on_scale_change(GtkRange *r, GtkScrollType t, double v, gpointer data) {
+    (void)r; (void)t; (void)data;
+    if (!scale_lock) request_seek(v);
+    return FALSE;
+}
+
+static void open_dialog(void) {
+    GtkFileChooserNative *dlg = gtk_file_chooser_native_new(
+        _("Open a media file"), GTK_WINDOW(win), GTK_FILE_CHOOSER_ACTION_OPEN,
+        _("_Open"), _("_Cancel"));
+    GtkFileChooser *fc = GTK_FILE_CHOOSER(dlg);
+    gtk_file_chooser_set_select_multiple(fc, TRUE);
+    GtkFileFilter *media = gtk_file_filter_new();
+    gtk_file_filter_set_name(media, _("Video and sound files"));
+    gtk_file_filter_add_mime_type(media, "video/*");
+    gtk_file_filter_add_mime_type(media, "audio/*");
+    gtk_file_chooser_add_filter(fc, media);
+    GtkFileFilter *all = gtk_file_filter_new();
+    gtk_file_filter_set_name(all, _("All files"));
+    gtk_file_filter_add_pattern(all, "*");
+    gtk_file_chooser_add_filter(fc, all);
+    if (playlist && pl_index >= 0) {
+        gchar *dir = g_path_get_dirname(g_ptr_array_index(playlist, pl_index));
+        gtk_file_chooser_set_current_folder(fc, dir);
+        g_free(dir);
+    }
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dlg)) == GTK_RESPONSE_ACCEPT) {
+        GSList *files = gtk_file_chooser_get_filenames(fc);
+        GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
+        for (GSList *l = files; l; l = l->next) g_ptr_array_add(paths, l->data);
+        g_slist_free(files);
+        if (paths->len) set_playlist(paths);
+        else g_ptr_array_unref(paths);
+    }
+    g_object_unref(dlg);
+}
+
+static void on_drop(GtkWidget *w, GdkDragContext *ctx, int x, int y,
+                    GtkSelectionData *sel, guint info, guint time, gpointer data) {
+    (void)w; (void)x; (void)y; (void)info; (void)data;
+    gchar **uris = gtk_selection_data_get_uris(sel);
+    GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
+    for (int i = 0; uris && uris[i]; i++) {
+        gchar *p = g_filename_from_uri(uris[i], NULL, NULL);
+        if (p) g_ptr_array_add(paths, p);
+    }
+    g_strfreev(uris);
+    gtk_drag_finish(ctx, paths->len > 0, FALSE, time);
+    if (paths->len) set_playlist(paths);
+    else g_ptr_array_unref(paths);
+}
+
+static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
+    (void)w; (void)data;
+    gboolean ctrl = (e->state & GDK_CONTROL_MASK) != 0;
+    poke_controls();
+    switch (e->keyval) {
+    case GDK_KEY_space: case GDK_KEY_k: case GDK_KEY_AudioPlay:
+        toggle_pause(); return TRUE;
+    case GDK_KEY_Left:  request_seek(position() - SEEK_STEP); return TRUE;
+    case GDK_KEY_Right: request_seek(position() + SEEK_STEP); return TRUE;
+    case GDK_KEY_Home:  request_seek(0); return TRUE;
+    case GDK_KEY_Up:    volume_step(0.05); return TRUE;
+    case GDK_KEY_Down:  volume_step(-0.05); return TRUE;
+    case GDK_KEY_m: case GDK_KEY_M:
+        toggle_mute(); return TRUE;
+    case GDK_KEY_f: case GDK_KEY_F: case GDK_KEY_F11:
+        toggle_fullscreen(); return TRUE;
+    case GDK_KEY_Escape:
+        if (is_fullscreen) gtk_window_unfullscreen(GTK_WINDOW(win));
+        return TRUE;
+    case GDK_KEY_Page_Up: case GDK_KEY_AudioPrev:
+        if (pl_index > 0) play_index(pl_index - 1);
+        return TRUE;
+    case GDK_KEY_Page_Down: case GDK_KEY_AudioNext:
+        if (playlist && pl_index + 1 < (int)playlist->len) play_index(pl_index + 1);
+        return TRUE;
+    case GDK_KEY_o: case GDK_KEY_O:
+        if (ctrl) { open_dialog(); return TRUE; }
+        break;
+    case GDK_KEY_q: case GDK_KEY_Q: case GDK_KEY_w: case GDK_KEY_W:
+        if (e->keyval == GDK_KEY_q || e->keyval == GDK_KEY_Q || ctrl) {
+            gtk_widget_destroy(win);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+/* ---------- settings (volume only) ---------- */
+
+static gchar *conf_path(void) {
+    return g_build_filename(g_get_user_config_dir(), "lxtaz", "player.conf", NULL);
+}
+
+static double load_volume(void) {
+    GKeyFile *kf = g_key_file_new();
+    gchar *p = conf_path();
+    double v = 1.0;
+    if (g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL)) {
+        GError *e = NULL;
+        double x = g_key_file_get_double(kf, "player", "volume", &e);
+        if (!e) v = CLAMP(x, 0, 1);
+        g_clear_error(&e);
+    }
+    g_free(p);
+    g_key_file_free(kf);
+    return v;
+}
+
+static void save_volume(void) {
+    GKeyFile *kf = g_key_file_new();
+    gchar *p = conf_path();
+    g_key_file_load_from_file(kf, p, G_KEY_FILE_KEEP_COMMENTS, NULL);
+    g_key_file_set_double(kf, "player", "volume", pl.volume);
+    gchar *dir = g_path_get_dirname(p);
+    g_mkdir_with_parents(dir, 0755);
+    g_key_file_save_to_file(kf, p, NULL);
+    g_free(dir);
+    g_free(p);
+    g_key_file_free(kf);
+}
+
+/* ---------- window ---------- */
+
+static GtkWidget *icon_button(const char *icon, const char *tip, GtkWidget **img) {
+    GtkWidget *b = gtk_button_new();
+    GtkWidget *i = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON);
+    gtk_container_add(GTK_CONTAINER(b), i);
+    gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+    gtk_widget_set_can_focus(b, FALSE);
+    gtk_widget_set_tooltip_text(b, tip);
+    if (img) *img = i;
+    return b;
+}
+
+static void on_destroy(GtkWidget *w, gpointer data) {
+    (void)w; (void)data;
+    if (frame_timer) g_source_remove(frame_timer);
+    if (hide_timer) g_source_remove(hide_timer);
+    frame_timer = hide_timer = 0;
+    player_close();
+    save_volume();
+    win = NULL;
+}
+
+static void build_window(void) {
+    GtkCssProvider *css = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(css,
+        "#lxtaz-player .controls { padding: 2px 6px; }\n",
+        -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    g_object_unref(css);
+
+    win = gtk_application_window_new(app);
+    gtk_widget_set_name(win, "lxtaz-player");
+    gtk_window_set_icon_name(GTK_WINDOW(win), "lxtaz-player");
+    gtk_window_set_default_size(GTK_WINDOW(win), 854, 520);
+    set_window_title(NULL);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_container_add(GTK_CONTAINER(win), box);
+
+    area = gtk_drawing_area_new();
+    gtk_widget_set_vexpand(area, TRUE);
+    gtk_widget_add_events(area, GDK_BUTTON_PRESS_MASK | GDK_SCROLL_MASK |
+                          GDK_SMOOTH_SCROLL_MASK | GDK_POINTER_MOTION_MASK);
+    g_signal_connect(area, "draw", G_CALLBACK(on_draw), NULL);
+    g_signal_connect(area, "size-allocate", G_CALLBACK(on_area_size), NULL);
+    g_signal_connect(area, "button-press-event", G_CALLBACK(on_area_button), NULL);
+    g_signal_connect(area, "scroll-event", G_CALLBACK(on_area_scroll), NULL);
+    g_signal_connect(area, "motion-notify-event", G_CALLBACK(on_motion), NULL);
+    gtk_box_pack_start(GTK_BOX(box), area, TRUE, TRUE, 0);
+
+    bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    gtk_style_context_add_class(gtk_widget_get_style_context(bar), "controls");
+    gtk_box_pack_start(GTK_BOX(box), bar, FALSE, FALSE, 0);
+
+    btn_play = icon_button("media-playback-start-symbolic", _("Play"), &img_play);
+    g_signal_connect_swapped(btn_play, "clicked", G_CALLBACK(toggle_pause), NULL);
+    gtk_box_pack_start(GTK_BOX(bar), btn_play, FALSE, FALSE, 0);
+
+    lbl_pos = gtk_label_new("0:00");
+    gtk_box_pack_start(GTK_BOX(bar), lbl_pos, FALSE, FALSE, 4);
+
+    scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 1);
+    gtk_scale_set_draw_value(GTK_SCALE(scale), FALSE);
+    gtk_scale_set_digits(GTK_SCALE(scale), 2);   /* no whole-second rounding */
+    gtk_widget_set_hexpand(scale, TRUE);
+    gtk_widget_set_can_focus(scale, FALSE);
+    gtk_widget_set_sensitive(scale, FALSE);
+    g_signal_connect(scale, "change-value", G_CALLBACK(on_scale_change), NULL);
+    g_signal_connect(scale, "button-press-event", G_CALLBACK(on_scale_button), NULL);
+    g_signal_connect(scale, "button-release-event", G_CALLBACK(on_scale_button), NULL);
+    gtk_widget_add_tick_callback(scale, on_scale_tick, NULL, NULL);
+    gtk_box_pack_start(GTK_BOX(bar), scale, TRUE, TRUE, 0);
+
+    lbl_dur = gtk_label_new("0:00");
+    gtk_box_pack_start(GTK_BOX(bar), lbl_dur, FALSE, FALSE, 4);
+
+    vol = gtk_volume_button_new();
+    gtk_widget_set_can_focus(vol, FALSE);
+    gtk_button_set_relief(GTK_BUTTON(vol), GTK_RELIEF_NONE);
+    gtk_scale_button_set_value(GTK_SCALE_BUTTON(vol), pl.volume);
+    g_signal_connect(vol, "value-changed", G_CALLBACK(on_volume), NULL);
+    gtk_widget_add_events(vol, GDK_SCROLL_MASK | GDK_SMOOTH_SCROLL_MASK | GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(vol, "scroll-event", G_CALLBACK(on_vol_scroll), NULL);
+    g_signal_connect(vol, "button-press-event", G_CALLBACK(on_vol_button), NULL);
+    gtk_box_pack_start(GTK_BOX(bar), vol, FALSE, FALSE, 0);
+
+    btn_full = icon_button("view-fullscreen-symbolic", _("Fullscreen"), &img_full);
+    g_signal_connect_swapped(btn_full, "clicked", G_CALLBACK(toggle_fullscreen), NULL);
+    gtk_box_pack_start(GTK_BOX(bar), btn_full, FALSE, FALSE, 0);
+
+    GtkWidget *btn_open = icon_button("document-open-symbolic", _("Open"), NULL);
+    g_signal_connect_swapped(btn_open, "clicked", G_CALLBACK(open_dialog), NULL);
+    gtk_box_pack_start(GTK_BOX(bar), btn_open, FALSE, FALSE, 0);
+
+    gtk_widget_add_events(win, GDK_POINTER_MOTION_MASK);
+    g_signal_connect(win, "key-press-event", G_CALLBACK(on_key), NULL);
+    g_signal_connect(win, "window-state-event", G_CALLBACK(on_window_state), NULL);
+    g_signal_connect(win, "motion-notify-event", G_CALLBACK(on_motion), NULL);
+    g_signal_connect(win, "destroy", G_CALLBACK(on_destroy), NULL);
+    gtk_drag_dest_set(win, GTK_DEST_DEFAULT_ALL, NULL, 0, GDK_ACTION_COPY);
+    gtk_drag_dest_add_uri_targets(win);
+    g_signal_connect(win, "drag-data-received", G_CALLBACK(on_drop), NULL);
+
+    g_timeout_add(250, on_ui_timer, NULL);
+    gtk_widget_show_all(win);
+}
+
+/* ---------- application ---------- */
+
+static void on_activate(GApplication *a, gpointer data) {
+    (void)a; (void)data;
+    if (!win) build_window();
+    gtk_window_present(GTK_WINDOW(win));
+}
+
+static void on_open(GApplication *a, GFile **files, int n, const char *hint,
+                    gpointer data) {
+    (void)hint; (void)data;
+    on_activate(a, NULL);
+    GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
+    for (int i = 0; i < n; i++) {
+        gchar *p = g_file_get_path(files[i]);
+        if (p) g_ptr_array_add(paths, p);
+        else g_printerr("lxtaz-player: not a local file, skipped\n");
+    }
+    if (paths->len) set_playlist(paths);
+    else g_ptr_array_unref(paths);
+}
+
+int main(int argc, char **argv) {
+    setlocale(LC_ALL, "");
+    bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
+    bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+    textdomain(GETTEXT_PACKAGE);
+    g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    g_set_prgname("lxtaz-player");
+    g_set_application_name(_("Media Player"));
+    av_log_set_level(dbg() ? AV_LOG_WARNING : AV_LOG_QUIET);
+    g_mutex_init(&pl.lock);
+    g_cond_init(&pl.cond);
+    pl.volume = load_volume();
+
+    app = gtk_application_new(APP_ID,
+        G_APPLICATION_HANDLES_OPEN | G_APPLICATION_NON_UNIQUE);
+    g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
+    g_signal_connect(app, "open", G_CALLBACK(on_open), NULL);
+    int r = g_application_run(G_APPLICATION(app), argc, argv);
+    g_object_unref(app);
+    return r;
+}
