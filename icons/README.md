@@ -48,6 +48,7 @@ The set grows when a tool needs a tile, it does not try to be a theme.
 | Settings | `lxtaz-lang`, `-time` |
 | Session | `lxtaz-logout`, `-reboot`, `-shutdown`, `-password` |
 | Welcome | `lxtaz-install`, `-terminal`, `-forum`, `-help`, `-news` |
+| Packages | `lxtaz-update` |
 | Application categories | `lxtaz-cat-internet`, `-cat-multimedia`, `-cat-graphics`, `-cat-office`, `-cat-games`, `-cat-development`, `-cat-accessories`, `-cat-system` |
 
 ## Install
