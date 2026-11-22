@@ -3,9 +3,8 @@
 **LXTaz Desktop Preferences**: one GTK window that gathers the settings
 of the LXTaz tools, so nobody has to know which file holds which key.
 
-> Status: **in test** (2026-11-21): phase 1 coded, pages Appearance,
-> Panel, Dock, Applications, Mouse and keyboard, Startup. Spec agreed
-> with pankso the same day.
+> Status: v1 released (lxtaz 108, 2026-11-22); v1.1 in test: pages
+> Windows and Login. Spec agreed with pankso on 2026-11-21.
 
 ```
 prefs/                   <- this tool (package + binary: lxtaz-prefs)
@@ -37,7 +36,7 @@ the end of its Packages / System / Monitor row that opens lxtaz-prefs.
 ```sh
 cd src && make
 cd ../po && make            # .po -> .mo
-./src/lxtaz-prefs           # or a page: appearance panel dock apps input startup
+./src/lxtaz-prefs           # or a page: appearance panel dock apps input windows startup login
 ./src/lxtaz-prefs --apply   # what the login autostart runs
 ```
 
@@ -53,9 +52,9 @@ when its tool is installed (no Dock page without lxtaz-dock).
 | Dock | on/off (starts or stops the dock), icon size, favorites: up, down, remove, add from a searchable list of apps | `dock.conf`, `favorites` (shared with the dash) | v1 |
 | Applications | browser, terminal, text editor (no file manager: LXTaz always opens folders in LXTaz Files, `FILE_MANAGER` only serves the `file-manager` script of plain Openbox and LXDE) | `~/.config/slitaz/applications.conf` | v1 |
 | Mouse and keyboard | pointer speed, left-handed, touchpad tap and natural scrolling, key repeat delay and speed, beep | lxsession `desktop.conf` (`[Mouse]`, `[Keyboard]`), touchpad: `~/.config/lxtaz/desktop.conf [touchpad]` | v1 |
-| Windows | a few Openbox options: rounded corners, number of desktops, focus follows mouse; "More options…" runs obconf (themes) | `~/.config/openbox/rc.xml` + `openbox --reconfigure` | v1.1 |
+| Windows | Openbox, hidden under Wayland: rounded corners, focus follows the mouse, number of desktops (also sent to the running WM); "More options…" runs obconf (themes) | `~/.config/openbox/rc.xml` (values edited as text) + `openbox --reconfigure` | v1.1 |
 | Startup | autostart entries of the LXTaz session, one switch each (welcome, compositor…); off = a user copy with `Hidden=true` | `~/.config/autostart` | v1 |
-| Login (root) | lxtaz-dm default session, autologin; "Unlock" through lxtaz-su | `/etc/lxtaz/dm.conf` | v1.1 |
+| Login (root) | lxtaz-dm default session, autologin user and session; "Save" through lxtaz-su (see below) | `/etc/lxtaz/dm.conf` | v1.1 |
 
 Keyboard **layout** stays in trame-gui (console and X, system-wide); the
 Mouse and keyboard page only holds per-user feel. Pointer acceleration
@@ -137,9 +136,23 @@ configuration tools leave the LXTaz menu.
   with `Hidden=true`; on removes that copy when it only hid a system
   entry, so system updates of the entry reach the user again.
 
-## Later
+- Windows: rc.xml is edited as text, not parsed: the value of the first
+  `<tag>` inside the first `<section>` changes (`theme/cornerRadius`,
+  `focus/followMouse`, `desktops/number`), a missing tag is added before
+  `</section>`, everything else stays byte for byte. Rounded corners off
+  is `cornerRadius` 0; on gives back the last radius (4 by default).
+- Login: `/etc/lxtaz/dm.conf` is root's, the one place prefs writes as
+  root, so this page is the exception to "no Apply button". The combos
+  edit three keys (`default-session`, `autologin-user`,
+  `autologin-session`; session ids `x11/<file>` or `wayland/<file>`
+  like the greeter, bare names already in the file are matched the same
+  way) and "Save" runs `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…` with
+  the keys changed. The root side needs no display, refuses any other
+  key, values outside `[A-Za-z0-9._/-]` and an autologin user under uid
+  1000, and writes the file in place (comments and other keys kept).
+  Prefs run as root writes it directly.
 
-- Windows and Login pages (v1.1).
+## Later
 
 - Wayland (tisse): the Windows page is Openbox only, hidden there or
   replaced by a tisse page.

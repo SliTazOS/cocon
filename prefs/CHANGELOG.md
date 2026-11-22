@@ -1,6 +1,28 @@
 # lxtaz-prefs — CHANGELOG
 
-## Unreleased (2026-11-21)
+## Unreleased (2026-11-22)
+
+- Windows page (Openbox, hidden under Wayland): rounded corners,
+  focus follows the mouse, number of desktops, "More options…" runs
+  obconf. `~/.config/openbox/rc.xml` is edited as text (only the value
+  changes, comments stay; a first copy comes from
+  `/etc/xdg/openbox/rc.xml`), then `openbox --reconfigure`. The number
+  of desktops also goes to the running window manager
+  (`_NET_NUMBER_OF_DESKTOPS`): rc.xml only counts it at start.
+- Login page (lxtaz-dm installed): default session, automatic login
+  user and session. `/etc/lxtaz/dm.conf` belongs to root: "Save" runs
+  `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…`, one password for the whole
+  change. As root prefs takes only those three keys, plain values, never
+  root as the autologin user. A note shows when lxtaz-dm is not the
+  login manager in `/etc/rcS.conf`. The default session only counts for
+  a first login: the greeter then preselects the last session used, the
+  row says so.
+- Mouse and keyboard: the slider words sit beside the slider ("Slow
+  [---o---] Fast", lined up from row to row) instead of GTK marks
+  hanging under the trough ends. No Beep switch: the X bell rings only
+  through a PC speaker (pcspkr), absent here and on most machines.
+
+## 108 (2026-11-22)
 
 - Spec agreed with pankso (README.md): one window gathering the desktop
   settings, each tool keeps its own file, lxtaz-ctrl = state now,

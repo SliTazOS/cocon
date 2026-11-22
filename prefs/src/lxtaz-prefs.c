@@ -8,7 +8,8 @@
  * - A first user file starts as a copy of /etc/xdg/lxtaz/<file> so the
  *   system (ISO, flavor) defaults are kept.
  * - `lxtaz-prefs <page>` opens on a page; `lxtaz-prefs --apply` sets the
- *   mouse, keyboard and touchpad at login (autostart, no window).
+ *   mouse, keyboard and touchpad at login (autostart, no window);
+ *   `lxtaz-prefs --dm-set KEY=VALUE…` is the root side of the Login page.
  *
  * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11.
  * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
@@ -21,7 +22,10 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <X11/XKBlib.h>
+#include <X11/Xatom.h>
 #include <locale.h>
+#include <pwd.h>
+#include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -43,6 +47,12 @@ static gboolean have(const char *prog) {
     char *p = g_find_program_in_path(prog);
     g_free(p);
     return p != NULL;
+}
+
+static gboolean list_has(char **l, const char *s) {
+    for (int i = 0; l && l[i]; i++)
+        if (!strcmp(l[i], s)) return TRUE;
+    return FALSE;
 }
 
 static void spawn(const char *cmd) {
@@ -893,6 +903,8 @@ static const Key K_M_THR = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Mous
 static const Key K_M_LEFT = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Mouse", "LeftHanded", 0 };
 static const Key K_K_DELAY = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Keyboard", "Delay", 500 };
 static const Key K_K_INTERVAL = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Keyboard", "Interval", 30 };
+/* Beep has no switch: the X bell only rings through a PC speaker
+ * (pcspkr), absent on most machines. The key is still applied. */
 static const Key K_K_BEEP = { NULL, "/etc/xdg/lxsession/LXDE/desktop.conf", "Keyboard", "Beep", 1 };
 /* def 2 = not set: see touch_tap() */
 static const Key K_T_TAP = { "desktop.conf", NULL, "touchpad", "tap", 2 };
@@ -1036,14 +1048,6 @@ static void on_kb_scale(GtkRange *r, gpointer u) {
     if (d) { apply_keyboard(d); XFlush(d); }
 }
 
-static void on_beep(GObject *o, GParamSpec *ps, gpointer u) {
-    (void)ps; (void)u;
-    if (g_syncing) return;
-    lx_set(&K_K_BEEP, gtk_switch_get_active(GTK_SWITCH(o)));
-    Display *d = xdpy();
-    if (d) { apply_keyboard(d); XFlush(d); }
-}
-
 static void on_touch(GObject *o, GParamSpec *ps, gpointer u) {
     (void)ps;
     if (g_syncing) return;
@@ -1051,15 +1055,32 @@ static void on_touch(GObject *o, GParamSpec *ps, gpointer u) {
     apply_touchpad();
 }
 
+/* "lo [-----o-----] hi": the words beside the slider, not GTK marks
+ * (their labels hung under the trough ends, half outside the row) */
 static GtkWidget *scale(double min, double max, double step, double val,
-                        const char *lo, const char *hi) {
+                        const char *lo, const char *hi, GCallback cb, gpointer u) {
     GtkWidget *s = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, min, max, step);
     gtk_scale_set_draw_value(GTK_SCALE(s), FALSE);
     gtk_range_set_value(GTK_RANGE(s), val);
-    gtk_widget_set_size_request(s, 220, -1);
-    if (lo) gtk_scale_add_mark(GTK_SCALE(s), min, GTK_POS_BOTTOM, lo);
-    if (hi) gtk_scale_add_mark(GTK_SCALE(s), max, GTK_POS_BOTTOM, hi);
-    return s;
+    gtk_widget_set_size_request(s, 200, -1);
+    g_signal_connect(s, "value-changed", cb, u);
+    GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    GtkWidget *l = gtk_label_new(lo), *r = gtk_label_new(hi);
+    static GtkSizeGroup *lg, *rg;          /* sliders lined up */
+    if (!lg) {
+        lg = gtk_size_group_new(GTK_SIZE_GROUP_HORIZONTAL);
+        rg = gtk_size_group_new(GTK_SIZE_GROUP_HORIZONTAL);
+    }
+    gtk_size_group_add_widget(lg, l);
+    gtk_size_group_add_widget(rg, r);
+    gtk_label_set_xalign(GTK_LABEL(l), 1);
+    gtk_label_set_xalign(GTK_LABEL(r), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(l), "detail");
+    gtk_style_context_add_class(gtk_widget_get_style_context(r), "detail");
+    gtk_box_pack_start(GTK_BOX(h), l, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(h), s, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(h), r, FALSE, FALSE, 0);
+    return h;
 }
 
 static void page_input(void) {
@@ -1067,8 +1088,8 @@ static void page_input(void) {
     page_new("input", _("Mouse and keyboard"), &box);
 
     list = section(box, _("Mouse"));
-    w = scale(1, 10, .5, lx_get(&K_M_ACC) / 10.0, _("Slow"), _("Fast"));
-    g_signal_connect(w, "value-changed", G_CALLBACK(on_speed), NULL);
+    w = scale(1, 10, .5, lx_get(&K_M_ACC) / 10.0, _("Slow"), _("Fast"),
+              G_CALLBACK(on_speed), NULL);
     row(list, _("Pointer speed"), NULL, w);
     w = gtk_switch_new();
     gtk_switch_set_active(GTK_SWITCH(w), lx_get(&K_M_LEFT) != 0);
@@ -1088,20 +1109,423 @@ static void page_input(void) {
     }
 
     list = section(box, _("Keyboard"));
-    w = scale(150, 1000, 10, lx_get(&K_K_DELAY), _("Short"), _("Long"));
-    g_signal_connect(w, "value-changed", G_CALLBACK(on_kb_scale), GINT_TO_POINTER(0));
+    w = scale(150, 1000, 10, lx_get(&K_K_DELAY), _("Short"), _("Long"),
+              G_CALLBACK(on_kb_scale), GINT_TO_POINTER(0));
     row(list, _("Repeat delay"), _("Before a held key repeats"), w);
-    w = scale(5, 60, 1, 1000.0 / MAX(lx_get(&K_K_INTERVAL), 1), _("Slow"), _("Fast"));
-    g_signal_connect(w, "value-changed", G_CALLBACK(on_kb_scale), GINT_TO_POINTER(1));
+    w = scale(5, 60, 1, 1000.0 / MAX(lx_get(&K_K_INTERVAL), 1), _("Slow"), _("Fast"),
+              G_CALLBACK(on_kb_scale), GINT_TO_POINTER(1));
     row(list, _("Repeat speed"), NULL, w);
-    w = gtk_switch_new();
-    gtk_switch_set_active(GTK_SWITCH(w), lx_get(&K_K_BEEP) != 0);
-    g_signal_connect(w, "notify::active", G_CALLBACK(on_beep), NULL);
-    row(list, _("Beep"), _("Error sound of the keyboard"), w);
     GtkWidget *hint = gtk_label_new(_("The keyboard layout is a system setting: see trame."));
     gtk_label_set_xalign(GTK_LABEL(hint), 0);
     gtk_style_context_add_class(gtk_widget_get_style_context(hint), "detail");
     gtk_box_pack_start(GTK_BOX(box), hint, FALSE, FALSE, 4);
+}
+
+/* ---------- Windows (Openbox) ---------- */
+
+/* ~/.config/openbox/rc.xml, edited as text so comments and layout stay:
+ * the value of the first <tag> inside the first <section>…</section>. A
+ * missing user file starts as a copy of the system one. Then `openbox
+ * --reconfigure`. rc.xml only gives the number of desktops at start: the
+ * running window manager gets it through _NET_NUMBER_OF_DESKTOPS. */
+#define RC_SYS "/etc/xdg/openbox/rc.xml"
+#define CORNER_DEF 4
+
+static char *rc_path(void) {
+    return g_build_filename(g_get_user_config_dir(), "openbox", "rc.xml", NULL);
+}
+
+static char *rc_text(void) {
+    char *p = rc_path(), *t = NULL;
+    if (!g_file_get_contents(p, &t, NULL, NULL))
+        g_file_get_contents(RC_SYS, &t, NULL, NULL);
+    g_free(p);
+    return t;
+}
+
+/* <tag> or <tag attr…> between s and e: the start of its value */
+static char *xml_open(char *s, const char *e, const char *tag) {
+    size_t n = strlen(tag);
+    for (char *p = s; p && p < e && (p = strstr(p, "<")); p++)
+        if (p < e && !strncmp(p + 1, tag, n) && (p[n + 1] == '>' || p[n + 1] == ' ')) {
+            char *gt = strchr(p, '>');
+            return gt && gt < e ? gt + 1 : NULL;
+        }
+    return NULL;
+}
+
+/* value bounds of <tag> in <sect>; *end NULL when the tag is missing,
+ * *close = the "</sect>" (NULL when the section is missing) */
+static char *rc_find(char *t, const char *sect, const char *tag, char **end, char **close) {
+    char *c = g_strdup_printf("</%s>", sect), *tc = g_strdup_printf("</%s>", tag);
+    char *s = xml_open(t, t + strlen(t), sect), *v = NULL;
+    *end = *close = NULL;
+    if (s && (*close = strstr(s, c)) && (v = xml_open(s, *close, tag)))
+        *end = g_strstr_len(v, *close - v, tc);
+    g_free(c);
+    g_free(tc);
+    return *end ? v : NULL;
+}
+
+static char *rc_get(const char *sect, const char *tag) {
+    char *t = rc_text(), *end, *close, *v = NULL;
+    char *a = t ? rc_find(t, sect, tag, &end, &close) : NULL;
+    if (a) v = g_strstrip(g_strndup(a, end - a));
+    g_free(t);
+    return v;
+}
+
+static void rc_set(const char *sect, const char *tag, const char *val) {
+    char *t = rc_text(), *end, *close;
+    if (!t) return;
+    char *a = rc_find(t, sect, tag, &end, &close), *out = NULL;
+    if (a) {
+        out = g_strdup_printf("%.*s%s%s", (int)(a - t), t, val, end);
+    } else if (close) {                    /* a new line before </sect> */
+        char *ls = close;
+        while (ls > t && ls[-1] != '\n') ls--;
+        out = g_strdup_printf("%.*s    <%s>%s</%s>\n%s", (int)(ls - t), t,
+                              tag, val, tag, ls);
+    } else {
+        g_printerr("lxtaz-prefs: rc.xml has no <%s>\n", sect);
+    }
+    if (out) {
+        char *p = rc_path();
+        if (file_write(p, out)) spawn("openbox --reconfigure");
+        g_free(p);
+    }
+    g_free(out);
+    g_free(t);
+}
+
+static int rc_get_int(const char *sect, const char *tag, int def) {
+    char *v = rc_get(sect, tag);
+    int n = v && g_ascii_isdigit(*v) ? atoi(v) : def;
+    g_free(v);
+    return n;
+}
+
+static void rc_set_int(const char *sect, const char *tag, int n) {
+    char v[16];
+    g_snprintf(v, sizeof v, "%d", n);
+    rc_set(sect, tag, v);
+}
+
+static int net_desktops(void) {
+    Display *d = xdpy();
+    if (!d) return 0;
+    Atom type;
+    int fmt, n = 0;
+    unsigned long count, left;
+    unsigned char *data = NULL;
+    if (XGetWindowProperty(d, DefaultRootWindow(d),
+            XInternAtom(d, "_NET_NUMBER_OF_DESKTOPS", False), 0, 1, False,
+            XA_CARDINAL, &type, &fmt, &count, &left, &data) == Success
+        && data && count == 1 && fmt == 32)
+        n = (int)*(long *)data;
+    if (data) XFree(data);
+    return n;
+}
+
+static void net_desktops_set(int n) {
+    Display *d = xdpy();
+    if (!d) return;
+    XEvent ev = { 0 };
+    ev.xclient.type = ClientMessage;
+    ev.xclient.window = DefaultRootWindow(d);
+    ev.xclient.message_type = XInternAtom(d, "_NET_NUMBER_OF_DESKTOPS", False);
+    ev.xclient.format = 32;
+    ev.xclient.data.l[0] = n;
+    XSendEvent(d, DefaultRootWindow(d), False,
+               SubstructureNotifyMask | SubstructureRedirectMask, &ev);
+    XFlush(d);
+}
+
+static int g_corner_on = CORNER_DEF;    /* radius the switch turns back on */
+
+static void on_corners(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps; (void)u;
+    if (g_syncing) return;
+    rc_set_int("theme", "cornerRadius",
+               gtk_switch_get_active(GTK_SWITCH(o)) ? g_corner_on : 0);
+}
+
+static void on_desktops(GtkSpinButton *b, gpointer u) {
+    (void)u;
+    if (g_syncing) return;
+    int n = gtk_spin_button_get_value_as_int(b);
+    rc_set_int("desktops", "number", n);
+    net_desktops_set(n);
+}
+
+static void on_follow(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps; (void)u;
+    if (g_syncing) return;
+    rc_set("focus", "followMouse", gtk_switch_get_active(GTK_SWITCH(o)) ? "yes" : "no");
+}
+
+static void page_windows(void) {
+    GtkWidget *box, *list, *w;
+    page_new("windows", _("Windows"), &box);
+    list = section(box, _("Windows"));
+    int r = rc_get_int("theme", "cornerRadius", 0);
+    if (r > 0) g_corner_on = r;
+    w = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(w), r > 0);
+    g_signal_connect(w, "notify::active", G_CALLBACK(on_corners), NULL);
+    row(list, _("Rounded corners"), _("Maximized windows keep square corners"), w);
+    char *fm = rc_get("focus", "followMouse");
+    w = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(w), fm && !g_ascii_strcasecmp(fm, "yes"));
+    g_free(fm);
+    g_signal_connect(w, "notify::active", G_CALLBACK(on_follow), NULL);
+    row(list, _("Focus follows the mouse"),
+        _("A window gets the keyboard when the pointer enters it"), w);
+    list = section(box, _("Desktops"));
+    int n = net_desktops();
+    if (n < 1) n = rc_get_int("desktops", "number", 2);
+    w = gtk_spin_button_new_with_range(1, 8, 1);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(w), n);
+    g_signal_connect(w, "value-changed", G_CALLBACK(on_desktops), NULL);
+    row(list, _("Number of desktops"), _("Shown as buttons in the panel"), w);
+    if (have("obconf")) {
+        list = section(box, _("More"));
+        row(list, _("Openbox settings"), _("Window themes, title bar, margins…"),
+            run_button(_("More options…"), "obconf"));
+    }
+}
+
+/* ---------- Login (lxtaz-dm) ---------- */
+
+/* /etc/lxtaz/dm.conf belongs to root. The page edits three keys and
+ * "Save" runs `lxtaz-su lxtaz-prefs --dm-set KEY=VALUE…`: one password
+ * (doas or su) for the whole change, and as root prefs only takes those
+ * keys with checked plain values. Run as root, prefs writes it at once. */
+#define DM_CONF "/etc/lxtaz/dm.conf"
+
+static const char *dm_keys[] = { "default-session", "autologin-user", "autologin-session", NULL };
+static GtkWidget *g_dm_combo[3], *g_dm_save, *g_dm_note;
+static char *g_dm_cur[3];               /* combo ids matching the file */
+
+static gboolean dm_value_ok(const char *k, const char *v) {
+    if (strlen(v) > 64) return FALSE;
+    for (const char *p = v; *p; p++)
+        if (!g_ascii_isalnum(*p) && !strchr("._-/", *p)) return FALSE;
+    if (!strcmp(k, "autologin-user") && *v) {
+        struct passwd *pw = getpwnam(v);
+        return pw && pw->pw_uid >= 1000;  /* never root */
+    }
+    return TRUE;
+}
+
+/* root side: lxtaz-prefs --dm-set KEY=VALUE… */
+static int dm_set(int argc, char **argv) {
+    GKeyFile *kf = g_key_file_new();
+    if (!g_key_file_load_from_file(kf, DM_CONF, G_KEY_FILE_KEEP_COMMENTS, NULL)) {
+        g_printerr("lxtaz-prefs: cannot read %s\n", DM_CONF);
+        return 1;
+    }
+    for (int i = 2; i < argc; i++) {
+        char *eq = strchr(argv[i], '=');
+        char *k = eq ? g_strndup(argv[i], eq - argv[i]) : NULL;
+        if (!k || !list_has((char **)dm_keys, k) || !dm_value_ok(k, eq + 1)) {
+            g_printerr("lxtaz-prefs: refused: %s\n", argv[i]);
+            g_free(k);
+            g_key_file_free(kf);
+            return 2;
+        }
+        g_key_file_set_string(kf, "dm", k, eq + 1);
+        g_free(k);
+    }
+    char *data = g_key_file_to_data(kf, NULL, NULL);
+    int st = file_write(DM_CONF, data) ? 0 : 1;
+    g_free(data);
+    g_key_file_free(kf);
+    return st;
+}
+
+/* select `v` like lxtaz-dm finds a session: the id, or a bare name in
+ * any case ("lxtaz" = "x11/LXTaz"); an unknown value is shown as is */
+static void dm_select(GtkWidget *c, const char *v) {
+    GtkTreeModel *m = gtk_combo_box_get_model(GTK_COMBO_BOX(c));
+    int col = gtk_combo_box_get_id_column(GTK_COMBO_BOX(c));
+    GtkTreeIter it;
+    gboolean ok = gtk_tree_model_get_iter_first(m, &it);
+    for (; ok; ok = gtk_tree_model_iter_next(m, &it)) {
+        char *id;
+        gtk_tree_model_get(m, &it, col, &id, -1);
+        const char *bare = strchr(id, '/');
+        gboolean hit = !strcmp(id, v) || (bare && *v && !g_ascii_strcasecmp(bare + 1, v));
+        g_free(id);
+        if (hit) {
+            gtk_combo_box_set_active_iter(GTK_COMBO_BOX(c), &it);
+            return;
+        }
+    }
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), v, v);
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(c), v);
+}
+
+static void dm_changed(GtkComboBox *c, gpointer u) {
+    (void)c; (void)u;
+    if (g_syncing) return;
+    gboolean diff = FALSE;
+    for (int i = 0; i < 3; i++) {
+        const char *id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(g_dm_combo[i]));
+        diff |= g_strcmp0(id, g_dm_cur[i]) != 0;
+    }
+    gtk_widget_set_sensitive(g_dm_save, diff);
+    gtk_label_set_text(GTK_LABEL(g_dm_note), "");
+}
+
+static void dm_load(void) {
+    GKeyFile *kf = g_key_file_new();
+    g_key_file_load_from_file(kf, DM_CONF, G_KEY_FILE_NONE, NULL);
+    g_syncing = TRUE;
+    for (int i = 0; i < 3; i++) {
+        char *v = g_key_file_get_string(kf, "dm", dm_keys[i], NULL);
+        dm_select(g_dm_combo[i], v ? g_strstrip(v) : "");
+        g_free(v);
+        g_free(g_dm_cur[i]);
+        g_dm_cur[i] = g_strdup(gtk_combo_box_get_active_id(GTK_COMBO_BOX(g_dm_combo[i])));
+    }
+    g_syncing = FALSE;
+    g_key_file_free(kf);
+    gtk_widget_set_sensitive(g_dm_save, FALSE);
+}
+
+static void dm_done(GPid pid, gint st, gpointer u) {
+    (void)u;
+    g_spawn_close_pid(pid);
+    gboolean ok = g_spawn_check_exit_status(st, NULL);
+    dm_load();
+    if (!ok) dm_changed(NULL, NULL);      /* keep the edits to try again */
+    gtk_label_set_text(GTK_LABEL(g_dm_note), ok ? _("Saved") : _("Not saved"));
+}
+
+static void on_dm_save(GtkButton *b, gpointer u) {
+    (void)b; (void)u;
+    GPtrArray *av = g_ptr_array_new_with_free_func(g_free);
+    if (geteuid() != 0) g_ptr_array_add(av, g_strdup("lxtaz-su"));
+    char *self = g_file_read_link("/proc/self/exe", NULL);
+    g_ptr_array_add(av, self ? self : g_strdup("lxtaz-prefs"));
+    g_ptr_array_add(av, g_strdup("--dm-set"));
+    for (int i = 0; i < 3; i++) {
+        const char *id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(g_dm_combo[i]));
+        if (g_strcmp0(id, g_dm_cur[i]))
+            g_ptr_array_add(av, g_strdup_printf("%s=%s", dm_keys[i], id ? id : ""));
+    }
+    g_ptr_array_add(av, NULL);
+    GPid pid;
+    GError *e = NULL;
+    if (g_spawn_async(NULL, (char **)av->pdata, NULL,
+            G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD, NULL, NULL, &pid, &e)) {
+        gtk_widget_set_sensitive(g_dm_save, FALSE);
+        gtk_label_set_text(GTK_LABEL(g_dm_note), "");
+        g_child_watch_add(pid, dm_done, NULL);
+    } else {
+        gtk_label_set_text(GTK_LABEL(g_dm_note), e->message);
+        g_error_free(e);
+    }
+    g_ptr_array_free(av, TRUE);
+}
+
+/* the sessions the greeter lists: id "x11/<file>" or "wayland/<file>" */
+static void dm_sessions(GtkWidget *c, const char *dir, const char *kind) {
+    GDir *d = g_dir_open(dir, 0, NULL);
+    const char *f;
+    GList *names = NULL;
+    while (d && (f = g_dir_read_name(d)))
+        if (g_str_has_suffix(f, ".desktop")) names = g_list_prepend(names, g_strdup(f));
+    if (d) g_dir_close(d);
+    names = g_list_sort(names, (GCompareFunc)g_ascii_strcasecmp);
+    for (GList *l = names; l; l = l->next) {
+        char *p = g_build_filename(dir, l->data, NULL);
+        GKeyFile *kf = g_key_file_new();
+        const char *G = G_KEY_FILE_DESKTOP_GROUP;
+        if (g_key_file_load_from_file(kf, p, G_KEY_FILE_KEEP_TRANSLATIONS, NULL)
+            && !kf_bool(kf, G, "Hidden", FALSE) && !kf_bool(kf, G, "NoDisplay", FALSE)) {
+            char *base = g_strndup(l->data, strlen(l->data) - 8);
+            char *id = g_strdup_printf("%s/%s", kind, base);
+            char *name = g_key_file_get_locale_string(kf, G, "Name", NULL, NULL);
+            char *label = !strcmp(kind, "wayland")
+                ? g_strdup_printf("%s (Wayland)", name ? name : base)
+                : g_strdup(name ? name : base);
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), id, label);
+            g_free(label);
+            g_free(name);
+            g_free(id);
+            g_free(base);
+        }
+        g_key_file_free(kf);
+        g_free(p);
+    }
+    g_list_free_full(names, g_free);
+}
+
+static GtkWidget *dm_session_combo(const char *none) {
+    GtkWidget *c = gtk_combo_box_text_new();
+    if (none) gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), "", none);
+    dm_sessions(c, "/usr/share/xsessions", "x11");
+    dm_sessions(c, "/usr/share/wayland-sessions", "wayland");
+    return c;
+}
+
+static gboolean login_manager_is_dm(void) {
+    char *t = NULL;
+    gboolean on = g_file_get_contents("/etc/rcS.conf", &t, NULL, NULL)
+                  && strstr(t, "\nLOGIN_MANAGER=\"lxtaz-dm\"");
+    g_free(t);
+    return on;
+}
+
+static void page_login(void) {
+    GtkWidget *box, *list, *c;
+    page_new("login", _("Login"), &box);
+    list = section(box, _("Login screen"));
+    g_dm_combo[0] = c = dm_session_combo(NULL);
+    row(list, _("Default session"), _("For a first login: then the greeter preselects the last session used"), c);
+    list = section(box, _("Automatic login"));
+    g_dm_combo[1] = c = gtk_combo_box_text_new();
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), "", _("Nobody"));
+    struct passwd *pw;
+    setpwent();
+    while ((pw = getpwent()))
+        if (pw->pw_uid >= 1000 && pw->pw_uid < 65534 && !strstr(pw->pw_shell, "nologin")
+            && !g_str_has_suffix(pw->pw_shell, "false"))
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), pw->pw_name, pw->pw_name);
+    endpwent();
+    row(list, _("User"), _("Logged in without a password, once per boot"), c);
+    g_dm_combo[2] = c = dm_session_combo(_("Default session"));
+    row(list, _("Session"), NULL, c);
+
+    GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_widget_set_margin_top(h, 14);
+    g_dm_save = gtk_button_new_with_label(_("Save"));
+    if (geteuid() != 0) {
+        gtk_button_set_image(GTK_BUTTON(g_dm_save),
+            gtk_image_new_from_icon_name("dialog-password", GTK_ICON_SIZE_BUTTON));
+        gtk_button_set_always_show_image(GTK_BUTTON(g_dm_save), TRUE);
+        gtk_widget_set_tooltip_text(g_dm_save, _("Needs the administrator password"));
+    }
+    g_signal_connect(g_dm_save, "clicked", G_CALLBACK(on_dm_save), NULL);
+    gtk_box_pack_end(GTK_BOX(h), g_dm_save, FALSE, FALSE, 0);
+    g_dm_note = gtk_label_new("");
+    gtk_label_set_xalign(GTK_LABEL(g_dm_note), 1);
+    gtk_box_pack_end(GTK_BOX(h), g_dm_note, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(box), h, FALSE, FALSE, 0);
+    if (!login_manager_is_dm()) {
+        GtkWidget *l = gtk_label_new(_("The login manager is not lxtaz-dm: these settings "
+            "apply once LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."));
+        gtk_label_set_xalign(GTK_LABEL(l), 0);
+        gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+        gtk_style_context_add_class(gtk_widget_get_style_context(l), "detail");
+        gtk_widget_set_margin_top(l, 14);
+        gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
+    }
+    for (int i = 0; i < 3; i++)
+        g_signal_connect(g_dm_combo[i], "changed", G_CALLBACK(dm_changed), NULL);
+    dm_load();
 }
 
 /* ---------- Startup ---------- */
@@ -1115,12 +1539,6 @@ static const char *core_entries[] = {
     "lxtaz-panel", "lxtaz-files-desktop", "lxtaz-ctrl-daemon", "lxtaz-dash-daemon",
     "lxtaz-dock-daemon", "lxtaz-prefs-apply", NULL
 };
-
-static gboolean list_has(char **l, const char *s) {
-    for (int i = 0; l && l[i]; i++)
-        if (!strcmp(l[i], s)) return TRUE;
-    return FALSE;
-}
 
 static char *auto_user(const char *base) {
     return g_build_filename(g_get_user_config_dir(), "autostart", base, NULL);
@@ -1245,7 +1663,10 @@ static void win_build(void) {
     if (have("lxtaz-dock")) page_dock();
     page_apps();
     page_input();
+    /* Openbox only: hidden under Wayland (tisse) */
+    if (xdpy() && have("openbox")) page_windows();
     page_startup();
+    if (g_file_test(DM_CONF, G_FILE_TEST_EXISTS)) page_login();
     gtk_widget_show_all(g_win);
 }
 
@@ -1266,7 +1687,7 @@ static void on_activate(GApplication *app, gpointer u) {
 static const char *USAGE =
     "Usage: lxtaz-prefs [PAGE]\n"
     "       lxtaz-prefs --apply   set mouse, keyboard and touchpad (login)\n"
-    "Pages: appearance panel dock apps input startup\n";
+    "Pages: appearance panel dock apps input windows startup login\n";
 
 static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
     (void)app; (void)u;
@@ -1291,6 +1712,10 @@ int main(int argc, char **argv) {
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
     textdomain(GETTEXT_PACKAGE);
+
+    /* root side of the Login page Save (through lxtaz-su): no GTK */
+    if (argc > 1 && !strcmp(argv[1], "--dm-set"))
+        return geteuid() == 0 ? dm_set(argc, argv) : 1;
 
     /* login: apply and leave, no instance, no window */
     if (argc > 1 && !strcmp(argv[1], "--apply")) {
