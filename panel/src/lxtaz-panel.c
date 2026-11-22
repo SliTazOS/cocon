@@ -947,12 +947,21 @@ static GtkWidget *notif_icon(Notif *n, int size) {
         img = gtk_image_new_from_pixbuf(pb);
         g_object_unref(pb);
     } else {
-        const char *name = n->icon && *n->icon && n->icon[0] != '/' ? n->icon
-                         : "preferences-system-notifications";
-        if (!gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), name))
-            name = "preferences-system-notifications";
-        img = gtk_image_new_from_icon_name(name, GTK_ICON_SIZE_DIALOG);
-        gtk_image_set_pixel_size(GTK_IMAGE(img), size);
+        /* the app's icon, else ours (lxtaz-icons), else the theme's;
+         * never GTK's "image missing" (no theme here has
+         * preferences-system-notifications) */
+        GtkIconTheme *th = gtk_icon_theme_get_default();
+        const char *name = n->icon && *n->icon && n->icon[0] != '/' ? n->icon : NULL;
+        const char *alt[] = { "lxtaz-notification", "dialog-information" };
+        for (int i = 0; (!name || !gtk_icon_theme_has_icon(th, name)) && i < 2; i++)
+            name = alt[i];
+        if (!gtk_icon_theme_has_icon(th, name)) {
+            img = gtk_image_new();                   /* no icon at all */
+            gtk_widget_set_size_request(img, 0, 0);
+        } else {
+            img = gtk_image_new_from_icon_name(name, GTK_ICON_SIZE_DIALOG);
+            gtk_image_set_pixel_size(GTK_IMAGE(img), size);
+        }
     }
     gtk_widget_set_valign(img, GTK_ALIGN_START);
     return img;

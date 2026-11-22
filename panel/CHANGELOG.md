@@ -89,3 +89,11 @@
   icon theme changes. Falls back to the tiled icon when absent.
 - Fix: the flat icon list kept the images of a destroyed panel (every
   panel.conf change rebuilds it), the next reload crashed the panel.
+
+## Unreleased (2026-11-22, notifications)
+
+- A notification without an icon (`notify-send` without `-i`, scripts)
+  or with an unknown one showed GTK's red "image missing": the fallback
+  `preferences-system-notifications` exists in none of the SliTaz icon
+  themes. Now `lxtaz-notification` (new lxtaz-icons tile, orange bell),
+  else `dialog-information`, else no icon.

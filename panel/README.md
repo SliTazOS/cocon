@@ -117,6 +117,8 @@ Implements the freedesktop Notifications spec 1.2 on the session bus
   `NotificationClosed`, `ActionInvoked`.
 - Popups top-right under the panel on the primary monitor, 3 visible max
   (older ones go to history), app icon + summary + body + action buttons.
+  No icon or an unknown one: `lxtaz-notification` (lxtaz-icons), else
+  the theme `dialog-information`, else none (never GTK "image missing").
 - Timeout: the app's value, else 5 s; `urgency=critical` stays until
   dismissed (lxtaz-ctrl battery alerts rely on it). Hover pauses the timeout.
 - `replaces_id` updates a popup in place (volume, battery).
