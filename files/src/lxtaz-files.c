@@ -1072,8 +1072,14 @@ static void apply_sort(Win *w) {
 
 static void set_models(Win *w, GtkTreeModel *m) {
     if (w->desktop) {
-        /* any change in the model is a redraw of the desktop */
+        /* any change in the model is a redraw of the desktop. A filter
+         * model signals row-changed only for rows a view holds a
+         * reference on, and the desktop draws by hand: thumbnails (set
+         * after the row came in) are caught on the store itself. */
         if (m) {
+            GtkTreeModel *s = gtk_tree_model_filter_get_model(GTK_TREE_MODEL_FILTER(m));
+            g_signal_handlers_disconnect_by_func(s, gtk_widget_queue_draw, w->desk);
+            g_signal_connect_swapped(s, "row-changed", G_CALLBACK(gtk_widget_queue_draw), w->desk);
             g_signal_connect_swapped(m, "row-changed", G_CALLBACK(gtk_widget_queue_draw), w->desk);
             g_signal_connect_swapped(m, "row-inserted", G_CALLBACK(gtk_widget_queue_draw), w->desk);
             g_signal_connect_swapped(m, "row-deleted", G_CALLBACK(gtk_widget_queue_draw), w->desk);
@@ -3904,7 +3910,10 @@ static gboolean on_key(GtkWidget *win, GdkEventKey *ev, Win *w) {
         location_show(w, ev->keyval == GDK_KEY_slash ? "/" : "~/");
         return TRUE;
     }
-    if (focus == cur_view(w))
+    /* Type-ahead search, but Enter belongs to the view: the search entry
+     * would take it too ("activate") and open the selection twice. */
+    if (focus == cur_view(w) && ev->keyval != GDK_KEY_Return
+        && ev->keyval != GDK_KEY_KP_Enter && ev->keyval != GDK_KEY_ISO_Enter)
         return gtk_search_bar_handle_event(GTK_SEARCH_BAR(w->search_bar), (GdkEvent *)ev);
     return FALSE;
 }
@@ -5010,7 +5019,11 @@ static const char *css =
     "#lxtaz-files .lxtaz-root { padding: 4px; font-weight: bold;"
     "  background: #c01c28; color: #ffffff; }"
     "#lxtaz-files .lxtaz-ops { padding: 6px 10px;"
-    "  border-top: 1px solid alpha(currentColor, 0.15); }";
+    "  border-top: 1px solid alpha(currentColor, 0.15); }"
+    /* drop target folder in the list (GTK frames the row, most themes
+     * leave that frame invisible; the grid has its own highlight) */
+    "#lxtaz-files treeview.view:drop(active) { border: 2px solid #f09609;"
+    "  border-radius: 4px; }";
 
 static void a_desktop(GSimpleAction *a, GVariant *v, gpointer d) {
     (void)a;

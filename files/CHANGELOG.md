@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Desktop: a thumbnail now shows as soon as it is ready (saved
+  screenshot, image moved onto the desktop), not on the next hover.
+- List view: the folder under a drag gets an orange frame, like the
+  grid highlight (most themes drew nothing).
+- Enter on a selected file opened it twice (the hidden search entry
+  took the key too).
+
 - Desktop Background (desktop right-click) opens `lxtaz-prefs
   appearance` instead of a dialog of its own: one editor for the
   wallpaper, with a wallpaper per light/dark mode. The package depends
