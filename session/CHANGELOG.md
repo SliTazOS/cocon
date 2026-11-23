@@ -1,6 +1,11 @@
 # CHANGELOG — lxtaz (session)
 
 ## [Unreleased]
+- Openbox keybinds of an old user `rc.xml` copy (made by the lxtaz-ctrl
+  theme switch) follow slitaz-configs 377: `lxtaz-setup` checks them,
+  `--fix-openbox` repairs only them and `lxtaz-session` runs it at each
+  login. Super+E files, Alt+F2 run, Ctrl+Alt+T terminal, Ctrl+Alt+Delete
+  logout instead of the `lxpanelctl` keys, dead in the LXTaz session.
 - The LXTaz top bar is now lxtaz-panel (autostart `lxtaz-panel.desktop`,
   was `lxpanel -p slitaz`). `lxtaz-setup` notes a user copy of that
   entry that still runs lxpanel and keeps it.

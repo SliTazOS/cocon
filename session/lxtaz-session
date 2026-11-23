@@ -21,6 +21,9 @@ if [ -d "$conf/LXDE" ] && [ ! -e "$conf/LXTaz" ]; then
 	ln -s LXDE "$conf/LXTaz"
 fi
 
+# Openbox keybinds of an old user rc.xml copy (lxtaz-ctrl theme switch)
+command -v lxtaz-setup >/dev/null && lxtaz-setup --fix-openbox >/dev/null 2>&1
+
 # Session bus, when the login manager did not start one
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
 	eval $(dbus-launch --sh-syntax --exit-with-session)
