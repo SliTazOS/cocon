@@ -23,7 +23,7 @@ msgstr "소프트웨어 설치"
 
 #: ../src/lxtaz-welcome.c:61
 msgid "Browse and add thousands of packages"
-msgstr "수천 개의 패키지를 둘러보고 추가"
+msgstr "수천 가지 패키지를 찾아보고 설치"
 
 #: ../src/lxtaz-welcome.c:63
 msgid "Settings"
@@ -63,7 +63,7 @@ msgstr "파일 관리"
 
 #: ../src/lxtaz-welcome.c:76
 msgid "Browse and open files"
-msgstr "파일 둘러보기와 열기"
+msgstr "파일 찾아보기 및 열기"
 
 #: ../src/lxtaz-welcome.c:81
 msgid "Forum"
@@ -71,7 +71,7 @@ msgstr "포럼"
 
 #: ../src/lxtaz-welcome.c:82
 msgid "Ask questions, help each other"
-msgstr "묻고 서로 돕기"
+msgstr "질문하고 서로 돕기"
 
 #: ../src/lxtaz-welcome.c:84
 msgid "Documentation"
@@ -92,7 +92,7 @@ msgstr "SliTaz %s에 오신 것을 환영합니다"
 
 #: ../src/lxtaz-welcome.c:345
 msgid "Small, fast and yours. Here is where to start."
-msgstr "작고 빠르고 온전히 당신의 것. 여기서 시작하세요."
+msgstr "가볍고 빠른 나만의 리눅스, 여기서 시작하세요."
 
 #. Tools, only for what this flavor ships.
 #: ../src/lxtaz-welcome.c:365
