@@ -1,0 +1,538 @@
+# Turkish translations for lxtaz-prefs package
+# lxtaz-prefs paketi için Türkçe çeviriler.
+# Copyright (C) 2026 THE lxtaz-prefs'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the lxtaz-prefs package.
+# Mehmet Akif <madanadam@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-prefs\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-22 09:45+0300\n"
+"PO-Revision-Date: 2026-11-23 09:01+0300\n"
+"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
+"Language-Team: Turkish \n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: ../src/lxtaz-prefs.c:362
+msgid "Dark mode (in use)"
+msgstr "Koyu mod (kullanımda)"
+
+#: ../src/lxtaz-prefs.c:362
+msgid "Light mode (in use)"
+msgstr "Açık modu (kullanımda)"
+
+#: ../src/lxtaz-prefs.c:363
+msgid "Dark mode"
+msgstr "Koyu mod"
+
+#: ../src/lxtaz-prefs.c:363
+msgid "Light mode"
+msgstr "Açık mod"
+
+#: ../src/lxtaz-prefs.c:408
+msgid "Choose a wallpaper"
+msgstr "Duvar kağıdı seçin"
+
+#: ../src/lxtaz-prefs.c:410
+msgid "Images"
+msgstr "Görseller"
+
+#: ../src/lxtaz-prefs.c:416
+msgid "Image"
+msgstr "Resim"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Fill"
+msgstr "Doldur"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Fit"
+msgstr "Yerleştir"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Center"
+msgstr "Ortala"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Tile"
+msgstr "Döşe"
+
+#: ../src/lxtaz-prefs.c:419
+msgid "Stretch"
+msgstr "Uzat"
+
+#: ../src/lxtaz-prefs.c:419
+msgid "Color only"
+msgstr "Yalnızca renk"
+
+#: ../src/lxtaz-prefs.c:422
+msgid "Placement"
+msgstr "Yerleşim"
+
+#: ../src/lxtaz-prefs.c:424
+msgid "Background color"
+msgstr "Arka plan rengi"
+
+#: ../src/lxtaz-prefs.c:424
+msgid "Around the image, or alone"
+msgstr "Resim etrafında veya tek başına"
+
+#: ../src/lxtaz-prefs.c:436
+msgid "Appearance"
+msgstr "Görünüm"
+
+#: ../src/lxtaz-prefs.c:439
+msgid "Style"
+msgstr "Stil"
+
+#: ../src/lxtaz-prefs.c:442
+msgid "Light"
+msgstr "Açık"
+
+#: ../src/lxtaz-prefs.c:443
+msgid "Dark"
+msgstr "Koyu"
+
+#: ../src/lxtaz-prefs.c:451
+msgid "Mode"
+msgstr "Mod"
+
+#: ../src/lxtaz-prefs.c:451
+msgid "Windows, icons, panel and terminals"
+msgstr "Pencereler, simgeler, panel ve uçbirimler"
+
+#: ../src/lxtaz-prefs.c:453
+msgid "Theme, icons and font"
+msgstr "Tema, simgeler ve yazı tipi"
+
+#: ../src/lxtaz-prefs.c:453
+msgid "Every GTK theme setting"
+msgstr "GTK tema ayarları"
+
+#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1421
+msgid "More options…"
+msgstr "Daha fazla seçenek…"
+
+#: ../src/lxtaz-prefs.c:490 ../src/lxtaz-prefs.c:491
+msgid "Panel"
+msgstr "Panel"
+
+#: ../src/lxtaz-prefs.c:492
+msgid "Height"
+msgstr "Yükseklik"
+
+#: ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:787
+msgid "In pixels"
+msgstr "Piksel olarak"
+
+#: ../src/lxtaz-prefs.c:493
+msgid "Clock"
+msgstr "Saat"
+
+#: ../src/lxtaz-prefs.c:494
+msgid "Date"
+msgstr "Tarih"
+
+#: ../src/lxtaz-prefs.c:494
+msgid "Short date before the time"
+msgstr "Zamandan önceki kısa tarih"
+
+#: ../src/lxtaz-prefs.c:495
+msgid "Seconds"
+msgstr "Saniye"
+
+#: ../src/lxtaz-prefs.c:496
+msgid "Week numbers"
+msgstr "Hafta sırası"
+
+#: ../src/lxtaz-prefs.c:496
+msgid "In the calendar"
+msgstr "Takvimde"
+
+#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1396 ../src/lxtaz-prefs.c:1397
+msgid "Windows"
+msgstr "Pencereler"
+
+#: ../src/lxtaz-prefs.c:498
+msgid "Window titles"
+msgstr "Pencere başlıkları"
+
+#: ../src/lxtaz-prefs.c:498
+msgid "Off: icons only"
+msgstr "Kapalı: yalnızca simgeler"
+
+#: ../src/lxtaz-prefs.c:499
+msgid "Windows of every desktop"
+msgstr "Pencereler her masaüstünde"
+
+#: ../src/lxtaz-prefs.c:500
+msgid "Notifications"
+msgstr "Bildirimler"
+
+#: ../src/lxtaz-prefs.c:501
+msgid "Show notifications"
+msgstr "Bildirimleri göster"
+
+#: ../src/lxtaz-prefs.c:502
+msgid "Off: another notification daemon can be used"
+msgstr "Kapalı: başka bir bildirim arka plan programı kullanılabilir"
+
+#: ../src/lxtaz-prefs.c:503
+msgid "Duration"
+msgstr "Süre"
+
+#: ../src/lxtaz-prefs.c:503
+msgid "Seconds on screen, unless the app sets it"
+msgstr "Uygulama ayarlamadığı sürece ekranda, saniye"
+
+#: ../src/lxtaz-prefs.c:697
+msgid "Add an application"
+msgstr "Uygulama ekle"
+
+#: ../src/lxtaz-prefs.c:702
+msgid "Search applications…"
+msgstr "Uygulamaları ara…"
+
+#: ../src/lxtaz-prefs.c:745
+msgid "Move up"
+msgstr "Yukarı taşı"
+
+#: ../src/lxtaz-prefs.c:747
+msgid "Move down"
+msgstr "Aşağı taşı"
+
+#: ../src/lxtaz-prefs.c:754
+msgid "Remove from the dock"
+msgstr "Çekmeceden kaldır"
+
+#: ../src/lxtaz-prefs.c:758
+msgid "No favorite yet: add one below"
+msgstr "Henüz favori yok: aşağıdan ekleyin"
+
+#: ../src/lxtaz-prefs.c:770
+msgid "Add to the dock"
+msgstr "Çekmeceye ekle"
+
+#: ../src/lxtaz-prefs.c:781 ../src/lxtaz-prefs.c:782
+msgid "Dock"
+msgstr "Çekmece"
+
+#: ../src/lxtaz-prefs.c:786
+msgid "Show the dock"
+msgstr "Çekmeceyi göster"
+
+#: ../src/lxtaz-prefs.c:786
+msgid "At the bottom, hidden when a window covers it"
+msgstr "Altta, üstüne pencere geldiğinde gizlenir"
+
+#: ../src/lxtaz-prefs.c:787
+msgid "Icon size"
+msgstr "Simge boyutu"
+
+#: ../src/lxtaz-prefs.c:789
+msgid "Favorites"
+msgstr "Favoriler"
+
+#: ../src/lxtaz-prefs.c:790
+msgid "Shared with the Dash: the same list shows in its Favorites"
+msgstr "Çerçeve ile paylaşıldı: Aynı liste Favoriler'de de gösteriliyor"
+
+#: ../src/lxtaz-prefs.c:817
+msgid "Web browser"
+msgstr "Web tarayıcısı"
+
+#: ../src/lxtaz-prefs.c:818
+msgid "Terminal"
+msgstr "Uçbirim"
+
+#: ../src/lxtaz-prefs.c:819
+msgid "Text editor"
+msgstr "Metin editörü"
+
+#: ../src/lxtaz-prefs.c:936
+msgid "Applications"
+msgstr "Uygulamalar"
+
+#: ../src/lxtaz-prefs.c:937
+msgid "Default applications"
+msgstr "Varsayılan uygulamalar"
+
+#: ../src/lxtaz-prefs.c:1142
+msgid "Mouse and keyboard"
+msgstr "Fare ve klavye"
+
+#: ../src/lxtaz-prefs.c:1144
+msgid "Mouse"
+msgstr "Fare"
+
+#: ../src/lxtaz-prefs.c:1145 ../src/lxtaz-prefs.c:1169
+msgid "Slow"
+msgstr "Yavaş"
+
+#: ../src/lxtaz-prefs.c:1145 ../src/lxtaz-prefs.c:1169
+msgid "Fast"
+msgstr "Hızlı"
+
+#: ../src/lxtaz-prefs.c:1147
+msgid "Pointer speed"
+msgstr "İşaretçi hızı"
+
+#: ../src/lxtaz-prefs.c:1151
+msgid "Left-handed"
+msgstr "Solak"
+
+#: ../src/lxtaz-prefs.c:1151
+msgid "Swap the left and right buttons"
+msgstr "Sol ve sağ düğmelerin yerini değiştir"
+
+#: ../src/lxtaz-prefs.c:1154
+msgid "Touchpad"
+msgstr "Dokunmatik yüzey"
+
+#: ../src/lxtaz-prefs.c:1158
+msgid "Tap to click"
+msgstr "Tıklamak için dokunun"
+
+#: ../src/lxtaz-prefs.c:1162
+msgid "Natural scrolling"
+msgstr "Doğal kaydırma"
+
+#: ../src/lxtaz-prefs.c:1162
+msgid "Content follows the fingers"
+msgstr "İçerik parmakları takip eder"
+
+#: ../src/lxtaz-prefs.c:1165
+msgid "Keyboard"
+msgstr "Klavye"
+
+#: ../src/lxtaz-prefs.c:1166
+msgid "Short"
+msgstr "Kısa"
+
+#: ../src/lxtaz-prefs.c:1166
+msgid "Long"
+msgstr "Uzun"
+
+#: ../src/lxtaz-prefs.c:1168
+msgid "Repeat delay"
+msgstr "Tekrar gecikmesi"
+
+#: ../src/lxtaz-prefs.c:1168
+msgid "Before a held key repeats"
+msgstr "Basılı tuş değeri tekrarlanmadan önce"
+
+#: ../src/lxtaz-prefs.c:1171
+msgid "Repeat speed"
+msgstr "Tekrar hızı"
+
+#: ../src/lxtaz-prefs.c:1172
+msgid "The keyboard layout is a system setting: see trame."
+msgstr "Klavye düzeni bir sistem ayarıdır: bkz trame."
+
+#: ../src/lxtaz-prefs.c:1331
+msgid "Applications (Dash)"
+msgstr "Uygulamalar (Çerçeve)"
+
+#: ../src/lxtaz-prefs.c:1332
+msgid "Quick settings"
+msgstr "Hızlı ayarlar"
+
+#: ../src/lxtaz-prefs.c:1333
+msgid "Switch between windows"
+msgstr "Pencereler arasında geçiş yap"
+
+#: ../src/lxtaz-prefs.c:1334
+msgid "Close the window"
+msgstr "Pencereyi kapat"
+
+#: ../src/lxtaz-prefs.c:1335
+msgid "Show the desktop"
+msgstr "Masaüstünü göster"
+
+#: ../src/lxtaz-prefs.c:1336
+msgid "Screenshot (with Alt: the window, Shift: an area)"
+msgstr "Ekran görüntüsü (Alt ile: pencere, Shift: alan)"
+
+#: ../src/lxtaz-prefs.c:1337
+msgid "Go to desktop 1 to 4"
+msgstr "Masaüstü 1 ile 4 arası git"
+
+#: ../src/lxtaz-prefs.c:1338
+msgid "Previous or next desktop"
+msgstr "Önceki veya sonraki masaüstü"
+
+#: ../src/lxtaz-prefs.c:1339
+msgid "On the desktop: previous or next desktop"
+msgstr "Masaüstünde: önceki veya sonraki masaüstü"
+
+#: ../src/lxtaz-prefs.c:1340
+msgid "On a window: previous or next desktop"
+msgstr "Bir pencerede: önceki veya sonraki masaüstü"
+
+#. key names that differ on French keyboards (Maj, Impr. écran…)
+#: ../src/lxtaz-prefs.c:1343
+msgid "Shift"
+msgstr "Kaydır"
+
+#: ../src/lxtaz-prefs.c:1343
+msgid "Print"
+msgstr "Yazdır"
+
+#: ../src/lxtaz-prefs.c:1343
+msgid "Wheel"
+msgstr "Teker"
+
+#: ../src/lxtaz-prefs.c:1372
+msgid "Shortcuts"
+msgstr "Kısayollar"
+
+#: ../src/lxtaz-prefs.c:1374
+msgid "Most used"
+msgstr "Sık kullanılan"
+
+#. the one thing a new user cannot guess
+#: ../src/lxtaz-prefs.c:1380
+msgid "Super is the key with the Windows logo, between Ctrl and Alt."
+msgstr "Süper, Ctrl ve Alt arasında Windows logolu tuştur."
+
+#: ../src/lxtaz-prefs.c:1388
+msgid "More help"
+msgstr "Daha fazla yardım"
+
+#: ../src/lxtaz-prefs.c:1389
+msgid "Welcome to SliTaz"
+msgstr "SliTaz'a hoş geldiniz"
+
+#: ../src/lxtaz-prefs.c:1389
+msgid "Where to start, handbook, forum, report a problem"
+msgstr "Nereden başlamalı, el kitabı, forum, sorun bildirme"
+
+#: ../src/lxtaz-prefs.c:1390
+msgid "Open"
+msgstr "Açık"
+
+#: ../src/lxtaz-prefs.c:1403
+msgid "Rounded corners"
+msgstr "Yuvarlatılmış köşeler"
+
+#: ../src/lxtaz-prefs.c:1403
+msgid "Maximized windows keep square corners"
+msgstr "Büyütülmüş pencereler kare köşeleri korur"
+
+#: ../src/lxtaz-prefs.c:1409
+msgid "Focus follows the mouse"
+msgstr "Odaklanma fareyi takip eder"
+
+#: ../src/lxtaz-prefs.c:1410
+msgid "A window gets the keyboard when the pointer enters it"
+msgstr "İşaretçi üzerindeyken klavyeyi pencere devralır"
+
+#: ../src/lxtaz-prefs.c:1411
+msgid "Desktops"
+msgstr "Masaüstleri"
+
+#: ../src/lxtaz-prefs.c:1417
+msgid "Number of desktops"
+msgstr "Masaüstü sayısı"
+
+#: ../src/lxtaz-prefs.c:1417
+msgid "Shown as buttons in the panel"
+msgstr "Panelde düğme olarak gösterilir"
+
+#: ../src/lxtaz-prefs.c:1419
+msgid "More"
+msgstr "Fazlası"
+
+#: ../src/lxtaz-prefs.c:1420
+msgid "Openbox settings"
+msgstr "Openbox ayarları"
+
+#: ../src/lxtaz-prefs.c:1420
+msgid "Window themes, title bar, margins…"
+msgstr "Pencere temaları, başlık çubuğu, kenar boşlukları…"
+
+#: ../src/lxtaz-prefs.c:1533
+msgid "Saved"
+msgstr "Kaydedildi"
+
+#: ../src/lxtaz-prefs.c:1533
+msgid "Not saved"
+msgstr "Kaydedilmedi"
+
+#: ../src/lxtaz-prefs.c:1614
+msgid "Login"
+msgstr "Giriş"
+
+#: ../src/lxtaz-prefs.c:1615
+msgid "Automatic login"
+msgstr "Otomatik giriş"
+
+#: ../src/lxtaz-prefs.c:1617
+msgid "Nobody"
+msgstr "Hiç kimse"
+
+#: ../src/lxtaz-prefs.c:1625
+msgid "User"
+msgstr "Kullanıcı"
+
+#: ../src/lxtaz-prefs.c:1625
+msgid "Logged in without a password, once per boot"
+msgstr "Her önyüklemede bir kez şifre olmadan oturum açıldı"
+
+#: ../src/lxtaz-prefs.c:1626
+msgid "Last session used"
+msgstr "Kullanılan son oturum"
+
+#: ../src/lxtaz-prefs.c:1627
+msgid "Session"
+msgstr "Oturum"
+
+#: ../src/lxtaz-prefs.c:1627
+msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
+msgstr "Açıldığı masaüstü: LXTaz, LXDE, Openbox…"
+
+#: ../src/lxtaz-prefs.c:1631
+msgid "Save"
+msgstr "Kaydet"
+
+#: ../src/lxtaz-prefs.c:1636
+msgid "Needs the administrator password"
+msgstr "Yönetici şifresine ihtiyaç var"
+
+#: ../src/lxtaz-prefs.c:1645
+msgid ""
+"The login manager is not lxtaz-dm: these settings apply once "
+"LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
+msgstr ""
+"Oturum açma yöneticisi lxtaz-dm değil: bu ayarlar /etc/rcS.conf dosyasında "
+"LOGIN_MANAGER='lxtaz-dm' girişi varsa uygulanır."
+
+#: ../src/lxtaz-prefs.c:1786
+msgid "Remove from startup"
+msgstr "Başlangıçtan kaldır"
+
+#: ../src/lxtaz-prefs.c:1799
+msgid "Nothing to start besides the desktop itself"
+msgstr "Masaüstünden başka başlayacak bir şey yok"
+
+#: ../src/lxtaz-prefs.c:1811
+msgid "Start with the session"
+msgstr "Oturumla başlayın"
+
+#: ../src/lxtaz-prefs.c:1822
+msgid "Startup"
+msgstr "Başlangıç"
+
+#: ../src/lxtaz-prefs.c:1823
+msgid "Started with the session"
+msgstr "Oturumla başladı"
+
+#: ../src/lxtaz-prefs.c:1845
+msgid "LXTaz Desktop Preferences"
+msgstr "LXTaz Masaüstü Tercihleri"
