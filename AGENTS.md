@@ -30,7 +30,15 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   package name). Each tool has `po/` (`LINGUAS` = bare codes, one per line,
   NO comments — `$(shell cat LINGUAS)` breaks on them; `POTFILES.in`,
   `Makefile` with `all/install/update-pot/check/clean`, one `.po` per lang).
-  The `.pot` is generated (`make update-pot`), never committed. `.desktop`
+  The `.pot` is generated (`make update-pot`), never committed.
+  **Translations with a human translator (tr: Mehmet Akif / madanadam,
+  ko: otrona) are theirs**: a new or changed string goes into their
+  `.po` with an EMPTY `msgstr ""` (`msgmerge -U --no-fuzzy-matching
+  <lang>.po <new .pot>`), never an agent translation, otherwise it never
+  shows up as new for them (Nov 2026: "no new string in the panel").
+  The English source shows until they translate it. `fr.po` is written
+  by the session (pankso reviews), and so is a brand new tool's first
+  `.po` only when no translator exists for that language. `.desktop`
   files use inline `[lang]` keys (`GenericName[fr]=…`). `BUILD_DEPENDS`
   gains `gettext-tools`; `genpkg_rules` runs `make -C $src/po install
   DESTDIR=$fs PREFIX=/usr`.
