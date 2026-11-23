@@ -1,0 +1,537 @@
+# Korean translations for lxtaz-prefs package.
+# Copyright (C) 2026 THE lxtaz-prefs'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the lxtaz-prefs package.
+# Otrona <otrona@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-prefs\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"Last-Translator: Otrona <otrona@slitaz.org>\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-prefs.c:362
+msgid "Dark mode (in use)"
+msgstr "어두운 모드 (사용 중)"
+
+#: ../src/lxtaz-prefs.c:362
+msgid "Light mode (in use)"
+msgstr "밝은 모드 (사용 중)"
+
+#: ../src/lxtaz-prefs.c:363
+msgid "Dark mode"
+msgstr "어두운 모드"
+
+#: ../src/lxtaz-prefs.c:363
+msgid "Light mode"
+msgstr "밝은 모드"
+
+#: ../src/lxtaz-prefs.c:408
+msgid "Choose a wallpaper"
+msgstr "배경 그림 고르기"
+
+#: ../src/lxtaz-prefs.c:410
+msgid "Images"
+msgstr "그림"
+
+#: ../src/lxtaz-prefs.c:416
+msgid "Image"
+msgstr "그림"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Fill"
+msgstr "채우기"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Fit"
+msgstr "맞추기"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Center"
+msgstr "가운데"
+
+#: ../src/lxtaz-prefs.c:418
+msgid "Tile"
+msgstr "바둑판"
+
+#: ../src/lxtaz-prefs.c:419
+msgid "Stretch"
+msgstr "늘이기"
+
+#: ../src/lxtaz-prefs.c:419
+msgid "Color only"
+msgstr "색만"
+
+#: ../src/lxtaz-prefs.c:422
+msgid "Placement"
+msgstr "배치"
+
+#: ../src/lxtaz-prefs.c:424
+msgid "Background color"
+msgstr "배경색"
+
+#: ../src/lxtaz-prefs.c:424
+msgid "Around the image, or alone"
+msgstr "그림 둘레 또는 색만"
+
+#: ../src/lxtaz-prefs.c:436
+msgid "Appearance"
+msgstr "모양"
+
+#: ../src/lxtaz-prefs.c:439
+msgid "Style"
+msgstr "스타일"
+
+#: ../src/lxtaz-prefs.c:442
+msgid "Light"
+msgstr "밝게"
+
+#: ../src/lxtaz-prefs.c:443
+msgid "Dark"
+msgstr "어둡게"
+
+#: ../src/lxtaz-prefs.c:451
+msgid "Mode"
+msgstr "모드"
+
+#: ../src/lxtaz-prefs.c:451
+msgid "Windows, icons, panel and terminals"
+msgstr "창, 아이콘, 패널, 터미널"
+
+#: ../src/lxtaz-prefs.c:453
+msgid "Theme, icons and font"
+msgstr "테마, 아이콘, 글꼴"
+
+#: ../src/lxtaz-prefs.c:453
+msgid "Every GTK theme setting"
+msgstr "GTK 테마 설정 전체"
+
+#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1429
+msgid "More options…"
+msgstr "옵션 더 보기…"
+
+#: ../src/lxtaz-prefs.c:490 ../src/lxtaz-prefs.c:491
+msgid "Panel"
+msgstr "패널"
+
+#: ../src/lxtaz-prefs.c:492
+msgid "Height"
+msgstr "높이"
+
+#: ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:795
+msgid "In pixels"
+msgstr "픽셀 단위"
+
+#: ../src/lxtaz-prefs.c:493
+msgid "Clock"
+msgstr "시계"
+
+#: ../src/lxtaz-prefs.c:494
+msgid "Date"
+msgstr "날짜"
+
+#: ../src/lxtaz-prefs.c:494
+msgid "Short date before the time"
+msgstr "시간 앞에 짧은 날짜"
+
+#: ../src/lxtaz-prefs.c:495
+msgid "Seconds"
+msgstr "초"
+
+#: ../src/lxtaz-prefs.c:496
+msgid "Week numbers"
+msgstr "주 번호"
+
+#: ../src/lxtaz-prefs.c:496
+msgid "In the calendar"
+msgstr "달력에 표시"
+
+#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1404
+#: ../src/lxtaz-prefs.c:1405
+msgid "Windows"
+msgstr "창"
+
+#: ../src/lxtaz-prefs.c:498
+msgid "Window titles"
+msgstr "창 제목"
+
+#: ../src/lxtaz-prefs.c:498
+msgid "Off: icons only"
+msgstr "끄면 아이콘만"
+
+#: ../src/lxtaz-prefs.c:499
+msgid "Windows of every desktop"
+msgstr "모든 데스크톱의 창"
+
+#: ../src/lxtaz-prefs.c:500
+msgid "Notifications"
+msgstr "알림"
+
+#: ../src/lxtaz-prefs.c:501
+msgid "Show notifications"
+msgstr "알림 보기"
+
+#: ../src/lxtaz-prefs.c:502
+msgid "Off: another notification daemon can be used"
+msgstr "끄면 다른 알림 데몬을 쓸 수 있음"
+
+#: ../src/lxtaz-prefs.c:503
+msgid "Duration"
+msgstr "표시 시간"
+
+#: ../src/lxtaz-prefs.c:503
+msgid "Seconds on screen, unless the app sets it"
+msgstr "화면에 표시할 시간(초) (프로그램이 따로 정하지 않을 때)"
+
+#: ../src/lxtaz-prefs.c:705
+msgid "Add an application"
+msgstr "프로그램 추가"
+
+#: ../src/lxtaz-prefs.c:710
+msgid "Search applications…"
+msgstr "프로그램 검색…"
+
+#: ../src/lxtaz-prefs.c:753
+msgid "Move up"
+msgstr "위로"
+
+#: ../src/lxtaz-prefs.c:755
+msgid "Move down"
+msgstr "아래로"
+
+#: ../src/lxtaz-prefs.c:762
+msgid "Remove from the dock"
+msgstr "독에서 빼기"
+
+#: ../src/lxtaz-prefs.c:766
+msgid "No favorite yet: add one below"
+msgstr "아직 즐겨찾기가 없습니다: 아래에서 추가하세요"
+
+#: ../src/lxtaz-prefs.c:778
+msgid "Add to the dock"
+msgstr "독에 추가"
+
+#: ../src/lxtaz-prefs.c:789 ../src/lxtaz-prefs.c:790
+msgid "Dock"
+msgstr "독"
+
+#: ../src/lxtaz-prefs.c:794
+msgid "Show the dock"
+msgstr "독 보기"
+
+#: ../src/lxtaz-prefs.c:794
+msgid "At the bottom, hidden when a window covers it"
+msgstr "화면 아래, 창이 가리면 숨김"
+
+#: ../src/lxtaz-prefs.c:795
+msgid "Icon size"
+msgstr "아이콘 크기"
+
+#: ../src/lxtaz-prefs.c:797
+msgid "Favorites"
+msgstr "즐겨찾기"
+
+#: ../src/lxtaz-prefs.c:798
+msgid "Shared with the Dash: the same list shows in its Favorites"
+msgstr "Dash와 같이 씀: 같은 목록이 Dash의 즐겨찾기에 나옵니다"
+
+#: ../src/lxtaz-prefs.c:825
+msgid "Web browser"
+msgstr "웹 브라우저"
+
+#: ../src/lxtaz-prefs.c:826
+msgid "Terminal"
+msgstr "터미널"
+
+#: ../src/lxtaz-prefs.c:827
+msgid "Text editor"
+msgstr "텍스트 편집기"
+
+#: ../src/lxtaz-prefs.c:944
+msgid "Applications"
+msgstr "프로그램"
+
+#: ../src/lxtaz-prefs.c:945
+msgid "Default applications"
+msgstr "기본 프로그램"
+
+#: ../src/lxtaz-prefs.c:1150
+msgid "Mouse and keyboard"
+msgstr "마우스와 키보드"
+
+#: ../src/lxtaz-prefs.c:1152
+msgid "Mouse"
+msgstr "마우스"
+
+#: ../src/lxtaz-prefs.c:1153 ../src/lxtaz-prefs.c:1177
+msgid "Slow"
+msgstr "느리게"
+
+#: ../src/lxtaz-prefs.c:1153 ../src/lxtaz-prefs.c:1177
+msgid "Fast"
+msgstr "빠르게"
+
+#: ../src/lxtaz-prefs.c:1155
+msgid "Pointer speed"
+msgstr "포인터 속도"
+
+#: ../src/lxtaz-prefs.c:1159
+msgid "Left-handed"
+msgstr "왼손잡이"
+
+#: ../src/lxtaz-prefs.c:1159
+msgid "Swap the left and right buttons"
+msgstr "왼쪽과 오른쪽 단추 바꾸기"
+
+#: ../src/lxtaz-prefs.c:1162
+msgid "Touchpad"
+msgstr "터치패드"
+
+#: ../src/lxtaz-prefs.c:1166
+msgid "Tap to click"
+msgstr "탭하여 클릭"
+
+#: ../src/lxtaz-prefs.c:1170
+msgid "Natural scrolling"
+msgstr "자연스러운 스크롤"
+
+#: ../src/lxtaz-prefs.c:1170
+msgid "Content follows the fingers"
+msgstr "내용이 손가락을 따라 움직임"
+
+#: ../src/lxtaz-prefs.c:1173
+msgid "Keyboard"
+msgstr "키보드"
+
+#: ../src/lxtaz-prefs.c:1174
+msgid "Short"
+msgstr "짧게"
+
+#: ../src/lxtaz-prefs.c:1174
+msgid "Long"
+msgstr "길게"
+
+#: ../src/lxtaz-prefs.c:1176
+msgid "Repeat delay"
+msgstr "반복 지연"
+
+#: ../src/lxtaz-prefs.c:1176
+msgid "Before a held key repeats"
+msgstr "누른 키가 반복되기까지의 시간"
+
+#: ../src/lxtaz-prefs.c:1179
+msgid "Repeat speed"
+msgstr "반복 속도"
+
+#: ../src/lxtaz-prefs.c:1180
+msgid "The keyboard layout is a system setting: see trame."
+msgstr "키보드 배열은 시스템 설정입니다: trame을 보세요."
+
+#: ../src/lxtaz-prefs.c:1339
+msgid "Applications (Dash)"
+msgstr "프로그램 (Dash)"
+
+#: ../src/lxtaz-prefs.c:1340
+msgid "Quick settings"
+msgstr "빠른 설정"
+
+#: ../src/lxtaz-prefs.c:1341
+msgid "Switch between windows"
+msgstr "창 사이 전환"
+
+#: ../src/lxtaz-prefs.c:1342
+msgid "Close the window"
+msgstr "창 닫기"
+
+#: ../src/lxtaz-prefs.c:1343
+msgid "Show the desktop"
+msgstr "바탕화면 보기"
+
+#: ../src/lxtaz-prefs.c:1344
+msgid "Screenshot (with Alt: the window, Shift: an area)"
+msgstr "스크린샷 (Alt: 창, Shift: 영역)"
+
+#: ../src/lxtaz-prefs.c:1345
+msgid "Go to desktop 1 to 4"
+msgstr "데스크톱 1~4로 가기"
+
+#: ../src/lxtaz-prefs.c:1346
+msgid "Previous or next desktop"
+msgstr "이전 또는 다음 데스크톱"
+
+#: ../src/lxtaz-prefs.c:1347
+msgid "On the desktop: previous or next desktop"
+msgstr "바탕화면에서: 이전 또는 다음 데스크톱"
+
+#: ../src/lxtaz-prefs.c:1348
+msgid "On a window: previous or next desktop"
+msgstr "창 위에서: 이전 또는 다음 데스크톱"
+
+#. key names that differ on French keyboards (Maj, Impr. écran…)
+#: ../src/lxtaz-prefs.c:1351
+msgid "Shift"
+msgstr "Shift"
+
+#: ../src/lxtaz-prefs.c:1351
+msgid "Print"
+msgstr "Print Screen"
+
+#: ../src/lxtaz-prefs.c:1351
+msgid "Wheel"
+msgstr "휠"
+
+#: ../src/lxtaz-prefs.c:1380
+msgid "Shortcuts"
+msgstr "단축키"
+
+#: ../src/lxtaz-prefs.c:1382
+msgid "Most used"
+msgstr "자주 쓰는 단축키"
+
+#. the one thing a new user cannot guess
+#: ../src/lxtaz-prefs.c:1388
+msgid "Super is the key with the Windows logo, between Ctrl and Alt."
+msgstr "Super는 Ctrl과 Alt 사이에 있는 Windows 로고 키입니다."
+
+#: ../src/lxtaz-prefs.c:1396
+msgid "More help"
+msgstr "도움말 더 보기"
+
+#: ../src/lxtaz-prefs.c:1397
+msgid "Welcome to SliTaz"
+msgstr "SliTaz에 오신 것을 환영합니다"
+
+#: ../src/lxtaz-prefs.c:1397
+msgid "Where to start, handbook, forum, report a problem"
+msgstr "시작하는 법, 핸드북, 포럼, 문제 알리기"
+
+#: ../src/lxtaz-prefs.c:1398
+msgid "Open"
+msgstr "열기"
+
+#: ../src/lxtaz-prefs.c:1411
+msgid "Rounded corners"
+msgstr "둥근 모서리"
+
+#: ../src/lxtaz-prefs.c:1411
+msgid "Maximized windows keep square corners"
+msgstr "최대화한 창은 각진 모서리 유지"
+
+#: ../src/lxtaz-prefs.c:1417
+msgid "Focus follows the mouse"
+msgstr "마우스를 따라 초점 이동"
+
+#: ../src/lxtaz-prefs.c:1418
+msgid "A window gets the keyboard when the pointer enters it"
+msgstr "포인터가 들어간 창이 키보드 입력을 받음"
+
+#: ../src/lxtaz-prefs.c:1419
+msgid "Desktops"
+msgstr "데스크톱"
+
+#: ../src/lxtaz-prefs.c:1425
+msgid "Number of desktops"
+msgstr "데스크톱 수"
+
+#: ../src/lxtaz-prefs.c:1425
+msgid "Shown as buttons in the panel"
+msgstr "패널에 단추로 표시"
+
+#: ../src/lxtaz-prefs.c:1427
+msgid "More"
+msgstr "더 보기"
+
+#: ../src/lxtaz-prefs.c:1428
+msgid "Openbox settings"
+msgstr "Openbox 설정"
+
+#: ../src/lxtaz-prefs.c:1428
+msgid "Window themes, title bar, margins…"
+msgstr "창 테마, 제목 표시줄, 여백…"
+
+#: ../src/lxtaz-prefs.c:1541
+msgid "Saved"
+msgstr "저장됨"
+
+#: ../src/lxtaz-prefs.c:1541
+msgid "Not saved"
+msgstr "저장 안 됨"
+
+#: ../src/lxtaz-prefs.c:1622
+msgid "Login"
+msgstr "로그인"
+
+#: ../src/lxtaz-prefs.c:1623
+msgid "Automatic login"
+msgstr "자동 로그인"
+
+#: ../src/lxtaz-prefs.c:1625
+msgid "Nobody"
+msgstr "없음"
+
+#: ../src/lxtaz-prefs.c:1633
+msgid "User"
+msgstr "사용자"
+
+#: ../src/lxtaz-prefs.c:1633
+msgid "Logged in without a password, once per boot"
+msgstr "부팅할 때마다 한 번, 비밀번호 없이 로그인"
+
+#: ../src/lxtaz-prefs.c:1634
+msgid "Last session used"
+msgstr "마지막으로 쓴 세션"
+
+#: ../src/lxtaz-prefs.c:1635
+msgid "Session"
+msgstr "세션"
+
+#: ../src/lxtaz-prefs.c:1635
+msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
+msgstr "열릴 데스크톱: LXTaz, LXDE, Openbox…"
+
+#: ../src/lxtaz-prefs.c:1639
+msgid "Save"
+msgstr "저장"
+
+#: ../src/lxtaz-prefs.c:1644
+msgid "Needs the administrator password"
+msgstr "관리자 비밀번호가 필요합니다"
+
+#: ../src/lxtaz-prefs.c:1653
+msgid ""
+"The login manager is not lxtaz-dm: these settings apply once "
+"LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
+msgstr ""
+"로그인 관리자가 lxtaz-dm이 아닙니다: /etc/rcS.conf에 LOGIN_MANAGER=\"lxtaz-dm\"을 설정하면 이 "
+"설정이 적용됩니다."
+
+#: ../src/lxtaz-prefs.c:1794
+msgid "Remove from startup"
+msgstr "시작 프로그램에서 빼기"
+
+#: ../src/lxtaz-prefs.c:1807
+msgid "Nothing to start besides the desktop itself"
+msgstr "데스크톱 외에 시작할 프로그램이 없습니다"
+
+#: ../src/lxtaz-prefs.c:1819
+msgid "Start with the session"
+msgstr "세션과 함께 시작"
+
+#: ../src/lxtaz-prefs.c:1830
+msgid "Startup"
+msgstr "시작 프로그램"
+
+#: ../src/lxtaz-prefs.c:1831
+msgid "Started with the session"
+msgstr "세션과 함께 시작됨"
+
+#: ../src/lxtaz-prefs.c:1853
+msgid "LXTaz Desktop Preferences"
+msgstr "LXTaz 데스크톱 설정"

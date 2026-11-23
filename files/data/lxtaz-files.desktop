@@ -4,6 +4,7 @@ Name=LXTaz Files
 Name[tr]=LXTaz Dosyalar
 Comment=Browse and manage your files, simple and fast
 Comment[fr]=Parcourir et gérer vos fichiers, simple et rapide
+Comment[ko]=간단하고 빠르게 파일을 둘러보고 관리합니다
 Comment[tr]=Dosyalarınıza basit ve hızlı bir şekilde göz atın ve yönetin
 Exec=lxtaz-files %U
 Icon=lxtaz-files

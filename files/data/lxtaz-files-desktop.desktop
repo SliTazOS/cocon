@@ -2,9 +2,11 @@
 Type=Application
 Name=LXTaz Files Desktop
 Name[fr]=Bureau LXTaz Files
+Name[ko]=LXTaz Files 바탕화면
 Name[tr]=LXTaz Dosyalar Masaüstü
 Comment=Desktop icons and wallpaper
 Comment[fr]=Icônes du bureau et fond d'écran
+Comment[ko]=바탕화면 아이콘과 배경 그림
 Comment[tr]=Masaüstü simgeleri ve duvar kağıdı
 Exec=lxtaz-files --desktop
 Icon=lxtaz-files

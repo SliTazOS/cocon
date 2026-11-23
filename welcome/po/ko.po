@@ -1,0 +1,129 @@
+# Korean translations for lxtaz-welcome package.
+# Copyright (C) 2026 THE lxtaz-welcome'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the lxtaz-welcome package.
+# Otrona <otrona@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-welcome\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"Last-Translator: Otrona <otrona@slitaz.org>\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-welcome.c:60
+msgid "Install software"
+msgstr "소프트웨어 설치"
+
+#: ../src/lxtaz-welcome.c:61
+msgid "Browse and add thousands of packages"
+msgstr "수천 개의 패키지를 둘러보고 추가"
+
+#: ../src/lxtaz-welcome.c:63
+msgid "Settings"
+msgstr "설정"
+
+#: ../src/lxtaz-welcome.c:64
+msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
+msgstr "네트워크, 사용자, 언어, 하드웨어... 빠른 설정: Ctrl+Super"
+
+#: ../src/lxtaz-welcome.c:66
+msgid "Install SliTaz"
+msgstr "SliTaz 설치"
+
+#: ../src/lxtaz-welcome.c:67
+msgid "Copy this live system to a disk or a USB key"
+msgstr "이 라이브 시스템을 디스크나 USB 메모리에 복사"
+
+#: ../src/lxtaz-welcome.c:69
+msgid "Terminal"
+msgstr "터미널"
+
+#: ../src/lxtaz-welcome.c:70
+msgid "The command line, su for admin tasks"
+msgstr "명령줄, 관리 작업에는 su"
+
+#: ../src/lxtaz-welcome.c:72
+msgid "Report a problem"
+msgstr "문제 알리기"
+
+#: ../src/lxtaz-welcome.c:73
+msgid "Something broken? Tell us in two clicks"
+msgstr "문제가 생겼나요? 두 번 클릭으로 알려 주세요"
+
+#: ../src/lxtaz-welcome.c:75
+msgid "Manage files"
+msgstr "파일 관리"
+
+#: ../src/lxtaz-welcome.c:76
+msgid "Browse and open files"
+msgstr "파일 둘러보기와 열기"
+
+#: ../src/lxtaz-welcome.c:81
+msgid "Forum"
+msgstr "포럼"
+
+#: ../src/lxtaz-welcome.c:82
+msgid "Ask questions, help each other"
+msgstr "묻고 서로 돕기"
+
+#: ../src/lxtaz-welcome.c:84
+msgid "Documentation"
+msgstr "문서"
+
+#: ../src/lxtaz-welcome.c:85
+msgid "Handbook, guides and how-tos"
+msgstr "핸드북, 안내서, 사용법"
+
+#: ../src/lxtaz-welcome.c:321
+msgid "Welcome to SliTaz"
+msgstr "SliTaz에 오신 것을 환영합니다"
+
+#: ../src/lxtaz-welcome.c:339
+#, c-format
+msgid "Welcome to SliTaz %s"
+msgstr "SliTaz %s에 오신 것을 환영합니다"
+
+#: ../src/lxtaz-welcome.c:345
+msgid "Small, fast and yours. Here is where to start."
+msgstr "작고 빠르고 온전히 당신의 것. 여기서 시작하세요."
+
+#. Tools, only for what this flavor ships.
+#: ../src/lxtaz-welcome.c:365
+msgid "Get started"
+msgstr "시작하기"
+
+#. Help on the web. Release notes only for a numbered release.
+#: ../src/lxtaz-welcome.c:381
+msgid "Help and community"
+msgstr "도움말과 커뮤니티"
+
+#: ../src/lxtaz-welcome.c:395
+msgid "Release notes"
+msgstr "릴리스 노트"
+
+#: ../src/lxtaz-welcome.c:396
+msgid "What is new in this release"
+msgstr "이번 릴리스에서 새로워진 점"
+
+#: ../src/lxtaz-welcome.c:402
+msgid "Show at startup"
+msgstr "시작할 때 보기"
+
+#: ../src/lxtaz-welcome.c:409
+msgid "Close"
+msgstr "닫기"
+
+#: ../src/lxtaz-welcome.c:428
+msgid ""
+"Usage: lxtaz-welcome [--autostart]\n"
+"  --autostart shows nothing if \"Show at startup\" was unticked."
+msgstr ""
+"사용법: lxtaz-welcome [--autostart]\n"
+"  --autostart \"시작할 때 보기\"를 해제했으면 아무것도 보여 주지 않습니다."

@@ -1,0 +1,197 @@
+# Korean translations for lxtaz-ctrl package.
+# Copyright (C) 2026 THE lxtaz-ctrl'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the lxtaz-ctrl package.
+# Otrona <otrona@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-ctrl\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"Last-Translator: Otrona <otrona@slitaz.org>\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-ctrl.c:978
+#, c-format
+msgid "%d%% left, the system shuts down now."
+msgstr "%d%% 남음, 지금 시스템을 끕니다."
+
+#: ../src/lxtaz-ctrl.c:979
+#, c-format
+msgid "%d%% left, plug in the charger."
+msgstr "%d%% 남음, 충전기를 연결하세요."
+
+#: ../src/lxtaz-ctrl.c:981
+msgid "Battery critically low"
+msgstr "배터리가 거의 없음"
+
+#: ../src/lxtaz-ctrl.c:981
+msgid "Battery low"
+msgstr "배터리 부족"
+
+#: ../src/lxtaz-ctrl.c:1429
+msgid "Easier on the eyes"
+msgstr "눈이 편안함"
+
+#: ../src/lxtaz-ctrl.c:1429
+msgid "Bright and clear"
+msgstr "밝고 선명함"
+
+#: ../src/lxtaz-ctrl.c:1483
+#, c-format
+msgid "%s · %d%%"
+msgstr "%s · %d%%"
+
+#: ../src/lxtaz-ctrl.c:1486 ../src/lxtaz-ctrl.c:1546 ../src/lxtaz-ctrl.c:1555
+#: ../src/lxtaz-ctrl.c:1660
+msgid "On"
+msgstr "켜짐"
+
+#: ../src/lxtaz-ctrl.c:1486 ../src/lxtaz-ctrl.c:1546 ../src/lxtaz-ctrl.c:1555
+#: ../src/lxtaz-ctrl.c:1660
+msgid "Off"
+msgstr "꺼짐"
+
+#: ../src/lxtaz-ctrl.c:1496
+msgid "Offline"
+msgstr "오프라인"
+
+#: ../src/lxtaz-ctrl.c:1506
+#, c-format
+msgid "Wired · %d Gb/s"
+msgstr "유선 · %d Gb/s"
+
+#: ../src/lxtaz-ctrl.c:1507
+#, c-format
+msgid "Wired · %d Mb/s"
+msgstr "유선 · %d Mb/s"
+
+#: ../src/lxtaz-ctrl.c:1508
+msgid "Wired"
+msgstr "유선"
+
+#: ../src/lxtaz-ctrl.c:1522
+#, c-format
+msgid "%.1f / %.1f GB"
+msgstr "%.1f / %.1f GB"
+
+#: ../src/lxtaz-ctrl.c:1565
+msgid "No sound device"
+msgstr "소리 장치 없음"
+
+#: ../src/lxtaz-ctrl.c:1569
+msgid "Muted"
+msgstr "음소거"
+
+#: ../src/lxtaz-ctrl.c:1570 ../src/lxtaz-ctrl.c:1585 ../src/lxtaz-ctrl.c:1705
+#: ../src/lxtaz-ctrl.c:1767
+#, c-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: ../src/lxtaz-ctrl.c:1597
+msgid "Charging"
+msgstr "충전 중"
+
+#: ../src/lxtaz-ctrl.c:1598
+msgid "Discharging"
+msgstr "방전 중"
+
+#: ../src/lxtaz-ctrl.c:1599
+msgid "Full"
+msgstr "완전 충전"
+
+#: ../src/lxtaz-ctrl.c:1599
+msgid "Unknown"
+msgstr "알 수 없음"
+
+#: ../src/lxtaz-ctrl.c:1601
+#, c-format
+msgid "%d%% · %s"
+msgstr "%d%% · %s"
+
+#: ../src/lxtaz-ctrl.c:2015
+msgid "Networks…"
+msgstr "네트워크…"
+
+#: ../src/lxtaz-ctrl.c:2020
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: ../src/lxtaz-ctrl.c:2028
+msgid "Devices…"
+msgstr "장치…"
+
+#: ../src/lxtaz-ctrl.c:2033
+msgid "Bluetooth"
+msgstr "블루투스"
+
+#: ../src/lxtaz-ctrl.c:2041
+msgid "Dark mode"
+msgstr "어두운 모드"
+
+#: ../src/lxtaz-ctrl.c:2047
+msgid "Theme not installed"
+msgstr "테마가 설치되지 않음"
+
+#: ../src/lxtaz-ctrl.c:2062
+msgid "Open mixer (right-click: mute)"
+msgstr "믹서 열기 (오른쪽 클릭: 음소거)"
+
+#: ../src/lxtaz-ctrl.c:2067
+msgid "Sound"
+msgstr "소리"
+
+#: ../src/lxtaz-ctrl.c:2074
+msgid "Mixer control driven by the slider"
+msgstr "슬라이더로 조절하는 믹서 항목"
+
+#: ../src/lxtaz-ctrl.c:2087
+msgid "Brightness"
+msgstr "밝기"
+
+#: ../src/lxtaz-ctrl.c:2097
+msgid "Battery"
+msgstr "배터리"
+
+#: ../src/lxtaz-ctrl.c:2099
+msgid "Network"
+msgstr "네트워크"
+
+#: ../src/lxtaz-ctrl.c:2100
+msgid "Memory"
+msgstr "메모리"
+
+#: ../src/lxtaz-ctrl.c:2118
+msgid "Desktop Preferences"
+msgstr "데스크톱 설정"
+
+#: ../src/lxtaz-ctrl.c:2123
+msgid "Packages"
+msgstr "패키지"
+
+#: ../src/lxtaz-ctrl.c:2124
+msgid "System"
+msgstr "시스템"
+
+#: ../src/lxtaz-ctrl.c:2125
+msgid "Monitor"
+msgstr "시스템 모니터"
+
+#: ../src/lxtaz-ctrl.c:2147
+msgid "Log Out"
+msgstr "로그아웃"
+
+#: ../src/lxtaz-ctrl.c:2148
+msgid "Restart"
+msgstr "다시 시작"
+
+#: ../src/lxtaz-ctrl.c:2149
+msgid "Shut Down"
+msgstr "끄기"

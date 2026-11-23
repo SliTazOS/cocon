@@ -4,6 +4,7 @@ Name=Lxtaz Dash
 Name[tr]=Lxtaz Çerçeve
 Comment=Fullscreen GNOME-style menu/launcher for SliTaz LXDE (Super key)
 Comment[fr]=Menu/lanceur plein écran style GNOME pour SliTaz LXDE (touche Super)
+Comment[ko]=SliTaz LXDE용 GNOME 스타일 전체 화면 메뉴/실행기 (Super 키)
 Comment[tr]=SliTaz LXDE için tam ekran GNOME tarzı menü/başlatıcı (Süper tuşu)
 Exec=lxtaz-dash --toggle
 Icon=lxtaz-dash

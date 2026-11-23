@@ -2,8 +2,10 @@
 Type=Application
 Name=LXTaz Input Settings
 Name[fr]=Réglages d'entrée LXTaz
+Name[ko]=LXTaz 입력 설정
 Comment=Apply the mouse, keyboard and touchpad preferences
 Comment[fr]=Applique les préférences de souris, clavier et pavé tactile
+Comment[ko]=마우스, 키보드, 터치패드 설정을 적용합니다
 Exec=lxtaz-prefs --apply
 NoDisplay=true
 OnlyShowIn=LXTaz;

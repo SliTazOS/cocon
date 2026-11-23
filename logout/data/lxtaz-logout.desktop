@@ -2,9 +2,11 @@
 Type=Application
 Name=Log Out
 Name[fr]=Déconnexion
+Name[ko]=로그아웃
 Name[tr]=SliTaz Çıkış
 Comment=Log out of the X session, reboot or shut down the system
 Comment[fr]=Fermer la session X, redémarrer ou éteindre le système
+Comment[ko]=X 세션을 닫거나 시스템을 다시 시작하거나 끕니다
 Comment[tr]=X oturumundan çıkış yapın, sistemi yeniden başlatın veya kapatın
 Exec=lxtaz-logout
 Icon=lxtaz-logout

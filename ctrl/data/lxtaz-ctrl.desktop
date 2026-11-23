@@ -4,6 +4,7 @@ Name=Lxtaz Ctrl
 Name[tr]=Lxtaz Yönetim
 Comment=Quick-settings dropdown panel for SliTaz LXDE (Ctrl+Super)
 Comment[fr]=Panneau de réglages rapides pour SliTaz LXDE (Ctrl+Super)
+Comment[ko]=SliTaz LXDE용 빠른 설정 패널 (Ctrl+Super)
 Comment[tr]=SliTaz LXDE (Ctrl+Süper) için hızlı ayarlar açılır paneli
 Exec=lxtaz-ctrl --toggle
 Icon=lxtaz-ctrl
