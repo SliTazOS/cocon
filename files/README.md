@@ -31,6 +31,12 @@ files/
   file in a popover, properties with recursive folder size and an
   Executable box for your own files, Open With, terminal here (the SliTaz `terminal` wrapper by default, TazTerm; it
   starts in the folder).
+- Archives: Extract Here in the right-click menu, and double click
+  extracts when no archive manager is installed. No dependency: busybox
+  tar, unzip, cpio, dpkg-deb and rpm2cpio do the work (tar.gz/bz2/xz/
+  lzma, zip, cpio, tazpkg, deb, rpm, single compressed files). The
+  content never overwrites anything: one item goes beside the archive,
+  several go in a folder named after it.
 - File operations run in a worker thread: progress row with cancel
   after 0.5 s, conflict dialog (Skip, Keep Both, Replace / Merge,
   Apply to all). A cross-filesystem move deletes each source only once

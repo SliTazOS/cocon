@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Archives: Extract Here in the right-click menu, and Open (double
+  click, Enter) extracts when no archive manager is installed. Uses what
+  a base SliTaz has (busybox tar, unzip, cpio, dpkg-deb, rpm2cpio):
+  tar and its gz/bz2/xz/lzma forms, zip, cpio, tazpkg, deb, rpm, single
+  .gz/.bz2/.xz/.lzma files, zst when zstd is there. A single top-level
+  item lands beside the archive, anything else in a folder named after
+  it; nothing existing is replaced. Progress row with Cancel.
 - Desktop: a thumbnail now shows as soon as it is ready (saved
   screenshot, image moved onto the desktop), not on the next hover.
 - List view: the folder under a drag gets an orange frame, like the
