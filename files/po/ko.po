@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 02:56+0100\n"
-"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"POT-Creation-Date: 2026-11-24 18:22+0900\n"
+"PO-Revision-Date: 2026-11-24 18:30+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -39,463 +39,464 @@ msgstr "삭제 중"
 
 #: ../src/lxtaz-files.c:90
 msgid "Extracting"
-msgstr ""
+msgstr "압축 해제 중"
 
-#: ../src/lxtaz-files.c:307 ../src/lxtaz-files.c:1549 ../src/lxtaz-files.c:1727
+#: ../src/lxtaz-files.c:308 ../src/lxtaz-files.c:1554 ../src/lxtaz-files.c:1732
 msgid "_Cancel"
 msgstr "취소(_C)"
 
-#: ../src/lxtaz-files.c:329 ../src/lxtaz-files.c:1270
+#: ../src/lxtaz-files.c:330 ../src/lxtaz-files.c:1275
 msgid "Home"
 msgstr "홈"
 
-#: ../src/lxtaz-files.c:338 ../src/lxtaz-files.c:1273
+#: ../src/lxtaz-files.c:339 ../src/lxtaz-files.c:1278 ../src/lxtaz-files.c:4530
 msgid "Trash"
 msgstr "휴지통"
 
-#: ../src/lxtaz-files.c:393 ../src/lxtaz-files.c:394
+#: ../src/lxtaz-files.c:394 ../src/lxtaz-files.c:395
 msgid "copy"
 msgstr "사본"
 
-#: ../src/lxtaz-files.c:864 ../src/lxtaz-files.c:902
+#: ../src/lxtaz-files.c:865 ../src/lxtaz-files.c:903
 msgid "Loading…"
 msgstr "불러오는 중…"
 
-#: ../src/lxtaz-files.c:866 ../src/lxtaz-files.c:2892
+#: ../src/lxtaz-files.c:867 ../src/lxtaz-files.c:2897
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "항목 %d개"
 
-#: ../src/lxtaz-files.c:884
+#: ../src/lxtaz-files.c:885
 #, c-format
 msgid "“%s” selected"
 msgstr "“%s” 선택됨"
 
-#: ../src/lxtaz-files.c:887
+#: ../src/lxtaz-files.c:888
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
 msgstr[0] "항목 %d개 선택됨"
 
-#: ../src/lxtaz-files.c:889
+#: ../src/lxtaz-files.c:890
 #, c-format
 msgid "%d item selected (%s)"
 msgid_plural "%d items selected (%s)"
 msgstr[0] "항목 %d개 선택됨 (%s)"
 
-#: ../src/lxtaz-files.c:904
+#: ../src/lxtaz-files.c:905
 msgid "No results"
 msgstr "결과 없음"
 
-#: ../src/lxtaz-files.c:904
+#: ../src/lxtaz-files.c:905
 msgid "Folder is empty"
 msgstr "빈 폴더"
 
-#: ../src/lxtaz-files.c:1499
+#: ../src/lxtaz-files.c:1504
 msgid "Could not open the file"
 msgstr "파일을 열 수 없습니다"
 
-#: ../src/lxtaz-files.c:1535
+#: ../src/lxtaz-files.c:1540
 msgid "Could not run the program"
 msgstr "프로그램을 실행할 수 없습니다"
 
-#: ../src/lxtaz-files.c:1546
+#: ../src/lxtaz-files.c:1551
 #, c-format
 msgid "Run “%s” or display its content?"
 msgstr "“%s”을(를) 실행할까요, 내용을 볼까요?"
 
-#: ../src/lxtaz-files.c:1548
+#: ../src/lxtaz-files.c:1553
 msgid "This text file is executable."
 msgstr "이 텍스트 파일은 실행할 수 있습니다."
 
-#: ../src/lxtaz-files.c:1549
+#: ../src/lxtaz-files.c:1554
 msgid "_Display"
 msgstr "보기(_D)"
 
-#: ../src/lxtaz-files.c:1550
+#: ../src/lxtaz-files.c:1555
 msgid "_Run"
 msgstr "실행(_R)"
 
-#: ../src/lxtaz-files.c:1662
+#: ../src/lxtaz-files.c:1667
 msgid "Could not open a terminal"
 msgstr "터미널을 열 수 없습니다"
 
-#: ../src/lxtaz-files.c:1720
+#: ../src/lxtaz-files.c:1725
 #, c-format
 msgid "A folder named “%s” already exists"
 msgstr "“%s” 폴더가 이미 있습니다"
 
-#: ../src/lxtaz-files.c:1721
+#: ../src/lxtaz-files.c:1726
 #, c-format
 msgid "A file named “%s” already exists"
 msgstr "“%s” 파일이 이미 있습니다"
 
-#: ../src/lxtaz-files.c:1722
+#: ../src/lxtaz-files.c:1727
 #, c-format
 msgid "in %s"
 msgstr "위치: %s"
 
-#: ../src/lxtaz-files.c:1723
+#: ../src/lxtaz-files.c:1728
 msgid "Apply to _all"
 msgstr "모두에 적용(_A)"
 
-#: ../src/lxtaz-files.c:1727
+#: ../src/lxtaz-files.c:1732
 msgid "_Skip"
 msgstr "건너뛰기(_S)"
 
-#: ../src/lxtaz-files.c:1728
+#: ../src/lxtaz-files.c:1733
 msgid "_Keep Both"
 msgstr "둘 다 유지(_K)"
 
-#: ../src/lxtaz-files.c:1729
+#: ../src/lxtaz-files.c:1734
 msgid "_Merge"
 msgstr "합치기(_M)"
 
-#: ../src/lxtaz-files.c:1729
+#: ../src/lxtaz-files.c:1734
 msgid "_Replace"
 msgstr "바꾸기(_R)"
 
-#: ../src/lxtaz-files.c:2025
+#: ../src/lxtaz-files.c:2030
 msgid "Cannot extract this file"
-msgstr ""
+msgstr "이 파일의 압축을 풀 수 없습니다"
 
-#: ../src/lxtaz-files.c:2050 ../src/lxtaz-files.c:2262
+#: ../src/lxtaz-files.c:2055 ../src/lxtaz-files.c:2267
 msgid "The operation failed"
 msgstr "작업에 실패했습니다"
 
-#: ../src/lxtaz-files.c:2154
+#: ../src/lxtaz-files.c:2159
 msgid "Cannot copy a folder into itself"
 msgstr "폴더를 자기 자신 안으로 복사할 수 없습니다"
 
-#: ../src/lxtaz-files.c:2166
+#: ../src/lxtaz-files.c:2171
 msgid "Cannot move a folder into itself"
 msgstr "폴더를 자기 자신 안으로 옮길 수 없습니다"
 
-#: ../src/lxtaz-files.c:2217
+#: ../src/lxtaz-files.c:2222
 msgid "Cancel"
 msgstr "취소"
 
-#: ../src/lxtaz-files.c:2259
+#: ../src/lxtaz-files.c:2264
 #, c-format
 msgid "%d error during the operation"
 msgid_plural "%d errors during the operation"
 msgstr[0] "작업 중 오류 %d개"
 
-#: ../src/lxtaz-files.c:2269
+#: ../src/lxtaz-files.c:2274
 #, c-format
 msgid "%d item cannot be moved to the trash. Delete it permanently?"
 msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
 msgstr[0] "항목 %d개를 휴지통으로 옮길 수 없습니다. 완전히 삭제할까요?"
 
-#: ../src/lxtaz-files.c:2271 ../src/lxtaz-files.c:2320
-#: ../src/lxtaz-files.c:2364
+#: ../src/lxtaz-files.c:2276 ../src/lxtaz-files.c:2325
+#: ../src/lxtaz-files.c:2369
 msgid "Deleted items cannot be recovered."
 msgstr "삭제한 항목은 되살릴 수 없습니다."
 
-#: ../src/lxtaz-files.c:2271 ../src/lxtaz-files.c:2321
+#: ../src/lxtaz-files.c:2276 ../src/lxtaz-files.c:2326
 msgid "_Delete"
 msgstr "삭제(_D)"
 
-#: ../src/lxtaz-files.c:2317
+#: ../src/lxtaz-files.c:2322
 #, c-format
 msgid "Permanently delete “%s”?"
 msgstr "“%s”을(를) 완전히 삭제할까요?"
 
-#: ../src/lxtaz-files.c:2318
+#: ../src/lxtaz-files.c:2323
 #, c-format
 msgid "Permanently delete %d item?"
 msgid_plural "Permanently delete %d items?"
 msgstr[0] "항목 %d개를 완전히 삭제할까요?"
 
-#: ../src/lxtaz-files.c:2339
+#: ../src/lxtaz-files.c:2344
 msgid "Could not restore the item"
 msgstr "항목을 되살릴 수 없습니다"
 
-#: ../src/lxtaz-files.c:2363
+#: ../src/lxtaz-files.c:2368
 msgid "Empty the trash?"
 msgstr "휴지통을 비울까요?"
 
-#: ../src/lxtaz-files.c:2364 ../src/lxtaz-files.c:3301
+#: ../src/lxtaz-files.c:2369 ../src/lxtaz-files.c:3306
+#: ../src/lxtaz-files.c:4531
 msgid "_Empty Trash"
 msgstr "휴지통 비우기(_E)"
 
-#: ../src/lxtaz-files.c:2551
+#: ../src/lxtaz-files.c:2556
 msgid "Please enter a valid name."
 msgstr "올바른 이름을 입력하세요."
 
-#: ../src/lxtaz-files.c:2553
+#: ../src/lxtaz-files.c:2558
 msgid "Names cannot contain “/”."
 msgstr "이름에 “/”는 쓸 수 없습니다."
 
-#: ../src/lxtaz-files.c:2559
+#: ../src/lxtaz-files.c:2564
 #, c-format
 msgid "“%s” already exists."
 msgstr "“%s”이(가) 이미 있습니다."
 
-#: ../src/lxtaz-files.c:2651
+#: ../src/lxtaz-files.c:2656
 msgid "Folder name"
 msgstr "폴더 이름"
 
-#: ../src/lxtaz-files.c:2652
+#: ../src/lxtaz-files.c:2657
 msgid "File name"
 msgstr "파일 이름"
 
-#: ../src/lxtaz-files.c:2652
+#: ../src/lxtaz-files.c:2657
 msgid "Rename"
 msgstr "이름 바꾸기"
 
-#: ../src/lxtaz-files.c:2659
+#: ../src/lxtaz-files.c:2664
 msgid "C_reate"
 msgstr "만들기(_R)"
 
-#: ../src/lxtaz-files.c:2659
+#: ../src/lxtaz-files.c:2664
 msgid "_Rename"
 msgstr "이름 바꾸기(_R)"
 
-#: ../src/lxtaz-files.c:2703
+#: ../src/lxtaz-files.c:2708
 msgid "New Folder"
 msgstr "새 폴더"
 
-#: ../src/lxtaz-files.c:2703
+#: ../src/lxtaz-files.c:2708
 msgid "New File"
 msgstr "새 파일"
 
-#: ../src/lxtaz-files.c:2782
+#: ../src/lxtaz-files.c:2787
 #, c-format
 msgid "%s, %d item inside"
 msgid_plural "%s, %d items inside"
 msgstr[0] "%s, 항목 %d개 포함"
 
-#: ../src/lxtaz-files.c:2841
+#: ../src/lxtaz-files.c:2846
 msgid "Could not change the permissions"
 msgstr "권한을 바꿀 수 없습니다"
 
-#: ../src/lxtaz-files.c:2857
+#: ../src/lxtaz-files.c:2862
 msgid "Executable"
 msgstr "실행 파일"
 
-#: ../src/lxtaz-files.c:2860
+#: ../src/lxtaz-files.c:2865
 msgid "Allow running it as a program"
 msgstr "프로그램으로 실행 허용"
 
-#: ../src/lxtaz-files.c:2882
+#: ../src/lxtaz-files.c:2887
 msgid "Properties"
 msgstr "속성"
 
-#: ../src/lxtaz-files.c:2932 ../src/lxtaz-files.c:4302
+#: ../src/lxtaz-files.c:2937 ../src/lxtaz-files.c:4307
 msgid "Type"
 msgstr "종류"
 
-#: ../src/lxtaz-files.c:2935 ../src/lxtaz-files.c:2938
-#: ../src/lxtaz-files.c:2961 ../src/lxtaz-files.c:4301
+#: ../src/lxtaz-files.c:2940 ../src/lxtaz-files.c:2943
+#: ../src/lxtaz-files.c:2966 ../src/lxtaz-files.c:4306
 msgid "Size"
 msgstr "크기"
 
-#: ../src/lxtaz-files.c:2938 ../src/lxtaz-files.c:2961
+#: ../src/lxtaz-files.c:2943 ../src/lxtaz-files.c:2966
 msgid "Computing…"
 msgstr "계산 중…"
 
-#: ../src/lxtaz-files.c:2941
+#: ../src/lxtaz-files.c:2946
 msgid "Link to"
 msgstr "링크 대상"
 
-#: ../src/lxtaz-files.c:2942
+#: ../src/lxtaz-files.c:2947
 msgid "Location"
 msgstr "위치"
 
-#: ../src/lxtaz-files.c:2943
+#: ../src/lxtaz-files.c:2948
 msgid "Original location"
 msgstr "원래 위치"
 
-#: ../src/lxtaz-files.c:2945 ../src/lxtaz-files.c:4303
+#: ../src/lxtaz-files.c:2950 ../src/lxtaz-files.c:4308
 msgid "Modified"
 msgstr "수정한 날짜"
 
-#: ../src/lxtaz-files.c:2946
+#: ../src/lxtaz-files.c:2951
 msgid "Permissions"
 msgstr "권한"
 
-#: ../src/lxtaz-files.c:3048
+#: ../src/lxtaz-files.c:3053
 msgid "Could not open as root"
 msgstr "root로 열 수 없습니다"
 
-#: ../src/lxtaz-files.c:3135
+#: ../src/lxtaz-files.c:3140
 msgid "Could not take a screenshot"
 msgstr "스크린샷을 찍을 수 없습니다"
 
-#: ../src/lxtaz-files.c:3221
+#: ../src/lxtaz-files.c:3226
 msgid "_Restore"
 msgstr "되살리기(_R)"
 
-#: ../src/lxtaz-files.c:3223
+#: ../src/lxtaz-files.c:3228
 msgid "_Delete Permanently"
 msgstr "완전히 삭제(_D)"
 
-#: ../src/lxtaz-files.c:3225 ../src/lxtaz-files.c:3270
-#: ../src/lxtaz-files.c:3321
+#: ../src/lxtaz-files.c:3230 ../src/lxtaz-files.c:3275
+#: ../src/lxtaz-files.c:3326
 msgid "_Properties"
 msgstr "속성(_P)"
 
-#: ../src/lxtaz-files.c:3230
+#: ../src/lxtaz-files.c:3235
 msgid "_Open"
 msgstr "열기(_O)"
 
-#: ../src/lxtaz-files.c:3232
+#: ../src/lxtaz-files.c:3237
 msgid "Open in New _Window"
 msgstr "새 창에서 열기(_W)"
 
-#: ../src/lxtaz-files.c:3234
+#: ../src/lxtaz-files.c:3239
 msgid "Open _With"
 msgstr "다른 프로그램으로 열기(_W)"
 
-#: ../src/lxtaz-files.c:3254
+#: ../src/lxtaz-files.c:3259
 msgid "Other _Application…"
 msgstr "다른 프로그램(_A)…"
 
-#: ../src/lxtaz-files.c:3259
+#: ../src/lxtaz-files.c:3264
 msgid "E_xtract Here"
-msgstr ""
+msgstr "여기에 압축 풀기(_X)"
 
-#: ../src/lxtaz-files.c:3261
+#: ../src/lxtaz-files.c:3266
 msgid "Cu_t"
 msgstr "잘라내기(_T)"
 
-#: ../src/lxtaz-files.c:3262
+#: ../src/lxtaz-files.c:3267
 msgid "_Copy"
 msgstr "복사(_C)"
 
-#: ../src/lxtaz-files.c:3264
+#: ../src/lxtaz-files.c:3269
 msgid "_Paste Into Folder"
 msgstr "폴더에 붙여넣기(_P)"
 
-#: ../src/lxtaz-files.c:3267
+#: ../src/lxtaz-files.c:3272
 msgid "Rena_me…"
 msgstr "이름 바꾸기(_M)…"
 
-#: ../src/lxtaz-files.c:3268
+#: ../src/lxtaz-files.c:3273
 msgid "Move to T_rash"
 msgstr "휴지통으로 옮기기(_R)"
 
-#: ../src/lxtaz-files.c:3278 ../src/lxtaz-files.c:3305
-#: ../src/lxtaz-files.c:4195
+#: ../src/lxtaz-files.c:3283 ../src/lxtaz-files.c:3310
+#: ../src/lxtaz-files.c:4200
 msgid "New _Folder…"
 msgstr "새 폴더(_F)…"
 
-#: ../src/lxtaz-files.c:3280 ../src/lxtaz-files.c:3307
-#: ../src/lxtaz-files.c:4196
+#: ../src/lxtaz-files.c:3285 ../src/lxtaz-files.c:3312
+#: ../src/lxtaz-files.c:4201
 msgid "New _Empty File…"
 msgstr "새 빈 파일(_E)…"
 
-#: ../src/lxtaz-files.c:3281 ../src/lxtaz-files.c:3308
+#: ../src/lxtaz-files.c:3286 ../src/lxtaz-files.c:3313
 msgid "_Paste"
 msgstr "붙여넣기(_P)"
 
-#: ../src/lxtaz-files.c:3282 ../src/lxtaz-files.c:3310
+#: ../src/lxtaz-files.c:3287 ../src/lxtaz-files.c:3315
 msgid "Select _All"
 msgstr "모두 선택(_A)"
 
-#: ../src/lxtaz-files.c:3284 ../src/lxtaz-files.c:3318
-#: ../src/lxtaz-files.c:4198
+#: ../src/lxtaz-files.c:3289 ../src/lxtaz-files.c:3323
+#: ../src/lxtaz-files.c:4203
 msgid "Open _Terminal Here"
 msgstr "여기서 터미널 열기(_T)"
 
-#: ../src/lxtaz-files.c:3289
+#: ../src/lxtaz-files.c:3294
 msgid "Add a _Desktop"
 msgstr "데스크톱 추가(_D)"
 
-#: ../src/lxtaz-files.c:3291
+#: ../src/lxtaz-files.c:3296
 msgid "_Remove a Desktop"
 msgstr "데스크톱 제거(_R)"
 
-#: ../src/lxtaz-files.c:3294
+#: ../src/lxtaz-files.c:3299
 msgid "Desktop _Background…"
 msgstr "바탕화면 배경(_B)…"
 
-#: ../src/lxtaz-files.c:3296
+#: ../src/lxtaz-files.c:3301
 msgid "Take a _Screenshot…"
 msgstr "스크린샷 찍기(_S)…"
 
-#: ../src/lxtaz-files.c:3311 ../src/lxtaz-files.c:4205
+#: ../src/lxtaz-files.c:3316 ../src/lxtaz-files.c:4210
 msgid "Show _Hidden Files"
 msgstr "숨김 파일 보기(_H)"
 
-#: ../src/lxtaz-files.c:3320 ../src/lxtaz-files.c:4200
+#: ../src/lxtaz-files.c:3325 ../src/lxtaz-files.c:4205
 msgid "Open as _Root"
 msgstr "root로 열기(_R)"
 
-#: ../src/lxtaz-files.c:4156
+#: ../src/lxtaz-files.c:4161
 msgid "Simple and fast file manager for SliTaz"
 msgstr "SliTaz용 간단하고 빠른 파일 관리자"
 
-#: ../src/lxtaz-files.c:4180
+#: ../src/lxtaz-files.c:4185
 msgid "Zoom Out"
 msgstr "축소"
 
-#: ../src/lxtaz-files.c:4184
+#: ../src/lxtaz-files.c:4189
 msgid "Zoom In"
 msgstr "확대"
 
-#: ../src/lxtaz-files.c:4197
+#: ../src/lxtaz-files.c:4202
 msgid "New _Window"
 msgstr "새 창(_W)"
 
-#: ../src/lxtaz-files.c:4210
+#: ../src/lxtaz-files.c:4215
 msgid "Sort by _Name"
 msgstr "이름순 정렬(_N)"
 
-#: ../src/lxtaz-files.c:4211
+#: ../src/lxtaz-files.c:4216
 msgid "Sort by _Size"
 msgstr "크기순 정렬(_S)"
 
-#: ../src/lxtaz-files.c:4212
+#: ../src/lxtaz-files.c:4217
 msgid "Sort by _Date"
 msgstr "날짜순 정렬(_D)"
 
-#: ../src/lxtaz-files.c:4213
+#: ../src/lxtaz-files.c:4218
 msgid "Sort by _Type"
 msgstr "종류순 정렬(_T)"
 
-#: ../src/lxtaz-files.c:4214
+#: ../src/lxtaz-files.c:4219
 msgid "_Reversed Order"
 msgstr "역순(_R)"
 
-#: ../src/lxtaz-files.c:4219
+#: ../src/lxtaz-files.c:4224
 msgid "_About LXTaz Files"
 msgstr "LXTaz Files 정보(_A)"
 
-#: ../src/lxtaz-files.c:4300
+#: ../src/lxtaz-files.c:4305
 msgid "Name"
 msgstr "이름"
 
-#: ../src/lxtaz-files.c:4408
+#: ../src/lxtaz-files.c:4413
 msgid "Back"
 msgstr "뒤로"
 
-#: ../src/lxtaz-files.c:4409
+#: ../src/lxtaz-files.c:4414
 msgid "Forward"
 msgstr "앞으로"
 
-#: ../src/lxtaz-files.c:4441
+#: ../src/lxtaz-files.c:4446
 msgid "Grid or list (Ctrl+1, Ctrl+2)"
 msgstr "격자 또는 목록 (Ctrl+1, Ctrl+2)"
 
-#: ../src/lxtaz-files.c:4447
+#: ../src/lxtaz-files.c:4452
 msgid "Search (Ctrl+F)"
 msgstr "검색 (Ctrl+F)"
 
-#: ../src/lxtaz-files.c:4456
+#: ../src/lxtaz-files.c:4461
 msgid "Root"
 msgstr "루트"
 
-#: ../src/lxtaz-files.c:5082
+#: ../src/lxtaz-files.c:5100
 msgid "Desktop"
 msgstr "바탕화면"
 
-#: ../src/lxtaz-files.c:5202
+#: ../src/lxtaz-files.c:5220
 msgid "Could not open the preferences"
 msgstr "설정을 열 수 없습니다"
 
-#: ../src/lxtaz-files.c:5327
+#: ../src/lxtaz-files.c:5347
 msgid "Show the desktop icons and the wallpaper"
 msgstr "바탕화면 아이콘과 배경 그림 보기"
