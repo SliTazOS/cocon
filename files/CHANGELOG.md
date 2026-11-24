@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Trash: a bar on top of the trash view with an Empty Trash button
+  (the right-click entry stays).
 - Archives: Extract Here in the right-click menu, and Open (double
   click, Enter) extracts when no archive manager is installed. Uses what
   a base SliTaz has (busybox tar, unzip, cpio, dpkg-deb, rpm2cpio):

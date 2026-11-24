@@ -107,6 +107,7 @@ struct Win {
     GtkWidget *search_btn, *search_bar, *search_entry, *view_img;
     GtkWidget *paned, *sidebar, *stack, *icon_sw, *list_sw;
     GtkWidget *icon_view, *tree_view, *status, *empty, *ops_box;
+    GtkWidget *trash_bar, *trash_btn;
     GtkCellRenderer *icon_pix, *icon_text;
     GtkTreeViewColumn *cols[N_SORT];
     GtkListStore *store;
@@ -904,6 +905,10 @@ static gboolean status_update(gpointer data) {
         empty = w->search ? _("No results") : _("Folder is empty");
     gtk_label_set_text(GTK_LABEL(w->empty), empty ? empty : "");
     gtk_widget_set_visible(w->empty, empty != NULL);
+    if (w->trash_bar) {
+        gtk_widget_set_visible(w->trash_bar, in_trash(w->dir));
+        gtk_widget_set_sensitive(w->trash_btn, w->loading || w->search || total > 0);
+    }
     if (dbg()) {
         g_printerr("lxtaz-files: %" G_GINT64_FORMAT " ms status \"%s\" empty \"%s\"\n",
                    g_get_monotonic_time() / 1000,
@@ -4517,6 +4522,18 @@ static Win *win_new(GFile *loc) {
     gtk_style_context_add_class(gtk_widget_get_style_context(w->empty), "lxtaz-empty");
     gtk_overlay_add_overlay(GTK_OVERLAY(overlay), w->empty);
     gtk_overlay_set_overlay_pass_through(GTK_OVERLAY(overlay), w->empty, TRUE);
+    /* trash view: a bar on top to empty it at once */
+    w->trash_bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_style_context_add_class(gtk_widget_get_style_context(w->trash_bar), "lxtaz-trash");
+    gtk_box_pack_start(GTK_BOX(w->trash_bar), gtk_image_new_from_icon_name(
+        "user-trash-symbolic", GTK_ICON_SIZE_MENU), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(w->trash_bar), gtk_label_new(_("Trash")), FALSE, FALSE, 0);
+    w->trash_btn = gtk_button_new_with_mnemonic(_("_Empty Trash"));
+    gtk_style_context_add_class(gtk_widget_get_style_context(w->trash_btn),
+                                "destructive-action");
+    g_signal_connect_swapped(w->trash_btn, "clicked", G_CALLBACK(empty_trash), w);
+    gtk_box_pack_end(GTK_BOX(w->trash_bar), w->trash_btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(right), w->trash_bar, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(right), overlay, TRUE, TRUE, 0);
     w->ops_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_style_context_add_class(gtk_widget_get_style_context(w->ops_box), "lxtaz-ops");
@@ -4533,6 +4550,7 @@ static Win *win_new(GFile *loc) {
     gtk_widget_show_all(w->window);
     gtk_widget_hide(w->ops_box);
     gtk_widget_hide(w->empty);
+    gtk_widget_hide(w->trash_bar);
     gtk_stack_set_visible_child(GTK_STACK(w->stack), w->list ? w->list_sw : w->icon_sw);
     gtk_stack_set_visible_child_name(GTK_STACK(w->path_stack), "bar");
 
@@ -5216,6 +5234,8 @@ static const char *css =
     "#lxtaz-files .lxtaz-search image.left { margin-right: 6px; }"
     "#lxtaz-files .lxtaz-root { padding: 4px; font-weight: bold;"
     "  background: #c01c28; color: #ffffff; }"
+    "#lxtaz-files .lxtaz-trash { padding: 6px 10px;"
+    "  border-bottom: 1px solid alpha(currentColor, 0.15); }"
     "#lxtaz-files .lxtaz-ops { padding: 6px 10px;"
     "  border-top: 1px solid alpha(currentColor, 0.15); }"
     /* drop target folder in the list (GTK frames the row, most themes

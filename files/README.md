@@ -31,6 +31,7 @@ files/
   file in a popover, properties with recursive folder size and an
   Executable box for your own files, Open With, terminal here (the SliTaz `terminal` wrapper by default, TazTerm; it
   starts in the folder).
+- Trash view: a bar on top with an Empty Trash button.
 - Archives: Extract Here in the right-click menu, and double click
   extracts when no archive manager is installed. No dependency: busybox
   tar, unzip, cpio, dpkg-deb and rpm2cpio do the work (tar.gz/bz2/xz/
