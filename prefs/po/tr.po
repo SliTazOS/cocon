@@ -378,11 +378,11 @@ msgstr "Bir pencerede: önceki veya sonraki masaüstü"
 #. key names that differ on French keyboards (Maj, Impr. écran…)
 #: ../src/lxtaz-prefs.c:1343
 msgid "Shift"
-msgstr "Kaydır"
+msgstr "Shift"
 
 #: ../src/lxtaz-prefs.c:1343
 msgid "Print"
-msgstr "Yazdır"
+msgstr "Print Scr"
 
 #: ../src/lxtaz-prefs.c:1343
 msgid "Wheel"
@@ -415,7 +415,7 @@ msgstr "Nereden başlamalı, el kitabı, forum, sorun bildirme"
 
 #: ../src/lxtaz-prefs.c:1390
 msgid "Open"
-msgstr "Açık"
+msgstr "Aç"
 
 #: ../src/lxtaz-prefs.c:1403
 msgid "Rounded corners"
@@ -523,7 +523,7 @@ msgstr "Masaüstünden başka başlayacak bir şey yok"
 
 #: ../src/lxtaz-prefs.c:1811
 msgid "Start with the session"
-msgstr "Oturumla başlayın"
+msgstr "Oturumla başlatılanlar"
 
 #: ../src/lxtaz-prefs.c:1822
 msgid "Startup"
@@ -531,7 +531,7 @@ msgstr "Başlangıç"
 
 #: ../src/lxtaz-prefs.c:1823
 msgid "Started with the session"
-msgstr "Oturumla başladı"
+msgstr "Oturumla beraber başladı"
 
 #: ../src/lxtaz-prefs.c:1845
 msgid "LXTaz Desktop Preferences"
