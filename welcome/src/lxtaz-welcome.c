@@ -206,6 +206,31 @@ static void on_startup_toggled(GtkToggleButton *t, gpointer u) {
     g_free(f);
 }
 
+/* Korean wraps at spaces, but Pango breaks between any two Hangul
+ * syllables, so a description can split in the middle of a word.
+ * Glue Hangul to its neighbours with U+2060 WORD JOINER (Pango 1.42
+ * has no allow_breaks attribute). Other scripts are left as they are:
+ * Chinese and Japanese do break between characters. */
+static gboolean is_hangul(gunichar c) {
+    return (c >= 0xAC00 && c <= 0xD7A3)     /* syllables */
+        || (c >= 0x1100 && c <= 0x11FF)     /* jamo */
+        || (c >= 0x3130 && c <= 0x318F);    /* compatibility jamo */
+}
+
+static char *keep_words(const char *s) {
+    GString *out = g_string_sized_new(strlen(s) + 16);
+    gunichar prev = 0;
+    for (const char *p = s; *p; p = g_utf8_next_char(p)) {
+        gunichar c = g_utf8_get_char(p);
+        if (prev && !g_unichar_isspace(prev) && !g_unichar_isspace(c)
+                && (is_hangul(prev) || is_hangul(c)))
+            g_string_append_unichar(out, 0x2060);
+        g_string_append_unichar(out, c);
+        prev = c;
+    }
+    return g_string_free(out, FALSE);
+}
+
 /* Big button: icon on the left, bold label over a smaller description. */
 static GtkWidget *item_button(const char *label, const char *desc, const char *icon) {
     GtkWidget *b = gtk_button_new();
@@ -223,7 +248,9 @@ static GtkWidget *item_button(const char *label, const char *desc, const char *i
     gtk_label_set_markup(GTK_LABEL(title), m);
     g_free(m);
     gtk_widget_set_halign(title, GTK_ALIGN_START);
-    GtkWidget *d = gtk_label_new(desc);
+    char *kd = keep_words(desc);
+    GtkWidget *d = gtk_label_new(kd);
+    g_free(kd);
     gtk_widget_set_halign(d, GTK_ALIGN_START);
     gtk_label_set_line_wrap(GTK_LABEL(d), TRUE);
     /* A wrapping label asks for its whole text width: cap it, or the
