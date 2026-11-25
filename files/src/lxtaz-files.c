@@ -46,6 +46,7 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <locale.h>
+#include <malloc.h>
 #include <errno.h>
 #include <math.h>
 #include <stdlib.h>
@@ -4331,10 +4332,19 @@ static void win_unhook(GtkWidget *wid, gpointer w) {
         gtk_container_forall(GTK_CONTAINER(wid), win_unhook, w);
 }
 
+/* A closed window frees its model and thumbnails: give the freed heap
+ * back to the system once the widgets are gone too. */
+static gboolean trim_idle(gpointer u) {
+    (void)u;
+    malloc_trim(0);
+    return G_SOURCE_REMOVE;
+}
+
 /* GTK destroys the children after this handler: by then w is freed, so
  * unhook them first. The icon view also needs its model unset while its
  * cell area is alive, or destroying it with a selection crashes GTK. */
 static void win_destroy(GtkWidget *win, Win *w) {
+    g_timeout_add_seconds(1, trim_idle, NULL);
     win_unhook(win, w);
     if (w->tree_view) {
         g_signal_handlers_disconnect_by_data(
@@ -4698,11 +4708,51 @@ static void wp_render(cairo_t *cr, GdkPixbuf *pix, int W, int H) {
     cairo_restore(cr);
 }
 
+static void pixmap_free(void *u) {
+    Pixmap *pm = u;
+    XFreePixmap(GDK_DISPLAY_XDISPLAY(gdk_display_get_default()), *pm);
+    g_free(pm);
+}
+
+/* An image surface turned into an X pixmap with a plain XPutImage: the
+ * pixels live in the X server, not in this long-lived process (8 MiB per
+ * 1920x1080 monitor). Not through cairo: its xlib backend uploads big
+ * images through a shared memory pool that it keeps. */
+static cairo_surface_t *to_pixmap(GtkWidget *da, cairo_surface_t *img, int W, int H) {
+    GdkWindow *gw = gtk_widget_get_window(da);
+    if (!GDK_IS_X11_WINDOW(gw))
+        return img;
+    Display *dpy = GDK_WINDOW_XDISPLAY(gw);
+    Visual *vis = GDK_VISUAL_XVISUAL(gdk_window_get_visual(gw));
+    int depth = gdk_visual_get_depth(gdk_window_get_visual(gw));
+    if (depth != 24 && depth != 32)
+        return img;
+    cairo_surface_flush(img);
+    XImage *xi = XCreateImage(dpy, vis, depth, ZPixmap, 0,
+                              (char *)cairo_image_surface_get_data(img), W, H, 32,
+                              cairo_image_surface_get_stride(img));
+    if (!xi)
+        return img;
+    Pixmap *pm = g_new(Pixmap, 1);
+    *pm = XCreatePixmap(dpy, GDK_WINDOW_XID(gw), W, H, depth);
+    GC gc = XCreateGC(dpy, *pm, 0, NULL);
+    XPutImage(dpy, *pm, gc, xi, 0, 0, 0, 0, W, H);   /* Xlib splits it */
+    XFreeGC(dpy, gc);
+    xi->data = NULL;                                 /* cairo's pixels */
+    XDestroyImage(xi);
+    cairo_surface_destroy(img);
+    cairo_surface_t *s = cairo_xlib_surface_create(dpy, *pm, vis, W, H);
+    static cairo_user_data_key_t key;
+    cairo_surface_set_user_data(s, &key, pm, pixmap_free);
+    return s;
+}
+
 /* Wallpaper of one desktop window, rendered once per size. */
 static cairo_surface_t *bg_surface(GtkWidget *da) {
     int W = gtk_widget_get_allocated_width(da), H = gtk_widget_get_allocated_height(da);
     cairo_surface_t *s = g_object_get_data(G_OBJECT(da), "lxtaz-bg");
-    if (s && cairo_image_surface_get_width(s) == W && cairo_image_surface_get_height(s) == H)
+    int size = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(da), "lxtaz-bg-size"));
+    if (s && size == W * 65536 + H)
         return s;
     GdkPixbuf *pix = wp_load();
     s = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H);
@@ -4711,6 +4761,8 @@ static cairo_surface_t *bg_surface(GtkWidget *da) {
     cairo_destroy(cr);
     if (pix)
         g_object_unref(pix);
+    s = to_pixmap(da, s, W, H);
+    g_object_set_data(G_OBJECT(da), "lxtaz-bg-size", GINT_TO_POINTER(W * 65536 + H));
     g_object_set_data_full(G_OBJECT(da), "lxtaz-bg", s, (GDestroyNotify)cairo_surface_destroy);
     return s;
 }
@@ -5329,6 +5381,12 @@ static void app_open(GApplication *a, GFile **files, int n, const char *hint) {
 }
 
 int main(int argc, char **argv) {
+    /* Large buffers (wallpaper surfaces, thumbnails, pixbufs) always in
+     * their own mmap, given back on free. glibc's dynamic threshold would
+     * move them into the heap after the first free, and the heap of this
+     * long-lived process never shrinks: 18 -> 13 MiB at start, 22 -> 13
+     * after wallpaper changes (desktop, 1920x1080). */
+    mallopt(M_MMAP_THRESHOLD, 128 * 1024);
     setlocale(LC_ALL, "");
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");

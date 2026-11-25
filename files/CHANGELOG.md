@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Memory: the desktop process went from about 18 MiB at start (1920x1080)
+  to 42 MiB after a day. The wallpaper is now an X pixmap, uploaded with a
+  plain `XPutImage` (cairo's xlib upload keeps a shared memory pool), not
+  a full screen of pixels kept in the process (8 MiB per 1920x1080
+  monitor); large buffers always get their own mmap
+  (`mallopt(M_MMAP_THRESHOLD)`), glibc's dynamic threshold had moved them
+  into a heap that never shrinks after the first wallpaper change; a
+  closed folder window gives its freed memory back (`malloc_trim`).
+  Desktop measured under Xvfb: 18.4 -> 5.3 MiB at start, 22.1 -> 5.4 MiB
+  after wallpaper changes.
+
 - Trash: a bar on top of the trash view with an Empty Trash button
   (the right-click entry stays).
 - Archives: Extract Here in the right-click menu, and Open (double
