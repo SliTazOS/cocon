@@ -104,3 +104,25 @@
   no compositor) with the CSS border on the same radius, twice the
   Openbox `cornerRadius` (6 to 16 px). Square when the lxtaz-prefs
   "Rounded corners" switch is off; read again at each show.
+
+## Unreleased (2026-11-25, StatusNotifierItem)
+
+- StatusNotifierItem tray next to XEmbed: the panel owns
+  `org.kde.StatusNotifierWatcher` (waits in the D-Bus queue if another
+  watcher has it) and is its host. Items registered by bus name (KDE, Qt,
+  Electron) or by object path (libayatana-appindicator) show in the tray
+  box: icon name (with `IconThemePath`) or ARGB pixmap, attention icon
+  when `NeedsAttention`, hidden when `Passive`, tooltip from `ToolTip`
+  (markup stripped) else `Title`, refreshed on the item's signals. Left
+  click `Activate` (the menu when `ItemIsMenu` or when the app has no
+  Activate, most appindicator apps), middle `SecondaryActivate`, right
+  the menu (else `ContextMenu`), wheel `Scroll`. Menus: `com.canonical.dbusmenu`
+  layout fetched at each click (labels with mnemonics, separators,
+  check and radio items, submenus, disabled and hidden items), clicks
+  sent back as `Event clicked`. Items leave when their bus name goes away.
+  Qt, Electron and appindicator apps move from XEmbed to SNI once a
+  watcher is there. Tested under Xvfb with a GDBus test item of both
+  registration styles.
+- Memory: large buffers always get their own mmap
+  (`mallopt(M_MMAP_THRESHOLD)`), glibc would move them into a heap that
+  never shrinks: 7.0 -> 5.0 MiB at start under Xvfb.
