@@ -2071,6 +2071,7 @@ static const char *CSS =
     ".section { font-weight: bold; margin-top: 18px; margin-bottom: 4px; }\n"
     ".detail { opacity: 0.65; font-size: 0.9em; }\n"
     "stacksidebar row { padding: 6px 14px; }\n"
+    "stacksidebar separator { min-height: 0; background: none; }\n"
     ".keycap { padding: 2px 8px; border-radius: 5px; font-size: 0.9em;"
     " border: 1px solid alpha(currentColor, 0.3); background: alpha(currentColor, 0.06); }\n";
 
