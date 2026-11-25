@@ -382,6 +382,27 @@ static const char *su_cmd(void) {
     return su;
 }
 
+/* No network chosen yet: network.conf still holds the WIFI_ESSID="any"
+ * placeholder (or none), network.sh would start and associate with
+ * nothing. */
+static gboolean wifi_no_network(void) {
+    char *c = NULL;
+    if (!g_file_get_contents("/etc/network.conf", &c, NULL, NULL) || !c)
+        return FALSE;
+    gboolean none = TRUE;
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 0; lines[i]; i++)
+        if (g_str_has_prefix(lines[i], "WIFI_ESSID=")) {
+            char *v = g_strstrip(g_strdelimit(
+                g_strdup(lines[i] + 11), "\"'", ' '));
+            none = !*v || !strcmp(v, "any");
+            g_free(v);
+        }
+    g_strfreev(lines);
+    g_free(c);
+    return none;
+}
+
 static void wifi_set(gboolean on) {
     char ifn[32];
     if (!wifi_iface(ifn, sizeof ifn))
@@ -1626,12 +1647,22 @@ static gboolean on_poll_once(gpointer u) {
 
 /* ---------- UI actions ---------- */
 
+static void on_networks_clicked(GtkButton *b, gpointer u);
+
 static void on_wifi_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
     (void)ps;
     (void)u;
     if (g_syncing)
         return;
-    wifi_set(gtk_switch_get_active(GTK_SWITCH(sw)));
+    gboolean on = gtk_switch_get_active(GTK_SWITCH(sw));
+    if (on && wifi_no_network()) {
+        /* Nothing to connect to yet: the list, not a switch that
+         * falls back to off */
+        set_switch_blocked(GTK_SWITCH(sw), FALSE);
+        on_networks_clicked(NULL, NULL);
+        return;
+    }
+    wifi_set(on);
 }
 
 static void on_networks_clicked(GtkButton *b, gpointer u) {

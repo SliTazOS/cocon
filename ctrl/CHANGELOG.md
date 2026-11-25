@@ -3,6 +3,10 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Wi-Fi switch with no network chosen yet (`WIFI_ESSID="any"` or empty
+  in network.conf, as on a fresh live boot): opens the network list
+  (`trame-gui wifi`) instead of starting network.sh, which associated
+  with nothing and left `WIFI="yes"` behind a switch back on off.
 - The preferences gear shows the lxtaz-prefs icon (was the theme's
   generic emblem-system).
 - `lxtaz-ctrl-symbolic`: the two sliders alone, flat, for lxtaz-panel
