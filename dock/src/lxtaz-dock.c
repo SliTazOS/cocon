@@ -25,6 +25,7 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <locale.h>
+#include <malloc.h>
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
 #include <string.h>
@@ -1158,6 +1159,10 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl,
 }
 
 int main(int argc, char **argv) {
+    /* Large buffers in their own mmap, given back on free: glibc's dynamic
+     * threshold would move them into the heap of this long-lived process,
+     * which never shrinks (about 2 MiB less per tool). */
+    mallopt(M_MMAP_THRESHOLD, 128 * 1024);
     /* No accessibility bus on SliTaz: cut the atk bridge before GTK init. */
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
     setlocale(LC_ALL, "");

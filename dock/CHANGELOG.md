@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- Memory: large buffers always get their own mmap
+  (`mallopt(M_MMAP_THRESHOLD)`), glibc would move them into a heap that
+  never shrinks: 7.2 -> 5.0 MiB at start under Xvfb.
 - Default favorites moved to `/usr/share/lxtaz/favorites`, with both
   browsers (firefox-official, toile: a missing app is not shown).
   `/etc/xdg/lxtaz/favorites` is now for flavors, custom ISOs and admins:
