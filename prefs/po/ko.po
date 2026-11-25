@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-prefs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"POT-Creation-Date: 2026-11-25 11:14+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -117,7 +117,7 @@ msgstr "GTK 테마 설정 전체"
 msgid "More options…"
 msgstr "옵션 더 보기…"
 
-#: ../src/lxtaz-prefs.c:490 ../src/lxtaz-prefs.c:491
+#: ../src/lxtaz-prefs.c:490 ../src/lxtaz-prefs.c:491 ../src/lxtaz-prefs.c:1848
 msgid "Panel"
 msgstr "패널"
 
@@ -153,8 +153,7 @@ msgstr "주 번호"
 msgid "In the calendar"
 msgstr "달력에 표시"
 
-#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1404
-#: ../src/lxtaz-prefs.c:1405
+#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1404 ../src/lxtaz-prefs.c:1405
 msgid "Windows"
 msgstr "창"
 
@@ -218,7 +217,7 @@ msgstr "아직 즐겨찾기가 없습니다: 아래에서 추가하세요"
 msgid "Add to the dock"
 msgstr "독에 추가"
 
-#: ../src/lxtaz-prefs.c:789 ../src/lxtaz-prefs.c:790
+#: ../src/lxtaz-prefs.c:789 ../src/lxtaz-prefs.c:790 ../src/lxtaz-prefs.c:1849
 msgid "Dock"
 msgstr "독"
 
@@ -254,7 +253,7 @@ msgstr "터미널"
 msgid "Text editor"
 msgstr "텍스트 편집기"
 
-#: ../src/lxtaz-prefs.c:944
+#: ../src/lxtaz-prefs.c:944 ../src/lxtaz-prefs.c:1851
 msgid "Applications"
 msgstr "프로그램"
 
@@ -338,7 +337,7 @@ msgstr "키보드 배열은 시스템 설정입니다: trame을 보세요."
 msgid "Applications (Dash)"
 msgstr "프로그램 (Dash)"
 
-#: ../src/lxtaz-prefs.c:1340
+#: ../src/lxtaz-prefs.c:1340 ../src/lxtaz-prefs.c:1850
 msgid "Quick settings"
 msgstr "빠른 설정"
 
@@ -404,7 +403,7 @@ msgstr "Super는 Ctrl과 Alt 사이에 있는 Windows 로고 키입니다."
 msgid "More help"
 msgstr "도움말 더 보기"
 
-#: ../src/lxtaz-prefs.c:1397
+#: ../src/lxtaz-prefs.c:1397 ../src/lxtaz-prefs.c:1855
 msgid "Welcome to SliTaz"
 msgstr "SliTaz에 오신 것을 환영합니다"
 
@@ -509,8 +508,8 @@ msgid ""
 "The login manager is not lxtaz-dm: these settings apply once "
 "LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
 msgstr ""
-"로그인 관리자가 lxtaz-dm이 아닙니다: /etc/rcS.conf에 LOGIN_MANAGER=\"lxtaz-dm\"을 설정하면 이 "
-"설정이 적용됩니다."
+"로그인 관리자가 lxtaz-dm이 아닙니다: /etc/rcS.conf에 LOGIN_MANAGER=\"lxtaz-"
+"dm\"을 설정하면 이 설정이 적용됩니다."
 
 #: ../src/lxtaz-prefs.c:1794
 msgid "Remove from startup"
@@ -532,6 +531,61 @@ msgstr "시작 프로그램"
 msgid "Started with the session"
 msgstr "세션과 함께 시작됨"
 
+#: ../src/lxtaz-prefs.c:1847
+msgid "Files and desktop"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1852
+msgid "System Monitor"
+msgstr ""
+
 #: ../src/lxtaz-prefs.c:1853
+msgid "Media Player"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1854
+msgid "Screenshot"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1965
+#, c-format
+msgid "%.1f MiB"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1999
+#, c-format
+msgid "%s, %d process"
+msgid_plural "%s, %d processes"
+msgstr[0] ""
+
+#: ../src/lxtaz-prefs.c:2008
+msgid "No LXTaz tool is running"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2011
+msgid "Total"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2028
+#, c-format
+msgid "%s, %.1f %% of the RAM"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2054
+msgid "Memory"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2056
+msgid "LXTaz desktop"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2057
+msgid ""
+"Memory shared by several programs is split between them, so the total is "
+"what the LXTaz desktop really uses. What you do not need can be turned off "
+"in Startup."
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2085
 msgid "LXTaz Desktop Preferences"
 msgstr "LXTaz 데스크톱 설정"

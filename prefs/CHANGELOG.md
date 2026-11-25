@@ -1,5 +1,15 @@
 # lxtaz-prefs — CHANGELOG
 
+## Unreleased (2026-11-25)
+
+- Memory page (after Startup): what each running LXTaz tool of this
+  desktop costs, in PSS (shared memory split between the processes that
+  map it, so the rows add up), and the total with its share of the RAM.
+  Only the user's own `lxtaz-*` processes on this display (another
+  session of the same user is not counted), no X server, prefs itself
+  left out. Read every 2 s while the page is on screen, rows rebuilt
+  only when a tool starts or stops. `lxtaz-prefs memory` opens on it.
+
 ## Unreleased (2026-11-22)
 
 - Dock favorites read like the dock: user, `/etc/xdg/lxtaz` (flavor),

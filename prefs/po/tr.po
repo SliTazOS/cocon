@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-prefs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 09:45+0300\n"
+"POT-Creation-Date: 2026-11-25 11:14+0100\n"
 "PO-Revision-Date: 2026-11-23 09:01+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish \n"
@@ -115,11 +115,11 @@ msgstr "Tema, simgeler ve yazı tipi"
 msgid "Every GTK theme setting"
 msgstr "GTK tema ayarları"
 
-#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1421
+#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1429
 msgid "More options…"
 msgstr "Daha fazla seçenek…"
 
-#: ../src/lxtaz-prefs.c:490 ../src/lxtaz-prefs.c:491
+#: ../src/lxtaz-prefs.c:490 ../src/lxtaz-prefs.c:491 ../src/lxtaz-prefs.c:1848
 msgid "Panel"
 msgstr "Panel"
 
@@ -127,7 +127,7 @@ msgstr "Panel"
 msgid "Height"
 msgstr "Yükseklik"
 
-#: ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:787
+#: ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:795
 msgid "In pixels"
 msgstr "Piksel olarak"
 
@@ -155,7 +155,7 @@ msgstr "Hafta sırası"
 msgid "In the calendar"
 msgstr "Takvimde"
 
-#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1396 ../src/lxtaz-prefs.c:1397
+#: ../src/lxtaz-prefs.c:497 ../src/lxtaz-prefs.c:1404 ../src/lxtaz-prefs.c:1405
 msgid "Windows"
 msgstr "Pencereler"
 
@@ -191,321 +191,321 @@ msgstr "Süre"
 msgid "Seconds on screen, unless the app sets it"
 msgstr "Uygulama ayarlamadığı sürece ekranda, saniye"
 
-#: ../src/lxtaz-prefs.c:697
+#: ../src/lxtaz-prefs.c:705
 msgid "Add an application"
 msgstr "Uygulama ekle"
 
-#: ../src/lxtaz-prefs.c:702
+#: ../src/lxtaz-prefs.c:710
 msgid "Search applications…"
 msgstr "Uygulamaları ara…"
 
-#: ../src/lxtaz-prefs.c:745
+#: ../src/lxtaz-prefs.c:753
 msgid "Move up"
 msgstr "Yukarı taşı"
 
-#: ../src/lxtaz-prefs.c:747
+#: ../src/lxtaz-prefs.c:755
 msgid "Move down"
 msgstr "Aşağı taşı"
 
-#: ../src/lxtaz-prefs.c:754
+#: ../src/lxtaz-prefs.c:762
 msgid "Remove from the dock"
 msgstr "Çekmeceden kaldır"
 
-#: ../src/lxtaz-prefs.c:758
+#: ../src/lxtaz-prefs.c:766
 msgid "No favorite yet: add one below"
 msgstr "Henüz favori yok: aşağıdan ekleyin"
 
-#: ../src/lxtaz-prefs.c:770
+#: ../src/lxtaz-prefs.c:778
 msgid "Add to the dock"
 msgstr "Çekmeceye ekle"
 
-#: ../src/lxtaz-prefs.c:781 ../src/lxtaz-prefs.c:782
+#: ../src/lxtaz-prefs.c:789 ../src/lxtaz-prefs.c:790 ../src/lxtaz-prefs.c:1849
 msgid "Dock"
 msgstr "Çekmece"
 
-#: ../src/lxtaz-prefs.c:786
+#: ../src/lxtaz-prefs.c:794
 msgid "Show the dock"
 msgstr "Çekmeceyi göster"
 
-#: ../src/lxtaz-prefs.c:786
+#: ../src/lxtaz-prefs.c:794
 msgid "At the bottom, hidden when a window covers it"
 msgstr "Altta, üstüne pencere geldiğinde gizlenir"
 
-#: ../src/lxtaz-prefs.c:787
+#: ../src/lxtaz-prefs.c:795
 msgid "Icon size"
 msgstr "Simge boyutu"
 
-#: ../src/lxtaz-prefs.c:789
+#: ../src/lxtaz-prefs.c:797
 msgid "Favorites"
 msgstr "Favoriler"
 
-#: ../src/lxtaz-prefs.c:790
+#: ../src/lxtaz-prefs.c:798
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "Çerçeve ile paylaşıldı: Aynı liste Favoriler'de de gösteriliyor"
 
-#: ../src/lxtaz-prefs.c:817
+#: ../src/lxtaz-prefs.c:825
 msgid "Web browser"
 msgstr "Web tarayıcısı"
 
-#: ../src/lxtaz-prefs.c:818
+#: ../src/lxtaz-prefs.c:826
 msgid "Terminal"
 msgstr "Uçbirim"
 
-#: ../src/lxtaz-prefs.c:819
+#: ../src/lxtaz-prefs.c:827
 msgid "Text editor"
 msgstr "Metin editörü"
 
-#: ../src/lxtaz-prefs.c:936
+#: ../src/lxtaz-prefs.c:944 ../src/lxtaz-prefs.c:1851
 msgid "Applications"
 msgstr "Uygulamalar"
 
-#: ../src/lxtaz-prefs.c:937
+#: ../src/lxtaz-prefs.c:945
 msgid "Default applications"
 msgstr "Varsayılan uygulamalar"
 
-#: ../src/lxtaz-prefs.c:1142
+#: ../src/lxtaz-prefs.c:1150
 msgid "Mouse and keyboard"
 msgstr "Fare ve klavye"
 
-#: ../src/lxtaz-prefs.c:1144
+#: ../src/lxtaz-prefs.c:1152
 msgid "Mouse"
 msgstr "Fare"
 
-#: ../src/lxtaz-prefs.c:1145 ../src/lxtaz-prefs.c:1169
+#: ../src/lxtaz-prefs.c:1153 ../src/lxtaz-prefs.c:1177
 msgid "Slow"
 msgstr "Yavaş"
 
-#: ../src/lxtaz-prefs.c:1145 ../src/lxtaz-prefs.c:1169
+#: ../src/lxtaz-prefs.c:1153 ../src/lxtaz-prefs.c:1177
 msgid "Fast"
 msgstr "Hızlı"
 
-#: ../src/lxtaz-prefs.c:1147
+#: ../src/lxtaz-prefs.c:1155
 msgid "Pointer speed"
 msgstr "İşaretçi hızı"
 
-#: ../src/lxtaz-prefs.c:1151
+#: ../src/lxtaz-prefs.c:1159
 msgid "Left-handed"
 msgstr "Solak"
 
-#: ../src/lxtaz-prefs.c:1151
+#: ../src/lxtaz-prefs.c:1159
 msgid "Swap the left and right buttons"
 msgstr "Sol ve sağ düğmelerin yerini değiştir"
 
-#: ../src/lxtaz-prefs.c:1154
+#: ../src/lxtaz-prefs.c:1162
 msgid "Touchpad"
 msgstr "Dokunmatik yüzey"
 
-#: ../src/lxtaz-prefs.c:1158
+#: ../src/lxtaz-prefs.c:1166
 msgid "Tap to click"
 msgstr "Tıklamak için dokunun"
 
-#: ../src/lxtaz-prefs.c:1162
+#: ../src/lxtaz-prefs.c:1170
 msgid "Natural scrolling"
 msgstr "Doğal kaydırma"
 
-#: ../src/lxtaz-prefs.c:1162
+#: ../src/lxtaz-prefs.c:1170
 msgid "Content follows the fingers"
 msgstr "İçerik parmakları takip eder"
 
-#: ../src/lxtaz-prefs.c:1165
+#: ../src/lxtaz-prefs.c:1173
 msgid "Keyboard"
 msgstr "Klavye"
 
-#: ../src/lxtaz-prefs.c:1166
+#: ../src/lxtaz-prefs.c:1174
 msgid "Short"
 msgstr "Kısa"
 
-#: ../src/lxtaz-prefs.c:1166
+#: ../src/lxtaz-prefs.c:1174
 msgid "Long"
 msgstr "Uzun"
 
-#: ../src/lxtaz-prefs.c:1168
+#: ../src/lxtaz-prefs.c:1176
 msgid "Repeat delay"
 msgstr "Tekrar gecikmesi"
 
-#: ../src/lxtaz-prefs.c:1168
+#: ../src/lxtaz-prefs.c:1176
 msgid "Before a held key repeats"
 msgstr "Basılı tuş değeri tekrarlanmadan önce"
 
-#: ../src/lxtaz-prefs.c:1171
+#: ../src/lxtaz-prefs.c:1179
 msgid "Repeat speed"
 msgstr "Tekrar hızı"
 
-#: ../src/lxtaz-prefs.c:1172
+#: ../src/lxtaz-prefs.c:1180
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "Klavye düzeni bir sistem ayarıdır: bkz trame."
 
-#: ../src/lxtaz-prefs.c:1331
+#: ../src/lxtaz-prefs.c:1339
 msgid "Applications (Dash)"
 msgstr "Uygulamalar (Çerçeve)"
 
-#: ../src/lxtaz-prefs.c:1332
+#: ../src/lxtaz-prefs.c:1340 ../src/lxtaz-prefs.c:1850
 msgid "Quick settings"
 msgstr "Hızlı ayarlar"
 
-#: ../src/lxtaz-prefs.c:1333
+#: ../src/lxtaz-prefs.c:1341
 msgid "Switch between windows"
 msgstr "Pencereler arasında geçiş yap"
 
-#: ../src/lxtaz-prefs.c:1334
+#: ../src/lxtaz-prefs.c:1342
 msgid "Close the window"
 msgstr "Pencereyi kapat"
 
-#: ../src/lxtaz-prefs.c:1335
+#: ../src/lxtaz-prefs.c:1343
 msgid "Show the desktop"
 msgstr "Masaüstünü göster"
 
-#: ../src/lxtaz-prefs.c:1336
+#: ../src/lxtaz-prefs.c:1344
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "Ekran görüntüsü (Alt ile: pencere, Shift: alan)"
 
-#: ../src/lxtaz-prefs.c:1337
+#: ../src/lxtaz-prefs.c:1345
 msgid "Go to desktop 1 to 4"
 msgstr "Masaüstü 1 ile 4 arası git"
 
-#: ../src/lxtaz-prefs.c:1338
+#: ../src/lxtaz-prefs.c:1346
 msgid "Previous or next desktop"
 msgstr "Önceki veya sonraki masaüstü"
 
-#: ../src/lxtaz-prefs.c:1339
+#: ../src/lxtaz-prefs.c:1347
 msgid "On the desktop: previous or next desktop"
 msgstr "Masaüstünde: önceki veya sonraki masaüstü"
 
-#: ../src/lxtaz-prefs.c:1340
+#: ../src/lxtaz-prefs.c:1348
 msgid "On a window: previous or next desktop"
 msgstr "Bir pencerede: önceki veya sonraki masaüstü"
 
 #. key names that differ on French keyboards (Maj, Impr. écran…)
-#: ../src/lxtaz-prefs.c:1343
+#: ../src/lxtaz-prefs.c:1351
 msgid "Shift"
 msgstr "Kaydır"
 
-#: ../src/lxtaz-prefs.c:1343
+#: ../src/lxtaz-prefs.c:1351
 msgid "Print"
 msgstr "Yazdır"
 
-#: ../src/lxtaz-prefs.c:1343
+#: ../src/lxtaz-prefs.c:1351
 msgid "Wheel"
 msgstr "Teker"
 
-#: ../src/lxtaz-prefs.c:1372
+#: ../src/lxtaz-prefs.c:1380
 msgid "Shortcuts"
 msgstr "Kısayollar"
 
-#: ../src/lxtaz-prefs.c:1374
+#: ../src/lxtaz-prefs.c:1382
 msgid "Most used"
 msgstr "Sık kullanılan"
 
 #. the one thing a new user cannot guess
-#: ../src/lxtaz-prefs.c:1380
+#: ../src/lxtaz-prefs.c:1388
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Süper, Ctrl ve Alt arasında Windows logolu tuştur."
 
-#: ../src/lxtaz-prefs.c:1388
+#: ../src/lxtaz-prefs.c:1396
 msgid "More help"
 msgstr "Daha fazla yardım"
 
-#: ../src/lxtaz-prefs.c:1389
+#: ../src/lxtaz-prefs.c:1397 ../src/lxtaz-prefs.c:1855
 msgid "Welcome to SliTaz"
 msgstr "SliTaz'a hoş geldiniz"
 
-#: ../src/lxtaz-prefs.c:1389
+#: ../src/lxtaz-prefs.c:1397
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "Nereden başlamalı, el kitabı, forum, sorun bildirme"
 
-#: ../src/lxtaz-prefs.c:1390
+#: ../src/lxtaz-prefs.c:1398
 msgid "Open"
 msgstr "Açık"
 
-#: ../src/lxtaz-prefs.c:1403
+#: ../src/lxtaz-prefs.c:1411
 msgid "Rounded corners"
 msgstr "Yuvarlatılmış köşeler"
 
-#: ../src/lxtaz-prefs.c:1403
+#: ../src/lxtaz-prefs.c:1411
 msgid "Maximized windows keep square corners"
 msgstr "Büyütülmüş pencereler kare köşeleri korur"
 
-#: ../src/lxtaz-prefs.c:1409
+#: ../src/lxtaz-prefs.c:1417
 msgid "Focus follows the mouse"
 msgstr "Odaklanma fareyi takip eder"
 
-#: ../src/lxtaz-prefs.c:1410
+#: ../src/lxtaz-prefs.c:1418
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "İşaretçi üzerindeyken klavyeyi pencere devralır"
 
-#: ../src/lxtaz-prefs.c:1411
+#: ../src/lxtaz-prefs.c:1419
 msgid "Desktops"
 msgstr "Masaüstleri"
 
-#: ../src/lxtaz-prefs.c:1417
+#: ../src/lxtaz-prefs.c:1425
 msgid "Number of desktops"
 msgstr "Masaüstü sayısı"
 
-#: ../src/lxtaz-prefs.c:1417
+#: ../src/lxtaz-prefs.c:1425
 msgid "Shown as buttons in the panel"
 msgstr "Panelde düğme olarak gösterilir"
 
-#: ../src/lxtaz-prefs.c:1419
+#: ../src/lxtaz-prefs.c:1427
 msgid "More"
 msgstr "Fazlası"
 
-#: ../src/lxtaz-prefs.c:1420
+#: ../src/lxtaz-prefs.c:1428
 msgid "Openbox settings"
 msgstr "Openbox ayarları"
 
-#: ../src/lxtaz-prefs.c:1420
+#: ../src/lxtaz-prefs.c:1428
 msgid "Window themes, title bar, margins…"
 msgstr "Pencere temaları, başlık çubuğu, kenar boşlukları…"
 
-#: ../src/lxtaz-prefs.c:1533
+#: ../src/lxtaz-prefs.c:1541
 msgid "Saved"
 msgstr "Kaydedildi"
 
-#: ../src/lxtaz-prefs.c:1533
+#: ../src/lxtaz-prefs.c:1541
 msgid "Not saved"
 msgstr "Kaydedilmedi"
 
-#: ../src/lxtaz-prefs.c:1614
+#: ../src/lxtaz-prefs.c:1622
 msgid "Login"
 msgstr "Giriş"
 
-#: ../src/lxtaz-prefs.c:1615
+#: ../src/lxtaz-prefs.c:1623
 msgid "Automatic login"
 msgstr "Otomatik giriş"
 
-#: ../src/lxtaz-prefs.c:1617
+#: ../src/lxtaz-prefs.c:1625
 msgid "Nobody"
 msgstr "Hiç kimse"
 
-#: ../src/lxtaz-prefs.c:1625
+#: ../src/lxtaz-prefs.c:1633
 msgid "User"
 msgstr "Kullanıcı"
 
-#: ../src/lxtaz-prefs.c:1625
+#: ../src/lxtaz-prefs.c:1633
 msgid "Logged in without a password, once per boot"
 msgstr "Her önyüklemede bir kez şifre olmadan oturum açıldı"
 
-#: ../src/lxtaz-prefs.c:1626
+#: ../src/lxtaz-prefs.c:1634
 msgid "Last session used"
 msgstr "Kullanılan son oturum"
 
-#: ../src/lxtaz-prefs.c:1627
+#: ../src/lxtaz-prefs.c:1635
 msgid "Session"
 msgstr "Oturum"
 
-#: ../src/lxtaz-prefs.c:1627
+#: ../src/lxtaz-prefs.c:1635
 msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
 msgstr "Açıldığı masaüstü: LXTaz, LXDE, Openbox…"
 
-#: ../src/lxtaz-prefs.c:1631
+#: ../src/lxtaz-prefs.c:1639
 msgid "Save"
 msgstr "Kaydet"
 
-#: ../src/lxtaz-prefs.c:1636
+#: ../src/lxtaz-prefs.c:1644
 msgid "Needs the administrator password"
 msgstr "Yönetici şifresine ihtiyaç var"
 
-#: ../src/lxtaz-prefs.c:1645
+#: ../src/lxtaz-prefs.c:1653
 msgid ""
 "The login manager is not lxtaz-dm: these settings apply once "
 "LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
@@ -513,26 +513,82 @@ msgstr ""
 "Oturum açma yöneticisi lxtaz-dm değil: bu ayarlar /etc/rcS.conf dosyasında "
 "LOGIN_MANAGER='lxtaz-dm' girişi varsa uygulanır."
 
-#: ../src/lxtaz-prefs.c:1786
+#: ../src/lxtaz-prefs.c:1794
 msgid "Remove from startup"
 msgstr "Başlangıçtan kaldır"
 
-#: ../src/lxtaz-prefs.c:1799
+#: ../src/lxtaz-prefs.c:1807
 msgid "Nothing to start besides the desktop itself"
 msgstr "Masaüstünden başka başlayacak bir şey yok"
 
-#: ../src/lxtaz-prefs.c:1811
+#: ../src/lxtaz-prefs.c:1819
 msgid "Start with the session"
 msgstr "Oturumla başlayın"
 
-#: ../src/lxtaz-prefs.c:1822
+#: ../src/lxtaz-prefs.c:1830
 msgid "Startup"
 msgstr "Başlangıç"
 
-#: ../src/lxtaz-prefs.c:1823
+#: ../src/lxtaz-prefs.c:1831
 msgid "Started with the session"
 msgstr "Oturumla başladı"
 
-#: ../src/lxtaz-prefs.c:1845
+#: ../src/lxtaz-prefs.c:1847
+msgid "Files and desktop"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1852
+msgid "System Monitor"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1853
+msgid "Media Player"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1854
+msgid "Screenshot"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1965
+#, c-format
+msgid "%.1f MiB"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1999
+#, c-format
+msgid "%s, %d process"
+msgid_plural "%s, %d processes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../src/lxtaz-prefs.c:2008
+msgid "No LXTaz tool is running"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2011
+msgid "Total"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2028
+#, c-format
+msgid "%s, %.1f %% of the RAM"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2054
+msgid "Memory"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2056
+msgid "LXTaz desktop"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2057
+msgid ""
+"Memory shared by several programs is split between them, so the total is "
+"what the LXTaz desktop really uses. What you do not need can be turned off "
+"in Startup."
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:2085
 msgid "LXTaz Desktop Preferences"
 msgstr "LXTaz Masaüstü Tercihleri"
