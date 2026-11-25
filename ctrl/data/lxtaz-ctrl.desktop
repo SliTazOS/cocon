@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Lxtaz Ctrl
+Name[ko]=Lxtaz 빠른 설정
 Name[tr]=Lxtaz Yönetim
 Comment=Quick-settings dropdown panel for SliTaz LXDE (Ctrl+Super)
 Comment[fr]=Panneau de réglages rapides pour SliTaz LXDE (Ctrl+Super)

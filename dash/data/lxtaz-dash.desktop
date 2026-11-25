@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Lxtaz Dash
+Name[ko]=Lxtaz 메뉴
 Name[tr]=Lxtaz Çerçeve
 Comment=Fullscreen GNOME-style menu/launcher for SliTaz LXDE (Super key)
 Comment[fr]=Menu/lanceur plein écran style GNOME pour SliTaz LXDE (touche Super)
