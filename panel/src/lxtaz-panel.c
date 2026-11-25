@@ -743,7 +743,11 @@ static void clock_update(void) {
         char *t = tfmt(now, tf);
         char *te = g_markup_escape_text(t ? t : "", -1);
         if (g_cfg.date) {
-            char *d = tfmt(now, "%a %-d %b");
+            /* TRANSLATORS: strftime() date shown before the time in the
+               panel clock. Keep the % codes, order them for your language:
+               %a weekday, %-d day, %b month name, %-m month number. */
+            /* xgettext:no-c-format */
+            char *d = tfmt(now, _("%a %-d %b"));
             char *de = g_markup_escape_text(d ? d : "", -1);
             markup = g_strdup_printf("%s   %s", de, te);
             g_free(d);
