@@ -7,10 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-files 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-(??)"POT-Creation-Date: 2026-11-22 03:59+0100\n"
-(??)"PO-Revision-Date: 2026-11-05 08:55+0300\n"
-(??)"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
-"Language-Team: Turkish\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
+"Language-Team: \n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,7 +40,7 @@ msgstr "Siliniyor"
 
 #: ../src/lxtaz-files.c:90
 msgid "Extracting"
-msgstr ""
+msgstr "Çıkarılıyor"
 
 #: ../src/lxtaz-files.c:307 ../src/lxtaz-files.c:1549 ../src/lxtaz-files.c:1727
 msgid "_Cancel"
@@ -162,7 +162,7 @@ msgstr "_Değiştir"
 
 #: ../src/lxtaz-files.c:2025
 msgid "Cannot extract this file"
-msgstr ""
+msgstr "Bu dosya çıkarılamıyor"
 
 #: ../src/lxtaz-files.c:2050 ../src/lxtaz-files.c:2262
 msgid "The operation failed"
@@ -277,15 +277,15 @@ msgstr[1] "%s içinde %d öğe var"
 
 #: ../src/lxtaz-files.c:2841
 msgid "Could not change the permissions"
-msgstr ""
+msgstr "İzinler değiştirilemedi"
 
 #: ../src/lxtaz-files.c:2857
 msgid "Executable"
-msgstr ""
+msgstr "Çalıştırılabilir"
 
 #: ../src/lxtaz-files.c:2860
 msgid "Allow running it as a program"
-msgstr ""
+msgstr "Uygulama olarak çalışmasına izin ver"
 
 #: ../src/lxtaz-files.c:2882
 msgid "Properties"
@@ -363,7 +363,7 @@ msgstr "_Diğer Uygulama…"
 
 #: ../src/lxtaz-files.c:3259
 msgid "E_xtract Here"
-msgstr ""
+msgstr "_Buraya çıkar"
 
 #: ../src/lxtaz-files.c:3261
 msgid "Cu_t"
@@ -502,7 +502,7 @@ msgstr "Masaüstü"
 
 #: ../src/lxtaz-files.c:5202
 msgid "Could not open the preferences"
-msgstr ""
+msgstr "Ayarlar açılamadı"
 
 #: ../src/lxtaz-files.c:5327
 msgid "Show the desktop icons and the wallpaper"
