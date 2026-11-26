@@ -150,7 +150,7 @@ msgstr "Parlaklık"
 
 #: ../src/lxtaz-ctrl.c:1879
 msgid "Battery"
-msgstr "Batarya"
+msgstr "Pil"
 
 #: ../src/lxtaz-ctrl.c:1881
 msgid "Network"
