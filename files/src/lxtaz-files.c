@@ -32,6 +32,11 @@
  * Author: Christophe Lincoln <pankso@slitaz.org>
  * AI assistant: Claude (Anthropic)
  */
+#define _GNU_SOURCE     /* nftw */
+#include <ftw.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <gtk/gtk.h>
 #include <gdk/gdkx.h>
 #include <cairo-xlib.h>
@@ -41,6 +46,7 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <locale.h>
+#include <malloc.h>
 #include <errno.h>
 #include <math.h>
 #include <stdlib.h>
@@ -79,10 +85,10 @@ enum {
 enum { SORT_NAME, SORT_SIZE, SORT_MTIME, SORT_TYPE, N_SORT };
 static const char *sort_names[] = { "name", "size", "mtime", "type" };
 
-typedef enum { OP_COPY, OP_MOVE, OP_LINK, OP_TRASH, OP_DELETE } OpKind;
+typedef enum { OP_COPY, OP_MOVE, OP_LINK, OP_TRASH, OP_DELETE, OP_EXTRACT } OpKind;
 static const char *op_verbs[] = {
     N_("Copying"), N_("Moving"), N_("Linking"), N_("Moving to trash"),
-    N_("Deleting")
+    N_("Deleting"), N_("Extracting")
 };
 
 enum { ANS_NONE, ANS_SKIP, ANS_RENAME, ANS_REPLACE, ANS_CANCEL };
@@ -102,6 +108,7 @@ struct Win {
     GtkWidget *search_btn, *search_bar, *search_entry, *view_img;
     GtkWidget *paned, *sidebar, *stack, *icon_sw, *list_sw;
     GtkWidget *icon_view, *tree_view, *status, *empty, *ops_box;
+    GtkWidget *trash_bar, *trash_btn;
     GtkCellRenderer *icon_pix, *icon_text;
     GtkTreeViewColumn *cols[N_SORT];
     GtkListStore *store;
@@ -899,6 +906,10 @@ static gboolean status_update(gpointer data) {
         empty = w->search ? _("No results") : _("Folder is empty");
     gtk_label_set_text(GTK_LABEL(w->empty), empty ? empty : "");
     gtk_widget_set_visible(w->empty, empty != NULL);
+    if (w->trash_bar) {
+        gtk_widget_set_visible(w->trash_bar, in_trash(w->dir));
+        gtk_widget_set_sensitive(w->trash_btn, w->loading || w->search || total > 0);
+    }
     if (dbg()) {
         g_printerr("lxtaz-files: %" G_GINT64_FORMAT " ms status \"%s\" empty \"%s\"\n",
                    g_get_monotonic_time() / 1000,
@@ -1425,6 +1436,65 @@ static gboolean location_focus_out(GtkWidget *e, GdkEvent *ev, Win *w) {
     return FALSE;
 }
 
+/* ---------- archives ---------- */
+
+/* Unpacked with what a base SliTaz has (busybox tar, unzip, cpio,
+ * dpkg-deb, rpm2cpio): sh -c CMD, $1 archive, $2 new empty folder,
+ * $3 name without the extension. tar finds the compression itself.
+ * A package (need "/") always gets a folder of its own. */
+#define UNTAR "exec tar -xf \"$1\" -C \"$2\""
+#define UNCPIO "cd \"$2\" && exec cpio -idm < \"$1\""
+static const struct { const char *ext, *cmd, *need; } unpackers[] = {
+    { ".tar", UNTAR, NULL }, { ".tar.gz", UNTAR, NULL }, { ".tgz", UNTAR, NULL },
+    { ".tar.bz2", UNTAR, NULL }, { ".tbz2", UNTAR, NULL }, { ".tbz", UNTAR, NULL },
+    { ".tar.xz", UNTAR, NULL }, { ".txz", UNTAR, NULL },
+    { ".tar.lzma", UNTAR, NULL }, { ".tlz", UNTAR, NULL },
+    { ".tar.zst", "zstd -dc \"$1\" | tar -xf - -C \"$2\"", "zstd" },
+    { ".zip", "exec unzip -oq \"$1\" -d \"$2\"", NULL },
+    { ".cpio", UNCPIO, NULL }, { ".tazpkg", UNCPIO, "/" },
+    { ".cpio.gz", "cd \"$2\" && gunzip -c \"$1\" | cpio -idm", NULL },
+    { ".deb", "exec dpkg-deb -x \"$1\" \"$2\"", "/" },
+    { ".rpm", "cd \"$2\" && rpm2cpio \"$1\" | cpio -idm", "/" },
+    { ".gz", "exec gunzip -c \"$1\" > \"$2/$3\"", NULL },
+    { ".bz2", "exec bunzip2 -c \"$1\" > \"$2/$3\"", NULL },
+    { ".xz", "exec unxz -c \"$1\" > \"$2/$3\"", NULL },
+    { ".lzma", "exec unlzma -c \"$1\" > \"$2/$3\"", NULL },
+    { ".zst", "exec zstd -dc \"$1\" > \"$2/$3\"", "zstd" },
+};
+
+/* The command for a file name (longest extension wins), NULL when it
+ * is not an archive we can unpack; *ext is the matched extension. */
+static const char *unpacker(const char *name, const char **ext, gboolean *pkg) {
+    size_t n = strlen(name), best = 0;
+    const char *cmd = NULL;
+    for (guint i = 0; i < G_N_ELEMENTS(unpackers); i++) {
+        size_t l = strlen(unpackers[i].ext);
+        if (l <= best || n <= l || g_ascii_strcasecmp(name + n - l, unpackers[i].ext))
+            continue;
+        gboolean own = unpackers[i].need && unpackers[i].need[0] == '/';
+        if (unpackers[i].need && !own) {
+            char *p = g_find_program_in_path(unpackers[i].need);
+            if (!p)
+                continue;
+            g_free(p);
+        }
+        best = l;
+        cmd = unpackers[i].cmd;
+        if (ext)
+            *ext = unpackers[i].ext;
+        if (pkg)
+            *pkg = own;
+    }
+    return cmd;
+}
+
+static gboolean is_archive(GFile *f) {
+    char *n = g_file_get_basename(f);
+    gboolean r = g_file_is_native(f) && unpacker(n, NULL, NULL);
+    g_free(n);
+    return r;
+}
+
 /* ---------- launching ---------- */
 
 static void launch_app(Win *w, GAppInfo *a, GList *files) {
@@ -1493,7 +1563,7 @@ static int exec_prompt(Win *w, GFile *f) {
 
 /* Open non-folder files: desktop entries, executables, default apps. */
 static void open_files(Win *w, GList *files) {
-    GList *apps = NULL, *groups = NULL;
+    GList *apps = NULL, *groups = NULL, *archives = NULL;
     for (GList *l = files; l; l = l->next) {
         GFile *f = l->data;
         GFileInfo *i = g_file_query_info(f, "standard::content-type,access::can-execute",
@@ -1524,6 +1594,10 @@ static void open_files(Win *w, GList *files) {
         }
         if (ct)
             a = g_app_info_get_default_for_type(ct, FALSE);
+        if (!a && is_archive(f)) {      /* no archive manager: unpack */
+            archives = g_list_append(archives, g_object_ref(f));
+            goto next;
+        }
         if (!a) {
             GList one = { f, NULL, NULL };
             app_chooser(w, &one);
@@ -1552,6 +1626,8 @@ static void open_files(Win *w, GList *files) {
     }
     g_list_free_full(apps, g_object_unref);
     g_list_free(groups);
+    op_start(w, OP_EXTRACT, archives, NULL);
+    files_free(archives);
 }
 
 static void activate_selection(Win *w, gboolean new_window) {
@@ -1928,6 +2004,117 @@ static void op_move_one(Op *op, GFile *s, GFile *dst) {
     g_object_unref(d);
 }
 
+static int rm_cb(const char *p, const struct stat *st, int flag, struct FTW *ftw) {
+    (void)st;
+    (void)flag;
+    (void)ftw;
+    return remove(p);
+}
+
+static void own_group(gpointer data) {
+    (void)data;
+    setpgid(0, 0);
+}
+
+/* Extract an archive next to itself. It is unpacked in a hidden folder
+ * first: a single top-level item then moves beside the archive, anything
+ * else stays in a folder named after it. Nothing existing is replaced. */
+static void extract_one(Op *op, GFile *s) {
+    char *path = g_file_get_path(s), *name = g_file_get_basename(s), *err = NULL;
+    gboolean pkg = FALSE;
+    const char *ext = "", *cmd = unpacker(name, &ext, &pkg);
+    GFile *parent = g_file_get_parent(s);
+    char *pdir = parent ? g_file_get_path(parent) : NULL;
+    GError *e = NULL;
+    op_label(op, s);
+    if (!path || !pdir || !cmd) {
+        e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("Cannot extract this file"));
+        goto out;
+    }
+    char *stem = g_strndup(name, strlen(name) - strlen(ext));
+    char *tmp = g_build_filename(pdir, ".lxtaz-extract-XXXXXX", NULL);
+    if (!g_mkdtemp(tmp)) {
+        e = g_error_new_literal(G_IO_ERROR, g_io_error_from_errno(errno), g_strerror(errno));
+        goto out_tmp;
+    }
+    GSubprocessLauncher *l = g_subprocess_launcher_new(
+        G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
+    g_subprocess_launcher_set_child_setup(l, own_group, NULL, NULL);
+    GSubprocess *p = g_subprocess_launcher_spawn(l, &e, "/bin/sh", "-c", cmd, "sh",
+                                                 path, tmp, stem, NULL);
+    g_object_unref(l);
+    if (p) {
+        const char *id = g_subprocess_get_identifier(p);
+        pid_t pid = id ? atoi(id) : 0;
+        if (!g_subprocess_communicate_utf8(p, NULL, op->cancel, NULL, &err, &e) && pid > 0)
+            kill(-pid, SIGTERM);    /* cancelled: the shell and its pipe */
+        g_subprocess_wait(p, NULL, NULL);
+        if (!e && !g_subprocess_get_successful(p)) {
+            g_strstrip(err ? err : (err = g_strdup("")));
+            size_t n = strlen(err);
+            e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_FAILED,
+                                    n ? err + (n > 400 ? n - 400 : 0) : _("The operation failed"));
+        }
+        g_object_unref(p);
+    }
+    if (e) {
+        nftw(tmp, rm_cb, 16, FTW_DEPTH | FTW_PHYS);
+        goto out_tmp;
+    }
+    /* one item, and its name is free: beside the archive */
+    GDir *d = g_dir_open(tmp, 0, NULL);
+    char *only = NULL;
+    int n = 0;
+    for (const char *c; d && (c = g_dir_read_name(d)); n++)
+        if (!only)
+            only = g_strdup(c);
+    if (d)
+        g_dir_close(d);
+    char *to = NULL;
+    if (n == 1 && !pkg) {
+        char *from = g_build_filename(tmp, only, NULL);
+        to = g_build_filename(pdir, only, NULL);
+        if (!g_file_test(to, G_FILE_TEST_EXISTS | G_FILE_TEST_IS_SYMLINK) &&
+            rename(from, to) == 0)
+            rmdir(tmp);
+        else
+            n = 2;
+        g_free(from);
+    }
+    if (n != 1 || pkg) {
+        g_free(to);
+        to = g_build_filename(pdir, stem, NULL);
+        for (int i = 2; g_file_test(to, G_FILE_TEST_EXISTS | G_FILE_TEST_IS_SYMLINK); i++) {
+            g_free(to);
+            char *t = g_strdup_printf("%s (%d)", stem, i);
+            to = g_build_filename(pdir, t, NULL);
+            g_free(t);
+        }
+        if (n == 0)
+            rmdir(tmp);
+        else if (rename(tmp, to) == 0)
+            chmod(to, 0755);
+        else
+            e = g_error_new_literal(G_IO_ERROR, g_io_error_from_errno(errno), g_strerror(errno));
+    }
+    g_free(to);
+    g_free(only);
+out_tmp:
+    g_free(tmp);
+    g_free(stem);
+out:
+    if (e) {
+        op_error(op, s, e);
+        g_error_free(e);
+    }
+    if (parent)
+        g_object_unref(parent);
+    g_free(err);
+    g_free(pdir);
+    g_free(name);
+    g_free(path);
+}
+
 static gboolean op_done(gpointer data);
 
 static gpointer op_thread(gpointer data) {
@@ -1956,6 +2143,9 @@ static gpointer op_thread(gpointer data) {
             break;
         case OP_DELETE:
             delete_rec(op, s);
+            break;
+        case OP_EXTRACT:
+            extract_one(op, s);
             break;
         case OP_COPY:
             p = g_file_get_parent(s);
@@ -2047,7 +2237,10 @@ static gboolean op_tick(gpointer data) {
         g_free(t);
         double f = op->total > 0 ? (double)(op->done + op->cur) / op->total
                  : op->nitems ? (double)op->nitem / op->nitems : 0;
-        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(op->row_bar), CLAMP(f, 0, 1));
+        if (op->kind == OP_EXTRACT)     /* size unknown before the end */
+            gtk_progress_bar_pulse(GTK_PROGRESS_BAR(op->row_bar));
+        else
+            gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(op->row_bar), CLAMP(f, 0, 1));
     }
     return G_SOURCE_CONTINUE;
 }
@@ -2957,6 +3150,12 @@ static void act_paste_into(Win *w) {
     files_free(f);
 }
 
+static void act_extract(Win *w) {
+    GList *f = sel_files(w);
+    op_start(w, OP_EXTRACT, f, NULL);
+    files_free(f);
+}
+
 static void act_trash(Win *w) {
     GList *f = sel_files(w);
     delete_files(w, f, FALSE);
@@ -3005,15 +3204,18 @@ static void hidden_toggled(GtkCheckMenuItem *it) {
 static void item_menu(Win *w, GdkEvent *ev) {
     GList *paths = sel_paths(w);
     int n = g_list_length(paths);
-    gboolean all_dirs = TRUE;
+    gboolean all_dirs = TRUE, all_archives = TRUE;
     char *ct = NULL;
     for (GList *l = paths; l; l = l->next) {
         GtkTreeIter it;
         gboolean d;
         GFileInfo *info;
+        GFile *f;
         gtk_tree_model_get_iter(w->filter, &it, l->data);
-        gtk_tree_model_get(w->filter, &it, COL_IS_DIR, &d, COL_INFO, &info, -1);
+        gtk_tree_model_get(w->filter, &it, COL_IS_DIR, &d, COL_INFO, &info, COL_FILE, &f, -1);
         all_dirs &= d;
+        all_archives &= !d && is_archive(f);
+        g_object_unref(f);
         if (!ct && !d)
             ct = g_strdup(g_file_info_get_attribute_string(info,
                               G_FILE_ATTRIBUTE_STANDARD_FAST_CONTENT_TYPE));
@@ -3059,6 +3261,8 @@ static void item_menu(Win *w, GdkEvent *ev) {
         gtk_widget_set_sensitive(ow, TRUE);
         gtk_menu_item_set_submenu(GTK_MENU_ITEM(ow), sub);
     }
+    if (all_archives)
+        mitem(m, _("E_xtract Here"), 0, 0, G_CALLBACK(act_extract), w);
     msep(m);
     mitem(m, _("Cu_t"), GDK_KEY_x, GDK_CONTROL_MASK, G_CALLBACK(act_cut), w);
     mitem(m, _("_Copy"), GDK_KEY_c, GDK_CONTROL_MASK, G_CALLBACK(act_copy), w);
@@ -4128,10 +4332,19 @@ static void win_unhook(GtkWidget *wid, gpointer w) {
         gtk_container_forall(GTK_CONTAINER(wid), win_unhook, w);
 }
 
+/* A closed window frees its model and thumbnails: give the freed heap
+ * back to the system once the widgets are gone too. */
+static gboolean trim_idle(gpointer u) {
+    (void)u;
+    malloc_trim(0);
+    return G_SOURCE_REMOVE;
+}
+
 /* GTK destroys the children after this handler: by then w is freed, so
  * unhook them first. The icon view also needs its model unset while its
  * cell area is alive, or destroying it with a selection crashes GTK. */
 static void win_destroy(GtkWidget *win, Win *w) {
+    g_timeout_add_seconds(1, trim_idle, NULL);
     win_unhook(win, w);
     if (w->tree_view) {
         g_signal_handlers_disconnect_by_data(
@@ -4319,6 +4532,18 @@ static Win *win_new(GFile *loc) {
     gtk_style_context_add_class(gtk_widget_get_style_context(w->empty), "lxtaz-empty");
     gtk_overlay_add_overlay(GTK_OVERLAY(overlay), w->empty);
     gtk_overlay_set_overlay_pass_through(GTK_OVERLAY(overlay), w->empty, TRUE);
+    /* trash view: a bar on top to empty it at once */
+    w->trash_bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_style_context_add_class(gtk_widget_get_style_context(w->trash_bar), "lxtaz-trash");
+    gtk_box_pack_start(GTK_BOX(w->trash_bar), gtk_image_new_from_icon_name(
+        "user-trash-symbolic", GTK_ICON_SIZE_MENU), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(w->trash_bar), gtk_label_new(_("Trash")), FALSE, FALSE, 0);
+    w->trash_btn = gtk_button_new_with_mnemonic(_("_Empty Trash"));
+    gtk_style_context_add_class(gtk_widget_get_style_context(w->trash_btn),
+                                "destructive-action");
+    g_signal_connect_swapped(w->trash_btn, "clicked", G_CALLBACK(empty_trash), w);
+    gtk_box_pack_end(GTK_BOX(w->trash_bar), w->trash_btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(right), w->trash_bar, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(right), overlay, TRUE, TRUE, 0);
     w->ops_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_style_context_add_class(gtk_widget_get_style_context(w->ops_box), "lxtaz-ops");
@@ -4335,6 +4560,7 @@ static Win *win_new(GFile *loc) {
     gtk_widget_show_all(w->window);
     gtk_widget_hide(w->ops_box);
     gtk_widget_hide(w->empty);
+    gtk_widget_hide(w->trash_bar);
     gtk_stack_set_visible_child(GTK_STACK(w->stack), w->list ? w->list_sw : w->icon_sw);
     gtk_stack_set_visible_child_name(GTK_STACK(w->path_stack), "bar");
 
@@ -4482,11 +4708,51 @@ static void wp_render(cairo_t *cr, GdkPixbuf *pix, int W, int H) {
     cairo_restore(cr);
 }
 
+static void pixmap_free(void *u) {
+    Pixmap *pm = u;
+    XFreePixmap(GDK_DISPLAY_XDISPLAY(gdk_display_get_default()), *pm);
+    g_free(pm);
+}
+
+/* An image surface turned into an X pixmap with a plain XPutImage: the
+ * pixels live in the X server, not in this long-lived process (8 MiB per
+ * 1920x1080 monitor). Not through cairo: its xlib backend uploads big
+ * images through a shared memory pool that it keeps. */
+static cairo_surface_t *to_pixmap(GtkWidget *da, cairo_surface_t *img, int W, int H) {
+    GdkWindow *gw = gtk_widget_get_window(da);
+    if (!GDK_IS_X11_WINDOW(gw))
+        return img;
+    Display *dpy = GDK_WINDOW_XDISPLAY(gw);
+    Visual *vis = GDK_VISUAL_XVISUAL(gdk_window_get_visual(gw));
+    int depth = gdk_visual_get_depth(gdk_window_get_visual(gw));
+    if (depth != 24 && depth != 32)
+        return img;
+    cairo_surface_flush(img);
+    XImage *xi = XCreateImage(dpy, vis, depth, ZPixmap, 0,
+                              (char *)cairo_image_surface_get_data(img), W, H, 32,
+                              cairo_image_surface_get_stride(img));
+    if (!xi)
+        return img;
+    Pixmap *pm = g_new(Pixmap, 1);
+    *pm = XCreatePixmap(dpy, GDK_WINDOW_XID(gw), W, H, depth);
+    GC gc = XCreateGC(dpy, *pm, 0, NULL);
+    XPutImage(dpy, *pm, gc, xi, 0, 0, 0, 0, W, H);   /* Xlib splits it */
+    XFreeGC(dpy, gc);
+    xi->data = NULL;                                 /* cairo's pixels */
+    XDestroyImage(xi);
+    cairo_surface_destroy(img);
+    cairo_surface_t *s = cairo_xlib_surface_create(dpy, *pm, vis, W, H);
+    static cairo_user_data_key_t key;
+    cairo_surface_set_user_data(s, &key, pm, pixmap_free);
+    return s;
+}
+
 /* Wallpaper of one desktop window, rendered once per size. */
 static cairo_surface_t *bg_surface(GtkWidget *da) {
     int W = gtk_widget_get_allocated_width(da), H = gtk_widget_get_allocated_height(da);
     cairo_surface_t *s = g_object_get_data(G_OBJECT(da), "lxtaz-bg");
-    if (s && cairo_image_surface_get_width(s) == W && cairo_image_surface_get_height(s) == H)
+    int size = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(da), "lxtaz-bg-size"));
+    if (s && size == W * 65536 + H)
         return s;
     GdkPixbuf *pix = wp_load();
     s = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H);
@@ -4495,6 +4761,8 @@ static cairo_surface_t *bg_surface(GtkWidget *da) {
     cairo_destroy(cr);
     if (pix)
         g_object_unref(pix);
+    s = to_pixmap(da, s, W, H);
+    g_object_set_data(G_OBJECT(da), "lxtaz-bg-size", GINT_TO_POINTER(W * 65536 + H));
     g_object_set_data_full(G_OBJECT(da), "lxtaz-bg", s, (GDestroyNotify)cairo_surface_destroy);
     return s;
 }
@@ -5018,6 +5286,8 @@ static const char *css =
     "#lxtaz-files .lxtaz-search image.left { margin-right: 6px; }"
     "#lxtaz-files .lxtaz-root { padding: 4px; font-weight: bold;"
     "  background: #c01c28; color: #ffffff; }"
+    "#lxtaz-files .lxtaz-trash { padding: 6px 10px;"
+    "  border-bottom: 1px solid alpha(currentColor, 0.15); }"
     "#lxtaz-files .lxtaz-ops { padding: 6px 10px;"
     "  border-top: 1px solid alpha(currentColor, 0.15); }"
     /* drop target folder in the list (GTK frames the row, most themes
@@ -5034,6 +5304,7 @@ static void a_desktop(GSimpleAction *a, GVariant *v, gpointer d) {
 
 static void app_startup(GApplication *a) {
     (void)a;
+    g_unsetenv("GDK_GL");   /* read by gtk_init, not for launched apps */
     cfg_load();
     char *cp = cfg_path();
     GFile *cf = g_file_new_for_path(cp);
@@ -5111,11 +5382,21 @@ static void app_open(GApplication *a, GFile **files, int n, const char *hint) {
 }
 
 int main(int argc, char **argv) {
+    /* Large buffers (wallpaper surfaces, thumbnails, pixbufs) always in
+     * their own mmap, given back on free. glibc's dynamic threshold would
+     * move them into the heap after the first free, and the heap of this
+     * long-lived process never shrinks: 18 -> 13 MiB at start, 22 -> 13
+     * after wallpaper changes (desktop, 1920x1080). */
+    mallopt(M_MMAP_THRESHOLD, 128 * 1024);
     setlocale(LC_ALL, "");
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
     textdomain(GETTEXT_PACKAGE);
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    /* GTK 3 loads libGL and the Mesa driver when it opens the display,
+     * only to pick visuals: about 2.5 MiB per process, and we never draw
+     * with GL. Dropped again at startup, so launched apps keep GL. */
+    g_setenv("GDK_GL", "disable", TRUE);
     g_set_application_name("LXTaz Files");
     /* root never joins the user's instance on the session bus */
     as_root = geteuid() == 0;

@@ -1,6 +1,10 @@
 # CHANGELOG — lxtaz-dash
 
 ## [Unreleased]
+- No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it
+  opened the display, only to pick visuals. `GDK_GL=disable` before GTK
+  init, dropped again at startup so launched apps keep GL: 9.8 -> 7.2 MiB
+  under Xvfb with Openbox.
 - Favorites: after the user file and `/etc/xdg/lxtaz/favorites`, the
   package default `/usr/share/lxtaz/favorites`; built-in list with both
   browsers.

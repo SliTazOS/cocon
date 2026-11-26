@@ -1,6 +1,12 @@
 # CHANGELOG — lxtaz-dock
 
 ## [Unreleased]
+- No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it
+  opened the display, only to pick visuals. `GDK_GL=disable` before GTK
+  init, dropped again at startup so launched apps keep GL.
+- Memory: large buffers always get their own mmap
+  (`mallopt(M_MMAP_THRESHOLD)`), glibc would move them into a heap that
+  never shrinks: 7.2 -> 5.0 MiB at start under Xvfb.
 - Default favorites moved to `/usr/share/lxtaz/favorites`, with both
   browsers (firefox-official, toile: a missing app is not shown).
   `/etc/xdg/lxtaz/favorites` is now for flavors, custom ISOs and admins:

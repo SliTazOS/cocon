@@ -382,6 +382,27 @@ static const char *su_cmd(void) {
     return su;
 }
 
+/* No network chosen yet: network.conf still holds the WIFI_ESSID="any"
+ * placeholder (or none), network.sh would start and associate with
+ * nothing. */
+static gboolean wifi_no_network(void) {
+    char *c = NULL;
+    if (!g_file_get_contents("/etc/network.conf", &c, NULL, NULL) || !c)
+        return FALSE;
+    gboolean none = TRUE;
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 0; lines[i]; i++)
+        if (g_str_has_prefix(lines[i], "WIFI_ESSID=")) {
+            char *v = g_strstrip(g_strdelimit(
+                g_strdup(lines[i] + 11), "\"'", ' '));
+            none = !*v || !strcmp(v, "any");
+            g_free(v);
+        }
+    g_strfreev(lines);
+    g_free(c);
+    return none;
+}
+
 static void wifi_set(gboolean on) {
     char ifn[32];
     if (!wifi_iface(ifn, sizeof ifn))
@@ -1626,12 +1647,22 @@ static gboolean on_poll_once(gpointer u) {
 
 /* ---------- UI actions ---------- */
 
+static void on_networks_clicked(GtkButton *b, gpointer u);
+
 static void on_wifi_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
     (void)ps;
     (void)u;
     if (g_syncing)
         return;
-    wifi_set(gtk_switch_get_active(GTK_SWITCH(sw)));
+    gboolean on = gtk_switch_get_active(GTK_SWITCH(sw));
+    if (on && wifi_no_network()) {
+        /* Nothing to connect to yet: the list, not a switch that
+         * falls back to off */
+        set_switch_blocked(GTK_SWITCH(sw), FALSE);
+        on_networks_clicked(NULL, NULL);
+        return;
+    }
+    wifi_set(on);
 }
 
 static void on_networks_clicked(GtkButton *b, gpointer u) {
@@ -2277,6 +2308,7 @@ static void on_activate(GApplication *app, gpointer u) {
 static void on_startup(GApplication *app, gpointer u) {
     (void)app;
     (void)u;
+    g_unsetenv("GDK_GL");   /* read by gtk_init, not for launched apps */
     build_ui();
     refresh_stats();
     debug_dump();
@@ -2351,6 +2383,10 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer 
 int main(int argc, char **argv) {
     /* No accessibility bus on SliTaz: cut the atk bridge before GTK init. */
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    /* GTK 3 loads libGL and the Mesa driver when it opens the display,
+     * only to pick visuals: about 2.5 MiB per process, and we never draw
+     * with GL. Dropped again at startup, so launched apps keep GL. */
+    g_setenv("GDK_GL", "disable", TRUE);
     /* Bound trame status queries (bluetoothctl under the hood): the 2 s
      * GUI poll must never block long on a hung bluetoothd. */
     g_setenv("BT_TIMEOUT", "2", TRUE);

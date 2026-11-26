@@ -6,7 +6,7 @@
  *   current desktop (EWMH over Xlib, driven by PropertyNotify, no polling).
  * - Center: clock, click opens the calendar popup with the notification
  *   history and Do Not Disturb.
- * - End: XEmbed tray, status block (network, Bluetooth, sound, battery,
+ * - End: tray (XEmbed + StatusNotifierItem with dbusmenu), status block (network, Bluetooth, sound, battery,
  *   click opens lxtaz-ctrl).
  * - Notification server (org.freedesktop.Notifications 1.2).
  * - One panel per monitor, DOCK window with _NET_WM_STRUT_PARTIAL so
@@ -26,6 +26,7 @@
 #include <gio/gdesktopappinfo.h>
 #include <glib/gi18n.h>
 #include <locale.h>
+#include <malloc.h>
 #include <langinfo.h>
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
@@ -743,7 +744,11 @@ static void clock_update(void) {
         char *t = tfmt(now, tf);
         char *te = g_markup_escape_text(t ? t : "", -1);
         if (g_cfg.date) {
-            char *d = tfmt(now, "%a %-d %b");
+            /* TRANSLATORS: strftime() date shown before the time in the
+               panel clock. Keep the % codes, order them for your language:
+               %a weekday, %-d day, %b month name, %-m month number. */
+            /* xgettext:no-c-format */
+            char *d = tfmt(now, _("%a %-d %b"));
             char *de = g_markup_escape_text(d ? d : "", -1);
             markup = g_strdup_printf("%s   %s", de, te);
             g_free(d);
@@ -2623,8 +2628,12 @@ static void on_socket_realize(GtkWidget *s, gpointer u) {
 
 static void tray_visible(void) {
     if (!g_tray_box) return;
+    /* XEmbed sockets and visible SNI buttons (Passive items are hidden) */
     GList *kids = gtk_container_get_children(GTK_CONTAINER(g_tray_box));
-    gtk_widget_set_visible(g_tray_box, kids != NULL);
+    gboolean any = FALSE;
+    for (GList *l = kids; l && !any; l = l->next)
+        any = gtk_widget_get_visible(l->data);
+    gtk_widget_set_visible(g_tray_box, any);
     g_list_free(kids);
 }
 
@@ -2745,6 +2754,535 @@ static gboolean tray_event(XEvent *e) {
         return TRUE;
     }
     return FALSE;
+}
+
+/* ---------- StatusNotifierItem (D-Bus tray) ---------- */
+
+/* The panel is both the StatusNotifierWatcher (apps register there) and
+ * the host (it shows the items), in the tray box next to the XEmbed
+ * sockets. Qt, Electron and libayatana-appindicator apps switch from
+ * XEmbed to SNI as soon as a watcher is on the bus. Menus come through
+ * com.canonical.dbusmenu, fetched at each click (always fresh, nothing
+ * kept in sync). If another watcher owns the name, the panel waits in the
+ * D-Bus queue like for notifications. */
+
+#define SNW_NAME   "org.kde.StatusNotifierWatcher"
+#define SNW_PATH   "/StatusNotifierWatcher"
+#define SNI_IFACE  "org.kde.StatusNotifierItem"
+#define MENU_IFACE "com.canonical.dbusmenu"
+#define PROPS_IFACE "org.freedesktop.DBus.Properties"
+
+typedef struct {
+    char       *key;            /* "bus/path": what the watcher lists */
+    char       *name, *path;    /* bus name as registered, object path */
+    char       *owner;          /* unique name once it appeared */
+    guint       watch, sig, refresh;
+    GtkWidget  *btn, *img;
+    char       *status, *icon, *att_icon, *theme_path, *menu, *tip;
+    GdkPixbuf  *pix, *att_pix;
+    gboolean    item_is_menu;
+} Sni;
+
+static GList *g_snis;             /* Sni*, registration order */
+static GdkEvent *g_sni_ev;        /* the click that asked for a menu */
+static guint  g_snw_reg;
+
+static const char SNW_XML[] =
+    "<node><interface name='" SNW_NAME "'>"
+    "<method name='RegisterStatusNotifierItem'><arg type='s' direction='in'/></method>"
+    "<method name='RegisterStatusNotifierHost'><arg type='s' direction='in'/></method>"
+    "<property name='RegisteredStatusNotifierItems' type='as' access='read'/>"
+    "<property name='IsStatusNotifierHostRegistered' type='b' access='read'/>"
+    "<property name='ProtocolVersion' type='i' access='read'/>"
+    "<signal name='StatusNotifierItemRegistered'><arg type='s'/></signal>"
+    "<signal name='StatusNotifierItemUnregistered'><arg type='s'/></signal>"
+    "<signal name='StatusNotifierHostRegistered'/>"
+    "<signal name='StatusNotifierHostUnregistered'/>"
+    "</interface></node>";
+
+static void sni_button(Sni *s);
+
+static void snw_emit(const char *sig, const char *key) {
+    if (g_bus)
+        g_dbus_connection_emit_signal(g_bus, NULL, SNW_PATH, SNW_NAME, sig,
+                                      key ? g_variant_new("(s)", key) : NULL, NULL);
+}
+
+static void sni_free(Sni *s) {
+    if (s->watch) g_bus_unwatch_name(s->watch);
+    if (s->sig) g_dbus_connection_signal_unsubscribe(g_bus, s->sig);
+    if (s->refresh) g_source_remove(s->refresh);
+    if (s->btn) gtk_widget_destroy(s->btn);
+    g_clear_object(&s->pix);
+    g_clear_object(&s->att_pix);
+    g_free(s->key); g_free(s->name); g_free(s->path); g_free(s->owner);
+    g_free(s->status); g_free(s->icon); g_free(s->att_icon);
+    g_free(s->theme_path); g_free(s->menu); g_free(s->tip);
+    g_free(s);
+}
+
+static void sni_remove(Sni *s) {
+    DBG("sni: remove %s\n", s->key);
+    g_snis = g_list_remove(g_snis, s);
+    snw_emit("StatusNotifierItemUnregistered", s->key);
+    sni_free(s);
+    tray_visible();
+}
+
+/* IconPixmap: a(iiay), ARGB32 in network byte order; take the smallest
+ * one that is at least TRAY size, else the largest */
+static GdkPixbuf *sni_pixmap(GVariant *v) {
+    GVariantIter it;
+    gint32 w, h;
+    GVariant *data, *best = NULL;
+    int bw = 0, bh = 0;
+    g_variant_iter_init(&it, v);
+    while (g_variant_iter_next(&it, "(ii@ay)", &w, &h, &data)) {
+        gsize n = g_variant_get_size(data);
+        gboolean better = !best || (bw < ICON_PX ? w > bw : (w >= ICON_PX && w < bw));
+        if (w > 0 && h > 0 && n >= (gsize)w * h * 4 && better) {
+            if (best) g_variant_unref(best);
+            best = data; bw = w; bh = h;
+        } else
+            g_variant_unref(data);
+    }
+    if (!best) return NULL;
+    const guchar *src = g_variant_get_data(best);
+    guchar *rgba = g_malloc((gsize)bw * bh * 4);
+    for (int i = 0; i < bw * bh; i++) {
+        rgba[i * 4 + 0] = src[i * 4 + 1];
+        rgba[i * 4 + 1] = src[i * 4 + 2];
+        rgba[i * 4 + 2] = src[i * 4 + 3];
+        rgba[i * 4 + 3] = src[i * 4 + 0];
+    }
+    g_variant_unref(best);
+    GdkPixbuf *pb = gdk_pixbuf_new_from_data(rgba, GDK_COLORSPACE_RGB, TRUE, 8,
+                                             bw, bh, bw * 4,
+                                             (GdkPixbufDestroyNotify)g_free, NULL);
+    if (bw != ICON_PX || bh != ICON_PX) {
+        GdkPixbuf *sc = gdk_pixbuf_scale_simple(pb, ICON_PX, ICON_PX, GDK_INTERP_BILINEAR);
+        g_object_unref(pb);
+        pb = sc;
+    }
+    return pb;
+}
+
+/* icon name (or file path), looked up in IconThemePath first */
+static GdkPixbuf *sni_icon_named(Sni *s, const char *name) {
+    if (!name || !*name) return NULL;
+    if (*name == '/')
+        return gdk_pixbuf_new_from_file_at_size(name, ICON_PX, ICON_PX, NULL);
+    GtkIconTheme *th = gtk_icon_theme_get_default();
+    if (s->theme_path && *s->theme_path) {
+        gchar **paths; gint n;
+        gboolean have = FALSE;
+        gtk_icon_theme_get_search_path(th, &paths, &n);
+        for (int i = 0; i < n && !have; i++)
+            have = !strcmp(paths[i], s->theme_path);
+        g_strfreev(paths);
+        if (!have) gtk_icon_theme_append_search_path(th, s->theme_path);
+    }
+    return gtk_icon_theme_load_icon(th, name, ICON_PX, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+}
+
+static void sni_apply(Sni *s) {
+    if (!s->btn) return;
+    gboolean att = s->status && !strcmp(s->status, "NeedsAttention");
+    GdkPixbuf *pb = NULL;
+    if (att) pb = sni_icon_named(s, s->att_icon);
+    if (!pb && att && s->att_pix) pb = g_object_ref(s->att_pix);
+    if (!pb) pb = sni_icon_named(s, s->icon);
+    if (!pb && s->pix) pb = g_object_ref(s->pix);
+    if (pb) {
+        gtk_image_set_from_pixbuf(GTK_IMAGE(s->img), pb);
+        g_object_unref(pb);
+    } else
+        gtk_image_set_from_icon_name(GTK_IMAGE(s->img), "application-x-executable",
+                                     GTK_ICON_SIZE_MENU);
+    gtk_widget_set_tooltip_text(s->btn, s->tip);
+    gtk_widget_set_visible(s->btn, !s->status || strcmp(s->status, "Passive"));
+    tray_visible();
+}
+
+static char *sni_str(GVariant *v) {
+    if (g_variant_is_of_type(v, G_VARIANT_TYPE_STRING)
+        || g_variant_is_of_type(v, G_VARIANT_TYPE_OBJECT_PATH))
+        return g_variant_dup_string(v, NULL);
+    return NULL;
+}
+
+static void on_sni_props(GObject *o, GAsyncResult *r, gpointer u) {
+    char *key = u;
+    GVariant *ret = g_dbus_connection_call_finish(G_DBUS_CONNECTION(o), r, NULL);
+    Sni *s = NULL;
+    for (GList *l = g_snis; l && !s; l = l->next)
+        if (!strcmp(((Sni *)l->data)->key, key)) s = l->data;
+    g_free(key);
+    if (!ret) return;
+    if (!s) { g_variant_unref(ret); return; }
+    char *title = NULL;
+    GVariantIter *it;
+    const char *k;
+    GVariant *v;
+    g_variant_get(ret, "(a{sv})", &it);
+    while (g_variant_iter_loop(it, "{&sv}", &k, &v)) {
+        if (!strcmp(k, "Status")) { g_free(s->status); s->status = sni_str(v); }
+        else if (!strcmp(k, "IconName")) { g_free(s->icon); s->icon = sni_str(v); }
+        else if (!strcmp(k, "AttentionIconName")) { g_free(s->att_icon); s->att_icon = sni_str(v); }
+        else if (!strcmp(k, "IconThemePath")) { g_free(s->theme_path); s->theme_path = sni_str(v); }
+        else if (!strcmp(k, "Menu")) { g_free(s->menu); s->menu = sni_str(v); }
+        else if (!strcmp(k, "Title")) { g_free(title); title = sni_str(v); }
+        else if (!strcmp(k, "ItemIsMenu") && g_variant_is_of_type(v, G_VARIANT_TYPE_BOOLEAN))
+            s->item_is_menu = g_variant_get_boolean(v);
+        else if (!strcmp(k, "IconPixmap") && g_variant_is_of_type(v, G_VARIANT_TYPE("a(iiay)"))) {
+            g_clear_object(&s->pix); s->pix = sni_pixmap(v);
+        } else if (!strcmp(k, "AttentionIconPixmap") && g_variant_is_of_type(v, G_VARIANT_TYPE("a(iiay)"))) {
+            g_clear_object(&s->att_pix); s->att_pix = sni_pixmap(v);
+        } else if (!strcmp(k, "ToolTip") && g_variant_is_of_type(v, G_VARIANT_TYPE("(sa(iiay)ss)"))) {
+            const char *tt, *td;
+            g_variant_get(v, "(&s@a(iiay)&s&s)", NULL, NULL, &tt, &td);
+            g_free(s->tip);
+            /* the description may carry markup: keep the plain text */
+            char *plain = NULL;
+            if (*td && !pango_parse_markup(td, -1, 0, NULL, &plain, NULL, NULL))
+                plain = g_strdup(td);
+            s->tip = *tt && plain && *plain ? g_strdup_printf("%s\n%s", tt, plain)
+                   : g_strdup(*tt ? tt : plain);
+            g_free(plain);
+        }
+    }
+    g_variant_iter_free(it);
+    if ((!s->tip || !*s->tip) && title) { g_free(s->tip); s->tip = title; title = NULL; }
+    g_free(title);
+    g_variant_unref(ret);
+    DBG("sni: %s status=%s icon=%s menu=%s\n", s->key, s->status, s->icon, s->menu);
+    sni_apply(s);
+}
+
+static void sni_fetch(Sni *s) {
+    if (!s->owner) return;
+    g_dbus_connection_call(g_bus, s->owner, s->path, PROPS_IFACE, "GetAll",
+                           g_variant_new("(s)", SNI_IFACE), G_VARIANT_TYPE("(a{sv})"),
+                           G_DBUS_CALL_FLAGS_NONE, 2000, NULL, on_sni_props,
+                           g_strdup(s->key));
+}
+
+static gboolean sni_refresh(gpointer u) {
+    Sni *s = u;
+    s->refresh = 0;
+    sni_fetch(s);
+    return G_SOURCE_REMOVE;
+}
+
+/* NewIcon, NewStatus, NewToolTip...: one GetAll for a burst of them */
+static void on_sni_signal(GDBusConnection *c, const char *sender, const char *path,
+                          const char *iface, const char *sig, GVariant *p, gpointer u) {
+    (void)c; (void)sender; (void)path; (void)iface; (void)sig; (void)p;
+    Sni *s = u;
+    if (!s->refresh) s->refresh = g_timeout_add(100, sni_refresh, s);
+}
+
+static void on_sni_appeared(GDBusConnection *c, const char *name, const char *owner,
+                            gpointer u) {
+    (void)name;
+    Sni *s = u;
+    if (s->owner && !strcmp(s->owner, owner)) return;
+    g_free(s->owner);
+    s->owner = g_strdup(owner);
+    if (s->sig) g_dbus_connection_signal_unsubscribe(c, s->sig);
+    s->sig = g_dbus_connection_signal_subscribe(c, owner, SNI_IFACE, NULL, s->path,
+                                                NULL, G_DBUS_SIGNAL_FLAGS_NONE,
+                                                on_sni_signal, s, NULL);
+    sni_fetch(s);
+}
+
+static gboolean sni_remove_idle(gpointer u) {
+    if (g_list_find(g_snis, u)) sni_remove(u);
+    return G_SOURCE_REMOVE;
+}
+
+static void on_sni_vanished(GDBusConnection *c, const char *name, gpointer u) {
+    (void)c; (void)name;
+    /* not from inside the watch callback: sni_remove unwatches */
+    g_idle_add(sni_remove_idle, u);
+}
+
+/* service: a bus name (path /StatusNotifierItem) or an object path on the
+ * sender's connection (libappindicator) */
+static void sni_register(const char *sender, const char *service) {
+    const char *name = *service == '/' ? sender : service;
+    const char *path = *service == '/' ? service : "/StatusNotifierItem";
+    char *key = g_strconcat(name, path, NULL);
+    for (GList *l = g_snis; l; l = l->next)
+        if (!strcmp(((Sni *)l->data)->key, key)) { g_free(key); return; }
+    Sni *s = g_new0(Sni, 1);
+    s->key = key;
+    s->name = g_strdup(name);
+    s->path = g_strdup(path);
+    g_snis = g_list_append(g_snis, s);
+    DBG("sni: register %s\n", key);
+    sni_button(s);
+    s->watch = g_bus_watch_name_on_connection(g_bus, name, G_BUS_NAME_WATCHER_FLAGS_NONE,
+                                              on_sni_appeared, on_sni_vanished, s, NULL);
+    snw_emit("StatusNotifierItemRegistered", key);
+}
+
+static void on_snw_call(GDBusConnection *c, const char *sender, const char *path,
+                        const char *iface, const char *method, GVariant *p,
+                        GDBusMethodInvocation *inv, gpointer u) {
+    (void)c; (void)path; (void)iface; (void)u;
+    const char *arg;
+    g_variant_get(p, "(&s)", &arg);
+    if (!strcmp(method, "RegisterStatusNotifierItem"))
+        sni_register(sender, arg);
+    /* RegisterStatusNotifierHost: the panel is the only host */
+    g_dbus_method_invocation_return_value(inv, NULL);
+}
+
+static GVariant *on_snw_prop(GDBusConnection *c, const char *sender, const char *path,
+                             const char *iface, const char *prop, GError **err,
+                             gpointer u) {
+    (void)c; (void)sender; (void)path; (void)iface; (void)err; (void)u;
+    if (!strcmp(prop, "IsStatusNotifierHostRegistered"))
+        return g_variant_new_boolean(TRUE);
+    if (!strcmp(prop, "ProtocolVersion"))
+        return g_variant_new_int32(0);
+    GVariantBuilder b;
+    g_variant_builder_init(&b, G_VARIANT_TYPE("as"));
+    for (GList *l = g_snis; l; l = l->next)
+        g_variant_builder_add(&b, "s", ((Sni *)l->data)->key);
+    return g_variant_builder_end(&b);
+}
+
+static void on_snw_owned(GDBusConnection *c, const char *name, gpointer u) {
+    (void)c; (void)u;
+    DBG("%s: owned\n", name);
+    snw_emit("StatusNotifierHostRegistered", NULL);
+}
+
+static void on_snw_lost(GDBusConnection *c, const char *name, gpointer u) {
+    (void)c; (void)u;
+    DBG("%s: lost or queued (another watcher)\n", name);
+}
+
+/* --- dbusmenu: layout (ia{sv}av) turned into a GtkMenu --- */
+
+static void sni_call(Sni *s, const char *method, GVariant *args) {
+    if (s->owner)
+        g_dbus_connection_call(g_bus, s->owner, s->path, SNI_IFACE, method, args,
+                               NULL, G_DBUS_CALL_FLAGS_NONE, 2000, NULL, NULL, NULL);
+    else
+        g_variant_unref(g_variant_ref_sink(args));
+}
+
+static void menu_event(Sni *s, gint32 id, const char *what) {
+    if (s->owner && s->menu)
+        g_dbus_connection_call(g_bus, s->owner, s->menu, MENU_IFACE, "Event",
+                               g_variant_new("(isvu)", id, what, g_variant_new_int32(0),
+                                             (guint32)(g_get_real_time() / 1000)),
+                               NULL, G_DBUS_CALL_FLAGS_NONE, 2000, NULL, NULL, NULL);
+}
+
+static void on_dbm_item(GtkMenuItem *it, gpointer u) {
+    Sni *s = u;
+    if (!g_list_find(g_snis, s)) return;
+    menu_event(s, GPOINTER_TO_INT(g_object_get_data(G_OBJECT(it), "dbm-id")), "clicked");
+}
+
+static void dbm_fill(Sni *s, GtkWidget *menu, GVariant *children) {
+    GVariantIter it;
+    GVariant *child;
+    g_variant_iter_init(&it, children);
+    while ((child = g_variant_iter_next_value(&it))) {
+        GVariant *node = g_variant_get_variant(child);
+        gint32 id;
+        GVariant *props, *kids;
+        g_variant_get(node, "(i@a{sv}@av)", &id, &props, &kids);
+        const char *label = "", *type = "", *toggle = "";
+        gboolean enabled = TRUE, visible = TRUE;
+        gint32 state = 0;
+        g_variant_lookup(props, "label", "&s", &label);
+        g_variant_lookup(props, "type", "&s", &type);
+        g_variant_lookup(props, "toggle-type", "&s", &toggle);
+        g_variant_lookup(props, "toggle-state", "i", &state);
+        g_variant_lookup(props, "enabled", "b", &enabled);
+        g_variant_lookup(props, "visible", "b", &visible);
+        GtkWidget *mi;
+        if (!strcmp(type, "separator")) {
+            mi = gtk_separator_menu_item_new();
+        } else {
+            if (!strcmp(toggle, "checkmark") || !strcmp(toggle, "radio")) {
+                mi = gtk_check_menu_item_new_with_mnemonic(label);
+                gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(mi), state == 1);
+                gtk_check_menu_item_set_draw_as_radio(GTK_CHECK_MENU_ITEM(mi),
+                                                      !strcmp(toggle, "radio"));
+            } else
+                mi = gtk_menu_item_new_with_mnemonic(label);
+            g_object_set_data(G_OBJECT(mi), "dbm-id", GINT_TO_POINTER(id));
+            if (g_variant_n_children(kids)) {
+                GtkWidget *sub = gtk_menu_new();
+                dbm_fill(s, sub, kids);
+                gtk_menu_item_set_submenu(GTK_MENU_ITEM(mi), sub);
+            } else
+                /* after set_active: no click sent while building */
+                g_signal_connect(mi, "activate", G_CALLBACK(on_dbm_item), s);
+            gtk_widget_set_sensitive(mi, enabled);
+        }
+        gtk_widget_set_visible(mi, visible);
+        gtk_widget_set_no_show_all(mi, TRUE);
+        gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi);
+        g_variant_unref(props);
+        g_variant_unref(kids);
+        g_variant_unref(node);
+        g_variant_unref(child);
+    }
+}
+
+static void on_dbm_closed(GtkMenuShell *m, gpointer u) {
+    Sni *s = u;
+    if (g_list_find(g_snis, s)) menu_event(s, 0, "closed");
+    menu_destroy(m, NULL);
+}
+
+static void on_dbm_layout(GObject *o, GAsyncResult *r, gpointer u) {
+    char *key = u;
+    GError *err = NULL;
+    GVariant *ret = g_dbus_connection_call_finish(G_DBUS_CONNECTION(o), r, &err);
+    Sni *s = NULL;
+    for (GList *l = g_snis; l && !s; l = l->next)
+        if (!strcmp(((Sni *)l->data)->key, key)) s = l->data;
+    g_free(key);
+    if (!ret) {
+        DBG("sni: GetLayout: %s\n", err->message);
+        g_error_free(err);
+        return;
+    }
+    if (s && s->btn) {
+        guint rev;
+        gint32 id;
+        GVariant *props, *kids;
+        g_variant_get(ret, "(u(i@a{sv}@av))", &rev, &id, &props, &kids);
+        GtkWidget *menu = gtk_menu_new();
+        dbm_fill(s, menu, kids);
+        g_variant_unref(props);
+        g_variant_unref(kids);
+        g_signal_connect(menu, "deactivate", G_CALLBACK(on_dbm_closed), s);
+        menu_event(s, 0, "opened");
+        gtk_menu_attach_to_widget(GTK_MENU(menu), s->btn, NULL);
+        /* the click as trigger: pointer grab, no mnemonic underlines */
+        gtk_menu_popup_at_widget(GTK_MENU(menu), s->btn, GDK_GRAVITY_SOUTH_WEST,
+                                 GDK_GRAVITY_NORTH_WEST, g_sni_ev);
+    }
+    g_variant_unref(ret);
+}
+
+static void sni_menu(Sni *s) {
+    if (!s->owner || !s->menu) return;
+    g_dbus_connection_call(g_bus, s->owner, s->menu, MENU_IFACE, "AboutToShow",
+                           g_variant_new("(i)", 0), NULL, G_DBUS_CALL_FLAGS_NONE,
+                           1000, NULL, NULL, NULL);
+    const char *none[] = { NULL };
+    g_dbus_connection_call(g_bus, s->owner, s->menu, MENU_IFACE, "GetLayout",
+                           g_variant_new("(ii^as)", 0, -1, none),
+                           G_VARIANT_TYPE("(u(ia{sv}av))"), G_DBUS_CALL_FLAGS_NONE,
+                           2000, NULL, on_dbm_layout, g_strdup(s->key));
+}
+
+/* --- the item button --- */
+
+static void on_sni_activated(GObject *o, GAsyncResult *r, gpointer u) {
+    char *key = u;
+    GError *err = NULL;
+    GVariant *ret = g_dbus_connection_call_finish(G_DBUS_CONNECTION(o), r, &err);
+    if (ret) g_variant_unref(ret);
+    else {
+        /* no Activate (most appindicator apps): the menu instead */
+        for (GList *l = g_snis; l; l = l->next)
+            if (!strcmp(((Sni *)l->data)->key, key)) sni_menu(l->data);
+        g_error_free(err);
+    }
+    g_free(key);
+}
+
+static gboolean on_sni_press(GtkWidget *w, GdkEventButton *e, gpointer u) {
+    (void)w;
+    Sni *s = u;
+    if (e->type != GDK_BUTTON_PRESS || !s->owner) return TRUE;
+    int x = e->x_root, y = e->y_root;
+    if (g_sni_ev) gdk_event_free(g_sni_ev);
+    g_sni_ev = gdk_event_copy((GdkEvent *)e);   /* menus open on the reply */
+    if (e->button == 1) {
+        if (s->item_is_menu && s->menu)
+            sni_menu(s);
+        else
+            g_dbus_connection_call(g_bus, s->owner, s->path, SNI_IFACE, "Activate",
+                                   g_variant_new("(ii)", x, y), NULL,
+                                   G_DBUS_CALL_FLAGS_NONE, 2000, NULL,
+                                   on_sni_activated, g_strdup(s->key));
+    } else if (e->button == 2)
+        sni_call(s, "SecondaryActivate", g_variant_new("(ii)", x, y));
+    else if (e->button == 3) {
+        if (s->menu) sni_menu(s);
+        else sni_call(s, "ContextMenu", g_variant_new("(ii)", x, y));
+    }
+    return TRUE;
+}
+
+static gboolean on_sni_scroll(GtkWidget *w, GdkEventScroll *e, gpointer u) {
+    (void)w;
+    int d = 0;
+    const char *o = "vertical";
+    switch (e->direction) {
+    case GDK_SCROLL_UP:    d = 1; break;
+    case GDK_SCROLL_DOWN:  d = -1; break;
+    case GDK_SCROLL_LEFT:  d = -1; o = "horizontal"; break;
+    case GDK_SCROLL_RIGHT: d = 1; o = "horizontal"; break;
+    default: return FALSE;          /* smooth: the discrete event follows */
+    }
+    sni_call(u, "Scroll", g_variant_new("(is)", d, o));
+    return TRUE;
+}
+
+static void on_sni_btn_destroy(GtkWidget *b, gpointer u) {
+    Sni *s = u;
+    if (s->btn == b) s->btn = s->img = NULL;
+}
+
+static void sni_button(Sni *s) {
+    if (!g_tray_box || s->btn) return;
+    s->btn = gtk_button_new();
+    s->img = gtk_image_new();
+    gtk_container_add(GTK_CONTAINER(s->btn), s->img);
+    gtk_button_set_relief(GTK_BUTTON(s->btn), GTK_RELIEF_NONE);
+    gtk_widget_set_can_focus(s->btn, FALSE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(s->btn), "sni");
+    gtk_widget_add_events(s->btn, GDK_SCROLL_MASK);
+    g_signal_connect(s->btn, "button-press-event", G_CALLBACK(on_sni_press), s);
+    g_signal_connect(s->btn, "scroll-event", G_CALLBACK(on_sni_scroll), s);
+    g_signal_connect(s->btn, "destroy", G_CALLBACK(on_sni_btn_destroy), s);
+    gtk_widget_show(s->img);
+    gtk_widget_set_no_show_all(s->btn, TRUE);
+    gtk_box_pack_start(GTK_BOX(g_tray_box), s->btn, FALSE, FALSE, 0);
+    sni_apply(s);
+}
+
+/* after a panel rebuild: the buttons died with the old tray box */
+static void sni_rebuild(void) {
+    for (GList *l = g_snis; l; l = l->next)
+        sni_button(l->data);
+}
+
+static void sni_start(GApplication *app) {
+    if (!g_bus) g_bus = g_application_get_dbus_connection(app);
+    if (!g_bus || g_snw_reg) return;
+    static const GDBusInterfaceVTable vt = { on_snw_call, on_snw_prop, NULL, { 0 } };
+    GDBusNodeInfo *info = g_dbus_node_info_new_for_xml(SNW_XML, NULL);
+    if (!info) return;
+    g_snw_reg = g_dbus_connection_register_object(g_bus, SNW_PATH, info->interfaces[0],
+                                                  &vt, NULL, NULL, NULL);
+    g_dbus_node_info_unref(info);
+    g_bus_own_name_on_connection(g_bus, SNW_NAME, G_BUS_NAME_OWNER_FLAGS_NONE,
+                                 on_snw_owned, on_snw_lost, NULL, NULL);
 }
 
 /* Right-click on the panel (window buttons keep their own menu):
@@ -2885,6 +3423,7 @@ static gboolean panels_rebuild(gpointer u) {
         if (!g_tray_box || gdk_display_get_monitor(d, i) == prim)
             g_tray_box = g_panels[i].tray;
     tray_start();
+    sni_rebuild();
     clock_update();
     clock_arm();
     tasks_sync(NULL);
@@ -3045,6 +3584,7 @@ static void lxpanel_stop(void) {
 
 static void on_startup(GApplication *app, gpointer u) {
     (void)u;
+    g_unsetenv("GDK_GL");   /* read by gtk_init, not for launched apps */
     GdkDisplay *d = gdk_display_get_default();
     if (!GDK_IS_X11_DISPLAY(d)) {
         g_printerr("lxtaz-panel: X11 only for now\n");
@@ -3078,6 +3618,7 @@ static void on_startup(GApplication *app, gpointer u) {
     panels_rebuild(NULL);
     status_start();
     notif_start(app);
+    sni_start(app);
 }
 
 static void on_activate(GApplication *app, gpointer u) {
@@ -3102,8 +3643,16 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer 
 }
 
 int main(int argc, char **argv) {
+    /* Large buffers in their own mmap, given back on free: glibc's dynamic
+     * threshold would move them into the heap of this long-lived process,
+     * which never shrinks (about 2 MiB less per tool). */
+    mallopt(M_MMAP_THRESHOLD, 128 * 1024);
     /* No accessibility bus on SliTaz: cut the atk bridge before GTK init. */
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    /* GTK 3 loads libGL and the Mesa driver when it opens the display,
+     * only to pick visuals: about 2.5 MiB per process, and we never draw
+     * with GL. Dropped again at startup, so launched apps keep GL. */
+    g_setenv("GDK_GL", "disable", TRUE);
     /* the window list and struts are X11: never pick a Wayland backend */
     gdk_set_allowed_backends("x11");
     setlocale(LC_ALL, "");

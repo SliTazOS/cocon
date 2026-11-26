@@ -25,6 +25,7 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <locale.h>
+#include <malloc.h>
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
 #include <string.h>
@@ -1117,6 +1118,7 @@ static void on_activate(GApplication *app, gpointer u) {
 
 static void on_startup(GApplication *app, gpointer u) {
     (void)app; (void)u;
+    g_unsetenv("GDK_GL");   /* read by gtk_init, not for launched apps */
     if (!g_size_cli) g_icon_size = config_load_size();
     load_apps();
     build_ui();
@@ -1158,8 +1160,16 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl,
 }
 
 int main(int argc, char **argv) {
+    /* Large buffers in their own mmap, given back on free: glibc's dynamic
+     * threshold would move them into the heap of this long-lived process,
+     * which never shrinks (about 2 MiB less per tool). */
+    mallopt(M_MMAP_THRESHOLD, 128 * 1024);
     /* No accessibility bus on SliTaz: cut the atk bridge before GTK init. */
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    /* GTK 3 loads libGL and the Mesa driver when it opens the display,
+     * only to pick visuals: about 2.5 MiB per process, and we never draw
+     * with GL. Dropped again at startup, so launched apps keep GL. */
+    g_setenv("GDK_GL", "disable", TRUE);
     setlocale(LC_ALL, "");
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");

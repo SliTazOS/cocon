@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+- No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it
+  opened the display, only to pick visuals. `GDK_GL=disable` before GTK
+  init, dropped again at startup so launched apps keep GL.
+- Memory: the desktop process went from about 18 MiB at start (1920x1080)
+  to 42 MiB after a day. The wallpaper is now an X pixmap, uploaded with a
+  plain `XPutImage` (cairo's xlib upload keeps a shared memory pool), not
+  a full screen of pixels kept in the process (8 MiB per 1920x1080
+  monitor); large buffers always get their own mmap
+  (`mallopt(M_MMAP_THRESHOLD)`), glibc's dynamic threshold had moved them
+  into a heap that never shrinks after the first wallpaper change; a
+  closed folder window gives its freed memory back (`malloc_trim`).
+  Desktop measured under Xvfb: 18.4 -> 5.3 MiB at start, 22.1 -> 5.4 MiB
+  after wallpaper changes.
+
+- Trash: a bar on top of the trash view with an Empty Trash button
+  (the right-click entry stays).
+- Archives: Extract Here in the right-click menu, and Open (double
+  click, Enter) extracts when no archive manager is installed. Uses what
+  a base SliTaz has (busybox tar, unzip, cpio, dpkg-deb, rpm2cpio):
+  tar and its gz/bz2/xz/lzma forms, zip, cpio, tazpkg, deb, rpm, single
+  .gz/.bz2/.xz/.lzma files, zst when zstd is there. A single top-level
+  item lands beside the archive, anything else in a folder named after
+  it; nothing existing is replaced. Progress row with Cancel.
 - Desktop: a thumbnail now shows as soon as it is ready (saved
   screenshot, image moved onto the desktop), not on the next hover.
 - List view: the folder under a drag gets an orange frame, like the

@@ -1131,6 +1131,7 @@ static void on_activate(GApplication *app, gpointer u) {
 
 static void on_startup(GApplication *app, gpointer u) {
     (void)app; (void)u;
+    g_unsetenv("GDK_GL");   /* read by gtk_init, not for launched apps */
     load_apps();
     g_ptr_array_sort(g_apps, app_cmp); /* case-insensitive alphabetical sort */
     g_signal_connect(g_app_info_monitor_get(), "changed",
@@ -1177,6 +1178,10 @@ int main(int argc, char **argv) {
      * launch logs "Couldn't connect to accessibility bus". No screen
      * reader involved here (LXDE kiosk). */
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    /* GTK 3 loads libGL and the Mesa driver when it opens the display,
+     * only to pick visuals: about 2.5 MiB per process, and we never draw
+     * with GL. Dropped again at startup, so launched apps keep GL. */
+    g_setenv("GDK_GL", "disable", TRUE);
     /* i18n: source strings are English, translations ship as .mo (see po/). */
     setlocale(LC_ALL, "");
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
