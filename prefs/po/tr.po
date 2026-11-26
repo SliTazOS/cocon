@@ -9,9 +9,9 @@ msgstr ""
 "Project-Id-Version: lxtaz-prefs\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-22 09:45+0300\n"
-"PO-Revision-Date: 2026-11-23 09:01+0300\n"
-"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
-"Language-Team: Turkish \n"
+"PO-Revision-Date: 2026-11-26 14:25+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
+"Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -483,7 +483,7 @@ msgstr "Kullanıcı"
 
 #: ../src/lxtaz-prefs.c:1625
 msgid "Logged in without a password, once per boot"
-msgstr "Her önyüklemede bir kez şifre olmadan oturum açıldı"
+msgstr "Her önyüklemede bir kez şifre sormadan oturum açılır"
 
 #: ../src/lxtaz-prefs.c:1626
 msgid "Last session used"
@@ -495,7 +495,7 @@ msgstr "Oturum"
 
 #: ../src/lxtaz-prefs.c:1627
 msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
-msgstr "Açıldığı masaüstü: LXTaz, LXDE, Openbox…"
+msgstr "Açılacak masaüstü: LXTaz, LXDE, Openbox…"
 
 #: ../src/lxtaz-prefs.c:1631
 msgid "Save"
@@ -535,4 +535,4 @@ msgstr "Oturumla beraber başladı"
 
 #: ../src/lxtaz-prefs.c:1845
 msgid "LXTaz Desktop Preferences"
-msgstr "LXTaz Masaüstü Tercihleri"
+msgstr "LXTaz Masaüstü Ayarları"

@@ -7,9 +7,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 00:27+0100\n"
-"PO-Revision-Date: 2026-11-21 22:50+0300\n"
-"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
+"POT-Creation-Date: 2026-11-21 22:31+0300\n"
+"PO-Revision-Date: 2026-11-26 14:29+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
@@ -27,7 +27,7 @@ msgstr "Küçült"
 
 #: ../src/lxtaz-panel.c:482
 msgid "Unmaximize"
-msgstr "Büyütme"
+msgstr "Eski haline"
 
 #: ../src/lxtaz-panel.c:482
 msgid "Maximize"
@@ -135,10 +135,9 @@ msgstr "Dolu"
 msgid "On battery"
 msgstr "Pilde"
 
-#: ../src/lxtaz-panel.c:2630
-msgid "Panel Preferences"
-msgstr "Panel Tercihleri"
-
-#: ../src/lxtaz-panel.c:2688
+#: ../src/lxtaz-panel.c:2666
 msgid "Applications"
 msgstr "Uygulamalar"
+
+#~ msgid "Panel Preferences"
+#~ msgstr "Panel Tercihleri"
