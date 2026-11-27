@@ -1,6 +1,10 @@
 # CHANGELOG — lxtaz (session)
 
 ## [Unreleased]
+- `lxtaz-session` loads `/etc/profile.d/*.sh` before the session starts,
+  as a login shell would (lxtaz-dm reads only `/etc/locale.conf`): kime's
+  `XMODIFIERS` now reaches the programs started from the menu, so
+  LibreOffice (X11 VCL) and other XIM programs type Hangul.
 - Openbox keybinds of an old user `rc.xml` copy (made by the lxtaz-ctrl
   theme switch) follow slitaz-configs 377: `lxtaz-setup` checks them,
   `--fix-openbox` repairs only them and `lxtaz-session` runs it at each

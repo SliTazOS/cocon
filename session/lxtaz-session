@@ -24,6 +24,12 @@ fi
 # Openbox keybinds of an old user rc.xml copy (lxtaz-ctrl theme switch)
 command -v lxtaz-setup >/dev/null && lxtaz-setup --fix-openbox >/dev/null 2>&1
 
+# Variables from /etc/profile.d (input method and others), as a login
+# shell would set them: the login manager reads only /etc/locale.conf
+for f in /etc/profile.d/*.sh; do
+	[ -r "$f" ] && . "$f"
+done
+
 # Session bus, when the login manager did not start one
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
 	eval $(dbus-launch --sh-syntax --exit-with-session)
