@@ -10,7 +10,8 @@
  *
  * Keys: Space play/pause, Left/Right -/+10 s, Up/Down volume, M mute,
  * F or double click fullscreen, Escape leave fullscreen, Ctrl+O open,
- * Home restart, PageUp/PageDown previous/next file, Q or Ctrl+Q quit.
+ * Home restart, PageUp/PageDown previous/next file, L loop (off, all
+ * files, this file), Q or Ctrl+Q quit.
  *
  * How: three threads per file. The demuxer reads packets into one queue
  * per stream (serial number bumped on each seek, stale packets and frames
@@ -119,7 +120,9 @@ static struct {
 
 static GtkApplication *app;
 static GtkWidget *win, *area, *bar, *btn_play, *img_play, *btn_full, *img_full;
-static GtkWidget *scale, *lbl_pos, *lbl_dur, *vol;
+static GtkWidget *scale, *lbl_pos, *lbl_dur, *vol, *btn_loop, *img_loop;
+enum { LOOP_OFF, LOOP_LIST, LOOP_FILE };
+static int loop_mode;           /* saved in player.conf */
 static GPtrArray *playlist;     /* gchar* paths */
 static int pl_index = -1;
 static gchar *error_text;       /* shown in the video area */
@@ -732,6 +735,7 @@ static void request_seek(double rel) {
     pl.seek_req = TRUE;
     pl.seek_to = pl.start + rel;
     pl.ended = FALSE;
+    pl.eof = FALSE;             /* no second end while the demuxer seeks */
     g_cond_broadcast(&pl.cond);
     g_mutex_unlock(&pl.lock);
     ensure_timer();
@@ -858,8 +862,17 @@ static void set_playlist(GPtrArray *paths) {
 /* ---------- GUI callbacks ---------- */
 
 static void on_end(void) {
-    if (playlist && pl_index + 1 < (int)playlist->len) {
+    int n = playlist ? (int)playlist->len : 0;
+    if (loop_mode == LOOP_FILE || (loop_mode == LOOP_LIST && n == 1)) {
+        request_seek(0);        /* same file again, window left as it is */
+        return;
+    }
+    if (pl_index + 1 < n) {
         play_index(pl_index + 1);
+        return;
+    }
+    if (loop_mode == LOOP_LIST && n > 1) {
+        play_index(0);
         return;
     }
     g_mutex_lock(&pl.lock);
@@ -1233,6 +1246,24 @@ static void on_drop(GtkWidget *w, GdkDragContext *ctx, int x, int y,
     else g_ptr_array_unref(paths);
 }
 
+/* Loop button: off (dimmed), all files, this file; a click goes to the next */
+static void set_loop_icon(void) {
+    static const char *tips[] = { N_("Loop: off"), N_("Loop: all files"),
+                                  N_("Loop: this file") };
+    gtk_image_set_from_icon_name(GTK_IMAGE(img_loop), loop_mode == LOOP_FILE ?
+        "media-playlist-repeat-song-symbolic" : "media-playlist-repeat-symbolic",
+        GTK_ICON_SIZE_BUTTON);
+    GtkStyleContext *sc = gtk_widget_get_style_context(img_loop);
+    if (loop_mode == LOOP_OFF) gtk_style_context_add_class(sc, "dim-label");
+    else gtk_style_context_remove_class(sc, "dim-label");
+    gtk_widget_set_tooltip_text(btn_loop, _(tips[loop_mode]));
+}
+
+static void loop_cycle(void) {
+    loop_mode = (loop_mode + 1) % 3;
+    set_loop_icon();
+}
+
 static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
     (void)w; (void)data;
     gboolean ctrl = (e->state & GDK_CONTROL_MASK) != 0;
@@ -1254,10 +1285,14 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
         return TRUE;
     case GDK_KEY_Page_Up: case GDK_KEY_AudioPrev:
         if (pl_index > 0) play_index(pl_index - 1);
+        else if (loop_mode == LOOP_LIST && playlist) play_index(playlist->len - 1);
         return TRUE;
     case GDK_KEY_Page_Down: case GDK_KEY_AudioNext:
         if (playlist && pl_index + 1 < (int)playlist->len) play_index(pl_index + 1);
+        else if (loop_mode == LOOP_LIST && playlist) play_index(0);
         return TRUE;
+    case GDK_KEY_l: case GDK_KEY_L:
+        loop_cycle(); return TRUE;
     case GDK_KEY_o: case GDK_KEY_O:
         if (ctrl) { open_dialog(); return TRUE; }
         break;
@@ -1271,32 +1306,38 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
     return FALSE;
 }
 
-/* ---------- settings (volume only) ---------- */
+/* ---------- settings (volume, loop) ---------- */
 
 static gchar *conf_path(void) {
     return g_build_filename(g_get_user_config_dir(), "lxtaz", "player.conf", NULL);
 }
 
-static double load_volume(void) {
+static const char *loop_names[] = { "off", "list", "file" };
+
+static void load_settings(void) {
     GKeyFile *kf = g_key_file_new();
     gchar *p = conf_path();
-    double v = 1.0;
+    pl.volume = 1.0;
     if (g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL)) {
         GError *e = NULL;
         double x = g_key_file_get_double(kf, "player", "volume", &e);
-        if (!e) v = CLAMP(x, 0, 1);
+        if (!e) pl.volume = CLAMP(x, 0, 1);
         g_clear_error(&e);
+        gchar *l = g_key_file_get_string(kf, "player", "loop", NULL);
+        for (int i = 0; l && i < 3; i++)
+            if (!strcmp(l, loop_names[i])) loop_mode = i;
+        g_free(l);
     }
     g_free(p);
     g_key_file_free(kf);
-    return v;
 }
 
-static void save_volume(void) {
+static void save_settings(void) {
     GKeyFile *kf = g_key_file_new();
     gchar *p = conf_path();
     g_key_file_load_from_file(kf, p, G_KEY_FILE_KEEP_COMMENTS, NULL);
     g_key_file_set_double(kf, "player", "volume", pl.volume);
+    g_key_file_set_string(kf, "player", "loop", loop_names[loop_mode]);
     gchar *dir = g_path_get_dirname(p);
     g_mkdir_with_parents(dir, 0755);
     g_key_file_save_to_file(kf, p, NULL);
@@ -1324,7 +1365,7 @@ static void on_destroy(GtkWidget *w, gpointer data) {
     if (hide_timer) g_source_remove(hide_timer);
     frame_timer = hide_timer = 0;
     player_close();
-    save_volume();
+    save_settings();
     win = NULL;
 }
 
@@ -1382,6 +1423,11 @@ static void build_window(void) {
 
     lbl_dur = gtk_label_new("0:00");
     gtk_box_pack_start(GTK_BOX(bar), lbl_dur, FALSE, FALSE, 4);
+
+    btn_loop = icon_button("media-playlist-repeat-symbolic", NULL, &img_loop);
+    g_signal_connect_swapped(btn_loop, "clicked", G_CALLBACK(loop_cycle), NULL);
+    gtk_box_pack_start(GTK_BOX(bar), btn_loop, FALSE, FALSE, 0);
+    set_loop_icon();
 
     vol = gtk_volume_button_new();
     gtk_widget_set_can_focus(vol, FALSE);
@@ -1447,7 +1493,7 @@ int main(int argc, char **argv) {
     av_log_set_level(dbg() ? AV_LOG_WARNING : AV_LOG_QUIET);
     g_mutex_init(&pl.lock);
     g_cond_init(&pl.cond);
-    pl.volume = load_volume();
+    load_settings();
 
     app = gtk_application_new(APP_ID,
         G_APPLICATION_HANDLES_OPEN | G_APPLICATION_NON_UNIQUE);

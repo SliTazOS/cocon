@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-player 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-22 14:30+0100\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 19:01+0100\n"
 "PO-Revision-Date: 2026-11-22 14:30+0100\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: Turkish\n"
@@ -17,47 +17,75 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: ../src/lxtaz-player.c:608
 msgid "This file cannot be opened."
 msgstr "Bu dosya açılamıyor."
 
+#: ../src/lxtaz-player.c:622
 msgid "No video or sound this player can decode."
 msgstr "Bu oynatıcının çözebileceği bir video veya ses yok."
 
+#: ../src/lxtaz-player.c:632
 msgid "No sound device available."
 msgstr "Kullanılabilir ses aygıtı yok."
 
+#: ../src/lxtaz-player.c:710
 msgid "Pause"
 msgstr "Duraklat"
 
+#: ../src/lxtaz-player.c:710 ../src/lxtaz-player.c:1405
 msgid "Play"
 msgstr "Oynat"
 
+#: ../src/lxtaz-player.c:716
 msgid "Playing a video"
 msgstr "Video oynatılıyor"
 
+#: ../src/lxtaz-player.c:779 ../src/lxtaz-player.c:780
+#: ../src/lxtaz-player.c:1492
 msgid "Media Player"
 msgstr "Medya Oynatıcı"
 
+#: ../src/lxtaz-player.c:1026
 msgid "Open or drop a video or sound file"
 msgstr "Bir video veya ses dosyası açın ya da buraya bırakın"
 
+#: ../src/lxtaz-player.c:1205
 msgid "Open a media file"
 msgstr "Bir medya dosyası aç"
 
+#: ../src/lxtaz-player.c:1206
 msgid "_Open"
 msgstr "_Aç"
 
+#: ../src/lxtaz-player.c:1206
 msgid "_Cancel"
 msgstr "_İptal"
 
+#: ../src/lxtaz-player.c:1210
 msgid "Video and sound files"
 msgstr "Video ve ses dosyaları"
 
+#: ../src/lxtaz-player.c:1215
 msgid "All files"
 msgstr "Tüm dosyalar"
 
+#: ../src/lxtaz-player.c:1251
+msgid "Loop: off"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1251
+msgid "Loop: all files"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1252
+msgid "Loop: this file"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1442
 msgid "Fullscreen"
 msgstr "Tam ekran"
 
+#: ../src/lxtaz-player.c:1446
 msgid "Open"
 msgstr "Aç"

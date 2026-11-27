@@ -56,10 +56,12 @@ lxtaz-player *.mp3            # play the files one after the other
 | F, F11, double click | fullscreen (controls and cursor hide after 2 s) |
 | Escape | leave fullscreen |
 | Page Up / Page Down | previous / next file |
+| L, loop button | loop: off, all files, this file |
 | Ctrl+O | open files |
 | Q, Ctrl+Q, Ctrl+W | quit |
 
-The volume is kept in `~/.config/lxtaz/player.conf` (`[player] volume`).
+The volume and the loop mode are kept in `~/.config/lxtaz/player.conf`
+(`[player] volume`, `loop` = `off`, `list` or `file`).
 
 ## What it plays
 

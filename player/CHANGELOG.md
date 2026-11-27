@@ -1,5 +1,14 @@
 # CHANGELOG — lxtaz-player
 
+## Unreleased (2026-11-26)
+
+- Loop (user request): a button in the control bar and the L key go
+  through off, all files (back to the first file after the last one,
+  Page Up / Page Down wrap around) and this file (the same file again,
+  the window keeps its size). Off is the button dimmed. Saved in
+  player.conf (`loop`). A seek clears the end of file flag at once, so
+  the end is not seen twice while the demuxer seeks.
+
 ## 1.0 (2026-11-22, unreleased)
 
 - New tool: light GTK3 media player for video and sound files, built on
