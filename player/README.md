@@ -65,7 +65,14 @@ lxtaz-player --audio          # music view on the last list
 | Delete | remove the selected file from the playlist |
 | Ctrl+O | open files |
 | Ctrl+S | save the playlist (.m3u) |
+| F1, Ctrl+? | keyboard shortcuts window |
 | Q, Ctrl+Q, Ctrl+W | quit |
+
+Window: a GTK header bar like LXTaz Files: Open on the left, the
+playlist button and the menu on the right (open files, save and clear
+the playlist, loop mode, keyboard shortcuts, about). The control bar at
+the bottom keeps playback only: play, time, seek bar, loop, volume,
+fullscreen.
 
 Two layouts. A video plays in the black area, the playlist is a panel on
 its right. A sound file shows the **music layout**: a header with the
@@ -81,11 +88,11 @@ bold. Double click plays a file, drag moves it, Delete removes it. It
 opens by itself for several sound files, stays closed for a video, and
 follows the P key once used. Ctrl+O and files dropped on the window are
 added to the end of the list (dropped on the list: where they fall); a
-new list from the command line or LXTaz Files replaces it. Under the
-list, a button saves it as an `.m3u` (in `~/Music/Playlists` when that
+new list from the command line or LXTaz Files replaces it. The menu
+saves it as an `.m3u` (in `~/Music/Playlists` when that
 folder exists, else `~/Music`; files under the playlist's folder are
 written relative to it, so a list next to the music still works from a
-USB key) and another one clears it. An `.m3u` / `.m3u8` opens like a
+USB key) and clears it. An `.m3u` / `.m3u8` opens like a
 folder: relative paths, `file://` URIs and Latin-1 lists are read,
 network URLs are skipped.
 

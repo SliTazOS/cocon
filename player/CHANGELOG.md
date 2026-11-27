@@ -40,6 +40,14 @@
   last list loaded behind it; while nothing plays, the list button
   switches between the video and music views. `--audio` starts on the
   music view. Emptying the list keeps the music view.
+- GTK header bar like LXTaz Files: Open on the left, the playlist
+  button (pressed while the list shows) and a menu on the right: open
+  files, save and clear the playlist (out of the list's footer, gone),
+  loop mode as radio items in step with the button and L, keyboard
+  shortcuts, about. The control bar keeps playback only.
+- Keyboard shortcuts window (F1, Ctrl+?, menu): GTK's own, in three
+  groups (playback, playlist, window), searchable.
+- About dialog, version 1.1.
 - Time and seek bar back to zero when nothing is open (they kept the
   last file's after the list ended or was emptied).
 

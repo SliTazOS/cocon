@@ -15,7 +15,7 @@
  * F or double click fullscreen, Escape leave fullscreen, Ctrl+O open,
  * Home restart, PageUp/PageDown previous/next file, L loop (off, all
  * files, this file), P playlist (sound files: mini player), Delete removes the selected file from
- * it, Ctrl+S save the playlist, Q or Ctrl+Q quit.
+ * it, Ctrl+S save the playlist, F1 keyboard shortcuts, Q or Ctrl+Q quit.
  *
  * How: three threads per file. The demuxer reads packets into one queue
  * per stream (serial number bumped on each seek, stale packets and frames
@@ -58,6 +58,9 @@
 #endif
 
 #define APP_ID      "org.slitaz.lxtaz.player"
+#ifndef VERSION
+#define VERSION     "1.1"
+#endif
 #define FQ_SIZE     4           /* decoded frames, the one on screen included */
 #define OUT_RATE    48000       /* ALSA output, always stereo s16 */
 #define MAX_QBYTES  (16 * 1024 * 1024)
@@ -128,7 +131,9 @@ static GtkWidget *win, *area, *bar, *btn_play, *img_play, *btn_full, *img_full;
 static GtkWidget *scale, *lbl_pos, *lbl_dur, *vol, *btn_loop, *img_loop;
 enum { LOOP_OFF, LOOP_LIST, LOOP_FILE };
 static int loop_mode;           /* saved in player.conf */
-static GtkWidget *side, *listbox, *btn_list;
+static const char *loop_names[] = { "off", "list", "file" };
+static GtkWidget *side, *listbox, *btn_list, *hbar;
+static gchar *cur_name;         /* title or file name of the file shown */
 static gboolean list_on;        /* playlist panel wanted */
 static gboolean list_user;      /* the user showed or hid it: no more auto */
 static gboolean music;          /* sound file: header and list, no video area */
@@ -796,12 +801,23 @@ static void toggle_pause(void) {
     else set_paused(!pl.paused);
 }
 
+/* Header bar: the video's name; the music view shows the song in its
+ * own header, the bar keeps the program name */
+static void hbar_title(void) {
+    if (hbar)
+        gtk_header_bar_set_title(GTK_HEADER_BAR(hbar),
+            cur_name && !music ? cur_name : _("Media Player"));
+}
+
 static void set_window_title(const char *path) {
     gchar *base = path ? g_path_get_basename(path) : NULL;
     const char *name = pl.title ? pl.title : base;
     gchar *t = name ? g_strdup_printf("%s - %s", name, _("Media Player"))
                     : g_strdup(_("Media Player"));
     gtk_window_set_title(GTK_WINDOW(win), t);
+    g_free(cur_name);
+    cur_name = g_strdup(name);
+    hbar_title();
     g_free(t);
     g_free(base);
 }
@@ -840,6 +856,7 @@ static void list_mark(void);
 static void list_show(gboolean on);
 static void list_rebuild(void);
 static void set_music(gboolean on);
+static void list_toggle(void);
 static void head_update(void);
 
 static void show_error(const char *path, gchar *err) {
@@ -1348,6 +1365,7 @@ static void set_music(gboolean on) {
     gtk_widget_set_visible(head, on);
     gtk_widget_set_visible(area, !on);
     gtk_widget_set_visible(btn_full, !on);
+    hbar_title();
     gtk_box_set_child_packing(GTK_BOX(gtk_widget_get_parent(side)), side,
                               on, on, 0, GTK_PACK_START);
     gtk_widget_set_size_request(side, on ? -1 : SIDE_W, -1);
@@ -1428,9 +1446,9 @@ static void list_show(gboolean on) {
     list_on = on;
     if (!side) return;
     side_update();
-    GtkStyleContext *sc = gtk_widget_get_style_context(gtk_bin_get_child(GTK_BIN(btn_list)));
-    if (on) gtk_style_context_remove_class(sc, "dim-label");
-    else gtk_style_context_add_class(sc, "dim-label");
+    g_signal_handlers_block_by_func(btn_list, list_toggle, NULL);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(btn_list), on);
+    g_signal_handlers_unblock_by_func(btn_list, list_toggle, NULL);
 }
 
 /* Button and P key: with a video the window grows or shrinks by the
@@ -1832,6 +1850,9 @@ static void set_loop_icon(void) {
     if (loop_mode == LOOP_OFF) gtk_style_context_add_class(sc, "dim-label");
     else gtk_style_context_remove_class(sc, "dim-label");
     gtk_widget_set_tooltip_text(btn_loop, _(tips[loop_mode]));
+    GAction *a = win ? g_action_map_lookup_action(G_ACTION_MAP(win), "loop") : NULL;
+    if (a) g_simple_action_set_state(G_SIMPLE_ACTION(a),
+                                     g_variant_new_string(loop_names[loop_mode]));
 }
 
 static void loop_cycle(void) {
@@ -1899,7 +1920,6 @@ static gchar *conf_path(void) {
     return g_build_filename(g_get_user_config_dir(), "lxtaz", "player.conf", NULL);
 }
 
-static const char *loop_names[] = { "off", "list", "file" };
 
 static gchar *last_current;      /* current file of the last list */
 
@@ -1965,6 +1985,118 @@ static void on_destroy(GtkWidget *w, gpointer data) {
     win = NULL;
 }
 
+/* ---------- menu, about, keyboard shortcuts ---------- */
+
+static void a_open(GSimpleAction *a, GVariant *p, gpointer d) {
+    (void)a; (void)p; (void)d;
+    open_dialog();
+}
+
+static void a_save(GSimpleAction *a, GVariant *p, gpointer d) {
+    (void)a; (void)p; (void)d;
+    save_dialog();
+}
+
+static void a_clear(GSimpleAction *a, GVariant *p, gpointer d) {
+    (void)a; (void)p; (void)d;
+    list_clear();
+}
+
+static void a_loop(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a; (void)d;
+    const char *m = g_variant_get_string(v, NULL);
+    for (int i = 0; i < 3; i++)
+        if (!strcmp(m, loop_names[i])) loop_mode = i;
+    set_loop_icon();            /* sets the action state */
+}
+
+static void a_about(GSimpleAction *a, GVariant *p, gpointer d) {
+    (void)a; (void)p; (void)d;
+    const char *authors[] = { "Christophe Lincoln <pankso@slitaz.org>", NULL };
+    gtk_show_about_dialog(GTK_WINDOW(win),
+        "program-name", _("Media Player"), "version", VERSION,
+        "logo-icon-name", "lxtaz-player",
+        "comments", _("Light video and music player for SliTaz"),
+        "website", "https://slitaz.org", "license-type", GTK_LICENSE_BSD,
+        "authors", authors, NULL);
+}
+
+/* GTK's shortcuts window, built here (no .ui file) */
+static void a_shortcuts(GSimpleAction *a, GVariant *p, gpointer d) {
+    (void)a; (void)p; (void)d;
+    static const struct { const char *accel, *title; } keys[] = {
+        { NULL, N_("Playback") },
+        { "space k", N_("Play or pause") },
+        { "Left", N_("Back 10 seconds") },
+        { "Right", N_("Forward 10 seconds") },
+        { "Home", N_("Back to the start") },
+        { "Up", N_("Volume up") },
+        { "Down", N_("Volume down") },
+        { "m", N_("Mute") },
+        { "l", N_("Loop: off, all files, this file") },
+        { NULL, N_("Playlist") },
+        { "Page_Up", N_("Previous file") },
+        { "Page_Down", N_("Next file") },
+        { "p", N_("Show or hide the playlist") },
+        { "Delete", N_("Remove the selected file") },
+        { "<Primary>o", N_("Open files") },
+        { "<Primary>s", N_("Save the playlist") },
+        { NULL, N_("Window") },
+        { "f F11", N_("Fullscreen") },
+        { "Escape", N_("Leave fullscreen") },
+        { "F1", N_("Keyboard shortcuts") },
+        { "q <Primary>q", N_("Quit") },
+    };
+    GtkWidget *sw = g_object_new(GTK_TYPE_SHORTCUTS_WINDOW, "modal", TRUE,
+                                 "transient-for", win, NULL);
+    GtkWidget *sec = g_object_new(GTK_TYPE_SHORTCUTS_SECTION,
+                                  "section-name", "main", "visible", TRUE, NULL);
+    GtkWidget *grp = NULL;
+    for (guint i = 0; i < G_N_ELEMENTS(keys); i++) {
+        if (!keys[i].accel) {
+            grp = g_object_new(GTK_TYPE_SHORTCUTS_GROUP, "title", _(keys[i].title),
+                               "visible", TRUE, NULL);
+            gtk_container_add(GTK_CONTAINER(sec), grp);
+            continue;
+        }
+        gtk_container_add(GTK_CONTAINER(grp), g_object_new(GTK_TYPE_SHORTCUTS_SHORTCUT,
+            "accelerator", keys[i].accel, "title", _(keys[i].title),
+            "visible", TRUE, NULL));
+    }
+    gtk_container_add(GTK_CONTAINER(sw), sec);
+    gtk_widget_show(sw);
+}
+
+static const GActionEntry win_actions[] = {
+    { "open", a_open, NULL, NULL, NULL, { 0 } },
+    { "save", a_save, NULL, NULL, NULL, { 0 } },
+    { "clear", a_clear, NULL, NULL, NULL, { 0 } },
+    { "loop", NULL, "s", "'off'", a_loop, { 0 } },
+    { "shortcuts", a_shortcuts, NULL, NULL, NULL, { 0 } },
+    { "about", a_about, NULL, NULL, NULL, { 0 } },
+};
+
+static GMenuModel *header_menu(void) {
+    GMenu *m = g_menu_new(), *s = g_menu_new();
+    g_menu_append(s, _("_Open Files…"), "win.open");
+    g_menu_append(s, _("_Save the Playlist…"), "win.save");
+    g_menu_append(s, _("_Clear the Playlist"), "win.clear");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("Loop _Off"), "win.loop::off");
+    g_menu_append(s, _("Loop _All Files"), "win.loop::list");
+    g_menu_append(s, _("Loop _This File"), "win.loop::file");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("_Keyboard Shortcuts"), "win.shortcuts");
+    g_menu_append(s, _("_About Media Player"), "win.about");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    return G_MENU_MODEL(m);
+}
+
 static void build_window(void) {
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
@@ -1982,6 +2114,41 @@ static void build_window(void) {
     gtk_widget_set_name(win, "lxtaz-player");
     gtk_window_set_icon_name(GTK_WINDOW(win), "lxtaz-player");
     gtk_window_set_default_size(GTK_WINDOW(win), EMPTY_W, EMPTY_H);
+    g_action_map_add_action_entries(G_ACTION_MAP(win), win_actions,
+                                    G_N_ELEMENTS(win_actions), NULL);
+    static const struct { const char *action, *accels[3]; } accels[] = {
+        { "win.open", { "<Primary>o", NULL } },
+        { "win.save", { "<Primary>s", NULL } },
+        { "win.shortcuts", { "F1", "<Primary>question", NULL } },
+    };
+    for (guint k = 0; k < G_N_ELEMENTS(accels); k++)
+        gtk_application_set_accels_for_action(app, accels[k].action, accels[k].accels);
+
+    /* header bar: open | title | playlist, menu */
+    hbar = gtk_header_bar_new();
+    gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(hbar), TRUE);
+    gtk_window_set_titlebar(GTK_WINDOW(win), hbar);
+    GtkWidget *hb_open = gtk_button_new_from_icon_name("document-open-symbolic",
+                                                       GTK_ICON_SIZE_BUTTON);
+    gtk_widget_set_tooltip_text(hb_open, _("Open"));
+    gtk_widget_set_focus_on_click(hb_open, FALSE);
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(hb_open), "win.open");
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(hbar), hb_open);
+    GtkWidget *menu_btn = gtk_menu_button_new();
+    gtk_button_set_image(GTK_BUTTON(menu_btn),
+        gtk_image_new_from_icon_name("open-menu-symbolic", GTK_ICON_SIZE_BUTTON));
+    GMenuModel *mm = header_menu();
+    gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(menu_btn), mm);
+    g_object_unref(mm);
+    gtk_widget_set_focus_on_click(menu_btn, FALSE);
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(hbar), menu_btn);
+    btn_list = gtk_toggle_button_new();
+    gtk_button_set_image(GTK_BUTTON(btn_list),
+        gtk_image_new_from_icon_name("view-list-symbolic", GTK_ICON_SIZE_BUTTON));
+    gtk_widget_set_tooltip_text(btn_list, _("Playlist"));
+    gtk_widget_set_focus_on_click(btn_list, FALSE);
+    g_signal_connect_swapped(btn_list, "toggled", G_CALLBACK(list_toggle), NULL);
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(hbar), btn_list);
     set_window_title(NULL);
 
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
@@ -2040,18 +2207,9 @@ static void build_window(void) {
     gtk_drag_dest_add_uri_targets(listbox);
     g_signal_connect(listbox, "drag-data-received", G_CALLBACK(on_list_drop), NULL);
     gtk_container_add(GTK_CONTAINER(sw), listbox);
-    /* the viewport GTK adds draws a frame: a line above the buttons */
+    /* the viewport GTK adds draws a frame (theme border) */
     gtk_viewport_set_shadow_type(GTK_VIEWPORT(gtk_bin_get_child(GTK_BIN(sw))),
                                  GTK_SHADOW_NONE);
-    GtkWidget *foot = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-    gtk_style_context_add_class(gtk_widget_get_style_context(foot), "controls");
-    GtkWidget *b = icon_button("document-save-symbolic", _("Save the playlist"), NULL);
-    g_signal_connect_swapped(b, "clicked", G_CALLBACK(save_dialog), NULL);
-    gtk_box_pack_start(GTK_BOX(foot), b, FALSE, FALSE, 0);
-    b = icon_button("edit-clear-all-symbolic", _("Clear the playlist"), NULL);
-    g_signal_connect_swapped(b, "clicked", G_CALLBACK(list_clear), NULL);
-    gtk_box_pack_end(GTK_BOX(foot), b, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(side), foot, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(hbox), side, FALSE, FALSE, 0);
 
     bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
@@ -2080,10 +2238,6 @@ static void build_window(void) {
     lbl_dur = gtk_label_new("0:00");
     gtk_box_pack_start(GTK_BOX(bar), lbl_dur, FALSE, FALSE, 4);
 
-    btn_list = icon_button("view-list-symbolic", _("Playlist"), NULL);
-    g_signal_connect_swapped(btn_list, "clicked", G_CALLBACK(list_toggle), NULL);
-    gtk_box_pack_start(GTK_BOX(bar), btn_list, FALSE, FALSE, 0);
-
     btn_loop = icon_button("media-playlist-repeat-symbolic", NULL, &img_loop);
     g_signal_connect_swapped(btn_loop, "clicked", G_CALLBACK(loop_cycle), NULL);
     gtk_box_pack_start(GTK_BOX(bar), btn_loop, FALSE, FALSE, 0);
@@ -2103,9 +2257,6 @@ static void build_window(void) {
     g_signal_connect_swapped(btn_full, "clicked", G_CALLBACK(toggle_fullscreen), NULL);
     gtk_box_pack_start(GTK_BOX(bar), btn_full, FALSE, FALSE, 0);
 
-    GtkWidget *btn_open = icon_button("document-open-symbolic", _("Open"), NULL);
-    g_signal_connect_swapped(btn_open, "clicked", G_CALLBACK(open_dialog), NULL);
-    gtk_box_pack_start(GTK_BOX(bar), btn_open, FALSE, FALSE, 0);
 
     gtk_widget_add_events(win, GDK_POINTER_MOTION_MASK);
     g_signal_connect(win, "key-press-event", G_CALLBACK(on_key), NULL);

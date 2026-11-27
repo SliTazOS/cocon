@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-player 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 08:31+0100\n"
+"POT-Creation-Date: 2026-11-27 10:14+0100\n"
 "PO-Revision-Date: 2026-11-22 14:30+0100\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,108 +17,213 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-player.c:626
+#: ../src/lxtaz-player.c:631
 msgid "This file cannot be opened."
 msgstr "Impossible d'ouvrir ce fichier."
 
-#: ../src/lxtaz-player.c:640
+#: ../src/lxtaz-player.c:645
 msgid "No video or sound this player can decode."
 msgstr "Aucune vidéo ni aucun son que ce lecteur sait décoder."
 
-#: ../src/lxtaz-player.c:650
+#: ../src/lxtaz-player.c:655
 msgid "No sound device available."
 msgstr "Aucun périphérique audio disponible."
 
-#: ../src/lxtaz-player.c:729
+#: ../src/lxtaz-player.c:734
 msgid "Pause"
 msgstr "Pause"
 
-#: ../src/lxtaz-player.c:729 ../src/lxtaz-player.c:2061
+#: ../src/lxtaz-player.c:734 ../src/lxtaz-player.c:2219
 msgid "Play"
 msgstr "Lecture"
 
-#: ../src/lxtaz-player.c:735
+#: ../src/lxtaz-player.c:740
 msgid "Playing a video"
 msgstr "Lecture d'une vidéo"
 
-#: ../src/lxtaz-player.c:802 ../src/lxtaz-player.c:803
-#: ../src/lxtaz-player.c:2175
+#: ../src/lxtaz-player.c:809 ../src/lxtaz-player.c:815
+#: ../src/lxtaz-player.c:816 ../src/lxtaz-player.c:2017
+#: ../src/lxtaz-player.c:2326
 msgid "Media Player"
 msgstr "Lecteur multimédia"
 
-#: ../src/lxtaz-player.c:1229 ../src/lxtaz-player.c:2048
+#: ../src/lxtaz-player.c:1246 ../src/lxtaz-player.c:2043
 msgid "Save the playlist"
 msgstr "Enregistrer la liste de lecture"
 
-#: ../src/lxtaz-player.c:1230
+#: ../src/lxtaz-player.c:1247
 msgid "_Save"
 msgstr "_Enregistrer"
 
-#: ../src/lxtaz-player.c:1230 ../src/lxtaz-player.c:1783
+#: ../src/lxtaz-player.c:1247 ../src/lxtaz-player.c:1801
 msgid "_Cancel"
 msgstr "_Annuler"
 
-#: ../src/lxtaz-player.c:1234
+#: ../src/lxtaz-player.c:1251
 msgid "Playlists"
 msgstr "Listes de lecture"
 
-#: ../src/lxtaz-player.c:1249 ../src/lxtaz-player.c:1372
-#: ../src/lxtaz-player.c:2083
+#: ../src/lxtaz-player.c:1266 ../src/lxtaz-player.c:1390
+#: ../src/lxtaz-player.c:2037 ../src/lxtaz-player.c:2148
 msgid "Playlist"
 msgstr "Liste de lecture"
 
-#: ../src/lxtaz-player.c:1270
+#: ../src/lxtaz-player.c:1287
 msgid "Could not save the playlist"
 msgstr "Impossible d’enregistrer la liste de lecture"
 
-#: ../src/lxtaz-player.c:1374 ../src/lxtaz-player.c:1627
+#: ../src/lxtaz-player.c:1392 ../src/lxtaz-player.c:1645
 msgid "Open or drop a video or sound file"
 msgstr "Ouvrez ou déposez un fichier vidéo ou audio"
 
-#: ../src/lxtaz-player.c:1381
+#: ../src/lxtaz-player.c:1399
 msgid "Click or press Space to play"
 msgstr "Cliquez ou appuyez sur Espace pour lire"
 
-#: ../src/lxtaz-player.c:1782
+#: ../src/lxtaz-player.c:1800
 msgid "Open a media file"
 msgstr "Ouvrir un fichier multimédia"
 
-#: ../src/lxtaz-player.c:1783
+#: ../src/lxtaz-player.c:1801
 msgid "_Open"
 msgstr "_Ouvrir"
 
-#: ../src/lxtaz-player.c:1787
+#: ../src/lxtaz-player.c:1805
 msgid "Video and sound files"
 msgstr "Fichiers vidéo et audio"
 
-#: ../src/lxtaz-player.c:1792
+#: ../src/lxtaz-player.c:1810
 msgid "All files"
 msgstr "Tous les fichiers"
 
-#: ../src/lxtaz-player.c:1826
+#: ../src/lxtaz-player.c:1844
 msgid "Loop: off"
 msgstr "Boucle : non"
 
-#: ../src/lxtaz-player.c:1826
+#: ../src/lxtaz-player.c:1844
 msgid "Loop: all files"
 msgstr "Boucle : tous les fichiers"
 
-#: ../src/lxtaz-player.c:1827
+#: ../src/lxtaz-player.c:1845
 msgid "Loop: this file"
 msgstr "Boucle : ce fichier"
 
-#: ../src/lxtaz-player.c:2051
-msgid "Clear the playlist"
-msgstr "Vider la liste de lecture"
+#: ../src/lxtaz-player.c:2019
+msgid "Light video and music player for SliTaz"
+msgstr "Lecteur vidéo et musique léger pour SliTaz"
 
-#: ../src/lxtaz-player.c:2102
+#: ../src/lxtaz-player.c:2028
+msgid "Playback"
+msgstr "Lecture"
+
+#: ../src/lxtaz-player.c:2029
+msgid "Play or pause"
+msgstr "Lecture ou pause"
+
+#: ../src/lxtaz-player.c:2030
+msgid "Back 10 seconds"
+msgstr "Reculer de 10 secondes"
+
+#: ../src/lxtaz-player.c:2031
+msgid "Forward 10 seconds"
+msgstr "Avancer de 10 secondes"
+
+#: ../src/lxtaz-player.c:2032
+msgid "Back to the start"
+msgstr "Revenir au début"
+
+#: ../src/lxtaz-player.c:2033
+msgid "Volume up"
+msgstr "Monter le volume"
+
+#: ../src/lxtaz-player.c:2034
+msgid "Volume down"
+msgstr "Baisser le volume"
+
+#: ../src/lxtaz-player.c:2035
+msgid "Mute"
+msgstr "Couper le son"
+
+#: ../src/lxtaz-player.c:2036
+msgid "Loop: off, all files, this file"
+msgstr "Boucle : désactivée, tous les fichiers, ce fichier"
+
+#: ../src/lxtaz-player.c:2038
+msgid "Previous file"
+msgstr "Fichier précédent"
+
+#: ../src/lxtaz-player.c:2039
+msgid "Next file"
+msgstr "Fichier suivant"
+
+#: ../src/lxtaz-player.c:2040
+msgid "Show or hide the playlist"
+msgstr "Afficher ou masquer la liste de lecture"
+
+#: ../src/lxtaz-player.c:2041
+msgid "Remove the selected file"
+msgstr "Retirer le fichier sélectionné"
+
+#: ../src/lxtaz-player.c:2042
+msgid "Open files"
+msgstr "Ouvrir des fichiers"
+
+#: ../src/lxtaz-player.c:2044
+msgid "Window"
+msgstr "Fenêtre"
+
+#: ../src/lxtaz-player.c:2045 ../src/lxtaz-player.c:2256
 msgid "Fullscreen"
 msgstr "Plein écran"
 
-#: ../src/lxtaz-player.c:2106
+#: ../src/lxtaz-player.c:2046
+msgid "Leave fullscreen"
+msgstr "Quitter le plein écran"
+
+#: ../src/lxtaz-player.c:2047
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
+
+#: ../src/lxtaz-player.c:2048
+msgid "Quit"
+msgstr "Quitter"
+
+#: ../src/lxtaz-player.c:2081
+msgid "_Open Files…"
+msgstr "_Ouvrir des fichiers…"
+
+#: ../src/lxtaz-player.c:2082
+msgid "_Save the Playlist…"
+msgstr "_Enregistrer la liste de lecture…"
+
+#: ../src/lxtaz-player.c:2083
+msgid "_Clear the Playlist"
+msgstr "_Vider la liste de lecture"
+
+#: ../src/lxtaz-player.c:2087
+msgid "Loop _Off"
+msgstr "Boucle _désactivée"
+
+#: ../src/lxtaz-player.c:2088
+msgid "Loop _All Files"
+msgstr "Boucle sur _tous les fichiers"
+
+#: ../src/lxtaz-player.c:2089
+msgid "Loop _This File"
+msgstr "Boucle sur _ce fichier"
+
+#: ../src/lxtaz-player.c:2093
+msgid "_Keyboard Shortcuts"
+msgstr "_Raccourcis clavier"
+
+#: ../src/lxtaz-player.c:2094
+msgid "_About Media Player"
+msgstr "À _propos du lecteur multimédia"
+
+#: ../src/lxtaz-player.c:2133
 msgid "Open"
 msgstr "Ouvrir"
 
-#: ../src/lxtaz-player.c:2184
+#: ../src/lxtaz-player.c:2335
 msgid "Start in the music view, with the last playlist"
 msgstr "Démarrer sur la vue musique, avec la dernière liste de lecture"
