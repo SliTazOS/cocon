@@ -11,7 +11,8 @@
  * Keys: Space play/pause, Left/Right -/+10 s, Up/Down volume, M mute,
  * F or double click fullscreen, Escape leave fullscreen, Ctrl+O open,
  * Home restart, PageUp/PageDown previous/next file, L loop (off, all
- * files, this file), Q or Ctrl+Q quit.
+ * files, this file), P playlist, Delete removes the selected file from
+ * it, Q or Ctrl+Q quit.
  *
  * How: three threads per file. The demuxer reads packets into one queue
  * per stream (serial number bumped on each seek, stale packets and frames
@@ -123,6 +124,12 @@ static GtkWidget *win, *area, *bar, *btn_play, *img_play, *btn_full, *img_full;
 static GtkWidget *scale, *lbl_pos, *lbl_dur, *vol, *btn_loop, *img_loop;
 enum { LOOP_OFF, LOOP_LIST, LOOP_FILE };
 static int loop_mode;           /* saved in player.conf */
+static GtkWidget *side, *listbox, *btn_list;
+static gboolean list_on;        /* playlist panel wanted */
+static gboolean list_user;      /* the user showed or hid it: no more auto */
+#define SIDE_W 260
+#define EMPTY_W 854                 /* empty window, video shaped */
+#define EMPTY_H 520
 static GPtrArray *playlist;     /* gchar* paths */
 static int pl_index = -1;
 static gchar *error_text;       /* shown in the video area */
@@ -803,11 +810,15 @@ static void fit_window(void) {
         gtk_widget_get_preferred_height(bar, NULL, &bh);
         h += bh;
     }
+    if (list_on) w += SIDE_W;
     gtk_window_resize(GTK_WINDOW(win), w, h);
 }
 
 static void play_index(int i);
 static void open_dialog(void);
+static void list_mark(void);
+static void list_show(gboolean on);
+static void list_rebuild(void);
 
 static void show_error(const char *path, gchar *err) {
     gchar *base = g_path_get_basename(path);
@@ -828,6 +839,7 @@ static void play_index(int i) {
         return;
     }
     pl_index = i;
+    list_mark();
     const char *path = g_ptr_array_index(playlist, i);
     gchar *err = NULL;
     if (!player_open(path, &err)) {
@@ -847,6 +859,7 @@ static void play_index(int i) {
     gtk_label_set_text(GTK_LABEL(lbl_dur), buf);
     set_window_title(path);
     set_play_icon();
+    if (!list_user) list_show(playlist->len > 1 && pl.vidx < 0);
     update_dst();
     fit_window();
     ensure_timer();
@@ -856,7 +869,248 @@ static void play_index(int i) {
 static void set_playlist(GPtrArray *paths) {
     if (playlist) g_ptr_array_unref(playlist);
     playlist = paths;
+    list_rebuild();
     play_index(0);
+}
+
+/* ---------- playlist ---------- */
+
+static int cmp_names(gconstpointer a, gconstpointer b) {
+    gchar *ka = g_utf8_collate_key_for_filename(*(char **)a, -1);
+    gchar *kb = g_utf8_collate_key_for_filename(*(char **)b, -1);
+    int r = strcmp(ka, kb);
+    g_free(ka);
+    g_free(kb);
+    return r;
+}
+
+/* Folders become their sound and video files, sorted by name (an album);
+ * not recursive. Takes the paths, returns a new array. */
+static GPtrArray *expand_dirs(GPtrArray *in) {
+    GPtrArray *out = g_ptr_array_new_with_free_func(g_free);
+    for (guint i = 0; i < in->len; i++) {
+        const char *p = g_ptr_array_index(in, i);
+        GDir *d = g_file_test(p, G_FILE_TEST_IS_DIR) ? g_dir_open(p, 0, NULL) : NULL;
+        if (!d) {
+            g_ptr_array_add(out, g_strdup(p));
+            continue;
+        }
+        GPtrArray *f = g_ptr_array_new();
+        const char *n;
+        while ((n = g_dir_read_name(d))) {
+            gchar *ct = g_content_type_guess(n, NULL, 0, NULL);
+            if (g_str_has_prefix(ct, "audio/") || g_str_has_prefix(ct, "video/"))
+                g_ptr_array_add(f, g_build_filename(p, n, NULL));
+            g_free(ct);
+        }
+        g_dir_close(d);
+        g_ptr_array_sort(f, cmp_names);
+        for (guint j = 0; j < f->len; j++) g_ptr_array_add(out, f->pdata[j]);
+        g_ptr_array_free(f, TRUE);
+    }
+    g_ptr_array_unref(in);
+    return out;
+}
+
+/* Add files at a position (-1 = the end) of the list; an empty or ended
+ * player starts the first one. Takes the paths. */
+static void list_add(GPtrArray *paths, int at) {
+    paths = expand_dirs(paths);
+    if (!paths->len) {
+        g_ptr_array_unref(paths);
+        return;
+    }
+    if (!playlist || !playlist->len) {
+        set_playlist(paths);
+        return;
+    }
+    gboolean idle = !pl.fc || pl.ended;
+    if (at < 0 || at > (int)playlist->len) at = playlist->len;
+    int first = at;
+    for (guint i = 0; i < paths->len; i++)
+        g_ptr_array_insert(playlist, at++, paths->pdata[i]);
+    if (pl_index >= first) pl_index += paths->len;
+    g_ptr_array_set_free_func(paths, NULL);
+    g_ptr_array_unref(paths);
+    list_rebuild();
+    if (idle) play_index(first);
+}
+
+/* Move a file before the one at index to (in the old numbering). */
+static void list_move(int from, int to) {
+    int n = playlist ? (int)playlist->len : 0;
+    if (from < 0 || from >= n) return;
+    if (to < 0 || to > n) to = n;
+    gpointer *d = playlist->pdata, p = d[from];
+    gpointer cur = pl_index >= 0 ? d[pl_index] : NULL;
+    if (to > from) {
+        to--;
+        memmove(&d[from], &d[from + 1], (to - from) * sizeof *d);
+    } else {
+        memmove(&d[to + 1], &d[to], (from - to) * sizeof *d);
+    }
+    d[to] = p;
+    for (int i = 0; cur && i < n; i++)
+        if (d[i] == cur) pl_index = i;
+    list_rebuild();
+    gtk_list_box_select_row(GTK_LIST_BOX(listbox),
+                            gtk_list_box_get_row_at_index(GTK_LIST_BOX(listbox), to));
+}
+
+/* Remove a file; removing the one playing goes on with the next one. */
+static void list_remove(int i) {
+    if (!playlist || i < 0 || i >= (int)playlist->len) return;
+    gboolean cur = i == pl_index;
+    g_ptr_array_remove_index(playlist, i);
+    if (i < pl_index) pl_index--;
+    list_rebuild();
+    if (cur) {
+        if (i < (int)playlist->len) {
+            play_index(i);
+        } else {
+            pl_index = -1;
+            play_index(-1);         /* nothing after it: stop */
+        }
+    }
+    GtkListBoxRow *r = gtk_list_box_get_row_at_index(GTK_LIST_BOX(listbox),
+                                                     MIN(i, (int)playlist->len - 1));
+    if (r) gtk_list_box_select_row(GTK_LIST_BOX(listbox), r);
+}
+
+/* The file playing: play icon and bold name */
+static void list_mark(void) {
+    if (!listbox) return;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(listbox));
+    int i = 0;
+    for (GList *l = rows; l; l = l->next, i++) {
+        GtkWidget *img = g_object_get_data(l->data, "img");
+        gtk_widget_set_opacity(img, i == pl_index ? 1 : 0);
+        GtkStyleContext *sc = gtk_widget_get_style_context(l->data);
+        if (i == pl_index) gtk_style_context_add_class(sc, "current");
+        else gtk_style_context_remove_class(sc, "current");
+    }
+    g_list_free(rows);
+}
+
+static const GtkTargetEntry row_target[] = {
+    { "LXTAZ_PLAYER_ROW", GTK_TARGET_SAME_APP, 1 },
+};
+
+static void on_row_drag_get(GtkWidget *w, GdkDragContext *ctx, GtkSelectionData *sel,
+                            guint info, guint time, gpointer data) {
+    (void)ctx; (void)info; (void)time; (void)data;
+    GtkWidget *row = gtk_widget_get_ancestor(w, GTK_TYPE_LIST_BOX_ROW);
+    int i = gtk_list_box_row_get_index(GTK_LIST_BOX_ROW(row));
+    gtk_selection_data_set(sel, gdk_atom_intern_static_string("LXTAZ_PLAYER_ROW"),
+                           32, (const guchar *)&i, sizeof i);
+}
+
+/* A row dropped on the list moves; files dropped on it are added there */
+static void on_list_drop(GtkWidget *w, GdkDragContext *ctx, int x, int y,
+                         GtkSelectionData *sel, guint info, guint time, gpointer data) {
+    (void)x; (void)data;
+    GtkListBoxRow *r = gtk_list_box_get_row_at_y(GTK_LIST_BOX(w), y);
+    int to = playlist ? (int)playlist->len : 0;
+    if (r) {
+        GtkAllocation a;
+        gtk_widget_get_allocation(GTK_WIDGET(r), &a);
+        to = gtk_list_box_row_get_index(r) + (y > a.y + a.height / 2);
+    }
+    if (info == 1) {
+        const guchar *d = gtk_selection_data_get_data(sel);
+        gboolean ok = d && gtk_selection_data_get_length(sel) == sizeof(int);
+        if (ok) list_move(*(const int *)d, to);
+        gtk_drag_finish(ctx, ok, FALSE, time);
+        return;
+    }
+    gchar **uris = gtk_selection_data_get_uris(sel);
+    GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
+    for (int i = 0; uris && uris[i]; i++) {
+        gchar *p = g_filename_from_uri(uris[i], NULL, NULL);
+        if (p) g_ptr_array_add(paths, p);
+    }
+    g_strfreev(uris);
+    gtk_drag_finish(ctx, paths->len > 0, FALSE, time);
+    list_add(paths, to);
+}
+
+/* Select on press: after a drag the list's own click handling misses the
+ * next click (its press went to the drag) */
+static gboolean on_row_press(GtkWidget *w, GdkEventButton *e, gpointer data) {
+    (void)data;
+    if (e->type == GDK_BUTTON_PRESS && e->button == 1)
+        gtk_list_box_select_row(GTK_LIST_BOX(listbox),
+            GTK_LIST_BOX_ROW(gtk_widget_get_ancestor(w, GTK_TYPE_LIST_BOX_ROW)));
+    return FALSE;
+}
+
+static void on_row_activated(GtkListBox *b, GtkListBoxRow *r, gpointer data) {
+    (void)b; (void)data;
+    play_index(gtk_list_box_row_get_index(r));
+}
+
+static void list_rebuild(void) {
+    if (!listbox) return;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(listbox));
+    for (GList *l = rows; l; l = l->next) gtk_widget_destroy(l->data);
+    g_list_free(rows);
+    for (guint i = 0; playlist && i < playlist->len; i++) {
+        const char *path = g_ptr_array_index(playlist, i);
+        gchar *name = g_path_get_basename(path);
+        char *dot = strrchr(name, '.');
+        if (dot && dot != name) *dot = 0;
+        GtkWidget *row = gtk_list_box_row_new();
+        GtkWidget *ev = gtk_event_box_new();    /* drag handle: rows have no window */
+        GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+        GtkWidget *img = gtk_image_new_from_icon_name("media-playback-start-symbolic",
+                                                      GTK_ICON_SIZE_MENU);
+        GtkWidget *lbl = gtk_label_new(name);
+        gtk_label_set_ellipsize(GTK_LABEL(lbl), PANGO_ELLIPSIZE_END);
+        gtk_label_set_xalign(GTK_LABEL(lbl), 0);
+        gtk_box_pack_start(GTK_BOX(h), img, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(h), lbl, TRUE, TRUE, 0);
+        gtk_container_add(GTK_CONTAINER(ev), h);
+        gtk_container_add(GTK_CONTAINER(row), ev);
+        gtk_widget_set_tooltip_text(row, path);
+        g_object_set_data(G_OBJECT(row), "img", img);
+        gtk_drag_source_set(ev, GDK_BUTTON1_MASK, row_target, 1, GDK_ACTION_MOVE);
+        gtk_drag_source_set_icon_name(ev, "audio-x-generic");
+        g_signal_connect(ev, "drag-data-get", G_CALLBACK(on_row_drag_get), NULL);
+        g_signal_connect(ev, "button-press-event", G_CALLBACK(on_row_press), NULL);
+        gtk_container_add(GTK_CONTAINER(listbox), row);
+        g_free(name);
+    }
+    gtk_widget_show_all(listbox);
+    list_mark();
+}
+
+static void list_show(gboolean on) {
+    list_on = on;
+    if (!side) return;
+    gtk_widget_set_visible(side, on && !is_fullscreen);
+    GtkStyleContext *sc = gtk_widget_get_style_context(gtk_bin_get_child(GTK_BIN(btn_list)));
+    if (on) gtk_style_context_remove_class(sc, "dim-label");
+    else gtk_style_context_add_class(sc, "dim-label");
+}
+
+/* Button and P key: with a video the window grows or shrinks by the
+ * panel; empty or with a sound file it takes the sound size, and an
+ * empty window goes back to its start size when the panel closes. */
+static void list_toggle(void) {
+    list_user = TRUE;
+    list_show(!list_on);
+    if (is_fullscreen || gtk_window_is_maximized(GTK_WINDOW(win))) return;
+    if (!pl.fc && !list_on) {           /* empty: back to the start size */
+        gtk_window_resize(GTK_WINDOW(win), EMPTY_W, EMPTY_H);
+        return;
+    }
+    if (!pl.fc || pl.vidx < 0) {
+        fit_window();
+        return;
+    }
+    int w, h;
+    gtk_window_get_size(GTK_WINDOW(win), &w, &h);
+    gtk_window_resize(GTK_WINDOW(win), MAX(320, w + (list_on ? SIDE_W : -SIDE_W)), h);
 }
 
 /* ---------- GUI callbacks ---------- */
@@ -1117,6 +1371,7 @@ static gboolean on_window_state(GtkWidget *w, GdkEventWindowState *e, gpointer d
     gtk_image_set_from_icon_name(GTK_IMAGE(img_full),
         is_fullscreen ? "view-restore-symbolic" : "view-fullscreen-symbolic",
         GTK_ICON_SIZE_BUTTON);
+    if (side) gtk_widget_set_visible(side, list_on && !is_fullscreen);
     if (is_fullscreen) {
         poke_controls();
     } else {
@@ -1225,8 +1480,7 @@ static void open_dialog(void) {
         GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
         for (GSList *l = files; l; l = l->next) g_ptr_array_add(paths, l->data);
         g_slist_free(files);
-        if (paths->len) set_playlist(paths);
-        else g_ptr_array_unref(paths);
+        list_add(paths, -1);
     }
     g_object_unref(dlg);
 }
@@ -1242,8 +1496,7 @@ static void on_drop(GtkWidget *w, GdkDragContext *ctx, int x, int y,
     }
     g_strfreev(uris);
     gtk_drag_finish(ctx, paths->len > 0, FALSE, time);
-    if (paths->len) set_playlist(paths);
-    else g_ptr_array_unref(paths);
+    list_add(paths, -1);
 }
 
 /* Loop button: off (dimmed), all files, this file; a click goes to the next */
@@ -1293,6 +1546,15 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
         return TRUE;
     case GDK_KEY_l: case GDK_KEY_L:
         loop_cycle(); return TRUE;
+    case GDK_KEY_p: case GDK_KEY_P:
+        list_toggle(); return TRUE;
+    case GDK_KEY_Delete:
+        if (list_on && !is_fullscreen) {
+            GtkListBoxRow *r = gtk_list_box_get_selected_row(GTK_LIST_BOX(listbox));
+            if (r) list_remove(gtk_list_box_row_get_index(r));
+            return TRUE;
+        }
+        break;
     case GDK_KEY_o: case GDK_KEY_O:
         if (ctrl) { open_dialog(); return TRUE; }
         break;
@@ -1372,7 +1634,9 @@ static void on_destroy(GtkWidget *w, gpointer data) {
 static void build_window(void) {
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
-        "#lxtaz-player .controls { padding: 2px 6px; }\n",
+        "#lxtaz-player .controls { padding: 2px 6px; }\n"
+        "#lxtaz-player row { padding: 4px 8px; }\n"
+        "#lxtaz-player row.current label { font-weight: bold; }\n",
         -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -1381,7 +1645,7 @@ static void build_window(void) {
     win = gtk_application_window_new(app);
     gtk_widget_set_name(win, "lxtaz-player");
     gtk_window_set_icon_name(GTK_WINDOW(win), "lxtaz-player");
-    gtk_window_set_default_size(GTK_WINDOW(win), 854, 520);
+    gtk_window_set_default_size(GTK_WINDOW(win), EMPTY_W, EMPTY_H);
     set_window_title(NULL);
 
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
@@ -1396,7 +1660,24 @@ static void build_window(void) {
     g_signal_connect(area, "button-press-event", G_CALLBACK(on_area_button), NULL);
     g_signal_connect(area, "scroll-event", G_CALLBACK(on_area_scroll), NULL);
     g_signal_connect(area, "motion-notify-event", G_CALLBACK(on_motion), NULL);
-    gtk_box_pack_start(GTK_BOX(box), area, TRUE, TRUE, 0);
+    GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_pack_start(GTK_BOX(box), hbox, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hbox), area, TRUE, TRUE, 0);
+
+    /* Playlist panel: double click plays, drag reorders, Delete removes */
+    side = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(side),
+                                   GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_widget_set_size_request(side, SIDE_W, -1);
+    listbox = gtk_list_box_new();
+    gtk_list_box_set_activate_on_single_click(GTK_LIST_BOX(listbox), FALSE);
+    g_signal_connect(listbox, "row-activated", G_CALLBACK(on_row_activated), NULL);
+    gtk_drag_dest_set(listbox, GTK_DEST_DEFAULT_ALL, row_target, 1,
+                      GDK_ACTION_MOVE | GDK_ACTION_COPY);
+    gtk_drag_dest_add_uri_targets(listbox);
+    g_signal_connect(listbox, "drag-data-received", G_CALLBACK(on_list_drop), NULL);
+    gtk_container_add(GTK_CONTAINER(side), listbox);
+    gtk_box_pack_start(GTK_BOX(hbox), side, FALSE, FALSE, 0);
 
     bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
     gtk_style_context_add_class(gtk_widget_get_style_context(bar), "controls");
@@ -1423,6 +1704,10 @@ static void build_window(void) {
 
     lbl_dur = gtk_label_new("0:00");
     gtk_box_pack_start(GTK_BOX(bar), lbl_dur, FALSE, FALSE, 4);
+
+    btn_list = icon_button("view-list-symbolic", _("Playlist"), NULL);
+    g_signal_connect_swapped(btn_list, "clicked", G_CALLBACK(list_toggle), NULL);
+    gtk_box_pack_start(GTK_BOX(bar), btn_list, FALSE, FALSE, 0);
 
     btn_loop = icon_button("media-playlist-repeat-symbolic", NULL, &img_loop);
     g_signal_connect_swapped(btn_loop, "clicked", G_CALLBACK(loop_cycle), NULL);
@@ -1458,6 +1743,7 @@ static void build_window(void) {
 
     g_timeout_add(250, on_ui_timer, NULL);
     gtk_widget_show_all(win);
+    list_show(list_on);
 }
 
 /* ---------- application ---------- */
@@ -1478,6 +1764,7 @@ static void on_open(GApplication *a, GFile **files, int n, const char *hint,
         if (p) g_ptr_array_add(paths, p);
         else g_printerr("lxtaz-player: not a local file, skipped\n");
     }
+    paths = expand_dirs(paths);
     if (paths->len) set_playlist(paths);
     else g_ptr_array_unref(paths);
 }

@@ -8,6 +8,17 @@
   the window keeps its size). Off is the button dimmed. Saved in
   player.conf (`loop`). A seek clears the end of file flag at once, so
   the end is not seen twice while the demuxer seeks.
+- Playlist panel (list button, P key): the files of the list, the one
+  playing in bold with a play icon; double click plays, drag reorders,
+  Delete removes (the one playing goes on with the next). Opens by itself
+  for several sound files, closed for a video, the user's choice wins
+  once made; hidden in fullscreen. The window grows by the panel; without
+  a video it takes the sound size, and an empty window gets its size
+  back when the panel closes.
+- Ctrl+O and drag and drop add to the list instead of replacing it (at
+  the drop point on the list); an ended or empty player starts the first
+  added file. A folder (command line, drop) gives its sound and video
+  files sorted by name, not recursive.
 
 ## 1.0 (2026-11-22, unreleased)
 

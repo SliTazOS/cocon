@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-player 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 19:01+0100\n"
+"POT-Creation-Date: 2026-11-27 05:48+0100\n"
 "PO-Revision-Date: 2026-11-22 14:30+0100\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,75 +17,79 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-player.c:608
+#: ../src/lxtaz-player.c:613
 msgid "This file cannot be opened."
 msgstr "Impossible d'ouvrir ce fichier."
 
-#: ../src/lxtaz-player.c:622
+#: ../src/lxtaz-player.c:627
 msgid "No video or sound this player can decode."
 msgstr "Aucune vidéo ni aucun son que ce lecteur sait décoder."
 
-#: ../src/lxtaz-player.c:632
+#: ../src/lxtaz-player.c:637
 msgid "No sound device available."
 msgstr "Aucun périphérique audio disponible."
 
-#: ../src/lxtaz-player.c:710
+#: ../src/lxtaz-player.c:715
 msgid "Pause"
 msgstr "Pause"
 
-#: ../src/lxtaz-player.c:710 ../src/lxtaz-player.c:1405
+#: ../src/lxtaz-player.c:715 ../src/lxtaz-player.c:1674
 msgid "Play"
 msgstr "Lecture"
 
-#: ../src/lxtaz-player.c:716
+#: ../src/lxtaz-player.c:721
 msgid "Playing a video"
 msgstr "Lecture d'une vidéo"
 
-#: ../src/lxtaz-player.c:779 ../src/lxtaz-player.c:780
-#: ../src/lxtaz-player.c:1492
+#: ../src/lxtaz-player.c:784 ../src/lxtaz-player.c:785
+#: ../src/lxtaz-player.c:1767
 msgid "Media Player"
 msgstr "Lecteur multimédia"
 
-#: ../src/lxtaz-player.c:1026
+#: ../src/lxtaz-player.c:1268
 msgid "Open or drop a video or sound file"
 msgstr "Ouvrez ou déposez un fichier vidéo ou audio"
 
-#: ../src/lxtaz-player.c:1205
+#: ../src/lxtaz-player.c:1448
 msgid "Open a media file"
 msgstr "Ouvrir un fichier multimédia"
 
-#: ../src/lxtaz-player.c:1206
+#: ../src/lxtaz-player.c:1449
 msgid "_Open"
 msgstr "_Ouvrir"
 
-#: ../src/lxtaz-player.c:1206
+#: ../src/lxtaz-player.c:1449
 msgid "_Cancel"
 msgstr "_Annuler"
 
-#: ../src/lxtaz-player.c:1210
+#: ../src/lxtaz-player.c:1453
 msgid "Video and sound files"
 msgstr "Fichiers vidéo et audio"
 
-#: ../src/lxtaz-player.c:1215
+#: ../src/lxtaz-player.c:1458
 msgid "All files"
 msgstr "Tous les fichiers"
 
-#: ../src/lxtaz-player.c:1251
+#: ../src/lxtaz-player.c:1492
 msgid "Loop: off"
 msgstr "Boucle : non"
 
-#: ../src/lxtaz-player.c:1251
+#: ../src/lxtaz-player.c:1492
 msgid "Loop: all files"
 msgstr "Boucle : tous les fichiers"
 
-#: ../src/lxtaz-player.c:1252
+#: ../src/lxtaz-player.c:1493
 msgid "Loop: this file"
 msgstr "Boucle : ce fichier"
 
-#: ../src/lxtaz-player.c:1442
+#: ../src/lxtaz-player.c:1696
+msgid "Playlist"
+msgstr "Liste de lecture"
+
+#: ../src/lxtaz-player.c:1715
 msgid "Fullscreen"
 msgstr "Plein écran"
 
-#: ../src/lxtaz-player.c:1446
+#: ../src/lxtaz-player.c:1719
 msgid "Open"
 msgstr "Ouvrir"

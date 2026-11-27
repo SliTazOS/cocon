@@ -43,6 +43,7 @@ Runtime deps: `gtk+3`, `alsa-lib`, `ffmpeg-lite`.
 lxtaz-player                  # empty window: open or drop a file
 lxtaz-player movie.mkv        # play a file
 lxtaz-player *.mp3            # play the files one after the other
+lxtaz-player ~/Music/Album    # a folder: its sound and video files, by name
 ```
 
 | Key | Action |
@@ -57,8 +58,17 @@ lxtaz-player *.mp3            # play the files one after the other
 | Escape | leave fullscreen |
 | Page Up / Page Down | previous / next file |
 | L, loop button | loop: off, all files, this file |
+| P, list button | show / hide the playlist |
+| Delete | remove the selected file from the playlist |
 | Ctrl+O | open files |
 | Q, Ctrl+Q, Ctrl+W | quit |
+
+Playlist: the panel on the right lists the files, the one playing in
+bold. Double click plays a file, drag moves it, Delete removes it. It
+opens by itself for several sound files, stays closed for a video, and
+follows the P key once used. Ctrl+O and files dropped on the window are
+added to the end of the list (dropped on the list: where they fall); a
+new list from the command line or LXTaz Files replaces it.
 
 The volume and the loop mode are kept in `~/.config/lxtaz/player.conf`
 (`[player] volume`, `loop` = `off`, `list` or `file`).

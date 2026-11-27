@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 19:01+0100\n"
+"POT-Creation-Date: 2026-11-27 05:48+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,75 +17,79 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-player.c:608
+#: ../src/lxtaz-player.c:613
 msgid "This file cannot be opened."
 msgstr "이 파일은 열 수 없습니다."
 
-#: ../src/lxtaz-player.c:622
+#: ../src/lxtaz-player.c:627
 msgid "No video or sound this player can decode."
 msgstr "이 플레이어가 재생할 수 있는 영상이나 소리가 없습니다."
 
-#: ../src/lxtaz-player.c:632
+#: ../src/lxtaz-player.c:637
 msgid "No sound device available."
 msgstr "쓸 수 있는 소리 장치가 없습니다."
 
-#: ../src/lxtaz-player.c:710
+#: ../src/lxtaz-player.c:715
 msgid "Pause"
 msgstr "일시 정지"
 
-#: ../src/lxtaz-player.c:710 ../src/lxtaz-player.c:1405
+#: ../src/lxtaz-player.c:715 ../src/lxtaz-player.c:1674
 msgid "Play"
 msgstr "재생"
 
-#: ../src/lxtaz-player.c:716
+#: ../src/lxtaz-player.c:721
 msgid "Playing a video"
 msgstr "영상 재생 중"
 
-#: ../src/lxtaz-player.c:779 ../src/lxtaz-player.c:780
-#: ../src/lxtaz-player.c:1492
+#: ../src/lxtaz-player.c:784 ../src/lxtaz-player.c:785
+#: ../src/lxtaz-player.c:1767
 msgid "Media Player"
 msgstr "미디어 플레이어"
 
-#: ../src/lxtaz-player.c:1026
+#: ../src/lxtaz-player.c:1268
 msgid "Open or drop a video or sound file"
 msgstr "영상이나 소리 파일을 열거나 끌어다 놓으세요"
 
-#: ../src/lxtaz-player.c:1205
+#: ../src/lxtaz-player.c:1448
 msgid "Open a media file"
 msgstr "미디어 파일 열기"
 
-#: ../src/lxtaz-player.c:1206
+#: ../src/lxtaz-player.c:1449
 msgid "_Open"
 msgstr "열기(_O)"
 
-#: ../src/lxtaz-player.c:1206
+#: ../src/lxtaz-player.c:1449
 msgid "_Cancel"
 msgstr "취소(_C)"
 
-#: ../src/lxtaz-player.c:1210
+#: ../src/lxtaz-player.c:1453
 msgid "Video and sound files"
 msgstr "영상과 소리 파일"
 
-#: ../src/lxtaz-player.c:1215
+#: ../src/lxtaz-player.c:1458
 msgid "All files"
 msgstr "모든 파일"
 
-#: ../src/lxtaz-player.c:1251
+#: ../src/lxtaz-player.c:1492
 msgid "Loop: off"
 msgstr ""
 
-#: ../src/lxtaz-player.c:1251
+#: ../src/lxtaz-player.c:1492
 msgid "Loop: all files"
 msgstr ""
 
-#: ../src/lxtaz-player.c:1252
+#: ../src/lxtaz-player.c:1493
 msgid "Loop: this file"
 msgstr ""
 
-#: ../src/lxtaz-player.c:1442
+#: ../src/lxtaz-player.c:1696
+msgid "Playlist"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1715
 msgid "Fullscreen"
 msgstr "전체 화면"
 
-#: ../src/lxtaz-player.c:1446
+#: ../src/lxtaz-player.c:1719
 msgid "Open"
 msgstr "열기"
