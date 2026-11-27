@@ -1440,7 +1440,7 @@ static gboolean location_focus_out(GtkWidget *e, GdkEvent *ev, Win *w) {
 
 /* Unpacked with what a base SliTaz has (busybox tar, unzip, cpio,
  * dpkg-deb, rpm2cpio): sh -c CMD, $1 archive, $2 new empty folder,
- * $3 name without the extension. tar finds the compression itself.
+ * $3 name without the extension, $4 password. tar finds the compression itself.
  * A package (need "/") always gets a folder of its own. */
 #define UNTAR "exec tar -xf \"$1\" -C \"$2\""
 #define UNCPIO "cd \"$2\" && exec cpio -idm < \"$1\""
@@ -1450,7 +1450,9 @@ static const struct { const char *ext, *cmd, *need; } unpackers[] = {
     { ".tar.xz", UNTAR, NULL }, { ".txz", UNTAR, NULL },
     { ".tar.lzma", UNTAR, NULL }, { ".tlz", UNTAR, NULL },
     { ".tar.zst", "zstd -dc \"$1\" | tar -xf - -C \"$2\"", "zstd" },
-    { ".zip", "exec unzip -oq \"$1\" -d \"$2\"", NULL },
+    /* unzip asks a password on /dev/tty, which we have none of: give it
+     * one, empty first, and exit 82 tells it is wrong */
+    { ".zip", "exec unzip -oq -P \"$4\" \"$1\" -d \"$2\"", NULL },
     { ".cpio", UNCPIO, NULL }, { ".tazpkg", UNCPIO, "/" },
     { ".cpio.gz", "cd \"$2\" && gunzip -c \"$1\" | cpio -idm", NULL },
     { ".deb", "exec dpkg-deb -x \"$1\" \"$2\"", "/" },
@@ -1685,6 +1687,8 @@ typedef struct {
     int answer, all;
     GFile *conflict;
     gboolean conflict_dirs;
+    char *password;         /* answer of op_password, owned by the caller */
+    gboolean pw_wrong;
     goffset total, done, cur;
     int nitems, nitem;
     char *label, *error;
@@ -1767,6 +1771,52 @@ static int op_ask(Op *op, GFile *dst, gboolean dirs) {
     if (a == ANS_CANCEL)
         g_cancellable_cancel(op->cancel);
     return a;
+}
+
+/* Password of an encrypted archive, asked from the op thread like a
+ * conflict. NULL when the user cancels: that archive is skipped. */
+static gboolean op_password_ui(gpointer data) {
+    Op *op = data;
+    char *name = g_file_get_basename(op->conflict);
+    GtkWidget *d = gtk_message_dialog_new(parent_for(op->win), GTK_DIALOG_MODAL,
+        GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
+        op->pw_wrong ? _("Wrong password for “%s”") : _("“%s” is protected by a password"),
+        name);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d),
+        _("Enter the password to extract it."));
+    GtkWidget *entry = gtk_entry_new();
+    gtk_entry_set_visibility(GTK_ENTRY(entry), FALSE);
+    gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
+    gtk_container_add(GTK_CONTAINER(gtk_message_dialog_get_message_area(
+        GTK_MESSAGE_DIALOG(d))), entry);
+    gtk_widget_show(entry);
+    gtk_dialog_add_buttons(GTK_DIALOG(d), _("_Skip"), ANS_SKIP, _("E_xtract"), ANS_REPLACE, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), ANS_REPLACE);
+    int r = gtk_dialog_run(GTK_DIALOG(d));
+    char *pw = r == ANS_REPLACE ? g_strdup(gtk_entry_get_text(GTK_ENTRY(entry))) : NULL;
+    gtk_widget_destroy(d);
+    g_free(name);
+    g_mutex_lock(&op->lock);
+    op->password = pw;
+    op->answer = ANS_SKIP;
+    g_cond_signal(&op->cond);
+    g_mutex_unlock(&op->lock);
+    return G_SOURCE_REMOVE;
+}
+
+static char *op_password(Op *op, GFile *f, gboolean wrong) {
+    g_mutex_lock(&op->lock);
+    op->answer = ANS_NONE;
+    op->conflict = f;
+    op->pw_wrong = wrong;
+    op->password = NULL;
+    g_idle_add(op_password_ui, op);
+    while (op->answer == ANS_NONE)
+        g_cond_wait(&op->cond, &op->lock);
+    char *pw = op->password;
+    op->password = NULL;
+    g_mutex_unlock(&op->lock);
+    return pw;
 }
 
 static void op_progress(goffset cur, goffset total, gpointer data) {
@@ -2037,25 +2087,56 @@ static void extract_one(Op *op, GFile *s) {
         e = g_error_new_literal(G_IO_ERROR, g_io_error_from_errno(errno), g_strerror(errno));
         goto out_tmp;
     }
-    GSubprocessLauncher *l = g_subprocess_launcher_new(
-        G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
-    g_subprocess_launcher_set_child_setup(l, own_group, NULL, NULL);
-    GSubprocess *p = g_subprocess_launcher_spawn(l, &e, "/bin/sh", "-c", cmd, "sh",
-                                                 path, tmp, stem, NULL);
-    g_object_unref(l);
-    if (p) {
-        const char *id = g_subprocess_get_identifier(p);
-        pid_t pid = id ? atoi(id) : 0;
-        if (!g_subprocess_communicate_utf8(p, NULL, op->cancel, NULL, &err, &e) && pid > 0)
-            kill(-pid, SIGTERM);    /* cancelled: the shell and its pipe */
-        g_subprocess_wait(p, NULL, NULL);
-        if (!e && !g_subprocess_get_successful(p)) {
-            g_strstrip(err ? err : (err = g_strdup("")));
-            size_t n = strlen(err);
-            e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_FAILED,
-                                    n ? err + (n > 400 ? n - 400 : 0) : _("The operation failed"));
+    gboolean zip = !g_ascii_strcasecmp(ext, ".zip");
+    char *pw = g_strdup("");
+    for (;;) {
+        gboolean badpw = FALSE;
+        GSubprocessLauncher *l = g_subprocess_launcher_new(
+            G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
+        g_subprocess_launcher_set_child_setup(l, own_group, NULL, NULL);
+        GSubprocess *p = g_subprocess_launcher_spawn(l, &e, "/bin/sh", "-c", cmd, "sh",
+                                                     path, tmp, stem, pw, NULL);
+        g_object_unref(l);
+        if (p) {
+            const char *id = g_subprocess_get_identifier(p);
+            pid_t pid = id ? atoi(id) : 0;
+            if (!g_subprocess_communicate_utf8(p, NULL, op->cancel, NULL, &err, &e) && pid > 0)
+                kill(-pid, SIGTERM);    /* cancelled: the shell and its pipe */
+            g_subprocess_wait(p, NULL, NULL);
+            if (!e && !g_subprocess_get_successful(p)) {
+                if (zip && g_subprocess_get_if_exited(p) &&
+                    g_subprocess_get_exit_status(p) == 82) {
+                    badpw = TRUE;       /* encrypted, no or wrong password */
+                } else {
+                    g_strstrip(err ? err : (err = g_strdup("")));
+                    size_t n = strlen(err);
+                    e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_FAILED,
+                        n ? err + (n > 400 ? n - 400 : 0) : _("The operation failed"));
+                }
+            }
+            g_object_unref(p);
         }
-        g_object_unref(p);
+        if (!badpw)
+            break;
+        /* ask, then start again from an empty folder */
+        g_clear_pointer(&err, g_free);
+        gboolean wrong = *pw != '\0';
+        memset(pw, 0, strlen(pw));
+        g_free(pw);
+        pw = op_password(op, s, wrong);
+        if (!pw) {      /* skipped: no error shown */
+            e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_CANCELLED, "");
+            break;
+        }
+        nftw(tmp, rm_cb, 16, FTW_DEPTH | FTW_PHYS);
+        if (g_mkdir(tmp, 0700) < 0) {
+            e = g_error_new_literal(G_IO_ERROR, g_io_error_from_errno(errno), g_strerror(errno));
+            break;
+        }
+    }
+    if (pw) {
+        memset(pw, 0, strlen(pw));
+        g_free(pw);
     }
     if (e) {
         nftw(tmp, rm_cb, 16, FTW_DEPTH | FTW_PHYS);

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Extract: password protected zip files. unzip asked the password on a
+  terminal there is none of ("unable to get password"); it now gets one
+  with `-P`, empty first, and its exit 82 (no or wrong password) opens a
+  password dialog, again until it is right or skipped. The password shows
+  in `ps` while unzip runs (unzip has no other way). Zip AES encryption
+  is still unsupported by Info-ZIP unzip 6.0.
+
 - No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it
   opened the display, only to pick visuals. `GDK_GL=disable` before GTK
   init, dropped again at startup so launched apps keep GL.
