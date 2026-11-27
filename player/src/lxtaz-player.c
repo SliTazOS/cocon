@@ -7,13 +7,14 @@
  *
  * Usage:
  *   lxtaz-player [FILE...]     play the files one after the other
- *   lxtaz-player               the last list, ready to play
+ *   lxtaz-player               the last list behind the playlist button
+ *   lxtaz-player --audio       the music view on the last list
  * A FILE can be a folder (its sound and video files) or an .m3u playlist.
  *
  * Keys: Space play/pause, Left/Right -/+10 s, Up/Down volume, M mute,
  * F or double click fullscreen, Escape leave fullscreen, Ctrl+O open,
  * Home restart, PageUp/PageDown previous/next file, L loop (off, all
- * files, this file), P playlist, Delete removes the selected file from
+ * files, this file), P playlist (sound files: mini player), Delete removes the selected file from
  * it, Ctrl+S save the playlist, Q or Ctrl+Q quit.
  *
  * How: three threads per file. The demuxer reads packets into one queue
@@ -117,7 +118,7 @@ static struct {
     GThread *demux_th, *video_th, *audio_th;
 
     cairo_surface_t *cover;     /* audio files: attached picture */
-    gchar *title, *artist;
+    gchar *title, *artist, *album;
 } pl = { .vidx = -1, .aidx = -1, .volume = 1.0 };
 
 /* ---------- GUI state ---------- */
@@ -130,9 +131,14 @@ static int loop_mode;           /* saved in player.conf */
 static GtkWidget *side, *listbox, *btn_list;
 static gboolean list_on;        /* playlist panel wanted */
 static gboolean list_user;      /* the user showed or hid it: no more auto */
+static gboolean music;          /* sound file: header and list, no video area */
+static GtkWidget *head, *head_art, *lbl_title, *lbl_artist, *lbl_album;
 #define SIDE_W 260
 #define EMPTY_W 854                 /* empty window, video shaped */
 #define EMPTY_H 520
+#define MUSIC_W 480                 /* music layout, list shown */
+#define MUSIC_H 460
+#define ART     96                  /* cover in the header */
 static GPtrArray *playlist;     /* gchar* paths */
 static int pl_index = -1;
 static gchar *list_file;        /* the .m3u the list came from or went to */
@@ -598,6 +604,7 @@ static void player_close(void) {
     pl.cover = NULL;
     g_clear_pointer(&pl.title, g_free);
     g_clear_pointer(&pl.artist, g_free);
+    g_clear_pointer(&pl.album, g_free);
     pl.vidx = pl.aidx = -1;
     pl.fq_r = pl.fq_n = 0;
     pl.fq_shown = pl.abort = pl.seek_req = FALSE;
@@ -662,6 +669,7 @@ static gboolean player_open(const char *path, gchar **err) {
     }
     pl.title = meta("title");
     pl.artist = meta("artist");
+    pl.album = meta("album");
 
     pl.serial = 0;
     pl.skip_until = pl.start;
@@ -807,8 +815,12 @@ static void fit_window(void) {
     GdkMonitor *m = gdk_display_get_monitor_at_window(d, gtk_widget_get_window(win));
     GdkRectangle wa = { 0, 0, 1280, 720 };
     if (m) gdk_monitor_get_workarea(m, &wa);
+    if (music) {        /* list shown, else the mini player: as low as it goes */
+        gtk_window_resize(GTK_WINDOW(win), MUSIC_W, list_on ? MUSIC_H : 1);
+        return;
+    }
     int w = 480, h = 320;
-    if (pl.vidx >= 0) {
+    if (pl.fc && pl.vidx >= 0) {
         w = pl.vdec->width;
         h = (int)(w / pl.dar);
         double k = MIN(1.0, MIN(wa.width * 0.75 / w, wa.height * 0.75 / h));
@@ -827,6 +839,8 @@ static void open_dialog(void);
 static void list_mark(void);
 static void list_show(gboolean on);
 static void list_rebuild(void);
+static void set_music(gboolean on);
+static void head_update(void);
 
 static void show_error(const char *path, gchar *err) {
     gchar *base = g_path_get_basename(path);
@@ -853,6 +867,7 @@ static void play_index(int i) {
     g_clear_pointer(&error_text, g_free);
     if (!playlist || i < 0 || i >= (int)playlist->len) {
         reset_bar();
+        head_update();              /* music view stays, empty */
         set_window_title(NULL);
         set_play_icon();
         gtk_widget_queue_draw(area);
@@ -864,6 +879,7 @@ static void play_index(int i) {
     gchar *err = NULL;
     if (!player_open(path, &err)) {
         show_error(path, err);
+        head_update();              /* music: the error in the header */
         set_window_title(path);
         set_play_icon();
         gtk_widget_queue_draw(area);
@@ -879,9 +895,14 @@ static void play_index(int i) {
     gtk_label_set_text(GTK_LABEL(lbl_dur), buf);
     set_window_title(path);
     set_play_icon();
-    if (!list_user) list_show(playlist->len > 1 && pl.vidx < 0);
+    gboolean was_music = music, was_list = list_on;
+    set_music(pl.vidx < 0);
+    if (!list_user) list_show(playlist->len > 1 && music);
+    head_update();
     update_dst();
-    fit_window();
+    /* video: sized on each file; music: only when the layout changes, the
+     * user's size is kept from one song to the next */
+    if (!music || !was_music || was_list != list_on) fit_window();
     ensure_timer();
     gtk_widget_queue_draw(area);
 }
@@ -901,7 +922,8 @@ static void list_cue(int i) {
     pl_index = i;
     list_mark();
     reset_bar();
-    set_window_title(i >= 0 ? g_ptr_array_index(playlist, i) : NULL);
+    head_update();
+    set_window_title(music && i >= 0 ? g_ptr_array_index(playlist, i) : NULL);
     set_play_icon();
     gtk_widget_queue_draw(area);
 }
@@ -1308,16 +1330,104 @@ static void load_last_list(const char *current) {
     playlist = paths;
     list_rebuild();
     list_cue(cur);
-    if (playlist->len > 1) {
-        list_show(TRUE);
-        fit_window();
+}
+
+/* ---------- layout: video or music ---------- */
+
+static void side_update(void) {
+    if (side) gtk_widget_set_visible(side, list_on && !is_fullscreen);
+}
+
+/* Music: header (cover, title, artist, album) over the list at full
+ * width, no video area, no fullscreen; the list hidden is the mini
+ * player. Video and empty window: the video area, the list on the right. */
+static void set_music(gboolean on) {
+    if (!head) return;
+    music = on;
+    if (on && is_fullscreen) gtk_window_unfullscreen(GTK_WINDOW(win));
+    gtk_widget_set_visible(head, on);
+    gtk_widget_set_visible(area, !on);
+    gtk_widget_set_visible(btn_full, !on);
+    gtk_box_set_child_packing(GTK_BOX(gtk_widget_get_parent(side)), side,
+                              on, on, 0, GTK_PACK_START);
+    gtk_widget_set_size_request(side, on ? -1 : SIDE_W, -1);
+    side_update();
+}
+
+static void set_label(GtkWidget *l, const char *text) {
+    gtk_label_set_text(GTK_LABEL(l), text ? text : "");
+    gtk_widget_set_visible(l, text && *text);
+}
+
+/* Header text: title (else the file name), artist, album; a file ready
+ * to play says so, a file that failed shows the error. */
+static void head_update(void) {
+    if (!head) return;
+    gchar *name = NULL;
+    if (playlist && pl_index >= 0 && pl_index < (int)playlist->len) {
+        name = g_path_get_basename(g_ptr_array_index(playlist, pl_index));
+        char *dot = strrchr(name, '.');
+        if (dot && dot != name) *dot = 0;
     }
+    set_label(lbl_title, pl.title ? pl.title : name ? name : _("Playlist"));
+    if (!name) {
+        set_label(lbl_artist, _("Open or drop a video or sound file"));
+        set_label(lbl_album, NULL);
+    } else if (error_text) {
+        const char *nl = strchr(error_text, '\n');
+        set_label(lbl_artist, nl ? nl + 1 : error_text);
+        set_label(lbl_album, NULL);
+    } else if (!pl.fc) {
+        set_label(lbl_artist, name ? _("Click or press Space to play") : NULL);
+        set_label(lbl_album, NULL);
+    } else {
+        set_label(lbl_artist, pl.artist);
+        set_label(lbl_album, pl.album);
+    }
+    g_free(name);
+    gtk_widget_queue_draw(head_art);
+}
+
+/* The cover, else the player icon */
+static gboolean on_art_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
+    (void)data;
+    static GdkPixbuf *icon;
+    int aw = gtk_widget_get_allocated_width(w);
+    int ah = gtk_widget_get_allocated_height(w);
+    if (pl.fc && pl.cover) {
+        int cw = cairo_image_surface_get_width(pl.cover);
+        int ch = cairo_image_surface_get_height(pl.cover);
+        double k = MIN((double)aw / cw, (double)ah / ch);
+        cairo_translate(cr, (aw - cw * k) / 2, (ah - ch * k) / 2);
+        cairo_scale(cr, k, k);
+        cairo_set_source_surface(cr, pl.cover, 0, 0);
+        cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+        cairo_paint(cr);
+        return TRUE;
+    }
+    if (!icon)
+        icon = gtk_icon_theme_load_icon(gtk_icon_theme_get_default(), "lxtaz-player",
+                                        ART, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+    if (icon) {
+        gdk_cairo_set_source_pixbuf(cr, icon, (aw - gdk_pixbuf_get_width(icon)) / 2,
+                                    (ah - gdk_pixbuf_get_height(icon)) / 2);
+        cairo_paint(cr);
+    }
+    return TRUE;
+}
+
+static gboolean on_head_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
+    (void)w; (void)data;
+    if (e->button != 1 || e->type != GDK_BUTTON_PRESS) return FALSE;
+    if (pl.fc || cued()) toggle_pause();
+    else open_dialog();
+    return TRUE;
 }
 
 static void list_show(gboolean on) {
     list_on = on;
     if (!side) return;
-    gtk_widget_set_visible(side, on && !is_fullscreen);
+    side_update();
     GtkStyleContext *sc = gtk_widget_get_style_context(gtk_bin_get_child(GTK_BIN(btn_list)));
     if (on) gtk_style_context_remove_class(sc, "dim-label");
     else gtk_style_context_add_class(sc, "dim-label");
@@ -1328,13 +1438,20 @@ static void list_show(gboolean on) {
  * empty window goes back to its start size when the panel closes. */
 static void list_toggle(void) {
     list_user = TRUE;
-    list_show(!list_on);
-    if (is_fullscreen || gtk_window_is_maximized(GTK_WINDOW(win))) return;
-    if (!pl.fc && !list_on) {           /* empty: back to the start size */
-        gtk_window_resize(GTK_WINDOW(win), EMPTY_W, EMPTY_H);
+    if (!pl.fc) {               /* nothing playing: video view <-> music view */
+        set_music(!music);
+        list_show(music);
+        if (music) fit_window();
+        else if (!is_fullscreen && !gtk_window_is_maximized(GTK_WINDOW(win)))
+            gtk_window_resize(GTK_WINDOW(win), EMPTY_W, EMPTY_H);
+        head_update();
+        set_window_title(music && cued() ? g_ptr_array_index(playlist, pl_index) : NULL);
+        gtk_widget_queue_draw(area);
         return;
     }
-    if (!pl.fc || pl.vidx < 0) {
+    list_show(!list_on);
+    if (is_fullscreen || gtk_window_is_maximized(GTK_WINDOW(win))) return;
+    if (music) {                        /* list or mini player */
         fit_window();
         return;
     }
@@ -1505,13 +1622,6 @@ static gboolean on_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
         draw_text(cr, aw, ah / 2.0 - 24, error_text, 15, 0.85);
         return TRUE;
     }
-    if (cued()) {
-        gchar *base = g_path_get_basename(g_ptr_array_index(playlist, pl_index));
-        draw_text(cr, aw, ah / 2.0 - 24, base, 17, 0.95);
-        draw_text(cr, aw, ah / 2.0 + 6, _("Click or press Space to play"), 14, 0.6);
-        g_free(base);
-        return TRUE;
-    }
     if (!pl.fc) {
         draw_text(cr, aw, ah / 2.0 - 10,
                   _("Open or drop a video or sound file"), 15, 0.6);
@@ -1535,33 +1645,7 @@ static gboolean on_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
         return TRUE;
     }
 
-    /* Sound only: cover, title, artist */
-    double ty = ah / 2.0 - 20;
-    if (pl.cover) {
-        int cw = cairo_image_surface_get_width(pl.cover);
-        int ch = cairo_image_surface_get_height(pl.cover);
-        double side = MIN(aw - 32, ah - 110);
-        if (side > 32) {
-            double k = side / MAX(cw, ch);
-            double x = (aw - cw * k) / 2, y = 16 + (side - ch * k) / 2;
-            cairo_save(cr);
-            cairo_translate(cr, x, y);
-            cairo_scale(cr, k, k);
-            cairo_set_source_surface(cr, pl.cover, 0, 0);
-            cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
-            cairo_paint(cr);
-            cairo_restore(cr);
-            ty = 16 + side + 14;
-        }
-    }
-    const char *title = pl.title;
-    gchar *base = NULL;
-    if (!title && playlist && pl_index >= 0)
-        title = base = g_path_get_basename(g_ptr_array_index(playlist, pl_index));
-    if (title) draw_text(cr, aw, ty, title, 17, 0.95);
-    if (pl.artist) draw_text(cr, aw, ty + 26, pl.artist, 14, 0.6);
-    g_free(base);
-    return TRUE;
+    return TRUE;                /* sound: shown in the header (music layout) */
 }
 
 static void on_area_size(GtkWidget *w, GdkRectangle *a, gpointer data) {
@@ -1570,6 +1654,7 @@ static void on_area_size(GtkWidget *w, GdkRectangle *a, gpointer data) {
 }
 
 static void toggle_fullscreen(void) {
+    if (music) return;
     if (is_fullscreen) gtk_window_unfullscreen(GTK_WINDOW(win));
     else gtk_window_fullscreen(GTK_WINDOW(win));
 }
@@ -1608,7 +1693,7 @@ static gboolean on_window_state(GtkWidget *w, GdkEventWindowState *e, gpointer d
     gtk_image_set_from_icon_name(GTK_IMAGE(img_full),
         is_fullscreen ? "view-restore-symbolic" : "view-fullscreen-symbolic",
         GTK_ICON_SIZE_BUTTON);
-    if (side) gtk_widget_set_visible(side, list_on && !is_fullscreen);
+    side_update();
     if (is_fullscreen) {
         poke_controls();
     } else {
@@ -1637,7 +1722,7 @@ static gboolean on_area_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
         return TRUE;
     }
     if (e->type == GDK_BUTTON_PRESS) {
-        if (pl.fc || cued()) toggle_pause();
+        if (pl.fc) toggle_pause();
         else open_dialog();         /* empty window: click to open */
         return TRUE;
     }
@@ -1885,7 +1970,9 @@ static void build_window(void) {
     gtk_css_provider_load_from_data(css,
         "#lxtaz-player .controls { padding: 2px 6px; }\n"
         "#lxtaz-player row { padding: 4px 8px; }\n"
-        "#lxtaz-player row.current label { font-weight: bold; }\n",
+        "#lxtaz-player row.current label { font-weight: bold; }\n"
+        "#lxtaz-player .head { padding: 12px; }\n"
+        "#lxtaz-player .head .title { font-weight: bold; font-size: larger; }\n",
         -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -1909,6 +1996,31 @@ static void build_window(void) {
     g_signal_connect(area, "button-press-event", G_CALLBACK(on_area_button), NULL);
     g_signal_connect(area, "scroll-event", G_CALLBACK(on_area_scroll), NULL);
     g_signal_connect(area, "motion-notify-event", G_CALLBACK(on_motion), NULL);
+    /* Music header: cover, title, artist, album; a click plays/pauses */
+    head = gtk_event_box_new();
+    gtk_widget_add_events(head, GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(head, "button-press-event", G_CALLBACK(on_head_button), NULL);
+    GtkWidget *hh = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
+    gtk_style_context_add_class(gtk_widget_get_style_context(hh), "head");
+    head_art = gtk_drawing_area_new();
+    gtk_widget_set_size_request(head_art, ART, ART);
+    g_signal_connect(head_art, "draw", G_CALLBACK(on_art_draw), NULL);
+    gtk_box_pack_start(GTK_BOX(hh), head_art, FALSE, FALSE, 0);
+    GtkWidget *tv = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+    gtk_widget_set_valign(tv, GTK_ALIGN_CENTER);
+    GtkWidget **lbls[] = { &lbl_title, &lbl_artist, &lbl_album };
+    for (int k = 0; k < 3; k++) {
+        GtkWidget *l = *lbls[k] = gtk_label_new(NULL);
+        gtk_label_set_ellipsize(GTK_LABEL(l), PANGO_ELLIPSIZE_END);
+        gtk_label_set_xalign(GTK_LABEL(l), 0);
+        gtk_box_pack_start(GTK_BOX(tv), l, FALSE, FALSE, 0);
+    }
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl_title), "title");
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl_album), "dim-label");
+    gtk_box_pack_start(GTK_BOX(hh), tv, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(head), hh);
+    gtk_box_pack_start(GTK_BOX(box), head, FALSE, FALSE, 0);
+
     GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_box_pack_start(GTK_BOX(box), hbox, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(hbox), area, TRUE, TRUE, 0);
@@ -2006,6 +2118,7 @@ static void build_window(void) {
 
     g_timeout_add(250, on_ui_timer, NULL);
     gtk_widget_show_all(win);
+    set_music(FALSE);
     list_show(list_on);
 }
 
@@ -2018,10 +2131,22 @@ static void on_activate(GApplication *a, gpointer data) {
 }
 
 /* Started without files: the last list */
+static gboolean opt_audio;      /* --audio */
+
+/* Started without files: the video view, the last list loaded behind the
+ * playlist button; --audio opens the music view on it. */
 static void on_start_empty(GApplication *a, gpointer data) {
     gboolean fresh = !win;
     on_activate(a, data);
-    if (fresh && !playlist) load_last_list(last_current);
+    if (!fresh) return;
+    if (!playlist) load_last_list(last_current);
+    if (opt_audio) list_toggle();
+}
+
+static int on_local_options(GApplication *a, GVariantDict *opts, gpointer data) {
+    (void)a; (void)data;
+    opt_audio = g_variant_dict_contains(opts, "audio");
+    return -1;
 }
 
 static void on_open(GApplication *a, GFile **files, int n, const char *hint,
@@ -2055,6 +2180,9 @@ int main(int argc, char **argv) {
 
     app = gtk_application_new(APP_ID,
         G_APPLICATION_HANDLES_OPEN | G_APPLICATION_NON_UNIQUE);
+    g_application_add_main_option(G_APPLICATION(app), "audio", 'a', 0,
+        G_OPTION_ARG_NONE, _("Start in the music view, with the last playlist"), NULL);
+    g_signal_connect(app, "handle-local-options", G_CALLBACK(on_local_options), NULL);
     g_signal_connect(app, "activate", G_CALLBACK(on_start_empty), NULL);
     g_signal_connect(app, "open", G_CALLBACK(on_open), NULL);
     int r = g_application_run(G_APPLICATION(app), argc, argv);

@@ -28,8 +28,18 @@
   A clear button empties the list.
 - The last list comes back when the player starts without files
   (`~/.config/lxtaz/player.m3u`, the current file in player.conf): the
-  file that was playing is ready, a click, Space or play starts it;
+  file that was playing is ready, Space or play starts it;
   files gone since are left out.
+- Music layout: a sound file shows a header (cover at 96 px, else the
+  player icon; title, artist, album; a click plays or pauses) over the
+  list at full width, no black video area and no fullscreen, 480x460.
+  The list button and P fold the list away: a mini player (header and
+  control bar). The window is sized when the layout changes, not at each
+  song. Videos keep the video area with the list on the right.
+  Started without files, the player always opens on the video view, the
+  last list loaded behind it; while nothing plays, the list button
+  switches between the video and music views. `--audio` starts on the
+  music view. Emptying the list keeps the music view.
 - Time and seek bar back to zero when nothing is open (they kept the
   last file's after the list ended or was emptied).
 
