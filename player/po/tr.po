@@ -8,14 +8,15 @@ msgstr ""
 "Project-Id-Version: lxtaz-player 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 10:14+0100\n"
-"PO-Revision-Date: 2026-11-22 14:30+0100\n"
-"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"PO-Revision-Date: 2026-11-27 14:20+0300\n"
+"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 
 #: ../src/lxtaz-player.c:631
 msgid "This file cannot be opened."
@@ -49,11 +50,11 @@ msgstr "Medya Oynatıcı"
 
 #: ../src/lxtaz-player.c:1246 ../src/lxtaz-player.c:2043
 msgid "Save the playlist"
-msgstr ""
+msgstr "Listeyi kaydet"
 
 #: ../src/lxtaz-player.c:1247
 msgid "_Save"
-msgstr ""
+msgstr "_Kaydet"
 
 #: ../src/lxtaz-player.c:1247 ../src/lxtaz-player.c:1801
 msgid "_Cancel"
@@ -61,16 +62,16 @@ msgstr "_İptal"
 
 #: ../src/lxtaz-player.c:1251
 msgid "Playlists"
-msgstr ""
+msgstr "Listeler"
 
 #: ../src/lxtaz-player.c:1266 ../src/lxtaz-player.c:1390
 #: ../src/lxtaz-player.c:2037 ../src/lxtaz-player.c:2148
 msgid "Playlist"
-msgstr ""
+msgstr "Liste"
 
 #: ../src/lxtaz-player.c:1287
 msgid "Could not save the playlist"
-msgstr ""
+msgstr "Liste kaydedilemedi"
 
 #: ../src/lxtaz-player.c:1392 ../src/lxtaz-player.c:1645
 msgid "Open or drop a video or sound file"
@@ -78,7 +79,7 @@ msgstr "Bir video veya ses dosyası açın ya da buraya bırakın"
 
 #: ../src/lxtaz-player.c:1399
 msgid "Click or press Space to play"
-msgstr ""
+msgstr "Oynamak için tıklayın veya Boşluk tuşuna basın"
 
 #: ../src/lxtaz-player.c:1800
 msgid "Open a media file"
@@ -98,79 +99,79 @@ msgstr "Tüm dosyalar"
 
 #: ../src/lxtaz-player.c:1844
 msgid "Loop: off"
-msgstr ""
+msgstr "Döngü: kapalı"
 
 #: ../src/lxtaz-player.c:1844
 msgid "Loop: all files"
-msgstr ""
+msgstr "Döngü: tüm dosyalar"
 
 #: ../src/lxtaz-player.c:1845
 msgid "Loop: this file"
-msgstr ""
+msgstr "Döngü: şimdiki dosya"
 
 #: ../src/lxtaz-player.c:2019
 msgid "Light video and music player for SliTaz"
-msgstr ""
+msgstr "SliTaz için hafif video ve müzik oynatıcı"
 
 #: ../src/lxtaz-player.c:2028
 msgid "Playback"
-msgstr ""
+msgstr "Oynat"
 
 #: ../src/lxtaz-player.c:2029
 msgid "Play or pause"
-msgstr ""
+msgstr "Oynat veya duraklat"
 
 #: ../src/lxtaz-player.c:2030
 msgid "Back 10 seconds"
-msgstr ""
+msgstr "10 sn geri"
 
 #: ../src/lxtaz-player.c:2031
 msgid "Forward 10 seconds"
-msgstr ""
+msgstr "10 sn ileri"
 
 #: ../src/lxtaz-player.c:2032
 msgid "Back to the start"
-msgstr ""
+msgstr "Başa dön"
 
 #: ../src/lxtaz-player.c:2033
 msgid "Volume up"
-msgstr ""
+msgstr "Sesi artır"
 
 #: ../src/lxtaz-player.c:2034
 msgid "Volume down"
-msgstr ""
+msgstr "Sesi azalt"
 
 #: ../src/lxtaz-player.c:2035
 msgid "Mute"
-msgstr ""
+msgstr "Sessiz"
 
 #: ../src/lxtaz-player.c:2036
 msgid "Loop: off, all files, this file"
-msgstr ""
+msgstr "Döngü: kapalı, tüm dosyalar, şimdiki dosya"
 
 #: ../src/lxtaz-player.c:2038
 msgid "Previous file"
-msgstr ""
+msgstr "Önceki dosya"
 
 #: ../src/lxtaz-player.c:2039
 msgid "Next file"
-msgstr ""
+msgstr "Sonraki dosya"
 
 #: ../src/lxtaz-player.c:2040
 msgid "Show or hide the playlist"
-msgstr ""
+msgstr "Listeyi göster veya gizle"
 
 #: ../src/lxtaz-player.c:2041
 msgid "Remove the selected file"
-msgstr ""
+msgstr "Seçili dosyayı çıkar"
 
 #: ../src/lxtaz-player.c:2042
 msgid "Open files"
-msgstr ""
+msgstr "Dosyaları aç"
 
 #: ../src/lxtaz-player.c:2044
 msgid "Window"
-msgstr ""
+msgstr "Pencere"
 
 #: ../src/lxtaz-player.c:2045 ../src/lxtaz-player.c:2256
 msgid "Fullscreen"
@@ -178,47 +179,47 @@ msgstr "Tam ekran"
 
 #: ../src/lxtaz-player.c:2046
 msgid "Leave fullscreen"
-msgstr ""
+msgstr "Tam ekrandan çık"
 
 #: ../src/lxtaz-player.c:2047
 msgid "Keyboard shortcuts"
-msgstr ""
+msgstr "Tuş kısayolları"
 
 #: ../src/lxtaz-player.c:2048
 msgid "Quit"
-msgstr ""
+msgstr "Çık"
 
 #: ../src/lxtaz-player.c:2081
 msgid "_Open Files…"
-msgstr ""
+msgstr "Dosyaları _Aç"
 
 #: ../src/lxtaz-player.c:2082
 msgid "_Save the Playlist…"
-msgstr ""
+msgstr "_Listeyi kaydet"
 
 #: ../src/lxtaz-player.c:2083
 msgid "_Clear the Playlist"
-msgstr ""
+msgstr "Listeyi _Temizle"
 
 #: ../src/lxtaz-player.c:2087
 msgid "Loop _Off"
-msgstr ""
+msgstr "Döngü _Kapalı"
 
 #: ../src/lxtaz-player.c:2088
 msgid "Loop _All Files"
-msgstr ""
+msgstr "Tüm dosyaları döndür"
 
 #: ../src/lxtaz-player.c:2089
 msgid "Loop _This File"
-msgstr ""
+msgstr "_Şimdiki dosyayı döndür"
 
 #: ../src/lxtaz-player.c:2093
 msgid "_Keyboard Shortcuts"
-msgstr ""
+msgstr "_Tuş kısayolları"
 
 #: ../src/lxtaz-player.c:2094
 msgid "_About Media Player"
-msgstr ""
+msgstr "_Medya Oynatıcı Hakkında"
 
 #: ../src/lxtaz-player.c:2133
 msgid "Open"
@@ -226,4 +227,4 @@ msgstr "Aç"
 
 #: ../src/lxtaz-player.c:2335
 msgid "Start in the music view, with the last playlist"
-msgstr ""
+msgstr "Müzik görünümünde son çalma listesiyle başlayın"
