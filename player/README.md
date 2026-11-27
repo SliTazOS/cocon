@@ -44,6 +44,8 @@ lxtaz-player                  # empty window: open or drop a file
 lxtaz-player movie.mkv        # play a file
 lxtaz-player *.mp3            # play the files one after the other
 lxtaz-player ~/Music/Album    # a folder: its sound and video files, by name
+lxtaz-player mix.m3u          # a playlist (.m3u, .m3u8)
+lxtaz-player                  # the last list, ready to play
 ```
 
 | Key | Action |
@@ -61,6 +63,7 @@ lxtaz-player ~/Music/Album    # a folder: its sound and video files, by name
 | P, list button | show / hide the playlist |
 | Delete | remove the selected file from the playlist |
 | Ctrl+O | open files |
+| Ctrl+S | save the playlist (.m3u) |
 | Q, Ctrl+Q, Ctrl+W | quit |
 
 Playlist: the panel on the right lists the files, the one playing in
@@ -68,10 +71,21 @@ bold. Double click plays a file, drag moves it, Delete removes it. It
 opens by itself for several sound files, stays closed for a video, and
 follows the P key once used. Ctrl+O and files dropped on the window are
 added to the end of the list (dropped on the list: where they fall); a
-new list from the command line or LXTaz Files replaces it.
+new list from the command line or LXTaz Files replaces it. Under the
+list, a button saves it as an `.m3u` (in `~/Music/Playlists` when that
+folder exists, else `~/Music`; files under the playlist's folder are
+written relative to it, so a list next to the music still works from a
+USB key) and another one clears it. An `.m3u` / `.m3u8` opens like a
+folder: relative paths, `file://` URIs and Latin-1 lists are read,
+network URLs are skipped.
+
+Started without files, the player shows the last list, the file that
+was playing ready: a click, Space or the play button plays it. Files
+gone since are left out.
 
 The volume and the loop mode are kept in `~/.config/lxtaz/player.conf`
-(`[player] volume`, `loop` = `off`, `list` or `file`).
+(`[player] volume`, `loop` = `off`, `list` or `file`, and `current`,
+the file of the last list), the last list in `~/.config/lxtaz/player.m3u`.
 
 ## What it plays
 

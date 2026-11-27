@@ -7,12 +7,14 @@
  *
  * Usage:
  *   lxtaz-player [FILE...]     play the files one after the other
+ *   lxtaz-player               the last list, ready to play
+ * A FILE can be a folder (its sound and video files) or an .m3u playlist.
  *
  * Keys: Space play/pause, Left/Right -/+10 s, Up/Down volume, M mute,
  * F or double click fullscreen, Escape leave fullscreen, Ctrl+O open,
  * Home restart, PageUp/PageDown previous/next file, L loop (off, all
  * files, this file), P playlist, Delete removes the selected file from
- * it, Q or Ctrl+Q quit.
+ * it, Ctrl+S save the playlist, Q or Ctrl+Q quit.
  *
  * How: three threads per file. The demuxer reads packets into one queue
  * per stream (serial number bumped on each seek, stale packets and frames
@@ -31,6 +33,7 @@
  */
 #include <gtk/gtk.h>
 #include <glib/gi18n.h>
+#include <glib/gstdio.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #include <X11/Xlib.h>
@@ -132,6 +135,7 @@ static gboolean list_user;      /* the user showed or hid it: no more auto */
 #define EMPTY_H 520
 static GPtrArray *playlist;     /* gchar* paths */
 static int pl_index = -1;
+static gchar *list_file;        /* the .m3u the list came from or went to */
 static gchar *error_text;       /* shown in the video area */
 static guint frame_timer, hide_timer;
 static gboolean is_fullscreen, scale_lock, scale_drag;
@@ -776,8 +780,12 @@ static void set_paused(gboolean paused) {
     ensure_timer();
 }
 
+static gboolean cued(void);
+static void play_index(int i);
+
 static void toggle_pause(void) {
-    set_paused(!pl.paused);
+    if (cued()) play_index(pl_index);
+    else set_paused(!pl.paused);
 }
 
 static void set_window_title(const char *path) {
@@ -829,10 +837,22 @@ static void show_error(const char *path, gchar *err) {
     g_free(err);
 }
 
+/* Nothing open: time and seek bar back to zero */
+static void reset_bar(void) {
+    scale_lock = TRUE;
+    gtk_range_set_range(GTK_RANGE(scale), 0, 1);
+    gtk_range_set_value(GTK_RANGE(scale), 0);
+    scale_lock = FALSE;
+    gtk_widget_set_sensitive(scale, FALSE);
+    gtk_label_set_text(GTK_LABEL(lbl_pos), "0:00");
+    gtk_label_set_text(GTK_LABEL(lbl_dur), "0:00");
+}
+
 static void play_index(int i) {
     player_close();
     g_clear_pointer(&error_text, g_free);
     if (!playlist || i < 0 || i >= (int)playlist->len) {
+        reset_bar();
         set_window_title(NULL);
         set_play_icon();
         gtk_widget_queue_draw(area);
@@ -873,6 +893,23 @@ static void set_playlist(GPtrArray *paths) {
     play_index(0);
 }
 
+/* Make a file the current one without opening it (the last list at
+ * start): Space, the play button or a click plays it. */
+static void list_cue(int i) {
+    player_close();
+    g_clear_pointer(&error_text, g_free);
+    pl_index = i;
+    list_mark();
+    reset_bar();
+    set_window_title(i >= 0 ? g_ptr_array_index(playlist, i) : NULL);
+    set_play_icon();
+    gtk_widget_queue_draw(area);
+}
+
+static gboolean cued(void) {
+    return !pl.fc && playlist && pl_index >= 0 && pl_index < (int)playlist->len;
+}
+
 /* ---------- playlist ---------- */
 
 static int cmp_names(gconstpointer a, gconstpointer b) {
@@ -884,12 +921,64 @@ static int cmp_names(gconstpointer a, gconstpointer b) {
     return r;
 }
 
-/* Folders become their sound and video files, sorted by name (an album);
- * not recursive. Takes the paths, returns a new array. */
-static GPtrArray *expand_dirs(GPtrArray *in) {
+static gboolean is_playlist(const char *path) {
+    gchar *l = g_ascii_strdown(path, -1);
+    gboolean r = g_str_has_suffix(l, ".m3u") || g_str_has_suffix(l, ".m3u8");
+    g_free(l);
+    return r;
+}
+
+/* Read an .m3u / .m3u8: one file per line, # lines are comments or
+ * #EXTINF; relative paths are from the playlist folder, file:// URIs are
+ * taken, network URLs and other playlists are skipped. Lines that are not
+ * UTF-8 (old Windows lists) are tried as Latin-1. */
+static void read_m3u(const char *path, GPtrArray *out) {
+    gchar *text;
+    if (!g_file_get_contents(path, &text, NULL, NULL)) {
+        g_printerr("lxtaz-player: %s: cannot read\n", path);
+        return;
+    }
+    gchar *dir = g_path_get_dirname(path);
+    gchar **lines = g_strsplit(text, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        char *l = lines[i];
+        if (i == 0 && g_str_has_prefix(l, "\xef\xbb\xbf")) l += 3;   /* BOM */
+        g_strstrip(l);
+        if (!*l || *l == '#') continue;
+        gchar *conv = NULL, *f = NULL;
+        if (!g_utf8_validate(l, -1, NULL))
+            l = conv = g_convert(l, -1, "UTF-8", "ISO-8859-1", NULL, NULL, NULL);
+        if (!l) continue;
+        if (g_str_has_prefix(l, "file://")) {
+            f = g_filename_from_uri(l, NULL, NULL);
+        } else if (!strstr(l, "://")) {
+            if (!g_path_is_absolute(l)) g_strdelimit(l, "\\", '/');
+            f = g_path_is_absolute(l) ? g_strdup(l) : g_build_filename(dir, l, NULL);
+        }
+        if (f && !is_playlist(f)) g_ptr_array_add(out, f);
+        else g_free(f);
+        g_free(conv);
+    }
+    g_strfreev(lines);
+    g_free(dir);
+    g_free(text);
+}
+
+/* Folders become their sound and video files, sorted by name (an album),
+ * not recursive; playlists become their files. Takes the paths, returns
+ * a new array. */
+static GPtrArray *expand_paths(GPtrArray *in) {
     GPtrArray *out = g_ptr_array_new_with_free_func(g_free);
     for (guint i = 0; i < in->len; i++) {
         const char *p = g_ptr_array_index(in, i);
+        if (is_playlist(p)) {
+            read_m3u(p, out);
+            if (in->len == 1) {             /* Ctrl+S saves back to it */
+                g_free(list_file);
+                list_file = g_strdup(p);
+            }
+            continue;
+        }
         GDir *d = g_file_test(p, G_FILE_TEST_IS_DIR) ? g_dir_open(p, 0, NULL) : NULL;
         if (!d) {
             g_ptr_array_add(out, g_strdup(p));
@@ -899,7 +988,8 @@ static GPtrArray *expand_dirs(GPtrArray *in) {
         const char *n;
         while ((n = g_dir_read_name(d))) {
             gchar *ct = g_content_type_guess(n, NULL, 0, NULL);
-            if (g_str_has_prefix(ct, "audio/") || g_str_has_prefix(ct, "video/"))
+            if ((g_str_has_prefix(ct, "audio/") || g_str_has_prefix(ct, "video/"))
+                && !is_playlist(n))
                 g_ptr_array_add(f, g_build_filename(p, n, NULL));
             g_free(ct);
         }
@@ -915,7 +1005,7 @@ static GPtrArray *expand_dirs(GPtrArray *in) {
 /* Add files at a position (-1 = the end) of the list; an empty or ended
  * player starts the first one. Takes the paths. */
 static void list_add(GPtrArray *paths, int at) {
-    paths = expand_dirs(paths);
+    paths = expand_paths(paths);
     if (!paths->len) {
         g_ptr_array_unref(paths);
         return;
@@ -966,7 +1056,8 @@ static void list_remove(int i) {
     list_rebuild();
     if (cur) {
         if (i < (int)playlist->len) {
-            play_index(i);
+            if (pl.fc) play_index(i);
+            else list_cue(i);
         } else {
             pl_index = -1;
             play_index(-1);         /* nothing after it: stop */
@@ -1082,6 +1173,145 @@ static void list_rebuild(void) {
     }
     gtk_widget_show_all(listbox);
     list_mark();
+}
+
+/* Write the list as an extended M3U, UTF-8. relative: files under the
+ * playlist folder are written relative to it (a list next to the music
+ * still works from a USB key or another home). */
+static gboolean write_m3u(const char *path, gboolean relative) {
+    GString *s = g_string_new("#EXTM3U\n");
+    gchar *dir = g_path_get_dirname(path);
+    gchar *pre = g_strconcat(dir, "/", NULL);
+    for (guint i = 0; playlist && i < playlist->len; i++) {
+        const char *f = g_ptr_array_index(playlist, i);
+        if (relative && g_str_has_prefix(f, pre)) f += strlen(pre);
+        g_string_append_printf(s, "%s\n", f);
+    }
+    GError *e = NULL;
+    gboolean ok = g_file_set_contents(path, s->str, s->len, &e);
+    if (!ok) {
+        g_printerr("lxtaz-player: %s: %s\n", path, e->message);
+        g_error_free(e);
+    }
+    g_free(pre);
+    g_free(dir);
+    g_string_free(s, TRUE);
+    return ok;
+}
+
+/* Ctrl+S and the save button: ~/Music/Playlists if it exists, else
+ * ~/Music; the name of the list's .m3u, else of the first file's folder */
+static void save_dialog(void) {
+    if (!playlist || !playlist->len) return;
+    GtkFileChooserNative *dlg = gtk_file_chooser_native_new(
+        _("Save the playlist"), GTK_WINDOW(win), GTK_FILE_CHOOSER_ACTION_SAVE,
+        _("_Save"), _("_Cancel"));
+    GtkFileChooser *fc = GTK_FILE_CHOOSER(dlg);
+    gtk_file_chooser_set_do_overwrite_confirmation(fc, TRUE);
+    GtkFileFilter *m3u = gtk_file_filter_new();
+    gtk_file_filter_set_name(m3u, _("Playlists"));
+    gtk_file_filter_add_pattern(m3u, "*.m3u");
+    gtk_file_filter_add_pattern(m3u, "*.m3u8");
+    gtk_file_chooser_add_filter(fc, m3u);
+    if (list_file) {
+        gtk_file_chooser_set_filename(fc, list_file);
+    } else {
+        const char *music = g_get_user_special_dir(G_USER_DIRECTORY_MUSIC);
+        if (!music) music = g_get_home_dir();
+        gchar *pls = g_build_filename(music, "Playlists", NULL);
+        gtk_file_chooser_set_current_folder(fc,
+            g_file_test(pls, G_FILE_TEST_IS_DIR) ? pls : music);
+        gchar *dir = g_path_get_dirname(g_ptr_array_index(playlist, 0));
+        gchar *base = g_path_get_basename(dir);
+        gchar *name = g_strconcat(strcmp(base, "/") && strcmp(base, ".")
+                                  ? base : _("Playlist"), ".m3u", NULL);
+        gtk_file_chooser_set_current_name(fc, name);
+        g_free(name);
+        g_free(base);
+        g_free(dir);
+        g_free(pls);
+    }
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dlg)) == GTK_RESPONSE_ACCEPT) {
+        gchar *f = gtk_file_chooser_get_filename(fc);
+        if (!is_playlist(f)) {
+            gchar *t = g_strconcat(f, ".m3u", NULL);
+            g_free(f);
+            f = t;
+        }
+        if (write_m3u(f, TRUE)) {
+            g_free(list_file);
+            list_file = f;
+        } else {
+            GtkWidget *m = gtk_message_dialog_new(GTK_WINDOW(win),
+                GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
+                _("Could not save the playlist"));
+            gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(m), "%s", f);
+            gtk_dialog_run(GTK_DIALOG(m));
+            gtk_widget_destroy(m);
+            g_free(f);
+        }
+    }
+    g_object_unref(dlg);
+}
+
+/* Clear button: empty list, playback stopped */
+static void list_clear(void) {
+    if (!playlist) return;
+    g_ptr_array_set_size(playlist, 0);
+    g_clear_pointer(&list_file, g_free);
+    pl_index = -1;
+    list_rebuild();
+    play_index(-1);
+}
+
+/* The last list, kept between runs: ~/.config/lxtaz/player.m3u with
+ * absolute paths, the current file in player.conf (current) */
+static gchar *last_path(void) {
+    return g_build_filename(g_get_user_config_dir(), "lxtaz", "player.m3u", NULL);
+}
+
+static void save_last_list(void) {
+    gchar *p = last_path();
+    if (playlist && playlist->len) {
+        gchar *dir = g_path_get_dirname(p);
+        g_mkdir_with_parents(dir, 0755);
+        g_free(dir);
+        write_m3u(p, FALSE);
+    } else {
+        g_unlink(p);
+    }
+    g_free(p);
+}
+
+/* At start without files: the files of the last list still there, the
+ * current one ready to play */
+static void load_last_list(const char *current) {
+    gchar *p = last_path();
+    GPtrArray *all = g_ptr_array_new_with_free_func(g_free);
+    if (g_file_test(p, G_FILE_TEST_EXISTS)) read_m3u(p, all);
+    g_free(p);
+    GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
+    int cur = 0;
+    for (guint i = 0; i < all->len; i++) {
+        const char *f = g_ptr_array_index(all, i);
+        if (!g_file_test(f, G_FILE_TEST_EXISTS)) continue;
+        if (current && !strcmp(f, current)) cur = paths->len;
+        g_ptr_array_add(paths, g_strdup(f));
+    }
+    g_ptr_array_unref(all);
+    if (!paths->len) {
+        g_ptr_array_unref(paths);
+        return;
+    }
+    if (playlist) g_ptr_array_unref(playlist);
+    playlist = paths;
+    list_rebuild();
+    list_cue(cur);
+    if (playlist->len > 1) {
+        list_show(TRUE);
+        fit_window();
+    }
 }
 
 static void list_show(gboolean on) {
@@ -1275,6 +1505,13 @@ static gboolean on_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
         draw_text(cr, aw, ah / 2.0 - 24, error_text, 15, 0.85);
         return TRUE;
     }
+    if (cued()) {
+        gchar *base = g_path_get_basename(g_ptr_array_index(playlist, pl_index));
+        draw_text(cr, aw, ah / 2.0 - 24, base, 17, 0.95);
+        draw_text(cr, aw, ah / 2.0 + 6, _("Click or press Space to play"), 14, 0.6);
+        g_free(base);
+        return TRUE;
+    }
     if (!pl.fc) {
         draw_text(cr, aw, ah / 2.0 - 10,
                   _("Open or drop a video or sound file"), 15, 0.6);
@@ -1400,7 +1637,7 @@ static gboolean on_area_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
         return TRUE;
     }
     if (e->type == GDK_BUTTON_PRESS) {
-        if (pl.fc) toggle_pause();
+        if (pl.fc || cued()) toggle_pause();
         else open_dialog();         /* empty window: click to open */
         return TRUE;
     }
@@ -1558,6 +1795,9 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
     case GDK_KEY_o: case GDK_KEY_O:
         if (ctrl) { open_dialog(); return TRUE; }
         break;
+    case GDK_KEY_s: case GDK_KEY_S:
+        if (ctrl) { save_dialog(); return TRUE; }
+        break;
     case GDK_KEY_q: case GDK_KEY_Q: case GDK_KEY_w: case GDK_KEY_W:
         if (e->keyval == GDK_KEY_q || e->keyval == GDK_KEY_Q || ctrl) {
             gtk_widget_destroy(win);
@@ -1576,6 +1816,8 @@ static gchar *conf_path(void) {
 
 static const char *loop_names[] = { "off", "list", "file" };
 
+static gchar *last_current;      /* current file of the last list */
+
 static void load_settings(void) {
     GKeyFile *kf = g_key_file_new();
     gchar *p = conf_path();
@@ -1589,6 +1831,7 @@ static void load_settings(void) {
         for (int i = 0; l && i < 3; i++)
             if (!strcmp(l, loop_names[i])) loop_mode = i;
         g_free(l);
+        last_current = g_key_file_get_string(kf, "player", "current", NULL);
     }
     g_free(p);
     g_key_file_free(kf);
@@ -1600,6 +1843,11 @@ static void save_settings(void) {
     g_key_file_load_from_file(kf, p, G_KEY_FILE_KEEP_COMMENTS, NULL);
     g_key_file_set_double(kf, "player", "volume", pl.volume);
     g_key_file_set_string(kf, "player", "loop", loop_names[loop_mode]);
+    if (playlist && pl_index >= 0 && pl_index < (int)playlist->len)
+        g_key_file_set_string(kf, "player", "current",
+                              g_ptr_array_index(playlist, pl_index));
+    else
+        g_key_file_remove_key(kf, "player", "current", NULL);
     gchar *dir = g_path_get_dirname(p);
     g_mkdir_with_parents(dir, 0755);
     g_key_file_save_to_file(kf, p, NULL);
@@ -1628,6 +1876,7 @@ static void on_destroy(GtkWidget *w, gpointer data) {
     frame_timer = hide_timer = 0;
     player_close();
     save_settings();
+    save_last_list();
     win = NULL;
 }
 
@@ -1665,10 +1914,12 @@ static void build_window(void) {
     gtk_box_pack_start(GTK_BOX(hbox), area, TRUE, TRUE, 0);
 
     /* Playlist panel: double click plays, drag reorders, Delete removes */
-    side = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(side),
-                                   GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    side = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_widget_set_size_request(side, SIDE_W, -1);
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw),
+                                   GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_box_pack_start(GTK_BOX(side), sw, TRUE, TRUE, 0);
     listbox = gtk_list_box_new();
     gtk_list_box_set_activate_on_single_click(GTK_LIST_BOX(listbox), FALSE);
     g_signal_connect(listbox, "row-activated", G_CALLBACK(on_row_activated), NULL);
@@ -1676,7 +1927,19 @@ static void build_window(void) {
                       GDK_ACTION_MOVE | GDK_ACTION_COPY);
     gtk_drag_dest_add_uri_targets(listbox);
     g_signal_connect(listbox, "drag-data-received", G_CALLBACK(on_list_drop), NULL);
-    gtk_container_add(GTK_CONTAINER(side), listbox);
+    gtk_container_add(GTK_CONTAINER(sw), listbox);
+    /* the viewport GTK adds draws a frame: a line above the buttons */
+    gtk_viewport_set_shadow_type(GTK_VIEWPORT(gtk_bin_get_child(GTK_BIN(sw))),
+                                 GTK_SHADOW_NONE);
+    GtkWidget *foot = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(foot), "controls");
+    GtkWidget *b = icon_button("document-save-symbolic", _("Save the playlist"), NULL);
+    g_signal_connect_swapped(b, "clicked", G_CALLBACK(save_dialog), NULL);
+    gtk_box_pack_start(GTK_BOX(foot), b, FALSE, FALSE, 0);
+    b = icon_button("edit-clear-all-symbolic", _("Clear the playlist"), NULL);
+    g_signal_connect_swapped(b, "clicked", G_CALLBACK(list_clear), NULL);
+    gtk_box_pack_end(GTK_BOX(foot), b, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(side), foot, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(hbox), side, FALSE, FALSE, 0);
 
     bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
@@ -1754,6 +2017,13 @@ static void on_activate(GApplication *a, gpointer data) {
     gtk_window_present(GTK_WINDOW(win));
 }
 
+/* Started without files: the last list */
+static void on_start_empty(GApplication *a, gpointer data) {
+    gboolean fresh = !win;
+    on_activate(a, data);
+    if (fresh && !playlist) load_last_list(last_current);
+}
+
 static void on_open(GApplication *a, GFile **files, int n, const char *hint,
                     gpointer data) {
     (void)hint; (void)data;
@@ -1764,7 +2034,8 @@ static void on_open(GApplication *a, GFile **files, int n, const char *hint,
         if (p) g_ptr_array_add(paths, p);
         else g_printerr("lxtaz-player: not a local file, skipped\n");
     }
-    paths = expand_dirs(paths);
+    g_clear_pointer(&list_file, g_free);
+    paths = expand_paths(paths);
     if (paths->len) set_playlist(paths);
     else g_ptr_array_unref(paths);
 }
@@ -1784,7 +2055,7 @@ int main(int argc, char **argv) {
 
     app = gtk_application_new(APP_ID,
         G_APPLICATION_HANDLES_OPEN | G_APPLICATION_NON_UNIQUE);
-    g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
+    g_signal_connect(app, "activate", G_CALLBACK(on_start_empty), NULL);
     g_signal_connect(app, "open", G_CALLBACK(on_open), NULL);
     int r = g_application_run(G_APPLICATION(app), argc, argv);
     g_object_unref(app);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-player 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 05:48+0100\n"
+"POT-Creation-Date: 2026-11-27 07:47+0100\n"
 "PO-Revision-Date: 2026-11-22 14:30+0100\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: Turkish\n"
@@ -17,79 +17,103 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../src/lxtaz-player.c:613
+#: ../src/lxtaz-player.c:619
 msgid "This file cannot be opened."
 msgstr "Bu dosya açılamıyor."
 
-#: ../src/lxtaz-player.c:627
+#: ../src/lxtaz-player.c:633
 msgid "No video or sound this player can decode."
 msgstr "Bu oynatıcının çözebileceği bir video veya ses yok."
 
-#: ../src/lxtaz-player.c:637
+#: ../src/lxtaz-player.c:643
 msgid "No sound device available."
 msgstr "Kullanılabilir ses aygıtı yok."
 
-#: ../src/lxtaz-player.c:715
+#: ../src/lxtaz-player.c:721
 msgid "Pause"
 msgstr "Duraklat"
 
-#: ../src/lxtaz-player.c:715 ../src/lxtaz-player.c:1674
+#: ../src/lxtaz-player.c:721 ../src/lxtaz-player.c:1948
 msgid "Play"
 msgstr "Oynat"
 
-#: ../src/lxtaz-player.c:721
+#: ../src/lxtaz-player.c:727
 msgid "Playing a video"
 msgstr "Video oynatılıyor"
 
-#: ../src/lxtaz-player.c:784 ../src/lxtaz-player.c:785
-#: ../src/lxtaz-player.c:1767
+#: ../src/lxtaz-player.c:794 ../src/lxtaz-player.c:795
+#: ../src/lxtaz-player.c:2049
 msgid "Media Player"
 msgstr "Medya Oynatıcı"
 
-#: ../src/lxtaz-player.c:1268
-msgid "Open or drop a video or sound file"
-msgstr "Bir video veya ses dosyası açın ya da buraya bırakın"
+#: ../src/lxtaz-player.c:1207 ../src/lxtaz-player.c:1933
+msgid "Save the playlist"
+msgstr ""
 
-#: ../src/lxtaz-player.c:1448
-msgid "Open a media file"
-msgstr "Bir medya dosyası aç"
+#: ../src/lxtaz-player.c:1208
+msgid "_Save"
+msgstr ""
 
-#: ../src/lxtaz-player.c:1449
-msgid "_Open"
-msgstr "_Aç"
-
-#: ../src/lxtaz-player.c:1449
+#: ../src/lxtaz-player.c:1208 ../src/lxtaz-player.c:1698
 msgid "_Cancel"
 msgstr "_İptal"
 
-#: ../src/lxtaz-player.c:1453
-msgid "Video and sound files"
-msgstr "Video ve ses dosyaları"
-
-#: ../src/lxtaz-player.c:1458
-msgid "All files"
-msgstr "Tüm dosyalar"
-
-#: ../src/lxtaz-player.c:1492
-msgid "Loop: off"
+#: ../src/lxtaz-player.c:1212
+msgid "Playlists"
 msgstr ""
 
-#: ../src/lxtaz-player.c:1492
-msgid "Loop: all files"
-msgstr ""
-
-#: ../src/lxtaz-player.c:1493
-msgid "Loop: this file"
-msgstr ""
-
-#: ../src/lxtaz-player.c:1696
+#: ../src/lxtaz-player.c:1227 ../src/lxtaz-player.c:1970
 msgid "Playlist"
 msgstr ""
 
-#: ../src/lxtaz-player.c:1715
+#: ../src/lxtaz-player.c:1248
+msgid "Could not save the playlist"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1511
+msgid "Click or press Space to play"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1517
+msgid "Open or drop a video or sound file"
+msgstr "Bir video veya ses dosyası açın ya da buraya bırakın"
+
+#: ../src/lxtaz-player.c:1697
+msgid "Open a media file"
+msgstr "Bir medya dosyası aç"
+
+#: ../src/lxtaz-player.c:1698
+msgid "_Open"
+msgstr "_Aç"
+
+#: ../src/lxtaz-player.c:1702
+msgid "Video and sound files"
+msgstr "Video ve ses dosyaları"
+
+#: ../src/lxtaz-player.c:1707
+msgid "All files"
+msgstr "Tüm dosyalar"
+
+#: ../src/lxtaz-player.c:1741
+msgid "Loop: off"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1741
+msgid "Loop: all files"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1742
+msgid "Loop: this file"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1936
+msgid "Clear the playlist"
+msgstr ""
+
+#: ../src/lxtaz-player.c:1989
 msgid "Fullscreen"
 msgstr "Tam ekran"
 
-#: ../src/lxtaz-player.c:1719
+#: ../src/lxtaz-player.c:1993
 msgid "Open"
 msgstr "Aç"

@@ -19,6 +19,19 @@
   the drop point on the list); an ended or empty player starts the first
   added file. A folder (command line, drop) gives its sound and video
   files sorted by name, not recursive.
+- Playlists: `.m3u` / `.m3u8` open like a folder (command line, Ctrl+O,
+  drop, LXTaz Files: new MIME types); relative paths, `file://` URIs,
+  BOM, CRLF and Latin-1 lists read, network URLs and nested lists
+  skipped. Save button under the list and Ctrl+S: `~/Music/Playlists`
+  when it exists, else `~/Music`, named after the list's .m3u or the
+  first file's folder; paths under the playlist folder written relative.
+  A clear button empties the list.
+- The last list comes back when the player starts without files
+  (`~/.config/lxtaz/player.m3u`, the current file in player.conf): the
+  file that was playing is ready, a click, Space or play starts it;
+  files gone since are left out.
+- Time and seek bar back to zero when nothing is open (they kept the
+  last file's after the list ended or was emptied).
 
 ## 1.0 (2026-11-22, unreleased)
 
