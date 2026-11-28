@@ -3491,6 +3491,13 @@ static void doc_close(Doc *d, gboolean keep_one) {
         doc_new();
 }
 
+static gboolean goto_later(gpointer view) {
+    GtkTextView *v = view;
+    gtk_text_view_scroll_to_mark(v, gtk_text_buffer_get_insert(gtk_text_view_get_buffer(v)),
+        0, TRUE, 0, 0.3);
+    return G_SOURCE_REMOVE;
+}
+
 static void goto_line(Doc *d, int line, int col) {
     GtkTextIter it;
     int n = gtk_text_buffer_get_line_count(d->buf);
@@ -3505,6 +3512,9 @@ static void goto_line(Doc *d, int line, int col) {
     gtk_text_buffer_place_cursor(d->buf, &it);
     gtk_text_view_scroll_to_mark(GTK_TEXT_VIEW(d->view),
         gtk_text_buffer_get_insert(d->buf), 0, TRUE, 0, 0.3);
+    /* a view opened just now has no size yet: scroll again once laid out */
+    if (!gtk_widget_get_mapped(d->view))
+        g_idle_add_full(G_PRIORITY_LOW, goto_later, g_object_ref(d->view), g_object_unref);
 }
 
 static Doc *doc_find(GFile *f) {
