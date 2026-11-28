@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Remote Connection
+Name[fr]=Connexion distante
+Comment=Open a remote terminal or copy files over SSH
+Comment[fr]=Ouvrir un terminal distant ou copier des fichiers par SSH
+Exec=lxtaz-remote
+Icon=lxtaz-remote
+Categories=Network;RemoteAccess;FileTransfer;
+Keywords=ssh;scp;remote;terminal;server;copy;
+Keywords[fr]=ssh;scp;distant;terminal;serveur;copie;

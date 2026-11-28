@@ -1,0 +1,134 @@
+# Korean translation of lxtaz-remote.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-remote package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-remote 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-28 01:20+0100\n"
+"PO-Revision-Date: 2026-11-28 01:20+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Done."
+msgstr ""
+
+msgid "Failed, exit code"
+msgstr ""
+
+msgid "Press Enter to close."
+msgstr ""
+
+msgid "Could not start the command"
+msgstr ""
+
+msgid "Could not open a terminal"
+msgstr ""
+
+msgid "No server"
+msgstr ""
+
+msgid "Type the name or the address of the server."
+msgstr ""
+
+msgid "_Cancel"
+msgstr ""
+
+msgid "_Select"
+msgstr ""
+
+msgid "Folder to Send"
+msgstr ""
+
+msgid "Files to Send"
+msgstr ""
+
+msgid "No remote path"
+msgstr ""
+
+msgid "Type the path of the file or folder to download."
+msgstr ""
+
+msgid "Download To"
+msgstr ""
+
+msgid "SSH Key"
+msgstr ""
+
+msgid "Remote Connection"
+msgstr ""
+
+msgid "Terminal and file copy over SSH"
+msgstr ""
+
+msgid "No saved server"
+msgstr ""
+
+msgid "New server"
+msgstr ""
+
+msgid "Forget this server"
+msgstr ""
+
+msgid "Server"
+msgstr ""
+
+msgid "_Host"
+msgstr ""
+
+msgid "name or address"
+msgstr ""
+
+msgid "_User"
+msgstr ""
+
+msgid "_Port"
+msgstr ""
+
+msgid "SSH _key"
+msgstr ""
+
+msgid "optional, default keys otherwise"
+msgstr ""
+
+msgid "Choose a key"
+msgstr ""
+
+msgid "_Options"
+msgstr ""
+
+msgid "extra ssh and scp options"
+msgstr ""
+
+msgid "The password is asked in the terminal and never saved."
+msgstr ""
+
+msgid "Open _Terminal"
+msgstr ""
+
+msgid "Copy Files"
+msgstr ""
+
+msgid "_Remote path"
+msgstr ""
+
+msgid "empty = home folder"
+msgstr ""
+
+msgid "Where files are sent to, or the file or folder to download."
+msgstr ""
+
+msgid "_Download…"
+msgstr ""
+
+msgid "Send Fo_lder…"
+msgstr ""
+
+msgid "_Send Files…"
+msgstr ""

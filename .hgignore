@@ -19,3 +19,4 @@ syntax: glob
 */src/lxtaz-shot
 */src/lxtaz-mon
 */src/lxtaz-player
+*/src/lxtaz-remote

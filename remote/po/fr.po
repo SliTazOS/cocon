@@ -1,0 +1,135 @@
+# French translation of lxtaz-remote.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-remote package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-remote 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-28 01:20+0100\n"
+"PO-Revision-Date: 2026-11-28 01:20+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Done."
+msgstr "Terminé."
+
+msgid "Failed, exit code"
+msgstr "Échec, code de sortie"
+
+msgid "Press Enter to close."
+msgstr "Appuyez sur Entrée pour fermer."
+
+msgid "Could not start the command"
+msgstr "Impossible de lancer la commande"
+
+msgid "Could not open a terminal"
+msgstr "Impossible d'ouvrir un terminal"
+
+msgid "No server"
+msgstr "Aucun serveur"
+
+msgid "Type the name or the address of the server."
+msgstr "Tapez le nom ou l'adresse du serveur."
+
+msgid "_Cancel"
+msgstr "_Annuler"
+
+msgid "_Select"
+msgstr "_Sélectionner"
+
+msgid "Folder to Send"
+msgstr "Dossier à envoyer"
+
+msgid "Files to Send"
+msgstr "Fichiers à envoyer"
+
+msgid "No remote path"
+msgstr "Aucun chemin distant"
+
+msgid "Type the path of the file or folder to download."
+msgstr "Tapez le chemin du fichier ou du dossier à télécharger."
+
+msgid "Download To"
+msgstr "Télécharger dans"
+
+msgid "SSH Key"
+msgstr "Clé SSH"
+
+msgid "Remote Connection"
+msgstr "Connexion distante"
+
+msgid "Terminal and file copy over SSH"
+msgstr "Terminal et copie de fichiers par SSH"
+
+msgid "No saved server"
+msgstr "Aucun serveur enregistré"
+
+msgid "New server"
+msgstr "Nouveau serveur"
+
+msgid "Forget this server"
+msgstr "Oublier ce serveur"
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "_Host"
+msgstr "_Hôte"
+
+msgid "name or address"
+msgstr "nom ou adresse"
+
+msgid "_User"
+msgstr "_Utilisateur"
+
+msgid "_Port"
+msgstr "_Port"
+
+msgid "SSH _key"
+msgstr "_Clé SSH"
+
+msgid "optional, default keys otherwise"
+msgstr "facultatif, sinon les clés par défaut"
+
+msgid "Choose a key"
+msgstr "Choisir une clé"
+
+msgid "_Options"
+msgstr "_Options"
+
+msgid "extra ssh and scp options"
+msgstr "options supplémentaires pour ssh et scp"
+
+msgid "The password is asked in the terminal and never saved."
+msgstr "Le mot de passe est demandé dans le terminal et jamais enregistré."
+
+msgid "Open _Terminal"
+msgstr "Ouvrir un _terminal"
+
+msgid "Copy Files"
+msgstr "Copier des fichiers"
+
+msgid "_Remote path"
+msgstr "Chemin _distant"
+
+msgid "empty = home folder"
+msgstr "vide = dossier personnel"
+
+msgid "Where files are sent to, or the file or folder to download."
+msgstr "Où envoyer les fichiers, ou le fichier ou dossier à télécharger."
+
+msgid "_Download…"
+msgstr "Téléchar_ger…"
+
+msgid "Send Fo_lder…"
+msgstr "Envoyer un dossie_r…"
+
+msgid "_Send Files…"
+msgstr "_Envoyer des fichiers…"

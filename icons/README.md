@@ -38,6 +38,7 @@ The set grows when a tool needs a tile, it does not try to be a theme.
 |-------|-------|
 | Wi-Fi | `lxtaz-wifi`, `-wifi-signal-ok`, `-wifi-signal-weak`, `-wifi-signal-none` |
 | Wired network | `lxtaz-wired`, `-wired-off` |
+| Server | `lxtaz-server` (lxtaz-remote) |
 | Bluetooth | `lxtaz-bluetooth`, `-bluetooth-off` |
 | Sound | `lxtaz-sound`, `-sound-low`, `-sound-muted` |
 | Battery | `lxtaz-battery`, `-battery-low`, `-battery-caution`, `-plug` |
