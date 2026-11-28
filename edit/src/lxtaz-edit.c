@@ -12,6 +12,11 @@
  *     save (g_file_replace_contents keeps the mode);
  *   - a file we cannot write opens read only, "Edit as Root" through
  *     lxtaz-su.
+ * Milestone 2, syntax colors from nanorc files (ours, then nano's):
+ *   - POSIX ERE translated to GRegex, rules painted in order per line,
+ *     multi-line regions tracked per line, recolored in idle slices;
+ *   - syntax by file name or first line, or picked in the status bar;
+ *     Ctrl+/ comments with the syntax `comment`, Tab gives `tabgives`.
  *
  * Settings: ~/.config/lxtaz/edit.conf ([edit] font, tab-width, spaces,
  * wrap, line-numbers, width, height, recent).
@@ -123,6 +128,27 @@ typedef struct {
     gboolean typing;    /* one char typed or deleted: may merge */
 } Step;
 
+/* A syntax from a nanorc file. Indexed at start (name, file regex,
+ * headers), its color rules are read the first time a doc uses it. */
+typedef struct {
+    int style;          /* index in Syntax.styles */
+    GRegex *re;         /* one-line rule */
+    GRegex *start, *end;/* region rule, may span lines */
+    int region;         /* bit of the line state for a region, -1 */
+} Rule;
+
+typedef struct {
+    gchar *name, *path;
+    int line;           /* the "syntax" line in path */
+    GRegex *fname;
+    GPtrArray *headers; /* GRegex*, matched on the first line */
+    gchar *comment, *tabgives, *linter, *formatter;
+    gboolean loaded;
+    GArray *rules;      /* Rule, in file order: the last one paints over */
+    GPtrArray *styles;  /* color specs ("bold,brightred,blue") */
+    int nregions;
+} Syntax;
+
 typedef struct {
     GtkWidget *page;    /* vbox: info bar + scrolled view */
     GtkWidget *view;
@@ -139,12 +165,17 @@ typedef struct {
     gboolean quiet;     /* loading or undoing: do not record */
     GtkTextTag *t_line, *t_search;
     int gutter_w;
+    Syntax *syn;        /* NULL = plain text */
+    GPtrArray *stags;   /* GtkTextTag* per syn->styles index */
+    GArray *st;         /* guint64 per line: regions open at its start */
+    int hl_from, hl_min;/* recolor from line hl_from, at least to hl_min */
+    guint hl_idle;
 } Doc;
 
 static GtkApplication *g_app;
 static GtkWidget *g_win, *g_nb, *g_hb;
 static GtkWidget *g_pos, *g_goto_pop, *g_goto_entry;
-static GtkWidget *g_st_msg, *g_st_tab, *g_st_enc, *g_st_eol, *g_st_ovr;
+static GtkWidget *g_st_msg, *g_st_tab, *g_st_enc, *g_st_eol, *g_st_ovr, *g_st_syn;
 static GMenu *g_recent_menu;
 static GtkCssProvider *g_font_css;
 static gboolean g_readonly_arg;
@@ -491,6 +522,8 @@ static void tabs_update(Doc *d) {
     pango_tab_array_free(t);
 }
 
+static void stags_recolor(Doc *d);
+
 static void on_style_updated(GtkWidget *w, Doc *d) {
     (void)w;
     GtkStyleContext *sc = gtk_widget_get_style_context(d->view);
@@ -501,6 +534,7 @@ static void on_style_updated(GtkWidget *w, Doc *d) {
     tabs_update(d);
     d->gutter_w = -1;
     gutter_update(d);
+    stags_recolor(d);
 }
 
 static gboolean on_view_draw(GtkWidget *w, cairo_t *cr, Doc *d) {
@@ -847,9 +881,663 @@ static gboolean on_repl_key(GtkWidget *w, GdkEventKey *ev, gpointer u) {
     return FALSE;
 }
 
+/* ---------- syntax: nanorc files ----------
+ *
+ * Search order, first syntax of a name wins: ~/.config/lxtaz/edit/syntax,
+ * our package dir, then nano's own files when nano is installed.
+ * Rules are POSIX ERE (GNU flavor) translated to PCRE for GRegex. Each
+ * line is painted rule after rule into a byte array of style indexes,
+ * the last rule wins (nano semantics), then applied as runs of tags. */
+
+#ifndef PKGDATADIR
+#define PKGDATADIR "/usr/share/lxtaz-edit"
+#endif
+#define MAX_LINE_HL  20000      /* longer lines (minified) stay plain */
+#define HL_SLICE_US  8000       /* idle work per run */
+
+static GPtrArray *g_syntaxes;   /* Syntax*, in search order */
+
+/* POSIX ERE -> PCRE: \< \> \` \' and backslashes inside [...] */
+static gchar *ere_to_pcre(const char *s) {
+    GString *o = g_string_new(NULL);
+    for (const char *p = s; *p; p++) {
+        if (*p == '\\' && p[1]) {
+            p++;
+            switch (*p) {
+            case '<': g_string_append(o, "\\b(?=\\w)"); break;
+            case '>': g_string_append(o, "\\b(?<=\\w)"); break;
+            case '`': g_string_append(o, "\\A"); break;
+            case '\'': g_string_append(o, "\\z"); break;
+            default: g_string_append_c(o, '\\'); g_string_append_c(o, *p);
+            }
+            continue;
+        }
+        if (*p != '[') {
+            g_string_append_c(o, *p);
+            continue;
+        }
+        g_string_append_c(o, *p++);
+        if (*p == '^') g_string_append_c(o, *p++);
+        if (*p == ']') { g_string_append(o, "\\]"); p++; }
+        for (; *p && *p != ']'; p++) {
+            if (*p == '[' && (p[1] == ':' || p[1] == '=' || p[1] == '.')) {
+                const char *e = p + 2;
+                while (*e && !(e[0] == p[1] && e[1] == ']')) e++;
+                if (*e) {
+                    g_string_append_len(o, p, e + 2 - p);
+                    p = e + 1;
+                    continue;
+                }
+            }
+            if (*p == '\\') g_string_append(o, "\\\\");
+            else if (*p == '[') g_string_append(o, "\\[");
+            else g_string_append_c(o, *p);
+        }
+        if (!*p) break;
+        g_string_append_c(o, ']');
+    }
+    return g_string_free(o, FALSE);
+}
+
+static GRegex *rx_new(const char *ere, gboolean icase, const char *where) {
+    gchar *pat = ere_to_pcre(ere);
+    GError *e = NULL;
+    GRegex *r = g_regex_new(pat, G_REGEX_OPTIMIZE | (icase ? G_REGEX_CASELESS : 0), 0, &e);
+    if (!r) {
+        if (dbg()) g_printerr("lxtaz-edit: %s: \"%s\": %s\n", where, ere, e->message);
+        g_error_free(e);
+    }
+    g_free(pat);
+    return r;
+}
+
+static void skip_blank(char **p) {
+    while (**p == ' ' || **p == '\t') (*p)++;
+}
+
+/* A nanorc argument: "quoted" (ends at a quote followed by a blank or the
+ * end of the line, so inner quotes need no escape) or a bare word. */
+static gchar *take_arg(char **pp) {
+    char *p = *pp;
+    skip_blank(&p);
+    if (*p != '"') {
+        char *e = p;
+        while (*e && *e != ' ' && *e != '\t') e++;
+        *pp = e;
+        return e > p ? g_strndup(p, e - p) : NULL;
+    }
+    p++;
+    for (char *q = p; *q; q++)
+        if (*q == '"' && (!q[1] || q[1] == ' ' || q[1] == '\t')) {
+            *pp = q + 1;
+            return g_strndup(p, q - p);
+        }
+    *pp = p + strlen(p);
+    return NULL;
+}
+
+static Syntax *syn_find(const char *name) {
+    for (guint i = 0; g_syntaxes && i < g_syntaxes->len; i++) {
+        Syntax *s = g_ptr_array_index(g_syntaxes, i);
+        if (!strcmp(s->name, name)) return s;
+    }
+    return NULL;
+}
+
+/* Index the syntaxes of one nanorc file: name, file regex, headers */
+static void syn_index_file(const char *path) {
+    gchar *data;
+    if (!g_file_get_contents(path, &data, NULL, NULL)) return;
+    gchar **l = g_strsplit(data, "\n", -1);
+    Syntax *cur_s = NULL;
+    for (int i = 0; l[i]; i++) {
+        char *p = l[i];
+        skip_blank(&p);
+        if (!strncmp(p, "syntax", 6) && (p[6] == ' ' || p[6] == '\t')) {
+            p += 6;
+            gchar *name = take_arg(&p);
+            cur_s = NULL;
+            if (!name || !strcmp(name, "default") || !strcmp(name, "none")
+                || !strcmp(name, "nanohelp") || syn_find(name)) {
+                g_free(name);
+                continue;
+            }
+            cur_s = g_new0(Syntax, 1);
+            cur_s->name = name;
+            cur_s->path = g_strdup(path);
+            cur_s->line = i;
+            cur_s->headers = g_ptr_array_new_with_free_func((GDestroyNotify)g_regex_unref);
+            GString *alt = g_string_new(NULL);
+            gchar *a;
+            while ((a = take_arg(&p))) {
+                g_string_append_printf(alt, "%s(%s)", alt->len ? "|" : "", a);
+                g_free(a);
+            }
+            if (alt->len) cur_s->fname = rx_new(alt->str, FALSE, name);
+            g_string_free(alt, TRUE);
+            g_ptr_array_add(g_syntaxes, cur_s);
+        } else if (cur_s && !strncmp(p, "header", 6) && (p[6] == ' ' || p[6] == '\t')) {
+            p += 6;
+            gchar *a;
+            while ((a = take_arg(&p))) {
+                GRegex *r = rx_new(a, FALSE, cur_s->name);
+                if (r) g_ptr_array_add(cur_s->headers, r);
+                g_free(a);
+            }
+        }
+    }
+    g_strfreev(l);
+    g_free(data);
+}
+
+static gint cmp_str(gconstpointer a, gconstpointer b) {
+    return strcmp(*(char **)a, *(char **)b);
+}
+
+static void syn_index_dir(const char *dir) {
+    GDir *d = g_dir_open(dir, 0, NULL);
+    if (!d) return;
+    GPtrArray *files = g_ptr_array_new_with_free_func(g_free);
+    const char *n;
+    while ((n = g_dir_read_name(d)))
+        if (g_str_has_suffix(n, ".nanorc"))
+            g_ptr_array_add(files, g_build_filename(dir, n, NULL));
+    g_dir_close(d);
+    g_ptr_array_sort(files, cmp_str);
+    for (guint i = 0; i < files->len; i++)
+        syn_index_file(g_ptr_array_index(files, i));
+    g_ptr_array_free(files, TRUE);
+}
+
+static void syn_index(void) {
+    g_syntaxes = g_ptr_array_new();
+    gchar *user = g_build_filename(g_get_user_config_dir(), "lxtaz", "edit", "syntax", NULL);
+    const char *dd = g_getenv("LXTAZ_EDIT_DATADIR");
+    gchar *ours = g_build_filename(dd && *dd ? dd : PKGDATADIR, "syntax", NULL);
+    syn_index_dir(user);
+    syn_index_dir(ours);
+    syn_index_dir("/usr/share/nano");
+    syn_index_dir("/usr/share/nano/extra");
+    if (dbg()) g_printerr("lxtaz-edit: %u syntaxes (%s, %s, nano)\n", g_syntaxes->len, user, ours);
+    g_free(user);
+    g_free(ours);
+}
+
+static int syn_style(Syntax *s, const char *spec) {
+    for (guint i = 0; i < s->styles->len; i++)
+        if (!strcmp(g_ptr_array_index(s->styles, i), spec)) return i;
+    g_ptr_array_add(s->styles, g_strdup(spec));
+    return s->styles->len - 1;
+}
+
+/* Read the rules of s from its file, once */
+static void syn_load(Syntax *s) {
+    if (s->loaded) return;
+    s->loaded = TRUE;
+    s->rules = g_array_new(FALSE, TRUE, sizeof(Rule));
+    s->styles = g_ptr_array_new_with_free_func(g_free);
+    gchar *data;
+    if (!g_file_get_contents(s->path, &data, NULL, NULL)) return;
+    gchar **l = g_strsplit(data, "\n", -1);
+    for (int i = s->line + 1; l[i]; i++) {
+        char *p = l[i];
+        skip_blank(&p);
+        if (!*p || *p == '#') continue;
+        char *kw = p;
+        while (*p && *p != ' ' && *p != '\t') p++;
+        int kl = p - kw;
+        if (kl == 6 && !strncmp(kw, "syntax", 6)) break;
+        gboolean ic = kl == 6 && !strncmp(kw, "icolor", 6);
+        if (ic || (kl == 5 && !strncmp(kw, "color", 5))) {
+            gchar *spec = take_arg(&p);
+            if (!spec) continue;
+            int style = syn_style(s, spec);
+            g_free(spec);
+            for (;;) {
+                skip_blank(&p);
+                if (!*p) break;
+                Rule r = { style, NULL, NULL, NULL, -1 };
+                if (!strncmp(p, "start=", 6)) {
+                    p += 6;
+                    gchar *a = take_arg(&p);
+                    skip_blank(&p);
+                    gchar *b = NULL;
+                    if (!strncmp(p, "end=", 4)) { p += 4; b = take_arg(&p); }
+                    if (a && b && s->nregions < 64) {
+                        r.start = rx_new(a, ic, s->name);
+                        r.end = rx_new(b, ic, s->name);
+                        if (r.start && r.end) {
+                            r.region = s->nregions++;
+                            g_array_append_val(s->rules, r);
+                        }
+                    }
+                    g_free(a);
+                    g_free(b);
+                } else {
+                    gchar *a = take_arg(&p);
+                    if (!a) break;
+                    r.re = rx_new(a, ic, s->name);
+                    if (r.re) g_array_append_val(s->rules, r);
+                    g_free(a);
+                }
+            }
+        } else if (kl == 7 && !strncmp(kw, "comment", 7)) {
+            g_free(s->comment);
+            s->comment = take_arg(&p);
+        } else if (kl == 8 && !strncmp(kw, "tabgives", 8)) {
+            g_free(s->tabgives);
+            s->tabgives = take_arg(&p);
+        } else if ((kl == 6 && !strncmp(kw, "linter", 6)) || (kl == 9 && !strncmp(kw, "formatter", 9))) {
+            gchar **dst = kl == 6 ? &s->linter : &s->formatter;
+            g_free(*dst);
+            *dst = g_strstrip(g_strdup(p));
+        }
+    }
+    g_strfreev(l);
+    g_free(data);
+    if (dbg())
+        g_printerr("lxtaz-edit: syntax %s: %u rules, %u styles, %d regions (%s)\n", s->name,
+            s->rules->len, s->styles->len, s->nregions, s->path);
+}
+
+/* The syntax of a file: by name first, then by its first line */
+static Syntax *syn_detect(GFile *f, const char *first) {
+    gchar *path = f ? g_file_get_path(f) : NULL;
+    Syntax *found = NULL;
+    for (guint i = 0; path && !found && i < g_syntaxes->len; i++) {
+        Syntax *s = g_ptr_array_index(g_syntaxes, i);
+        if (s->fname && g_regex_match(s->fname, path, 0, NULL)) found = s;
+    }
+    for (guint i = 0; first && !found && i < g_syntaxes->len; i++) {
+        Syntax *s = g_ptr_array_index(g_syntaxes, i);
+        for (guint k = 0; k < s->headers->len && !found; k++)
+            if (g_regex_match(g_ptr_array_index(s->headers, k), first, 0, NULL)) found = s;
+    }
+    g_free(path);
+    return found;
+}
+
+/* ---- colors: nano names mapped to a palette for dark and light themes */
+
+static const struct { const char *name, *dark, *light; } pal[] = {
+    { "white", "#d7dae0", "#3c3c3c" },       { "black", "#7f848e", "#1e1e1e" },
+    { "red", "#e06c75", "#b3261e" },         { "green", "#98c379", "#2e7d32" },
+    { "yellow", "#e5c07b", "#8a6100" },      { "blue", "#61afef", "#1d5fbf" },
+    { "magenta", "#c678dd", "#8e24aa" },     { "cyan", "#56b6c2", "#00797f" },
+    { "brightwhite", "#ffffff", "#000000" }, { "brightblack", "#8b929e", "#6b6b6b" },
+    { "brightred", "#ff7b86", "#d32f2f" },   { "brightgreen", "#b5e890", "#388e3c" },
+    { "brightyellow", "#f0d58a", "#a86f00" },{ "brightblue", "#8cc8ff", "#1565c0" },
+    { "brightmagenta", "#e19bf5", "#ad1fa8" },{ "brightcyan", "#7fdbe6", "#00838f" },
+    { "grey", "#7f848e", "#7a7a7a" },        { "gray", "#7f848e", "#7a7a7a" },
+    { "pink", "#ffafd7", "#c2185b" },        { "purple", "#af87ff", "#6a1b9a" },
+    { "mauve", "#d7afff", "#7b1fa2" },       { "lagoon", "#5fafd7", "#0277bd" },
+    { "mint", "#87d7af", "#00796b" },        { "lime", "#afd75f", "#558b2f" },
+    { "peach", "#ffaf87", "#d84315" },       { "orange", "#ffaf00", "#e65100" },
+    { "latte", "#d7af87", "#8d6e63" },       { "rosy", "#d787af", "#ad1457" },
+    { "beet", "#af5f87", "#880e4f" },        { "plum", "#af5faf", "#6a1b9a" },
+    { "sea", "#5f87d7", "#1565c0" },         { "sky", "#87afff", "#1976d2" },
+    { "slate", "#87afd7", "#455a64" },       { "teal", "#5fafaf", "#00695c" },
+    { "sage", "#afd7af", "#558b2f" },        { "brown", "#af875f", "#6d4c41" },
+    { "ocher", "#d7af5f", "#9e7700" },       { "sand", "#d7d7af", "#827717" },
+    { "tawny", "#d7875f", "#bf360c" },       { "brick", "#d75f5f", "#b71c1c" },
+    { "crimson", "#ff4d4d", "#c62828" },
+};
+
+static gboolean color_lookup(const char *name, gboolean dark, GdkRGBA *c) {
+    if (!name || !*name || !strcmp(name, "normal")) return FALSE;
+    if (name[0] == '#') {
+        if (strlen(name) == 4) {    /* #rgb */
+            char h[8] = { '#', name[1], name[1], name[2], name[2], name[3], name[3], 0 };
+            return gdk_rgba_parse(c, h);
+        }
+        return gdk_rgba_parse(c, name);
+    }
+    char buf[32];
+    if (!strncmp(name, "light", 5)) {    /* nano 5: lightred = bright, no bold */
+        g_snprintf(buf, sizeof buf, "bright%s", name + 5);
+        name = buf;
+    }
+    for (guint i = 0; i < G_N_ELEMENTS(pal); i++)
+        if (!strcmp(pal[i].name, name))
+            return gdk_rgba_parse(c, dark ? pal[i].dark : pal[i].light);
+    return FALSE;
+}
+
+static gboolean view_is_dark(GtkWidget *v) {
+    GtkStyleContext *sc = gtk_widget_get_style_context(v);
+    GdkRGBA fg;
+    gtk_style_context_get_color(sc, gtk_style_context_get_state(sc), &fg);
+    return 0.299 * fg.red + 0.587 * fg.green + 0.114 * fg.blue > 0.5;
+}
+
+/* "[bold,][italic,]fg[,bg]" onto a tag */
+static void style_apply(GtkTextTag *t, const char *spec, gboolean dark) {
+    gchar **parts = g_strsplit(spec, ",", -1);
+    int i = 0;
+    gboolean bold = FALSE, italic = FALSE;
+    for (; parts[i]; i++) {
+        if (!strcmp(parts[i], "bold")) bold = TRUE;
+        else if (!strcmp(parts[i], "italic")) italic = TRUE;
+        else break;
+    }
+    GdkRGBA c;
+    if (parts[i] && color_lookup(parts[i], dark, &c))
+        g_object_set(t, "foreground-rgba", &c, NULL);
+    else
+        g_object_set(t, "foreground-set", FALSE, NULL);
+    if (parts[i] && parts[i + 1] && color_lookup(parts[i + 1], dark, &c)) {
+        c.alpha = 0.35;
+        g_object_set(t, "background-rgba", &c, NULL);
+    } else
+        g_object_set(t, "background-set", FALSE, NULL);
+    g_object_set(t, "weight", bold ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL,
+                 "style", italic ? PANGO_STYLE_ITALIC : PANGO_STYLE_NORMAL, NULL);
+    g_strfreev(parts);
+}
+
+static void stags_recolor(Doc *d) {
+    if (!d->syn) return;
+    gboolean dark = view_is_dark(d->view);
+    for (guint i = 0; i < d->stags->len; i++)
+        style_apply(g_ptr_array_index(d->stags, i), g_ptr_array_index(d->syn->styles, i), dark);
+}
+
+/* ---- painting */
+
+static void stags_remove(Doc *d, GtkTextIter *s, GtkTextIter *e) {
+    for (guint i = 0; i < d->stags->len; i++)
+        gtk_text_buffer_remove_tag(d->buf, g_ptr_array_index(d->stags, i), s, e);
+}
+
+static void paint(short *attr, int from, int to, int style) {
+    for (int i = from; i < to; i++) attr[i] = style;
+}
+
+/* Color line l, its regions open at the start in `in`; returns the
+ * regions still open at its end. */
+static guint64 hl_line(Doc *d, int l, guint64 in) {
+    GtkTextIter s, e;
+    gtk_text_buffer_get_iter_at_line(d->buf, &s, l);
+    /* clear up to the next line: text inserted inside a colored run
+     * inherits its tags, a new newline too */
+    e = s;
+    gtk_text_iter_forward_line(&e);
+    stags_remove(d, &s, &e);
+    e = s;
+    if (!gtk_text_iter_ends_line(&e)) gtk_text_iter_forward_to_line_end(&e);
+    gchar *txt = gtk_text_buffer_get_slice(d->buf, &s, &e, TRUE);
+    int len = strlen(txt);
+    if (len > MAX_LINE_HL) { g_free(txt); return in; }
+    short *attr = g_new(short, len + 1);
+    paint(attr, 0, len, -1);
+    guint64 open = in;
+    GArray *rules = d->syn->rules;
+    for (guint k = 0; k < rules->len; k++) {
+        Rule *r = &g_array_index(rules, Rule, k);
+        GMatchInfo *mi;
+        int ms, me;
+        if (r->re) {
+            g_regex_match_full(r->re, txt, len, 0, G_REGEX_MATCH_NOTEMPTY, &mi, NULL);
+            while (g_match_info_matches(mi)) {
+                g_match_info_fetch_pos(mi, 0, &ms, &me);
+                paint(attr, ms, me, r->style);
+                g_match_info_next(mi, NULL);
+            }
+            g_match_info_free(mi);
+            continue;
+        }
+        guint64 bit = (guint64)1 << r->region;
+        int pos = 0;
+        if (open & bit) {
+            if (!g_regex_match_full(r->end, txt, len, 0, 0, &mi, NULL)) {
+                g_match_info_free(mi);
+                paint(attr, 0, len, r->style);
+                continue;
+            }
+            g_match_info_fetch_pos(mi, 0, &ms, &me);
+            g_match_info_free(mi);
+            paint(attr, 0, me, r->style);
+            open &= ~bit;
+            pos = me;
+        }
+        while (pos <= len) {
+            if (!g_regex_match_full(r->start, txt, len, pos, G_REGEX_MATCH_NOTEMPTY, &mi, NULL)) {
+                g_match_info_free(mi);
+                break;
+            }
+            g_match_info_fetch_pos(mi, 0, &ms, &me);
+            g_match_info_free(mi);
+            int es, ee;
+            if (g_regex_match_full(r->end, txt, len, me, 0, &mi, NULL)) {
+                g_match_info_fetch_pos(mi, 0, &es, &ee);
+                g_match_info_free(mi);
+                paint(attr, ms, ee, r->style);
+                pos = ee > ms ? ee : ms + 1;
+            } else {
+                g_match_info_free(mi);
+                paint(attr, ms, len, r->style);
+                open |= bit;
+                break;
+            }
+        }
+    }
+    /* runs of the same style -> tags, byte offsets -> chars */
+    int off = gtk_text_iter_get_offset(&s), c = 0, run_c = 0, run = -1;
+    const char *p = txt;
+    for (;;) {
+        int b = p - txt;
+        int a = b < len ? attr[b] : -2;
+        if (a != run) {
+            if (run >= 0) {
+                GtkTextIter rs, re;
+                gtk_text_buffer_get_iter_at_offset(d->buf, &rs, off + run_c);
+                gtk_text_buffer_get_iter_at_offset(d->buf, &re, off + c);
+                gtk_text_buffer_apply_tag(d->buf, g_ptr_array_index(d->stags, run), &rs, &re);
+            }
+            run = a;
+            run_c = c;
+        }
+        if (b >= len) break;
+        p = g_utf8_next_char(p);
+        c++;
+    }
+    g_free(attr);
+    g_free(txt);
+    return open;
+}
+
+static gboolean hl_run(gpointer u) {
+    Doc *d = u;
+    int n = gtk_text_buffer_get_line_count(d->buf);
+    if (!d->syn) { d->hl_idle = 0; return G_SOURCE_REMOVE; }
+    if ((int)d->st->len != n + 1) {   /* out of step: start over */
+        if (dbg()) g_printerr("lxtaz-edit: line state %u != %d, full recolor\n", d->st->len, n + 1);
+        g_array_set_size(d->st, n + 1);
+        memset(d->st->data, 0, sizeof(guint64) * (n + 1));
+        d->hl_from = 0;
+        d->hl_min = n;
+    }
+    gint64 t0 = g_get_monotonic_time();
+    while (d->hl_from < n) {
+        int l = d->hl_from++;
+        guint64 out = hl_line(d, l, g_array_index(d->st, guint64, l));
+        gboolean same = g_array_index(d->st, guint64, l + 1) == out;
+        g_array_index(d->st, guint64, l + 1) = out;
+        if (same && d->hl_from > d->hl_min) break;
+        if (g_get_monotonic_time() - t0 > HL_SLICE_US) return G_SOURCE_CONTINUE;
+    }
+    d->hl_from = G_MAXINT;
+    d->hl_min = -1;
+    d->hl_idle = 0;
+    return G_SOURCE_REMOVE;
+}
+
+static void hl_schedule(Doc *d) {
+    if (d->syn && !d->hl_idle)
+        d->hl_idle = g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, hl_run, d, NULL);
+}
+
+/* Keep the line state array in step with the text, before the change */
+static void hl_on_insert(GtkTextBuffer *b, GtkTextIter *at, gchar *text, gint len, Doc *d) {
+    (void)b;
+    if (!d->syn) return;
+    int l = gtk_text_iter_get_line(at), n = 0;
+    for (int i = 0; i < len; i++) if (text[i] == '\n') n++;
+    if (n && l + 1 <= (int)d->st->len) {
+        guint64 *z = g_new0(guint64, n);
+        g_array_insert_vals(d->st, l + 1, z, n);
+        g_free(z);
+    }
+    if (d->hl_min > l) d->hl_min += n;
+    d->hl_from = MIN(d->hl_from, l);
+    d->hl_min = MAX(d->hl_min, l + n);
+    hl_schedule(d);
+}
+
+static void hl_on_delete(GtkTextBuffer *b, GtkTextIter *s, GtkTextIter *e, Doc *d) {
+    (void)b;
+    if (!d->syn) return;
+    int l1 = gtk_text_iter_get_line(s), l2 = gtk_text_iter_get_line(e), n = l2 - l1;
+    if (n && l2 < (int)d->st->len)
+        g_array_remove_range(d->st, l1 + 1, n);
+    if (d->hl_min > l2) d->hl_min -= n;
+    else if (d->hl_min > l1) d->hl_min = l1;
+    d->hl_from = MIN(d->hl_from, l1);
+    d->hl_min = MAX(d->hl_min, l1);
+    hl_schedule(d);
+}
+
+static void syntax_state_sync(void);
+
+static void doc_set_syntax(Doc *d, Syntax *s) {
+    GtkTextIter a, b;
+    gtk_text_buffer_get_bounds(d->buf, &a, &b);
+    stags_remove(d, &a, &b);
+    g_ptr_array_set_size(d->stags, 0);
+    if (d->hl_idle) { g_source_remove(d->hl_idle); d->hl_idle = 0; }
+    d->syn = s;
+    if (s) {
+        syn_load(s);
+        GtkTextTagTable *tt = gtk_text_buffer_get_tag_table(d->buf);
+        for (guint i = 0; i < s->styles->len; i++) {
+            gchar *nm = g_strdup_printf("syn:%s", (char *)g_ptr_array_index(s->styles, i));
+            GtkTextTag *t = gtk_text_tag_table_lookup(tt, nm);
+            if (!t) t = gtk_text_buffer_create_tag(d->buf, nm, NULL);
+            g_ptr_array_add(d->stags, t);
+            g_free(nm);
+        }
+        /* the find marks stay on top of the syntax colors */
+        gtk_text_tag_set_priority(d->t_search, gtk_text_tag_table_get_size(tt) - 1);
+        stags_recolor(d);
+        int n = gtk_text_buffer_get_line_count(d->buf);
+        g_array_set_size(d->st, n + 1);
+        memset(d->st->data, 0, sizeof(guint64) * (n + 1));
+        d->hl_from = 0;
+        d->hl_min = n;
+        hl_schedule(d);
+    }
+    if (dbg())
+        g_printerr("lxtaz-edit: %s: syntax %s\n", d->name, s ? s->name : "none");
+    if (d == cur()) {
+        syntax_state_sync();
+        status_update();
+    }
+}
+
+static void doc_detect_syntax(Doc *d) {
+    GtkTextIter s, e;
+    gtk_text_buffer_get_start_iter(d->buf, &s);
+    e = s;
+    gtk_text_iter_forward_to_line_end(&e);
+    gchar *first = gtk_text_buffer_get_text(d->buf, &s, &e, FALSE);
+    Syntax *syn = syn_detect(d->file, first);
+    g_free(first);
+    if (syn != d->syn) doc_set_syntax(d, syn);
+}
+
+/* ---- comment toggle: nanorc `comment` is "#", or "<!--|-->" for a
+ * prefix and a suffix */
+
+static void comment_toggle(Doc *d) {
+    if (d->readonly) return;
+    if (!d->syn || !d->syn->comment || !*d->syn->comment) {
+        status_msg(_("No comment syntax for this file"));
+        return;
+    }
+    gchar **cm = g_strsplit(d->syn->comment, "|", 2);
+    const char *pre = cm[0], *post = cm[1] ? cm[1] : "";
+    GtkTextIter s, e;
+    gtk_text_buffer_get_selection_bounds(d->buf, &s, &e);
+    int first = gtk_text_iter_get_line(&s), last = gtk_text_iter_get_line(&e);
+    if (last > first && gtk_text_iter_starts_line(&e)) last--;
+
+    /* all non-blank lines commented: uncomment, else comment at the
+     * smallest indent */
+    gboolean all = TRUE, any = FALSE;
+    int min_ind = G_MAXINT;
+    for (int l = first; l <= last; l++) {
+        GtkTextIter a, b;
+        gtk_text_buffer_get_iter_at_line(d->buf, &a, l);
+        b = a;
+        if (!gtk_text_iter_ends_line(&b)) gtk_text_iter_forward_to_line_end(&b);
+        gchar *t = gtk_text_buffer_get_text(d->buf, &a, &b, FALSE);
+        int ind = strspn(t, " \t");
+        if (t[ind]) {
+            any = TRUE;
+            min_ind = MIN(min_ind, ind);
+            if (!g_str_has_prefix(t + ind, pre)) all = FALSE;
+        }
+        g_free(t);
+    }
+    if (!any) { g_strfreev(cm); return; }
+    gtk_text_buffer_begin_user_action(d->buf);
+    for (int l = first; l <= last; l++) {
+        GtkTextIter a, b;
+        gtk_text_buffer_get_iter_at_line(d->buf, &a, l);
+        b = a;
+        if (!gtk_text_iter_ends_line(&b)) gtk_text_iter_forward_to_line_end(&b);
+        gchar *t = gtk_text_buffer_get_text(d->buf, &a, &b, FALSE);
+        int ind = strspn(t, " \t");
+        if (!t[ind]) { g_free(t); continue; }
+        if (all) {
+            /* remove "post" (and the blank before it) at the end, then "pre " */
+            size_t tl = strlen(t), pl = strlen(post);
+            if (pl && tl >= ind + strlen(pre) + pl && g_str_has_suffix(t, post)) {
+                int cut = g_utf8_strlen(post, -1);
+                if (tl > pl && t[tl - pl - 1] == ' ') cut++;
+                GtkTextIter x = b;
+                gtk_text_iter_backward_chars(&x, cut);
+                gtk_text_buffer_delete(d->buf, &x, &b);
+            }
+            gtk_text_buffer_get_iter_at_line_offset(d->buf, &a, l, ind);
+            b = a;
+            gtk_text_iter_forward_chars(&b, g_utf8_strlen(pre, -1));
+            if (gtk_text_iter_get_char(&b) == ' ') gtk_text_iter_forward_char(&b);
+            gtk_text_buffer_delete(d->buf, &a, &b);
+        } else {
+            if (*post) {
+                gchar *tail = g_strconcat(" ", post, NULL);
+                gtk_text_buffer_insert(d->buf, &b, tail, -1);
+                g_free(tail);
+            }
+            gtk_text_buffer_get_iter_at_line_offset(d->buf, &a, l, min_ind);
+            gchar *head = g_strconcat(pre, " ", NULL);
+            gtk_text_buffer_insert(d->buf, &a, head, -1);
+            g_free(head);
+        }
+        g_free(t);
+    }
+    gtk_text_buffer_end_user_action(d->buf);
+    g_strfreev(cm);
+}
+
 /* ---------- editing keys ---------- */
 
-static gchar *indent_unit(void) {
+/* What Tab inserts: the syntax `tabgives` ("\t" for a Makefile), else
+ * the settings */
+static gchar *indent_unit(Doc *d) {
+    if (d->syn && d->syn->tabgives && *d->syn->tabgives)
+        return g_strdup(d->syn->tabgives);
     return s_spaces ? g_strnfill(s_tabw, ' ') : g_strdup("\t");
 }
 
@@ -859,7 +1547,7 @@ static void block_indent(Doc *d, gboolean out) {
     gtk_text_buffer_get_selection_bounds(d->buf, &s, &e);
     int first = gtk_text_iter_get_line(&s), last = gtk_text_iter_get_line(&e);
     if (last > first && gtk_text_iter_starts_line(&e)) last--;
-    gchar *unit = indent_unit();
+    gchar *unit = indent_unit(d);
     gtk_text_buffer_begin_user_action(d->buf);
     for (int l = first; l <= last; l++) {
         GtkTextIter a, b;
@@ -921,6 +1609,13 @@ static gboolean on_view_key(GtkWidget *w, GdkEventKey *ev, Doc *d) {
         if (gtk_text_buffer_get_selection_bounds(d->buf, &s, &e)
             && gtk_text_iter_get_line(&s) != gtk_text_iter_get_line(&e)) {
             block_indent(d, FALSE);
+            return TRUE;
+        }
+        if (d->syn && d->syn->tabgives && *d->syn->tabgives) {
+            gtk_text_buffer_begin_user_action(d->buf);
+            gtk_text_buffer_delete_selection(d->buf, TRUE, TRUE);
+            gtk_text_buffer_insert_at_cursor(d->buf, d->syn->tabgives, -1);
+            gtk_text_buffer_end_user_action(d->buf);
             return TRUE;
         }
         if (s_spaces) {
@@ -1126,6 +1821,7 @@ static gboolean doc_save(Doc *d, gboolean as) {
         doc_set_readonly(d, FALSE);
         doc_info_hide(d);
         recent_add(f);
+        if (!d->syn) doc_detect_syntax(d);
         status_msg(_("Saved"));
     }
     g_object_unref(f);
@@ -1136,6 +1832,9 @@ static gboolean doc_save(Doc *d, gboolean as) {
 static void doc_free(Doc *d) {
     if (f_doc == d) { f_doc = NULL; f_dirty = TRUE; }
     if (d->pending) step_free(d->pending);
+    if (d->hl_idle) g_source_remove(d->hl_idle);
+    g_ptr_array_free(d->stags, TRUE);
+    g_array_free(d->st, TRUE);
     g_ptr_array_free(d->undo, TRUE);
     g_ptr_array_free(d->redo, TRUE);
     if (d->file) g_object_unref(d->file);
@@ -1244,6 +1943,7 @@ static void open_file(GFile *f, int line, int col, gboolean ro) {
         return;
     }
     doc_set_file(d, f);
+    doc_detect_syntax(d);
     /* not writable: read only, offer root */
     gboolean writable = TRUE;
     GFileInfo *fi = g_file_query_info(f, G_FILE_ATTRIBUTE_ACCESS_CAN_WRITE,
@@ -1376,6 +2076,10 @@ static Doc *doc_new(void) {
     d->undo = g_ptr_array_new_with_free_func(step_free);
     d->redo = g_ptr_array_new_with_free_func(step_free);
     d->gutter_w = -1;
+    d->stags = g_ptr_array_new();
+    d->st = g_array_new(FALSE, TRUE, sizeof(guint64));
+    d->hl_from = G_MAXINT;
+    d->hl_min = -1;
 
     d->buf = gtk_text_buffer_new(NULL);
     d->t_line = gtk_text_buffer_create_tag(d->buf, "line", NULL);
@@ -1384,6 +2088,8 @@ static Doc *doc_new(void) {
     g_object_set(d->t_search, "background-rgba", &hl, NULL);
     g_signal_connect(d->buf, "insert-text", G_CALLBACK(on_insert_text), d);
     g_signal_connect(d->buf, "delete-range", G_CALLBACK(on_delete_range), d);
+    g_signal_connect(d->buf, "insert-text", G_CALLBACK(hl_on_insert), d);
+    g_signal_connect(d->buf, "delete-range", G_CALLBACK(hl_on_delete), d);
     g_signal_connect(d->buf, "begin-user-action", G_CALLBACK(on_begin_ua), d);
     g_signal_connect(d->buf, "end-user-action", G_CALLBACK(on_end_ua), d);
     g_signal_connect(d->buf, "modified-changed", G_CALLBACK(on_modified_changed), d);
@@ -1458,7 +2164,9 @@ static void font_apply(void) {
     int size = pango_font_description_get_size(fd) / PANGO_SCALE;
     gboolean px = pango_font_description_get_size_is_absolute(fd);
     gchar *css = g_strdup_printf(
-        "#lxtaz-edit textview.lxtaz-code { font-family: \"%s\"; font-size: %d%s; }\n",
+        "#lxtaz-edit textview.lxtaz-code { font-family: \"%s\"; font-size: %d%s; }\n"
+        /* a compact status bar: flat buttons as tall as the labels */
+        "#lxtaz-edit #statusbar button { padding: 3px 6px; min-height: 0; border-width: 0; }\n",
         fam ? fam : "Monospace", size > 0 ? size : 10, px ? "px" : "pt");
     gtk_css_provider_load_from_data(g_font_css, css, -1, NULL);
     g_free(css);
@@ -1562,6 +2270,145 @@ static void a_find_prev(GSimpleAction *a, GVariant *p, gpointer u) {
     find_go(-1, -1);
 }
 
+static void a_comment(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    Doc *d = cur();
+    if (d) comment_toggle(d);
+}
+
+static void a_syntax(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)u;
+    Doc *d = cur();
+    if (d) doc_set_syntax(d, syn_find(g_variant_get_string(p, NULL)));
+}
+
+/* The status bar and the Syntax menu follow the current doc */
+static void syntax_state_sync(void) {
+    Doc *d = cur();
+    if (!d || !g_st_syn) return;
+    GAction *a = g_action_map_lookup_action(G_ACTION_MAP(g_win), "syntax");
+    g_simple_action_set_state(G_SIMPLE_ACTION(a),
+        g_variant_new_string(d->syn ? d->syn->name : ""));
+    gtk_button_set_label(GTK_BUTTON(g_st_syn), d->syn ? d->syn->name : _("Plain Text"));
+}
+
+/* Syntax picker: a popover of fixed height, a filter entry on top of a
+ * scrolled list (nano brings some 40 syntaxes) */
+static GtkWidget *g_syn_pop, *g_syn_list, *g_syn_filter;
+
+static void on_syn_row(GtkListBox *lb, GtkListBoxRow *row, gpointer u) {
+    (void)lb; (void)u;
+    const char *n = g_object_get_data(G_OBJECT(row), "syn");
+    g_action_group_activate_action(G_ACTION_GROUP(g_win), "syntax", g_variant_new_string(n));
+    gtk_popover_popdown(GTK_POPOVER(g_syn_pop));
+    Doc *d = cur();
+    if (d) gtk_widget_grab_focus(d->view);
+}
+
+static gboolean syn_filter(GtkListBoxRow *row, gpointer u) {
+    (void)u;
+    const char *f = gtk_entry_get_text(GTK_ENTRY(g_syn_filter));
+    if (!*f) return TRUE;
+    const char *n = g_object_get_data(G_OBJECT(row), "syn");
+    if (!*n) n = _("Plain Text");
+    gchar *a = g_utf8_casefold(n, -1), *b = g_utf8_casefold(f, -1);
+    gboolean ok = strstr(a, b) != NULL;
+    g_free(a);
+    g_free(b);
+    return ok;
+}
+
+static void on_syn_filter(GtkSearchEntry *e, gpointer u) {
+    (void)e; (void)u;
+    gtk_list_box_invalidate_filter(GTK_LIST_BOX(g_syn_list));
+}
+
+/* Enter in the filter picks the first row left */
+static void on_syn_filter_activate(GtkEntry *e, gpointer u) {
+    (void)e; (void)u;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(g_syn_list));
+    for (GList *l = rows; l; l = l->next)
+        if (gtk_widget_get_child_visible(l->data)) {
+            on_syn_row(NULL, l->data, NULL);
+            break;
+        }
+    g_list_free(rows);
+}
+
+/* Once the list has its size: select the current syntax, scroll to it */
+static gboolean syn_pop_scroll(gpointer u) {
+    (void)u;
+    Doc *d = cur();
+    const char *curn = d && d->syn ? d->syn->name : "";
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(g_syn_list));
+    for (GList *l = rows; l; l = l->next)
+        if (!strcmp(g_object_get_data(G_OBJECT(l->data), "syn"), curn)) {
+            gtk_list_box_select_row(GTK_LIST_BOX(g_syn_list), l->data);
+            GtkAllocation a;
+            gtk_widget_get_allocation(l->data, &a);
+            GtkAdjustment *adj = gtk_scrolled_window_get_vadjustment(
+                GTK_SCROLLED_WINDOW(gtk_widget_get_ancestor(g_syn_list, GTK_TYPE_SCROLLED_WINDOW)));
+            gtk_adjustment_set_value(adj, a.y - (gtk_adjustment_get_page_size(adj) - a.height) / 2);
+            break;
+        }
+    g_list_free(rows);
+    return G_SOURCE_REMOVE;
+}
+
+/* On open: empty filter, focus in it, the current syntax in view */
+static void on_syn_pop_show(GtkWidget *w, gpointer u) {
+    (void)w; (void)u;
+    gtk_entry_set_text(GTK_ENTRY(g_syn_filter), "");
+    gtk_widget_grab_focus(g_syn_filter);
+    g_idle_add_full(G_PRIORITY_LOW, syn_pop_scroll, NULL, NULL);
+}
+
+static GtkWidget *syntax_picker(GtkWidget *button) {
+    g_syn_pop = gtk_popover_new(button);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 6);
+    g_syn_filter = gtk_search_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(g_syn_filter), _("Filter"));
+    g_signal_connect(g_syn_filter, "search-changed", G_CALLBACK(on_syn_filter), NULL);
+    g_signal_connect(g_syn_filter, "activate", G_CALLBACK(on_syn_filter_activate), NULL);
+    gtk_box_pack_start(GTK_BOX(box), g_syn_filter, FALSE, FALSE, 0);
+
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
+    gtk_widget_set_size_request(sw, 200, 300);
+    g_syn_list = gtk_list_box_new();
+    gtk_list_box_set_activate_on_single_click(GTK_LIST_BOX(g_syn_list), TRUE);
+    gtk_list_box_set_filter_func(GTK_LIST_BOX(g_syn_list), syn_filter, NULL, NULL);
+    g_signal_connect(g_syn_list, "row-activated", G_CALLBACK(on_syn_row), NULL);
+
+    GPtrArray *names = g_ptr_array_new();
+    g_ptr_array_add(names, "");
+    for (guint i = 0; i < g_syntaxes->len; i++)
+        g_ptr_array_add(names, ((Syntax *)g_ptr_array_index(g_syntaxes, i))->name);
+    g_ptr_array_sort(names, cmp_str);
+    for (guint i = 0; i < names->len; i++) {
+        const char *n = g_ptr_array_index(names, i);
+        GtkWidget *l = gtk_label_new(*n ? n : _("Plain Text"));
+        gtk_label_set_xalign(GTK_LABEL(l), 0);
+        gtk_widget_set_margin_start(l, 8);
+        gtk_widget_set_margin_end(l, 8);
+        gtk_widget_set_margin_top(l, 3);
+        gtk_widget_set_margin_bottom(l, 3);
+        GtkWidget *row = gtk_list_box_row_new();
+        gtk_container_add(GTK_CONTAINER(row), l);
+        g_object_set_data(G_OBJECT(row), "syn", (gpointer)n);  /* names live as long as the app */
+        gtk_container_add(GTK_CONTAINER(g_syn_list), row);
+    }
+    g_ptr_array_free(names, TRUE);
+    gtk_container_add(GTK_CONTAINER(sw), g_syn_list);
+    gtk_box_pack_start(GTK_BOX(box), sw, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(g_syn_pop), box);
+    gtk_widget_show_all(box);
+    g_signal_connect(g_syn_pop, "show", G_CALLBACK(on_syn_pop_show), NULL);
+    return g_syn_pop;
+}
+
 static void a_goto(GSimpleAction *a, GVariant *p, gpointer u) {
     (void)a; (void)p; (void)u;
     gtk_entry_set_text(GTK_ENTRY(g_goto_entry), "");
@@ -1655,6 +2502,7 @@ static GActionEntry win_actions[] = {
     { "find-next", a_find_next, NULL, NULL, NULL, {0} },
     { "find-prev", a_find_prev, NULL, NULL, NULL, {0} },
     { "goto", a_goto, NULL, NULL, NULL, {0} },
+    { "comment", a_comment, NULL, NULL, NULL, {0} },
     { "font", a_font, NULL, NULL, NULL, {0} },
     { "quit", a_quit, NULL, NULL, NULL, {0} },
     { "none", a_none, NULL, NULL, NULL, {0} },
@@ -1686,6 +2534,7 @@ static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, gpointer u
     title_update();
     status_update();
     act_enable("root", d->file && can_root());
+    syntax_state_sync();
     if (gtk_revealer_get_reveal_child(GTK_REVEALER(f_rev))) {
         find_clear_marks(f_doc);
         f_doc = NULL;
@@ -1842,6 +2691,7 @@ static GMenuModel *main_menu(void) {
     g_menu_append(s, _("_Find…"), "win.find");
     g_menu_append(s, _("Find and Re_place…"), "win.replace");
     g_menu_append(s, _("_Go to Line…"), "win.goto");
+    g_menu_append(s, _("Toggle _Comment"), "win.comment");
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
     s = g_menu_new();
@@ -1866,6 +2716,7 @@ static GMenuModel *main_menu(void) {
 }
 
 static void win_build(void) {
+    syn_index();
     g_font_css = gtk_css_provider_new();
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(g_font_css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -1892,6 +2743,11 @@ static void win_build(void) {
     g_signal_connect(tw, "activate", G_CALLBACK(a_tab_width), NULL);
     g_action_map_add_action(G_ACTION_MAP(g_win), G_ACTION(tw));
     g_object_unref(tw);
+    GSimpleAction *sa = g_simple_action_new_stateful("syntax", G_VARIANT_TYPE_STRING,
+        g_variant_new_string(""));
+    g_signal_connect(sa, "activate", G_CALLBACK(a_syntax), NULL);
+    g_action_map_add_action(G_ACTION_MAP(g_win), G_ACTION(sa));
+    g_object_unref(sa);
 
     static const struct { const char *a; const char *k[3]; } accels[] = {
         { "win.new", { "<Control>n", "<Control>t", NULL } },
@@ -1907,6 +2763,7 @@ static void win_build(void) {
         { "win.find-next", { "<Control>g", "F3", NULL } },
         { "win.find-prev", { "<Control><Shift>g", "<Shift>F3", NULL } },
         { "win.goto", { "<Control>l", NULL } },
+        { "win.comment", { "<Control>slash", NULL } },
     };
     for (guint i = 0; i < G_N_ELEMENTS(accels); i++)
         gtk_application_set_accels_for_action(g_app, accels[i].a, accels[i].k);
@@ -1954,8 +2811,8 @@ static void win_build(void) {
     gtk_box_pack_start(GTK_BOX(v), find_bar_build(), FALSE, FALSE, 0);
 
     /* status bar */
-    gtk_box_pack_start(GTK_BOX(v), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 0);
     GtkWidget *st = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
+    gtk_widget_set_name(st, "statusbar");
     gtk_widget_set_margin_start(st, 8);
     gtk_widget_set_margin_end(st, 8);
     g_st_msg = status_label();
@@ -1975,6 +2832,13 @@ static void win_build(void) {
     gtk_box_pack_end(GTK_BOX(st), g_st_eol, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(st), g_st_enc, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(st), g_st_tab, FALSE, FALSE, 0);
+    g_st_syn = gtk_menu_button_new();
+    gtk_button_set_relief(GTK_BUTTON(g_st_syn), GTK_RELIEF_NONE);
+    gtk_widget_set_focus_on_click(g_st_syn, FALSE);
+    gtk_widget_set_tooltip_text(g_st_syn, _("Syntax highlighting"));
+    gtk_menu_button_set_popover(GTK_MENU_BUTTON(g_st_syn), syntax_picker(g_st_syn));
+    gtk_button_set_label(GTK_BUTTON(g_st_syn), _("Plain Text"));
+    gtk_box_pack_end(GTK_BOX(st), g_st_syn, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(st), g_pos, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), st, FALSE, FALSE, 0);
 

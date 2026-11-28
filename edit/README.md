@@ -10,7 +10,8 @@ gone, and Geany is an IDE. lxtaz-edit is the small editor in between,
 for humans and AI agents alike: it colors code, renders Markdown, and
 follows a file that someone else (an agent, a build) is changing.
 
-> **Status: milestone 1 (editor core) coded, in test.** The rest of this
+> **Status: milestones 1 (editor core) and 2 (syntax engine) coded, in
+> test.** The rest of this
 > README is still the spec; it becomes the user documentation as
 > milestones land.
 
@@ -34,6 +35,8 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
   Target: about 5 MiB PSS with one small file open in the session
   (`tools/lxtaz-mem.sh`), instant start. Milestone 1 alone in a bare
   Xvfb: 10 MiB PSS (5.6 anon), leafpad 8.4 (4.2 anon) in the same test.
+  With milestone 2: 10.7 MiB with a plain text, 11.0 with a small
+  script, 15.4 with a 205 KB C file colored.
 - Plugins are **data or scripts, never `.so`**: a syntax is a nanorc
   file, an action is an executable. No ABI to keep, a plugin is written
   in minutes by a human or an agent.
@@ -43,13 +46,19 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
 ## Usage
 
 ```
-lxtaz-edit [FILE[:LINE]]...     open files in tabs (existing window if any)
-lxtaz-edit -v FILE.md           open in viewer mode
-lxtaz-edit -r FILE              read only
+lxtaz-edit [FILE[:LINE[:COL]]]...  open files in tabs (existing window if any)
+lxtaz-edit -r FILE                 read only
+lxtaz-edit -v FILE.md              open in viewer mode (milestone 3)
 ```
 
-Single instance (GApplication `HANDLES_OPEN`): a second call opens its
-files as tabs in the running window.
+Single instance (GApplication): a second call opens its files as tabs
+in the running window, relative paths from its own directory.
+
+Keys: Ctrl+N / Ctrl+T new tab, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S
+save as, Ctrl+W close tab, Ctrl+Q quit, Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y)
+undo / redo, Ctrl+F find, Ctrl+H replace (Tab from the find entry to
+the replace entry), Ctrl+G / F3 next, Ctrl+Shift+G / Shift+F3 previous,
+Ctrl+L go to line, Ctrl+/ comment, Ctrl+Tab / Alt+1..9 tabs.
 
 ## Editor (milestone 1)
 
@@ -64,13 +73,16 @@ files as tabs in the running window.
 - Line numbers in the left border window of the GtkTextView, current
   line highlight, auto-indent, tab width and tabs-or-spaces per syntax
   (nanorc `tabgives`), wrap toggle, monospace font from settings.
-- Comment / uncomment selection (Ctrl+/), from nanorc `comment`.
+- Comment / uncomment the lines of the selection (Ctrl+/), from nanorc
+  `comment`: added at the smallest indent of the block, removed when
+  every non-blank line has it.
 - Files: UTF-8; an invalid file falls back to ISO-8859-1 and is saved
   back in it (shown in the status bar). LF or CRLF kept as found, final
   newline kept. Saved through `g_file_replace` (atomic, mode kept).
 - A file we cannot write opens read only, with an **Edit as root**
   button (`lxtaz-su lxtaz-edit FILE`).
-- Status bar: line:column, syntax name, encoding, line ends, INS/OVR.
+- Status bar: line:column (click: go to line), syntax (click: pick
+  another one), tab width, encoding, line ends, INS/OVR.
 
 ## Syntax engine (milestone 2)
 
@@ -85,32 +97,46 @@ system one):
    ~40 more languages for free, no dependency)
 
 Our package ships BSD files written from scratch (nano's are GPL-3):
-**sh and c first**, then markdown, receipt (sh + the wok variables and
-functions), diff/patch, makefile, po, desktop/ini/conf. Only `default`
-and the languages nano lacks or colors badly need more later.
+`sh.nanorc` (sh, ash, bash, wok receipts with the cook variables and
+functions, `/etc/init.d`, `/etc/slitaz/*.conf`) and `c.nanorc` (C, C++,
+GLib and GTK types). They override nano's `sh` and `c`. Later, the
+languages nano lacks or colors badly: desktop/ini/conf...
 
-Directives supported: `syntax` (name + filename regex), `header` (first
-line, shebang), `magic` (ignored: no libmagic), `comment`, `tabgives`,
-`linter`, `formatter`, `color` / `icolor` with one regex, and
-`start="..." end="..."` regions over several lines. `include` and
-`extendsyntax` are read in `~/.nanorc` style only if they are needed.
+Directives: `syntax` (name + filename regexes), `header` (first line,
+shebang), `comment`, `tabgives`, `linter` and `formatter` (read, used in
+milestone 5), `color` / `icolor` with one or more regexes, and
+`start="..." end="..."` regions over several lines. Ignored: `magic` (no
+libmagic), `include`, `extendsyntax`. Colors: `[bold,][italic,]fg[,bg]`,
+nano's 16 names with `bright`/`light`, the nano 7 names (`orange`,
+`mint`, `crimson`...) and `#rgb`. The `default` syntax is not used.
+
+Writing a syntax: copy one to `~/.config/lxtaz/edit/syntax/`, edit, and
+reopen the file. `LXTAZ_EDIT_DEBUG=1` prints the rules and styles read
+and any regex that does not compile. Every nano file of nano 9 loads
+but one objc rule (an unbalanced parenthesis that glibc tolerates).
 
 Engine:
 
 - Regex translation POSIX ERE (GNU) to PCRE: `\<` to `\b(?=\w)`, `\>` to
-  `\b(?<=\w)`, `[[:class:]]` kept (PCRE knows it). Compiled once per
-  syntax, `G_REGEX_OPTIMIZE`, `icolor` = `G_REGEX_CASELESS`.
+  `\b(?<=\w)`, `` \` `` / `\'` to `\A` / `\z`, a backslash inside
+  `[...]` is a literal one (`[^"\]`), `[[:class:]]` kept. Syntaxes are
+  indexed at start (name, file regexes, headers), their rules compiled
+  the first time a file uses them.
 - nano semantics: rules paint in file order, **the last one wins**. Each
   line is painted into a byte array of color indexes, then applied as
   runs of GtkTextTags: one tag per color, so the buffer holds 16 tags,
   not one per rule.
-- Multi-line regions: each line keeps the index of the region still open
-  at its end. An edit recolors from its line and stops as soon as a
-  line ends in the same state as before. Work runs in an idle handler
-  by chunks, visible lines first: a 10 MB log stays responsive.
-- Colors: nano names (`green`, `brightred`, `,green` background...) map
-  to a palette with a light and a dark variant, chosen from the theme
-  background like the other lxtaz tools (`prefer-dark`).
+- Multi-line regions: each line keeps a bit mask of the regions open
+  at its start (64 regions per syntax at most), shifted with the text
+  on every insert or delete. An edit recolors from its line and stops
+  once past the changed lines when a line ends in the same state as
+  before. Checked against a full recolor by random edits.
+- Work runs in an idle handler by 8 ms slices, from the top: 5500 lines
+  of C in 370 ms, 2 MB in 3.8 s, the window responsive all along. Lines
+  over 20000 bytes (minified files) stay plain.
+- Colors: nano names map to a palette with a light and a dark variant,
+  chosen from the text color of the theme; a background is drawn
+  translucent. The find marks stay above the syntax colors.
 
 ## Markdown viewer (milestone 3)
 
@@ -209,6 +235,9 @@ later decision, once it has lived on the desktop.
 make -C src
 make -C src install DESTDIR=... PREFIX=/usr
 ```
+
+Run from the repo without installing: `LXTAZ_EDIT_DATADIR=data
+src/lxtaz-edit FILE` (our syntax files from `data/syntax`).
 
 Debug: `LXTAZ_EDIT_DEBUG=1` prints the syntax picked, regex compile
 errors and action commands.

@@ -1,0 +1,43 @@
+## C and C++ (GLib / GTK types included). Rules paint in order, the last
+## one wins.
+##
+## lxtaz-edit - Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+
+syntax c "\.(c|h|cc|cpp|cxx|c\+\+|hh|hpp|hxx|ino)$"
+header "-\*-.*\<C(\+\+)?((;|[[:blank:]]).*)?-\*-"
+comment "//"
+
+# a name before "(": function calls and definitions
+color blue "\<[[:alpha:]_][[:alnum:]_]*[[:blank:]]*\("
+color normal "[()]"
+
+# types: C, stdint, GLib, CamelCase (GtkWidget), *_t
+color yellow "\<(void|char|short|int|long|float|double|signed|unsigned|bool|_Bool|size_t|ssize_t|off_t|ptrdiff_t|wchar_t|u?int(8|16|32|64|ptr|max)_t|FILE|va_list)\>"
+color yellow "\<g(boolean|char|uchar|short|ushort|int|uint|long|ulong|size|ssize|offset|double|float|pointer|constpointer|unichar|u?int(8|16|32|64))\>"
+color yellow "\<[A-Z][a-z0-9]+([A-Z][[:alnum:]]*)+\>"
+color yellow "\<[[:alpha:]_][[:alnum:]_]*_t\>"
+
+# keywords
+color magenta "\<(auto|const|enum|extern|inline|register|restrict|static|struct|typedef|union|volatile|_Noreturn|_Thread_local|_Static_assert)\>"
+color magenta "\<(break|case|continue|default|do|else|for|goto|if|return|switch|while|sizeof)\>"
+color magenta "\<(class|namespace|template|typename|public|private|protected|virtual|override|new|delete|this|operator|using|constexpr|noexcept|try|catch|throw)\>"
+
+# constants: ALL_CAPS macros, numbers, true / false
+color orange "\<[A-Z_][A-Z0-9_]+\>"
+color orange "\<(0[xX][[:xdigit:]]+|[0-9]+(\.[0-9]*)?([eE][-+]?[0-9]+)?)[uUlLfF]*\>"
+color orange "\<(true|false|nullptr)\>"
+
+# preprocessor
+color green "^[[:blank:]]*#[[:blank:]]*include[[:blank:]]*<[^>]*>"
+color cyan "^[[:blank:]]*#[[:blank:]]*(define|undef|include|ifn?def|if|elif|else|endif|pragma|error|warning|line)\>"
+
+# characters and strings
+color green "'([^'\]|\\.)*'"
+color green ""([^"\]|\\.)*""
+
+# comments
+color gray "//.*"
+color gray start="/\*" end="\*/"
+
+# blanks at the end of a line
+color ,red "[[:blank:]]+$"

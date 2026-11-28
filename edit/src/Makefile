@@ -14,7 +14,9 @@ DATADIR ?= $(PREFIX)/share
 
 GETTEXT_PACKAGE ?= lxtaz-edit
 LOCALEDIR ?= $(PREFIX)/share/locale
-CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
+PKGDATADIR ?= $(DATADIR)/lxtaz-edit
+CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
+           -DPKGDATADIR=\"$(PKGDATADIR)\"
 
 all: lxtaz-edit
 
@@ -26,5 +28,7 @@ clean:
 
 install: lxtaz-edit
 	install -Dm755 lxtaz-edit $(DESTDIR)$(BINDIR)/lxtaz-edit
+	install -d $(DESTDIR)$(PKGDATADIR)/syntax
+	install -m644 ../data/syntax/*.nanorc $(DESTDIR)$(PKGDATADIR)/syntax/
 
 .PHONY: all clean install

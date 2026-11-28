@@ -1,0 +1,43 @@
+## Shell scripts: POSIX sh, busybox ash, bash, SliTaz wok receipts and
+## init scripts. Rules paint in order, the last one wins.
+##
+## lxtaz-edit - Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+
+syntax sh "\.(sh|ash|bash|ksh|zsh)$" "(^|/)(receipt|PKGBUILD|\.?profile|\.(a|ba|k|z)shrc|\.bash_(profile|login|logout))$" "^/etc/(init\.d|profile\.d)/" "^/etc/(rcS\.conf|slitaz/[^/]+\.conf)$"
+header "^#!.*/(env[[:blank:]]+)?(busybox[[:blank:]]+)?(a|ba|da|k|z)?sh([[:blank:]]|$)"
+comment "#"
+
+# function definitions
+color yellow "^[[:blank:]]*[[:alpha:]_][[:alnum:]_-]*[[:blank:]]*\(\)"
+
+# commands: builtins and the usual tools
+color blue "\<(echo|printf|read|cd|pwd|test|true|false|command|type|alias|getopts|umask|ulimit|hash)\>"
+color blue "\<(cat|grep|sed|awk|cut|tr|sort|uniq|head|tail|wc|find|xargs|cp|mv|rm|ln|mkdir|rmdir|chmod|chown|touch|tar|gzip|bzip2|xz|wget|install|make|patch|basename|dirname|mktemp|date|sleep|kill|mount|umount|tee|diff|stat)\>"
+
+# operators, pipes, redirections, test options
+color cyan "\|\||&&|;;|[|&;<>]|\$\(|`"
+color cyan "(^|[[:blank:]])-(eq|ne|lt|le|gt|ge|nt|ot|ef|[[:alpha:]])\>"
+color cyan "(^|[[:blank:]])(\[\[?|\]\]?)([[:blank:]]|$)"
+
+# keywords
+color magenta "\<(if|then|elif|else|fi|case|esac|for|while|until|do|done|in|function|select)\>"
+color magenta "\<(break|continue|return|exit|shift|local|export|readonly|unset|eval|exec|trap|wait|set|source)\>"
+color magenta "(^|[[:blank:]])\.[[:blank:]]"
+
+# SliTaz receipts: the variables and functions cook knows
+color bold,yellow "^(PACKAGE|VERSION|EXTRAVERSION|CATEGORY|SHORT_DESC|MAINTAINER|LICENSE|WEB_SITE|WGET_URL|TARBALL|SOURCE|DEPENDS|BUILD_DEPENDS|SPLIT|SIBLINGS|HOST_ARCH|TAGS|PROVIDE|SUGGESTED|CONFIG_FILES|COOKOPTS|PATCHES)="
+color bold,yellow "^(compile_rules|genpkg_rules|pre_install|post_install|pre_remove|post_remove|current_version|testsuite)\>"
+
+# double quoted strings, then the variables they expand
+color green ""(\\.|[^"\])*""
+color red "\$([-@*#?$!0-9]|[[:alpha:]_][[:alnum:]_]*)"
+color red "\$\{[^}]*\}"
+
+# single quotes expand nothing
+color green "'[^']*'"
+
+# comments: a # at the start of a line or after a blank
+color gray "(^|[[:blank:]])#.*"
+
+# blanks at the end of a line
+color ,red "[[:blank:]]+$"
