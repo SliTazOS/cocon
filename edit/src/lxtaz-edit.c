@@ -433,6 +433,8 @@ static void status_update(void) {
         gtk_text_iter_get_line(&it) + 1, gtk_text_iter_get_line_offset(&it) + 1);
     gtk_button_set_label(GTK_BUTTON(g_pos), p);
     g_free(p);
+    /* the cursor position means nothing while reading the view */
+    gtk_widget_set_visible(g_pos, !d->viewing);
     gchar *t = g_strdup_printf(s_spaces ? _("Spaces: %d") : _("Tab width: %d"), s_tabw);
     gtk_label_set_text(GTK_LABEL(g_st_tab), t);
     g_free(t);
@@ -2584,7 +2586,7 @@ static void md_tags_create(GtkTextBuffer *b) {
     gtk_text_buffer_create_tag(b, "i", "style", PANGO_STYLE_ITALIC, NULL);
     gtk_text_buffer_create_tag(b, "s", "strikethrough", TRUE, NULL);
     gtk_text_buffer_create_tag(b, "code", "family", "monospace", NULL);
-    gtk_text_buffer_create_tag(b, "pre", "family", "monospace", "wrap-mode", GTK_WRAP_NONE,
+    gtk_text_buffer_create_tag(b, "pre", "family", "monospace", "wrap-mode", GTK_WRAP_WORD_CHAR,
         "left-margin", 40, NULL);
     gtk_text_buffer_create_tag(b, "prehead", "family", "monospace", "scale", 0.85,
         "left-margin", 40, "pixels-above-lines", 4, NULL);
@@ -3134,6 +3136,7 @@ static void md_show(Doc *d, gboolean view) {
     if (d == cur()) {
         view_button_sync();
         title_update();
+        status_update();
     }
 }
 
