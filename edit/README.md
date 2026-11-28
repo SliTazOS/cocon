@@ -10,8 +10,8 @@ gone, and Geany is an IDE. lxtaz-edit is the small editor in between,
 for humans and AI agents alike: it colors code, renders Markdown, and
 follows a file that someone else (an agent, a build) is changing.
 
-> **Status: milestones 1 (editor core) and 2 (syntax engine) coded, in
-> test.** The rest of this
+> **Status: milestones 1 (editor core), 2 (syntax engine) and 3
+> (Markdown viewer) coded, in test.** The rest of this
 > README is still the spec; it becomes the user documentation as
 > milestones land.
 
@@ -36,7 +36,8 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
   (`tools/lxtaz-mem.sh`), instant start. Milestone 1 alone in a bare
   Xvfb: 10 MiB PSS (5.6 anon), leafpad 8.4 (4.2 anon) in the same test.
   With milestone 2: 10.7 MiB with a plain text, 11.0 with a small
-  script, 15.4 with a 205 KB C file colored.
+  script, 15.4 with a 205 KB C file colored. Milestone 3: 11.9 MiB
+  with the SliTaz AGENTS.md in the view; binary 215 KB.
 - Plugins are **data or scripts, never `.so`**: a syntax is a nanorc
   file, an action is an executable. No ABI to keep, a plugin is written
   in minutes by a human or an agent.
@@ -48,7 +49,7 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
 ```
 lxtaz-edit [FILE[:LINE[:COL]]]...  open files in tabs (existing window if any)
 lxtaz-edit -r FILE                 read only
-lxtaz-edit -v FILE.md              open in viewer mode (milestone 3)
+lxtaz-edit -v FILE.md              open in the Markdown view
 ```
 
 Single instance (GApplication): a second call opens its files as tabs
@@ -58,7 +59,8 @@ Keys: Ctrl+N / Ctrl+T new tab, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S
 save as, Ctrl+W close tab, Ctrl+Q quit, Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y)
 undo / redo, Ctrl+F find, Ctrl+H replace (Tab from the find entry to
 the replace entry), Ctrl+G / F3 next, Ctrl+Shift+G / Shift+F3 previous,
-Ctrl+L go to line, Ctrl+/ comment, Ctrl+Tab / Alt+1..9 tabs.
+Ctrl+L go to line, Ctrl+/ comment, Ctrl+E Markdown view / source, F9
+outline, Ctrl+Tab / Alt+1..9 tabs.
 
 ## Editor (milestone 1)
 
@@ -140,26 +142,37 @@ Engine:
 
 ## Markdown viewer (milestone 3)
 
-Ctrl+E toggles a `.md` tab between source (colored by markdown.nanorc)
-and **view**. The view is a second, read-only GtkTextView filled with
-tags (no HTML, no WebKit), so text stays selectable and copyable.
+A `.md` file opens in the **view**; Ctrl+E (or the View / Edit button
+of the header bar) switches to the source and back, at the same
+heading. `FILE.md:LINE` opens the source at that line. The view is a
+second, read-only GtkTextView filled with tags (no HTML, no WebKit), so
+text stays selectable, copyable and searchable (Ctrl+F finds in the
+view, replace works in the source). Settings: `markdown-view=false` in
+`edit.conf` opens the source first, `-v` forces the view.
 
 - Our own line-based parser for what agents and humans write: ATX and
-  setext headings, paragraphs, `**bold**` `*italic*` `` `code` ``
-  `~~strike~~`, links and autolinks, ordered / bullet / nested lists,
-  task lists, block quotes, horizontal rules, GFM tables, fenced and
-  indented code, YAML front matter (`---`). Raw HTML is shown as is.
-  Not a CommonMark test-suite target.
-- Code blocks colored by the same engine (the fence info string picks
-  the syntax), with a **Copy** button anchored on the block.
-- Tables laid out in monospace with aligned columns.
-- Front matter shown as a small key/value box (SKILL.md, memory files).
-- **Outline** side pane listing the headings, click to jump, also in
-  source mode.
-- Clickable task boxes: `[ ]` / `[x]` toggle in the source and save.
-- Links: a relative `.md` (or any text file) opens in a tab, `#anchor`
-  jumps to the heading, `http(s)` goes to `xdg-open`.
-- Local images shown inline (GdkPixbuf, scaled to the width).
+  setext headings, paragraphs and hard breaks, `**bold**` `*italic*`
+  `` `code` `` `~~strike~~`, inline and reference links, autolinks and
+  bare URLs, ordered / bullet / nested lists, task lists, block quotes
+  (nested, with lists inside), rules, GFM tables with alignment, fenced
+  and indented code, YAML front matter. Raw HTML is shown as is,
+  footnotes as text. Not a CommonMark test-suite target: every `.md`
+  of the SliTaz workspace (626 files) renders without error.
+- Code blocks colored by the syntax engine (the fence info picks the
+  syntax: a name, an alias like `bash` or `py`, else an extension),
+  with a header line holding the language and a **Copy** button.
+- Tables in monospace with aligned columns; wide tables and code lines
+  do not wrap, the view scrolls sideways.
+- Front matter as a small key/value box (SKILL.md, memory files).
+- **Outline** pane (F9) with the headings, in both modes: click to jump.
+- Task boxes ☐ / ☑ are clickable: the `[ ]` / `[x]` changes in the
+  source (one undo step), the tab shows `*` until saved.
+- Links: a relative text file (`.md` or other) opens in a tab, at its
+  `#anchor` when given; `#anchor` alone jumps in the page; `http(s)`,
+  `mailto` and other files go to the default application.
+- Local images inline (GdkPixbuf, scaled to the width); remote ones as
+  a link with their alt text.
+- Our `markdown.nanorc` colors the source.
 
 ## Follow the file (milestone 4)
 
@@ -236,8 +249,9 @@ make -C src
 make -C src install DESTDIR=... PREFIX=/usr
 ```
 
-Run from the repo without installing: `LXTAZ_EDIT_DATADIR=data
-src/lxtaz-edit FILE` (our syntax files from `data/syntax`).
+Run from the repo without installing: `src/lxtaz-edit FILE`. When
+`/usr/share/lxtaz-edit` is missing, the syntax files are taken from
+`data/` next to the binary; `LXTAZ_EDIT_DATADIR` points elsewhere.
 
 Debug: `LXTAZ_EDIT_DEBUG=1` prints the syntax picked, regex compile
 errors and action commands.

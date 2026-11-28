@@ -1,0 +1,38 @@
+## Markdown source. Rules paint in order, the last one wins.
+## Ctrl+E shows the rendered view.
+##
+## lxtaz-edit - Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+
+syntax markdown "\.(md|mkd|mkdn|markdown)$"
+comment "<!--|-->"
+
+# table pipes
+color gray "\|"
+
+# lists, quotes, task boxes
+color magenta "^[[:blank:]]*([-*+]|[0-9]+[.)])[[:blank:]]"
+color magenta "^[[:blank:]]*(>[[:blank:]]*)+"
+color yellow "^[[:blank:]]*([-*+]|[0-9]+[.)])[[:blank:]]+\[[ xX]\]"
+
+# emphasis
+color bold,normal "\*\*[^*]+\*\*|__[^_]+__"
+color italic,normal "(^|[^*])\*[^* ][^*]*\*|(^|[^[:alnum:]_])_[^_ ][^_]*_"
+color gray "~~[^~]+~~"
+
+# links, images, bare urls, reference definitions
+color blue "!?\[[^]]*\]"
+color lagoon "\]\([^)]*\)"
+color lagoon "<[a-z]+:[^>]+>|https?://[^[:space:]<>)]+"
+color lagoon "^[[:blank:]]*\[[^]]+\]:.*"
+
+# headings, rules
+color bold,blue "^[[:blank:]]{0,3}#{1,6}([[:blank:]].*)?$"
+color bold,blue "^[[:blank:]]{0,3}(=+|-+)[[:blank:]]*$"
+color gray "^[[:blank:]]{0,3}(\*[[:blank:]]*){3,}$"
+
+# code: spans, then fenced blocks
+color green "`[^`]+`"
+color green start="^[[:blank:]]*(```|~~~)" end="^[[:blank:]]*(```|~~~)"
+
+# html comments
+color gray start="<!--" end="-->"
