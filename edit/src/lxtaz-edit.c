@@ -21,6 +21,9 @@
  *   - a read-only view rebuilt from the source with tags (no HTML),
  *     code blocks colored by the syntax engine, tables, task boxes,
  *     links to other files and anchors, an outline pane; Ctrl+E.
+ * Milestone 4, follow the file:
+ *   - a file changed on disk reloads in place through a line diff (one
+ *     undo step), changed lines amber; info bars when unsaved or gone.
  *
  * Settings: ~/.config/lxtaz/edit.conf ([edit] font, tab-width, spaces,
  * wrap, line-numbers, outline, markdown-view, width, height, recent).
@@ -190,7 +193,19 @@ typedef struct {
     GtkTextTag *mt_search;
     guint md_idle;
     int mwidth;
+    /* follow the file: changes on disk reload the tab */
+    gchar *mkeep_slug;  /* re-render: heading on top of the view, */
+    int mkeep_dy;       /* and the pixels from it to the top */
+    guint mkeep_id;
+    GFileMonitor *mon;
+    gchar *disk_sum;    /* md5 of the bytes last read or written */
+    guint follow_id, chg_id;
+    gboolean gone, chg_wait;
+    int info_kind;      /* INFO_* of the info bar shown */
+    GtkTextTag *t_chg, *t_mark; /* changed lines: background, gutter */
 } Doc;
+
+enum { INFO_NONE, INFO_CHANGED, INFO_GONE };
 
 static GtkApplication *g_app;
 static GtkWidget *g_win, *g_nb, *g_hb;
@@ -365,6 +380,10 @@ static void undo_redo(Doc *d, gboolean redo) {
     g_ptr_array_set_size(from, from->len - 1);
     d->quiet = TRUE;
     GtkTextIter a, b;
+    /* the changed-on-disk marks would point at the wrong lines now */
+    gtk_text_buffer_get_bounds(d->buf, &a, &b);
+    gtk_text_buffer_remove_tag(d->buf, d->t_chg, &a, &b);
+    gtk_text_buffer_remove_tag(d->buf, d->t_mark, &a, &b);
     int n = s->ops->len;
     for (int k = 0; k < n; k++) {
         Op *o = g_ptr_array_index(s->ops, redo ? k : n - 1 - k);
@@ -523,6 +542,11 @@ static int char_width(GtkWidget *w, const char *s) {
     return pw;
 }
 
+/* the changed-on-disk color: amber, readable on light and dark */
+#define CHG_R 0.95
+#define CHG_G 0.70
+#define CHG_B 0.05
+
 static void gutter_update(Doc *d) {
     int w = 0;
     if (s_lnum) {
@@ -594,6 +618,11 @@ static gboolean on_view_draw(GtkWidget *w, cairo_t *cr, Doc *d) {
         cairo_set_source_rgba(cr, fg.red, fg.green, fg.blue, line == cur_line ? 0.9 : 0.4);
         cairo_move_to(cr, ww - tw - GUTTER_PAD, wy);
         pango_cairo_show_layout(cr, lay);
+        if (gtk_text_iter_has_tag(&it, d->t_mark)) {    /* changed on disk */
+            cairo_set_source_rgba(cr, CHG_R, CHG_G, CHG_B, 1);
+            cairo_rectangle(cr, 0, wy, 3, h);
+            cairo_fill(cr);
+        }
         if (!gtk_text_iter_forward_line(&it)) break;
     }
     g_object_unref(lay);
@@ -3064,15 +3093,61 @@ static void md_ui_update(Doc *d) {
     if (d == cur()) view_button_sync();
 }
 
+/* After a render the view has no height yet: once laid out (low
+ * priority runs after the text view validation), back to the heading
+ * that was on top, at the same distance. */
+static gboolean md_keep_later(gpointer u) {
+    Doc *d = u;
+    d->mkeep_id = 0;
+    GtkTextView *tv = GTK_TEXT_VIEW(d->mview);
+    double y = d->mkeep_dy;
+    for (guint i = 0; d->mkeep_slug && i < d->vheads->len; i++) {
+        VHead *v = &g_array_index(d->vheads, VHead, i);
+        if (strcmp(v->slug, d->mkeep_slug)) continue;
+        GtkTextIter it;
+        GdkRectangle loc;
+        gtk_text_buffer_get_iter_at_mark(gtk_text_view_get_buffer(tv), &it, v->mark);
+        gtk_text_view_get_iter_location(tv, &it, &loc);
+        y += loc.y;
+        break;
+    }
+    gtk_adjustment_set_value(gtk_scrollable_get_vadjustment(GTK_SCROLLABLE(tv)), y);
+    return G_SOURCE_REMOVE;
+}
+
+static void md_keep_place(Doc *d) {
+    GtkTextView *tv = GTK_TEXT_VIEW(d->mview);
+    GtkTextBuffer *b = gtk_text_view_get_buffer(tv);
+    GdkRectangle r;
+    GtkTextIter top;
+    gtk_text_view_get_visible_rect(tv, &r);
+    gtk_text_view_get_iter_at_location(tv, &top, r.x, r.y);
+    int toff = gtk_text_iter_get_offset(&top);
+    g_free(d->mkeep_slug);
+    d->mkeep_slug = NULL;
+    d->mkeep_dy = r.y;
+    for (guint i = 0; i < d->vheads->len; i++) {
+        VHead *v = &g_array_index(d->vheads, VHead, i);
+        GtkTextIter m;
+        GdkRectangle loc;
+        gtk_text_buffer_get_iter_at_mark(b, &m, v->mark);
+        if (gtk_text_iter_get_offset(&m) > toff) break;
+        gtk_text_view_get_iter_location(tv, &m, &loc);
+        g_free(d->mkeep_slug);
+        d->mkeep_slug = g_strdup(v->slug);
+        d->mkeep_dy = r.y - loc.y;
+    }
+}
+
 static gboolean md_refresh(gpointer u) {
     Doc *d = u;
     d->md_idle = 0;
     outline_fill(d);
     if (d->viewing) {
-        GtkAdjustment *adj = gtk_scrollable_get_vadjustment(GTK_SCROLLABLE(d->mview));
-        double v = gtk_adjustment_get_value(adj);
+        md_keep_place(d);
         md_render(d);
-        gtk_adjustment_set_value(adj, v);
+        if (d->mkeep_id) g_source_remove(d->mkeep_id);
+        d->mkeep_id = g_idle_add_full(G_PRIORITY_LOW, md_keep_later, d, NULL);
         if (d == f_doc) { f_dirty = TRUE; if (!f_idle) f_idle = g_idle_add(find_refresh_idle, NULL); }
     }
     return G_SOURCE_REMOVE;
@@ -3254,6 +3329,7 @@ static gboolean on_view_key(GtkWidget *w, GdkEventKey *ev, Doc *d) {
 static void doc_info_hide(Doc *d) {
     if (d->info) gtk_widget_destroy(d->info);
     d->info = NULL;
+    d->info_kind = INFO_NONE;
 }
 
 static void on_info_response(GtkInfoBar *ib, int resp, Doc *d) {
@@ -3294,9 +3370,12 @@ static void doc_set_readonly(Doc *d, gboolean ro) {
     gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(d->view), TRUE);
 }
 
+static void follow_start(Doc *d);
+
 static void doc_set_file(Doc *d, GFile *f) {
     if (d->file) g_object_unref(d->file);
     d->file = f ? g_object_ref(f) : NULL;
+    follow_start(d);
     g_free(d->name);
     d->name = f ? g_file_get_basename(f)
                 : d->untitled > 1 ? g_strdup_printf(_("Untitled %d"), d->untitled)
@@ -3305,11 +3384,12 @@ static void doc_set_file(Doc *d, GFile *f) {
 }
 
 /* Read f into d. FALSE with *err set on failure. */
-static gboolean doc_load(Doc *d, GFile *f, GError **err) {
-    gchar *data;
-    gsize len;
-    if (!g_file_load_contents(f, NULL, &data, &len, NULL, err))
-        return FALSE;
+/* Bytes of a file to buffer text: UTF-8 or ISO-8859-1, LF or CRLF (sets
+ * d->latin1 and d->crlf). Takes *data, FALSE with *err set on failure. */
+static gboolean doc_decode(Doc *d, gchar **pdata, gsize *plen, GError **err) {
+    gchar *data = *pdata;
+    gsize len = *plen;
+    *pdata = NULL;
     if (memchr(data, 0, len)) {
         g_free(data);
         g_set_error_literal(err, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
@@ -3335,7 +3415,25 @@ static gboolean doc_load(Doc *d, GFile *f, GError **err) {
             if (!(data[i] == '\r' && i + 1 < len && data[i + 1] == '\n'))
                 data[o++] = data[i];
         len = o;
+        data[len] = 0;
     }
+    *pdata = data;
+    *plen = len;
+    return TRUE;
+}
+
+static gboolean doc_load(Doc *d, GFile *f, GError **err) {
+    gchar *data;
+    gsize len;
+    if (!g_file_load_contents(f, NULL, &data, &len, NULL, err))
+        return FALSE;
+    gchar *sum = g_compute_checksum_for_data(G_CHECKSUM_MD5, (guchar *)data, len);
+    if (!doc_decode(d, &data, &len, err)) {
+        g_free(sum);
+        return FALSE;
+    }
+    g_free(d->disk_sum);
+    d->disk_sum = sum;
     d->quiet = TRUE;
     gtk_text_buffer_set_text(d->buf, data, len);
     d->quiet = FALSE;
@@ -3378,6 +3476,12 @@ static gboolean doc_write(Doc *d, GFile *f) {
     GError *err = NULL;
     gboolean ok = g_file_replace_contents(f, text, len, NULL, FALSE,
         G_FILE_CREATE_NONE, NULL, NULL, &err);
+    if (ok) {           /* our own write must not look like a change on disk */
+        g_free(d->disk_sum);
+        d->disk_sum = g_compute_checksum_for_data(G_CHECKSUM_MD5, (guchar *)text, len);
+        d->gone = FALSE;
+        if (d->info_kind != INFO_NONE) doc_info_hide(d);
+    }
     g_free(text);
     if (!ok) {
         gchar *n = g_file_get_parse_name(f);
@@ -3438,11 +3542,270 @@ static gboolean doc_save(Doc *d, gboolean as) {
     return ok;
 }
 
+/* ---------- follow the file ---------- */
+
+/* An agent or a build changes an open file: an unmodified tab reloads
+ * in place, through a line diff, so the cursor, the scroll and the
+ * highlight state of the untouched lines stay. The reload is one undo
+ * step. Changed lines get an amber background for a few seconds and a
+ * mark in the gutter until the next change. */
+
+typedef struct { int i0, i1, j0, j1; } Hunk;    /* old [i0,i1) -> new [j0,j1) */
+
+/* Lines of a and b that differ, as hunks in order: common head and
+ * tail, then a longest common subsequence of the middle when it is
+ * small enough, else the whole middle as one hunk. */
+static GArray *line_diff(char **a, int na, char **b, int nb) {
+    GArray *h = g_array_new(FALSE, FALSE, sizeof(Hunk));
+    int p = 0, s = 0;
+    while (p < na && p < nb && !strcmp(a[p], b[p])) p++;
+    while (s < na - p && s < nb - p && !strcmp(a[na - 1 - s], b[nb - 1 - s])) s++;
+    int n = na - p - s, m = nb - p - s;
+    if (!n && !m) return h;
+    if (!n || !m || (gint64)n * m > 4000000) {
+        Hunk k = { p, p + n, p, p + m };
+        g_array_append_val(h, k);
+        return h;
+    }
+    /* LCS of the middle; n * m <= 4M so it is at most 2000: guint16 */
+    guint *ha = g_new(guint, n), *hb = g_new(guint, m);
+    for (int i = 0; i < n; i++) ha[i] = g_str_hash(a[p + i]);
+    for (int j = 0; j < m; j++) hb[j] = g_str_hash(b[p + j]);
+    #define EQ(i, j) (ha[i] == hb[j] && !strcmp(a[p + (i)], b[p + (j)]))
+    int w = m + 1;
+    guint16 *dp = g_new0(guint16, (gsize)(n + 1) * w);
+    for (int i = n - 1; i >= 0; i--)
+        for (int j = m - 1; j >= 0; j--)
+            dp[i * w + j] = EQ(i, j) ? dp[(i + 1) * w + j + 1] + 1
+                : MAX(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+    int i = 0, j = 0;
+    Hunk k = { -1, 0, 0, 0 };
+    while (i < n || j < m) {
+        if (i < n && j < m && EQ(i, j)) {
+            if (k.i0 >= 0) { g_array_append_val(h, k); k.i0 = -1; }
+            i++, j++;
+            continue;
+        }
+        if (k.i0 < 0) { k.i0 = k.i1 = p + i; k.j0 = k.j1 = p + j; }
+        if (j >= m || (i < n && dp[(i + 1) * w + j] >= dp[i * w + j + 1])) k.i1 = p + ++i;
+        else k.j1 = p + ++j;
+    }
+    if (k.i0 >= 0) g_array_append_val(h, k);
+    #undef EQ
+    g_free(dp);
+    g_free(ha);
+    g_free(hb);
+    return h;
+}
+
+static gboolean chg_fade(gpointer u) {
+    Doc *d = u;
+    GtkTextIter s, e;
+    d->chg_id = 0;
+    gtk_text_buffer_get_bounds(d->buf, &s, &e);
+    gtk_text_buffer_remove_tag(d->buf, d->t_chg, &s, &e);
+    return G_SOURCE_REMOVE;
+}
+
+/* the amber background fades once the change has been on screen */
+static void chg_fade_start(Doc *d) {
+    if (!d || !d->chg_wait) return;
+    d->chg_wait = FALSE;
+    if (d->chg_id) g_source_remove(d->chg_id);
+    d->chg_id = g_timeout_add_seconds(3, chg_fade, d);
+}
+
+/* "" is one empty line, not none as g_strsplit says */
+static char **split_lines(const char *t) {
+    if (*t) return g_strsplit(t, "\n", -1);
+    char **v = g_new0(char *, 2);
+    v[0] = g_strdup("");
+    return v;
+}
+
+/* Make the buffer hold text (decoded), with the fewest line changes */
+static void follow_apply(Doc *d, const gchar *text) {
+    GtkTextIter s, e;
+    gtk_text_buffer_get_bounds(d->buf, &s, &e);
+    gchar *old = gtk_text_buffer_get_slice(d->buf, &s, &e, TRUE);
+    char **a = split_lines(old), **b = split_lines(text);
+    g_free(old);
+    int na = g_strv_length(a), nb = g_strv_length(b);
+    GArray *hs = line_diff(a, na, b, nb);
+
+    gtk_text_buffer_remove_tag(d->buf, d->t_chg, &s, &e);
+    gtk_text_buffer_remove_tag(d->buf, d->t_mark, &s, &e);
+    gtk_text_buffer_begin_user_action(d->buf);
+    for (int k = hs->len - 1; k >= 0; k--) {    /* bottom up: line numbers hold */
+        Hunk *h = &g_array_index(hs, Hunk, k);
+        GString *ins = g_string_new(NULL);
+        for (int j = h->j0; j < h->j1; j++) {
+            if (h->i1 == na && j > h->j0) g_string_append_c(ins, '\n');
+            g_string_append(ins, b[j]);
+            if (h->i1 < na) g_string_append_c(ins, '\n');
+        }
+        if (h->i1 < na) {                       /* lines ending with \n */
+            gtk_text_buffer_get_iter_at_line(d->buf, &s, h->i0);
+            gtk_text_buffer_get_iter_at_line(d->buf, &e, h->i1);
+        } else if (h->j0 == h->j1) {            /* the tail goes: and its \n */
+            gtk_text_buffer_get_iter_at_line(d->buf, &s, h->i0 - 1);
+            if (!gtk_text_iter_ends_line(&s)) gtk_text_iter_forward_to_line_end(&s);
+            gtk_text_buffer_get_end_iter(d->buf, &e);
+        } else if (h->i0 == h->i1) {            /* lines added at the end */
+            gtk_text_buffer_get_end_iter(d->buf, &s);
+            e = s;
+            g_string_prepend_c(ins, '\n');
+        } else {                                /* the tail changes */
+            gtk_text_buffer_get_iter_at_line(d->buf, &s, h->i0);
+            gtk_text_buffer_get_end_iter(d->buf, &e);
+        }
+        if (!gtk_text_iter_equal(&s, &e)) gtk_text_buffer_delete(d->buf, &s, &e);
+        if (ins->len) gtk_text_buffer_insert(d->buf, &s, ins->str, ins->len);
+        g_string_free(ins, TRUE);
+    }
+    gtk_text_buffer_end_user_action(d->buf);
+
+    /* mark the new lines, or the line where some went */
+    for (guint k = 0; k < hs->len; k++) {
+        Hunk *h = &g_array_index(hs, Hunk, k);
+        int l0 = MIN(h->j0, nb - 1), l1 = MAX(h->j1, l0 + 1);
+        gtk_text_buffer_get_iter_at_line(d->buf, &s, l0);
+        gtk_text_buffer_get_iter_at_line(d->buf, &e, l1 - 1);
+        if (!gtk_text_iter_ends_line(&e)) gtk_text_iter_forward_to_line_end(&e);
+        gtk_text_iter_forward_char(&e);
+        gtk_text_buffer_apply_tag(d->buf, d->t_chg, &s, &e);
+        gtk_text_buffer_apply_tag(d->buf, d->t_mark, &s, &e);
+    }
+    g_array_free(hs, TRUE);
+    g_strfreev(a);
+    g_strfreev(b);
+    d->saved = d->undo->len;
+    gtk_text_buffer_set_modified(d->buf, FALSE);
+    d->chg_wait = TRUE;
+    if (d == cur() && gtk_window_is_active(GTK_WINDOW(g_win))) chg_fade_start(d);
+    GdkWindow *gw = gtk_text_view_get_window(GTK_TEXT_VIEW(d->view), GTK_TEXT_WINDOW_LEFT);
+    if (gw) gdk_window_invalidate_rect(gw, NULL, FALSE);
+}
+
+static void follow_check(Doc *d, gboolean force);
+
+static void on_follow_response(GtkInfoBar *ib, int resp, Doc *d) {
+    (void)ib;
+    doc_info_hide(d);
+    if (resp == 2) follow_check(d, TRUE);
+}
+
+static void doc_info_follow(Doc *d, int kind) {
+    doc_info_hide(d);
+    d->info = gtk_info_bar_new();
+    d->info_kind = kind;
+    gtk_info_bar_set_message_type(GTK_INFO_BAR(d->info), GTK_MESSAGE_WARNING);
+    GtkWidget *l = gtk_label_new(kind == INFO_GONE
+        ? _("This file was deleted or moved. Save to keep it.")
+        : _("This file changed on disk, and your changes are not saved."));
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+    gtk_container_add(GTK_CONTAINER(gtk_info_bar_get_content_area(GTK_INFO_BAR(d->info))), l);
+    if (kind == INFO_CHANGED) {
+        gtk_info_bar_add_button(GTK_INFO_BAR(d->info), _("_Reload"), 2);
+        gtk_info_bar_add_button(GTK_INFO_BAR(d->info), _("_Keep Mine"), 1);
+    } else
+        gtk_info_bar_set_show_close_button(GTK_INFO_BAR(d->info), TRUE);
+    g_signal_connect(d->info, "response", G_CALLBACK(on_follow_response), d);
+    gtk_box_pack_start(GTK_BOX(d->page), d->info, FALSE, FALSE, 0);
+    gtk_box_reorder_child(GTK_BOX(d->page), d->info, 0);
+    gtk_widget_show_all(d->info);
+}
+
+/* Compare the file with what we know of it. force: reload even over
+ * unsaved changes (the Reload button). */
+static void follow_check(Doc *d, gboolean force) {
+    gchar *data;
+    gsize len;
+    GError *err = NULL;
+    if (!d->file) return;
+    if (!g_file_load_contents(d->file, NULL, &data, &len, NULL, &err)) {
+        if (g_error_matches(err, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) && !d->gone) {
+            d->gone = TRUE;
+            d->saved = -1;
+            gtk_text_buffer_set_modified(d->buf, TRUE);
+            doc_info_follow(d, INFO_GONE);
+        }
+        g_error_free(err);
+        return;
+    }
+    if (d->gone) {                  /* back: a new file under the same name */
+        d->gone = FALSE;
+        if (d->info_kind == INFO_GONE) doc_info_hide(d);
+    }
+    gchar *sum = g_compute_checksum_for_data(G_CHECKSUM_MD5, (guchar *)data, len);
+    if (!force && !g_strcmp0(sum, d->disk_sum)) {
+        g_free(sum);
+        g_free(data);
+        return;
+    }
+    if (!force && gtk_text_buffer_get_modified(d->buf)) {
+        g_free(d->disk_sum);        /* ask once for this content */
+        d->disk_sum = sum;
+        g_free(data);
+        doc_info_follow(d, INFO_CHANGED);
+        return;
+    }
+    gboolean latin1 = d->latin1, crlf = d->crlf;
+    if (!doc_decode(d, &data, &len, &err)) {    /* not text any more: leave it */
+        d->latin1 = latin1;
+        d->crlf = crlf;
+        g_error_free(err);
+        g_free(sum);
+        return;
+    }
+    g_free(d->disk_sum);
+    d->disk_sum = sum;
+    if (d->info_kind == INFO_CHANGED) doc_info_hide(d);
+    follow_apply(d, data);
+    g_free(data);
+    if (d == cur()) {
+        status_msg(_("Reloaded: the file changed on disk"));
+        title_update();
+    }
+}
+
+static gboolean follow_later(gpointer u) {
+    Doc *d = u;
+    d->follow_id = 0;
+    follow_check(d, FALSE);
+    return G_SOURCE_REMOVE;
+}
+
+/* a writer sends several events: look once it is quiet */
+static void on_file_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent ev, Doc *d) {
+    (void)m; (void)f; (void)o;
+    if (ev == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED || ev == G_FILE_MONITOR_EVENT_PRE_UNMOUNT
+        || ev == G_FILE_MONITOR_EVENT_UNMOUNTED)
+        return;
+    if (d->follow_id) g_source_remove(d->follow_id);
+    d->follow_id = g_timeout_add(200, follow_later, d);
+}
+
+static void follow_start(Doc *d) {
+    if (d->mon) {
+        g_signal_handlers_disconnect_by_data(d->mon, d);
+        g_file_monitor_cancel(d->mon);
+        g_object_unref(d->mon);
+        d->mon = NULL;
+    }
+    if (!d->file) return;
+    d->mon = g_file_monitor_file(d->file, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (d->mon) g_signal_connect(d->mon, "changed", G_CALLBACK(on_file_changed), d);
+}
+
 static void doc_free(Doc *d) {
     if (f_doc == d) { f_doc = NULL; f_dirty = TRUE; }
     if (d->pending) step_free(d->pending);
     if (d->hl_idle) g_source_remove(d->hl_idle);
     if (d->md_idle) g_source_remove(d->md_idle);
+    if (d->mkeep_id) g_source_remove(d->mkeep_id);
+    g_free(d->mkeep_slug);
     for (guint i = 0; i < d->vheads->len; i++)
         g_free(g_array_index(d->vheads, VHead, i).slug);
     g_array_free(d->vheads, TRUE);
@@ -3453,6 +3816,14 @@ static void doc_free(Doc *d) {
     g_ptr_array_free(d->undo, TRUE);
     g_ptr_array_free(d->redo, TRUE);
     if (d->file) g_object_unref(d->file);
+    if (d->mon) {
+        g_signal_handlers_disconnect_by_data(d->mon, d);
+        g_file_monitor_cancel(d->mon);
+        g_object_unref(d->mon);
+    }
+    if (d->follow_id) g_source_remove(d->follow_id);
+    if (d->chg_id) g_source_remove(d->chg_id);
+    g_free(d->disk_sum);
     g_free(d->name);
     g_free(d);
 }
@@ -3713,6 +4084,12 @@ static Doc *doc_new(void) {
 
     d->buf = gtk_text_buffer_new(NULL);
     d->t_line = gtk_text_buffer_create_tag(d->buf, "line", NULL);
+    {
+        GdkRGBA c = { CHG_R, CHG_G, CHG_B, 0.22 };
+        d->t_chg = gtk_text_buffer_create_tag(d->buf, "changed",
+            "paragraph-background-rgba", &c, NULL);
+        d->t_mark = gtk_text_buffer_create_tag(d->buf, "changed-mark", NULL);
+    }
     d->t_search = gtk_text_buffer_create_tag(d->buf, "search", NULL);
     GdkRGBA hl = { 1.0, 0.75, 0.0, 0.45 };
     g_object_set(d->t_search, "background-rgba", &hl, NULL);
@@ -4190,6 +4567,10 @@ static void add_toggle(const char *name, gboolean *opt) {
 
 /* ---------- window ---------- */
 
+static void on_win_active(void) {
+    if (gtk_window_is_active(GTK_WINDOW(g_win))) chg_fade_start(cur());
+}
+
 static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, gpointer u) {
     (void)nb; (void)n; (void)u;
     Doc *d = doc_of(page);
@@ -4197,6 +4578,7 @@ static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, gpointer u
     /* run after the switch: cur() is the new page then */
     title_update();
     status_update();
+    chg_fade_start(d);
     act_enable("root", d->file && can_root());
     syntax_state_sync();
     view_button_sync();
@@ -4483,6 +4865,7 @@ static void win_build(void) {
     gtk_notebook_set_scrollable(GTK_NOTEBOOK(g_nb), TRUE);
     gtk_notebook_set_show_border(GTK_NOTEBOOK(g_nb), FALSE);
     g_signal_connect_after(g_nb, "switch-page", G_CALLBACK(on_switch_page), NULL);
+    g_signal_connect_swapped(g_win, "notify::is-active", G_CALLBACK(on_win_active), NULL);
     g_signal_connect(g_nb, "page-added", G_CALLBACK(on_page_count), NULL);
     g_signal_connect(g_nb, "page-removed", G_CALLBACK(on_page_count), NULL);
     gtk_box_pack_start(GTK_BOX(v), g_nb, TRUE, TRUE, 0);

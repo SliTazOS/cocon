@@ -10,8 +10,8 @@ gone, and Geany is an IDE. lxtaz-edit is the small editor in between,
 for humans and AI agents alike: it colors code, renders Markdown, and
 follows a file that someone else (an agent, a build) is changing.
 
-> **Status: milestones 1 (editor core), 2 (syntax engine) and 3
-> (Markdown viewer) coded, in test.** The rest of this
+> **Status: milestones 1 (editor core), 2 (syntax engine), 3
+> (Markdown viewer) and 4 (follow the file) coded, in test.** The rest of this
 > README is still the spec; it becomes the user documentation as
 > milestones land.
 
@@ -178,15 +178,28 @@ view, replace works in the source). Settings: `markdown-view=false` in
 
 The AI-friendly part: an agent edits a file that is open.
 
-- GFileMonitor on every open file.
-- Tab unmodified: **reload silently**, keep cursor and scroll, and
-  **highlight the changed lines** for a few seconds (line hash diff:
-  common prefix and suffix, then per-line match), plus a marker in the
-  line number gutter until the tab is focused.
-- Tab modified: an info bar *Changed on disk: Reload / Keep mine*.
-- File removed: info bar, the buffer stays.
-- Works in viewer mode too: a `.md` rewritten by an agent re-renders in
-  place, at the same heading.
+- A GFileMonitor on every open file. Events are gathered for 200 ms,
+  then the file is read and its md5 compared with the bytes last read
+  or written: our own saves never count as a change.
+- Tab unmodified: **reload in place**. A line diff (common head and
+  tail, then a longest common subsequence of the middle, or the whole
+  middle as one block past 4M line pairs) replaces only the lines that
+  changed, so the cursor, the scroll and the colors of the other lines
+  stay. The reload is **one undo step**: Ctrl+Z gives back the text
+  before the agent's change.
+- **Changed lines** get an amber background, which fades 3 s after the
+  window is active on that tab (an agent working while you watch the
+  terminal: the amber waits for you), and an amber mark in the line
+  number gutter until the next reload or undo. Where lines were only
+  removed, the line that follows is marked.
+- Tab modified: an info bar *changed on disk*, **Reload** (takes the
+  disk, your text stays one Ctrl+Z away) or **Keep Mine** (asks again
+  only for a newer change).
+- File removed or moved away: an info bar, the tab turns modified so
+  closing asks; Ctrl+S writes it back. A file created again under the
+  name is followed again.
+- Viewer mode too: a `.md` rewritten by an agent re-renders in place,
+  the heading on top of the view stays on top.
 
 ## Action plugins (milestone 5)
 
