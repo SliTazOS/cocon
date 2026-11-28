@@ -46,6 +46,7 @@ The set grows when a tool needs a tile, it does not try to be a theme.
 | Hardware | `lxtaz-hardware`, `-memory`, `-graphics`, `-camera` |
 | Storage | `lxtaz-storage`, `-disk`, `-disc`, `-folder`, `-home` |
 | Accounts | `lxtaz-users`, `-user` |
+| Printers | `lxtaz-printer` |
 | Settings | `lxtaz-lang`, `-time` |
 | Session | `lxtaz-logout`, `-reboot`, `-shutdown`, `-password` |
 | Welcome | `lxtaz-install`, `-terminal`, `-forum`, `-help`, `-news` |
