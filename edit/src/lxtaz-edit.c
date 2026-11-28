@@ -24,6 +24,9 @@
  * Milestone 4, follow the file:
  *   - a file changed on disk reloads in place through a line diff (one
  *     undo step), changed lines amber; info bars when unsaved or gone.
+ * Milestone 5, action plugins:
+ *   - executables with a comment header in tools/ dirs, a Tools menu by
+ *     syntax, an output panel with file:line links, Check / Format.
  *
  * Settings: ~/.config/lxtaz/edit.conf ([edit] font, tab-width, spaces,
  * wrap, line-numbers, outline, markdown-view, width, height, recent).
@@ -42,6 +45,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <signal.h>
 
 #ifndef GETTEXT_PACKAGE
 #define GETTEXT_PACKAGE "lxtaz-edit"
@@ -1118,26 +1122,31 @@ static void syn_index_dir(const char *dir) {
     g_ptr_array_free(files, TRUE);
 }
 
+/* Our data dir sub (syntax, tools): installed, LXTAZ_EDIT_DATADIR, or
+ * when run from the repo edit/src/lxtaz-edit -> edit/data */
+static gchar *data_dir(const char *sub) {
+    const char *dd = g_getenv("LXTAZ_EDIT_DATADIR");
+    gchar *ours = g_build_filename(dd && *dd ? dd : PKGDATADIR, sub, NULL);
+    if (g_file_test(ours, G_FILE_TEST_IS_DIR)) return ours;
+    gchar *exe = g_file_read_link("/proc/self/exe", NULL);
+    if (exe) {
+        gchar *dir = g_path_get_dirname(exe);
+        gchar *repo = g_build_filename(dir, "..", "data", sub, NULL);
+        if (g_file_test(repo, G_FILE_TEST_IS_DIR)) {
+            g_free(ours);
+            ours = repo;
+        } else
+            g_free(repo);
+        g_free(dir);
+        g_free(exe);
+    }
+    return ours;
+}
+
 static void syn_index(void) {
     g_syntaxes = g_ptr_array_new();
     gchar *user = g_build_filename(g_get_user_config_dir(), "lxtaz", "edit", "syntax", NULL);
-    const char *dd = g_getenv("LXTAZ_EDIT_DATADIR");
-    gchar *ours = g_build_filename(dd && *dd ? dd : PKGDATADIR, "syntax", NULL);
-    if (!g_file_test(ours, G_FILE_TEST_IS_DIR)) {
-        /* not installed: run from the repo, edit/src/lxtaz-edit -> edit/data */
-        gchar *exe = g_file_read_link("/proc/self/exe", NULL);
-        if (exe) {
-            gchar *dir = g_path_get_dirname(exe);
-            gchar *repo = g_build_filename(dir, "..", "data", "syntax", NULL);
-            if (g_file_test(repo, G_FILE_TEST_IS_DIR)) {
-                g_free(ours);
-                ours = repo;
-            } else
-                g_free(repo);
-            g_free(dir);
-            g_free(exe);
-        }
-    }
+    gchar *ours = data_dir("syntax");
     syn_index_dir(user);
     syn_index_dir(ours);
     syn_index_dir("/usr/share/nano");
@@ -3623,8 +3632,9 @@ static char **split_lines(const char *t) {
     return v;
 }
 
-/* Make the buffer hold text (decoded), with the fewest line changes */
-static void follow_apply(Doc *d, const gchar *text) {
+/* Make the buffer hold text (decoded), with the fewest line changes,
+ * one undo step, changed lines amber. disk: text is the file now. */
+static void text_apply(Doc *d, const gchar *text, gboolean disk) {
     GtkTextIter s, e;
     gtk_text_buffer_get_bounds(d->buf, &s, &e);
     gchar *old = gtk_text_buffer_get_slice(d->buf, &s, &e, TRUE);
@@ -3679,8 +3689,10 @@ static void follow_apply(Doc *d, const gchar *text) {
     g_array_free(hs, TRUE);
     g_strfreev(a);
     g_strfreev(b);
-    d->saved = d->undo->len;
-    gtk_text_buffer_set_modified(d->buf, FALSE);
+    if (disk) {
+        d->saved = d->undo->len;
+        gtk_text_buffer_set_modified(d->buf, FALSE);
+    }
     d->chg_wait = TRUE;
     if (d == cur() && gtk_window_is_active(GTK_WINDOW(g_win))) chg_fade_start(d);
     GdkWindow *gw = gtk_text_view_get_window(GTK_TEXT_VIEW(d->view), GTK_TEXT_WINDOW_LEFT);
@@ -3762,7 +3774,7 @@ static void follow_check(Doc *d, gboolean force) {
     g_free(d->disk_sum);
     d->disk_sum = sum;
     if (d->info_kind == INFO_CHANGED) doc_info_hide(d);
-    follow_apply(d, data);
+    text_apply(d, data, TRUE);
     g_free(data);
     if (d == cur()) {
         status_msg(_("Reloaded: the file changed on disk"));
@@ -3799,7 +3811,10 @@ static void follow_start(Doc *d) {
     if (d->mon) g_signal_connect(d->mon, "changed", G_CALLBACK(on_file_changed), d);
 }
 
+static void run_forget(Doc *d);
+
 static void doc_free(Doc *d) {
+    run_forget(d);
     if (f_doc == d) { f_doc = NULL; f_dirty = TRUE; }
     if (d->pending) step_free(d->pending);
     if (d->hl_idle) g_source_remove(d->hl_idle);
@@ -4295,9 +4310,12 @@ static void a_syntax(GSimpleAction *a, GVariant *p, gpointer u) {
 }
 
 /* The status bar and the Syntax menu follow the current doc */
+static void tools_menu_fill(void);
+
 static void syntax_state_sync(void) {
     Doc *d = cur();
     if (!d || !g_st_syn) return;
+    tools_menu_fill();
     GAction *a = g_action_map_lookup_action(G_ACTION_MAP(g_win), "syntax");
     g_simple_action_set_state(G_SIMPLE_ACTION(a),
         g_variant_new_string(d->syn ? d->syn->name : ""));
@@ -4523,6 +4541,744 @@ static void a_quit(GSimpleAction *a, GVariant *p, gpointer u) {
     else if (!gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb))) doc_new();
 }
 
+/* ---------- actions: tools, check, format ---------- */
+
+/* An action is an executable with a comment header (see README):
+ *   # Name: Trim trailing spaces
+ *   # Input: selection | document | none
+ *   # Output: replace | insert | panel | message | none
+ *   # Key: <Ctrl><Alt>t
+ *   # Syntax: sh c
+ * Input on stdin, output by its kind. One runs at a time, async, with
+ * a timeout and a Stop button. The syntax `linter` and `formatter` run
+ * as Check (F7) and Format on a copy of the buffer. */
+
+typedef struct {
+    gchar *id, *name, *path, *input, *output;
+    gchar **syntaxes;   /* NULL: every syntax */
+} Tool;
+
+static GPtrArray *g_tools;
+static GMenu *g_tools_menu;
+static void act_enable(const char *name, gboolean on);
+
+static void tool_free(gpointer p) {
+    Tool *t = p;
+    g_free(t->id); g_free(t->name); g_free(t->path); g_free(t->input); g_free(t->output);
+    g_strfreev(t->syntaxes);
+    g_free(t);
+}
+
+static gchar *user_tools_dir(void) {
+    return g_build_filename(g_get_user_config_dir(), "lxtaz", "edit", "tools", NULL);
+}
+
+static void tools_scan_dir(const char *dir) {
+    GDir *dh = g_dir_open(dir, 0, NULL);
+    if (!dh) return;
+    const char *n;
+    while ((n = g_dir_read_name(dh))) {
+        if (*n == '.' || g_str_has_suffix(n, "~")) continue;
+        gboolean have = FALSE;          /* the user's copy hides ours */
+        for (guint i = 0; i < g_tools->len && !have; i++)
+            have = !strcmp(((Tool *)g_ptr_array_index(g_tools, i))->id, n);
+        gchar *path = g_build_filename(dir, n, NULL);
+        gchar *data = NULL;
+        if (have || !g_file_test(path, G_FILE_TEST_IS_REGULAR) || access(path, X_OK)
+            || !g_file_get_contents(path, &data, NULL, NULL)) {
+            g_free(path);
+            g_free(data);
+            continue;
+        }
+        Tool *t = g_new0(Tool, 1);
+        t->id = g_strdup(n);
+        t->path = path;
+        gchar *key = NULL;
+        char **lines = g_strsplit(data, "\n", 40);
+        for (int i = 0; lines[i] && i < 40; i++) {
+            char *l = lines[i];
+            if (*l != '#') continue;
+            l++;
+            while (*l == ' ' || *l == '\t') l++;
+            char *c = strchr(l, ':');
+            if (!c) continue;
+            gchar *k = g_ascii_strdown(l, c - l), *v = g_strstrip(g_strdup(c + 1));
+            /* the value stops at two spaces: room for a comment */
+            char *cut = strstr(v, "  ");
+            if (cut) *cut = 0;
+            gchar **dst = !strcmp(k, "name") ? &t->name : !strcmp(k, "input") ? &t->input
+                : !strcmp(k, "output") ? &t->output : !strcmp(k, "key") ? &key : NULL;
+            if (dst && !*dst) *dst = g_strdup(v);
+            else if (!strcmp(k, "syntax") && !t->syntaxes && *v)
+                t->syntaxes = g_regex_split_simple("[\\s,]+", v, 0, 0);
+            g_free(k);
+            g_free(v);
+        }
+        g_strfreev(lines);
+        g_free(data);
+        if (!t->name) t->name = g_strdup(n);
+        if (!t->input) t->input = g_strdup("selection");
+        if (!t->output) t->output = g_strdup("panel");
+        g_ptr_array_add(g_tools, t);
+        if (key && *key) {
+            gchar *an = g_action_print_detailed_name("win.tool", g_variant_new_string(t->id));
+            const char *ks[] = { key, NULL };
+            gtk_application_set_accels_for_action(g_app, an, ks);
+            g_free(an);
+        }
+        g_free(key);
+    }
+    g_dir_close(dh);
+}
+
+static void tools_scan(void) {
+    if (g_tools) g_ptr_array_free(g_tools, TRUE);
+    g_tools = g_ptr_array_new_with_free_func(tool_free);
+    gchar *user = user_tools_dir(), *ours = data_dir("tools");
+    tools_scan_dir(user);
+    tools_scan_dir(ours);
+    if (dbg()) g_printerr("lxtaz-edit: %u tools (%s, %s)\n", g_tools->len, user, ours);
+    g_free(user);
+    g_free(ours);
+}
+
+static gboolean tool_fits(Tool *t, Doc *d) {
+    if (!t->syntaxes) return TRUE;
+    for (int i = 0; t->syntaxes[i]; i++)
+        if (d && d->syn && !g_ascii_strcasecmp(t->syntaxes[i], d->syn->name)) return TRUE;
+    return FALSE;
+}
+
+static int tool_cmp(gconstpointer a, gconstpointer b) {
+    return g_utf8_collate((*(Tool **)a)->name, (*(Tool **)b)->name);
+}
+
+/* The Tools submenu for the current tab: check, format, then the
+ * actions of its syntax, then the folder to add one. */
+static void tools_menu_fill(void) {
+    if (!g_tools_menu || !g_tools) return;
+    Doc *d = cur();
+    g_menu_remove_all(g_tools_menu);
+    GMenu *s = g_menu_new();
+    if (d && d->syn && d->syn->linter) g_menu_append(s, _("_Check"), "win.check");
+    if (d && d->syn && d->syn->formatter) g_menu_append(s, _("_Format"), "win.format");
+    if (g_menu_model_get_n_items(G_MENU_MODEL(s)))
+        g_menu_append_section(g_tools_menu, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_ptr_array_sort(g_tools, tool_cmp);
+    for (guint i = 0; i < g_tools->len; i++) {
+        Tool *t = g_ptr_array_index(g_tools, i);
+        if (!tool_fits(t, d)) continue;
+        GMenuItem *mi = g_menu_item_new(t->name, NULL);
+        g_menu_item_set_action_and_target_value(mi, "win.tool", g_variant_new_string(t->id));
+        g_menu_append_item(s, mi);
+        g_object_unref(mi);
+    }
+    g_menu_append_section(g_tools_menu, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("Output _Panel"), "win.panel");
+    g_menu_append(s, _("Open the Tools _Folder"), "win.tools-folder");
+    g_menu_append(s, _("_Reload the Tools"), "win.tools-reload");
+    g_menu_append_section(g_tools_menu, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+}
+
+/* ---- the output panel: text, links to file:line, a Stop button ---- */
+
+typedef struct { int s, e; gchar *path; int line, col; } PLink;  /* path NULL: the run's doc */
+
+static GtkWidget *g_panel, *g_panel_title, *g_panel_stop, *g_panel_view;
+static GArray *g_plinks;
+static Doc *g_panel_doc;    /* the doc the panel output is about */
+static gchar *g_panel_cwd;
+
+static void panel_show(gboolean on) {
+    gtk_widget_set_visible(g_panel, on);
+    GAction *a = g_action_map_lookup_action(G_ACTION_MAP(g_win), "panel");
+    if (a) g_simple_action_set_state(G_SIMPLE_ACTION(a), g_variant_new_boolean(on));
+}
+
+static void plinks_clear(void) {
+    for (guint i = 0; i < g_plinks->len; i++) g_free(g_array_index(g_plinks, PLink, i).path);
+    g_array_set_size(g_plinks, 0);
+}
+
+/* file:line[:col], line:col at a line start, "line N" anywhere */
+static void panel_links(GtkTextBuffer *b, const char *text, const char *docpath) {
+    static GRegex *r1, *r2, *r3;
+    if (!r1) {
+        r1 = g_regex_new("^(?:In )?([^\\s:'\"]+):(\\d+)(?::(\\d+))?", G_REGEX_MULTILINE, 0, NULL);
+        r2 = g_regex_new("^(\\d+):(\\d+)", G_REGEX_MULTILINE, 0, NULL);
+        r3 = g_regex_new("\\bline (\\d+)", 0, 0, NULL);
+    }
+    GRegex *rs[] = { r1, r2, r3 };
+    GtkTextTag *tag = gtk_text_tag_table_lookup(gtk_text_buffer_get_tag_table(b), "link");
+    for (int k = 0; k < 3; k++) {
+        GMatchInfo *mi;
+        g_regex_match(rs[k], text, 0, &mi);
+        while (g_match_info_matches(mi)) {
+            int s, e;
+            g_match_info_fetch_pos(mi, 0, &s, &e);
+            PLink l = { g_utf8_pointer_to_offset(text, text + s),
+                        g_utf8_pointer_to_offset(text, text + e), NULL, 0, 0 };
+            gboolean ok = TRUE;
+            if (k == 0) {
+                gchar *f = g_match_info_fetch(mi, 1), *ln = g_match_info_fetch(mi, 2),
+                      *co = g_match_info_fetch(mi, 3);
+                l.line = atoi(ln);
+                l.col = co && *co ? atoi(co) : 0;
+                gchar *bn = docpath ? g_path_get_basename(docpath) : NULL;
+                if (!strcmp(f, "-") || !strcmp(f, "<stdin>") || (docpath && !strcmp(f, docpath))
+                    || (bn && !strcmp(f, bn)))
+                    l.path = NULL;
+                else {
+                    l.path = g_path_is_absolute(f) ? g_strdup(f)
+                        : g_build_filename(g_panel_cwd ? g_panel_cwd : ".", f, NULL);
+                    ok = g_file_test(l.path, G_FILE_TEST_IS_REGULAR);
+                }
+                g_free(bn);
+                g_free(f); g_free(ln); g_free(co);
+            } else {
+                gchar *ln = g_match_info_fetch(mi, 1), *co = k == 1 ? g_match_info_fetch(mi, 2) : NULL;
+                l.line = atoi(ln);
+                l.col = co ? atoi(co) : 0;
+                g_free(ln); g_free(co);
+            }
+            gboolean taken = FALSE;     /* r3 inside a r1 match: keep r1 */
+            for (guint i = 0; ok && i < g_plinks->len; i++) {
+                PLink *o = &g_array_index(g_plinks, PLink, i);
+                taken |= l.s < o->e && o->s < l.e;
+            }
+            if (ok && !taken && l.line > 0) {
+                GtkTextIter a, z;
+                gtk_text_buffer_get_iter_at_offset(b, &a, l.s);
+                gtk_text_buffer_get_iter_at_offset(b, &z, l.e);
+                gtk_text_buffer_apply_tag(b, tag, &a, &z);
+                g_array_append_val(g_plinks, l);
+            } else
+                g_free(l.path);
+            g_match_info_next(mi, NULL);
+        }
+        g_match_info_free(mi);
+    }
+}
+
+/* Fill the panel. docpath: how the output names the doc (a copy's path) */
+static void panel_set(const char *title, const char *text, Doc *d, const char *docpath) {
+    GtkTextBuffer *b = gtk_text_view_get_buffer(GTK_TEXT_VIEW(g_panel_view));
+    plinks_clear();
+    gtk_label_set_text(GTK_LABEL(g_panel_title), title);
+    gtk_text_buffer_set_text(b, text, -1);
+    g_panel_doc = d;
+    panel_links(b, text, docpath);
+    panel_show(TRUE);
+}
+
+static void panel_open_link(PLink *l) {
+    if (!l->path) {
+        Doc *d = g_panel_doc;
+        if (!d) return;
+        if (d->viewing) md_show(d, FALSE);
+        doc_show(d);
+        goto_line(d, l->line, l->col);
+        return;
+    }
+    GFile *f = g_file_new_for_path(l->path);
+    open_file(f, l->line, l->col, FALSE);
+    g_object_unref(f);
+}
+
+static gboolean on_panel_click(GtkWidget *w, GdkEventButton *ev, gpointer u) {
+    (void)u;
+    if (ev->button != 1 || ev->type != GDK_BUTTON_RELEASE) return FALSE;
+    GtkTextBuffer *b = gtk_text_view_get_buffer(GTK_TEXT_VIEW(w));
+    if (gtk_text_buffer_get_has_selection(b)) return FALSE;
+    int bx, by;
+    GtkTextIter it;
+    gtk_text_view_window_to_buffer_coords(GTK_TEXT_VIEW(w), GTK_TEXT_WINDOW_WIDGET,
+        ev->x, ev->y, &bx, &by);
+    gtk_text_view_get_iter_at_location(GTK_TEXT_VIEW(w), &it, bx, by);
+    int off = gtk_text_iter_get_offset(&it);
+    for (guint i = 0; i < g_plinks->len; i++) {
+        PLink *l = &g_array_index(g_plinks, PLink, i);
+        if (off >= l->s && off < l->e) { panel_open_link(l); return TRUE; }
+    }
+    return FALSE;
+}
+
+static gboolean on_panel_motion(GtkWidget *w, GdkEventMotion *ev, gpointer u) {
+    (void)u;
+    int bx, by;
+    GtkTextIter it;
+    gtk_text_view_window_to_buffer_coords(GTK_TEXT_VIEW(w), GTK_TEXT_WINDOW_WIDGET,
+        ev->x, ev->y, &bx, &by);
+    gtk_text_view_get_iter_at_location(GTK_TEXT_VIEW(w), &it, bx, by);
+    GtkTextTag *tag = gtk_text_tag_table_lookup(
+        gtk_text_buffer_get_tag_table(gtk_text_view_get_buffer(GTK_TEXT_VIEW(w))), "link");
+    static GdkCursor *hand;
+    if (!hand) hand = gdk_cursor_new_from_name(gtk_widget_get_display(w), "pointer");
+    gdk_window_set_cursor(gtk_text_view_get_window(GTK_TEXT_VIEW(w), GTK_TEXT_WINDOW_TEXT),
+        gtk_text_iter_has_tag(&it, tag) ? hand : NULL);
+    return FALSE;
+}
+
+/* ---- running ---- */
+
+enum { RUN_TOOL, RUN_CHECK, RUN_FORMAT };
+
+typedef struct {
+    int kind;
+    gchar *name, *output;
+    Doc *d;                 /* NULL once the tab is closed */
+    GtkTextMark *ms, *me;   /* the input range (replace) */
+    gboolean whole, nl;     /* input = whole doc; input ended with \n */
+    gchar *tmpdir, *tmp;    /* check, format: the copy */
+    GSubprocess *p;
+    GCancellable *c;
+    guint timeout;
+    gboolean timed_out, stopped;
+} Run;
+
+static Run *g_run;
+#define RUN_TIMEOUT 30
+
+static void run_free(Run *r) {
+    if (r->d && r->ms) gtk_text_buffer_delete_mark(r->d->buf, r->ms);
+    if (r->d && r->me) gtk_text_buffer_delete_mark(r->d->buf, r->me);
+    if (r->timeout) g_source_remove(r->timeout);
+    if (r->tmp) g_unlink(r->tmp);
+    if (r->tmpdir) g_rmdir(r->tmpdir);
+    g_free(r->tmp); g_free(r->tmpdir);
+    g_free(r->name); g_free(r->output);
+    if (r->p) g_object_unref(r->p);
+    if (r->c) g_object_unref(r->c);
+    g_free(r);
+}
+
+static void run_forget(Doc *d) {
+    if (g_panel_doc == d) g_panel_doc = NULL;
+    if (g_run && g_run->d == d) {
+        g_run->d = NULL;            /* the buffer and its marks go with the tab */
+        g_run->ms = g_run->me = NULL;
+    }
+}
+
+static void run_busy(gboolean on) {
+    gtk_widget_set_visible(g_panel_stop, on);
+    act_enable("check", !on);
+    act_enable("format", !on);
+    act_enable("tool", !on);
+}
+
+/* The action and what it started (a sleep keeps the pipes open): its
+ * own process group, killed as a whole */
+static void run_child_setup(gpointer u) {
+    (void)u;
+    setpgid(0, 0);
+}
+
+static void run_kill(Run *r) {
+    const char *id = g_subprocess_get_identifier(r->p);
+    if (id) kill(-atoi(id), SIGKILL);
+    else g_subprocess_force_exit(r->p);
+}
+
+static gboolean run_timeout(gpointer u) {
+    Run *r = u;
+    r->timeout = 0;
+    r->timed_out = TRUE;
+    run_kill(r);
+    return G_SOURCE_REMOVE;
+}
+
+static void on_panel_stop(GtkButton *b, gpointer u) {
+    (void)b; (void)u;
+    if (!g_run) return;
+    g_run->stopped = TRUE;
+    run_kill(g_run);
+}
+
+static gchar *bytes_text(GBytes *b) {
+    gsize n = 0;
+    const gchar *s = b ? g_bytes_get_data(b, &n) : NULL;
+    if (!s || !n) return g_strdup("");
+    return g_utf8_make_valid(s, n);
+}
+
+static gchar *str_replace(const char *s, const char *from, const char *to) {
+    if (!from || !*from) return g_strdup(s);
+    char **v = g_strsplit(s, from, -1);
+    gchar *o = g_strjoinv(to, v);
+    g_strfreev(v);
+    return o;
+}
+
+static void run_done(GObject *src, GAsyncResult *res, gpointer u) {
+    Run *r = u;
+    GBytes *bo = NULL, *be = NULL;
+    GError *err = NULL;
+    g_subprocess_communicate_finish(G_SUBPROCESS(src), res, &bo, &be, &err);
+    g_run = NULL;
+    run_busy(FALSE);
+    gtk_label_set_text(GTK_LABEL(g_st_msg), "");    /* "Running…" */
+    gchar *out = bytes_text(bo), *errs = bytes_text(be);
+    if (bo) g_bytes_unref(bo);
+    if (be) g_bytes_unref(be);
+    gboolean ok = !err && g_subprocess_get_if_exited(r->p) && g_subprocess_get_exit_status(r->p) == 0;
+    int status = g_subprocess_get_if_exited(r->p) ? g_subprocess_get_exit_status(r->p) : -1;
+    Doc *d = r->d;
+    gchar *disp = NULL;     /* the doc as the output should name it */
+    if (r->tmp) {
+        gchar *bn = d ? g_strdup(d->name) : g_path_get_basename(r->tmp);
+        gchar *o2 = str_replace(out, r->tmp, bn), *e2 = str_replace(errs, r->tmp, bn);
+        g_free(out); g_free(errs);
+        out = o2; errs = e2;
+        disp = bn;
+    }
+    gchar *both = g_strconcat(out, *out && *errs && out[strlen(out) - 1] != '\n' ? "\n" : "", errs, NULL);
+    gchar *why = r->timed_out ? g_strdup_printf(_("%s: stopped after %d s"), r->name, RUN_TIMEOUT)
+        : r->stopped ? g_strdup_printf(_("%s: stopped"), r->name)
+        : err ? g_strdup_printf("%s: %s", r->name, err->message)
+        : !ok ? g_strdup_printf(_("%s: exit status %d"), r->name, status) : NULL;
+
+    if (r->kind == RUN_CHECK) {
+        if (ok && !*g_strstrip(both)) {
+            status_msg(_("Check: no problems found"));
+            if (g_panel_doc == d || !g_panel_doc) panel_show(FALSE);
+        } else {
+            gchar *t = g_strdup_printf(_("Check: %s"), r->name);
+            panel_set(t, *both ? both : why ? why : "", d, disp);
+            g_free(t);
+        }
+    } else if (r->kind == RUN_FORMAT) {
+        gchar *data = NULL;
+        if (ok && d && g_file_get_contents(r->tmp, &data, NULL, NULL)) {
+            gchar *u8 = g_utf8_make_valid(data, -1);
+            GtkTextIter a, b;
+            gtk_text_buffer_get_bounds(d->buf, &a, &b);
+            gchar *old = gtk_text_buffer_get_slice(d->buf, &a, &b, TRUE);
+            if (strcmp(old, u8)) {
+                text_apply(d, u8, FALSE);
+                status_msg(_("Formatted"));
+            } else
+                status_msg(_("Format: nothing to change"));
+            g_free(old);
+            g_free(u8);
+            g_free(data);
+            if (*g_strstrip(errs)) panel_set(r->name, errs, d, disp);
+        } else {
+            gchar *t = g_strdup_printf(_("Format: %s"), r->name);
+            panel_set(t, *both ? both : why ? why : "", d, disp);
+            g_free(t);
+        }
+    } else if (!ok && strcmp(r->output, "panel")) {
+        if (*g_strstrip(both)) panel_set(r->name, both, d, NULL);
+        status_msg(why);
+    } else if (!strcmp(r->output, "replace") || !strcmp(r->output, "insert")) {
+        gboolean rep = !strcmp(r->output, "replace");
+        /* the input had no final newline: do not add one */
+        if ((!rep || !r->nl) && g_str_has_suffix(out, "\n")) out[strlen(out) - 1] = 0;
+        if (!d) ;
+        else if (d->readonly) status_msg(_("Read only"));
+        else if (rep && r->whole) {
+            GtkTextIter a, b;
+            gtk_text_buffer_get_bounds(d->buf, &a, &b);
+            gchar *old = gtk_text_buffer_get_slice(d->buf, &a, &b, TRUE);
+            if (strcmp(old, out)) text_apply(d, out, FALSE);
+            else status_msg(_("Nothing to change"));
+            g_free(old);
+        } else {
+            GtkTextIter a, b;
+            if (rep) {
+                gtk_text_buffer_get_iter_at_mark(d->buf, &a, r->ms);
+                gtk_text_buffer_get_iter_at_mark(d->buf, &b, r->me);
+            } else {
+                gtk_text_buffer_get_selection_bounds(d->buf, &a, &b);
+                b = a;
+            }
+            gchar *old = gtk_text_buffer_get_slice(d->buf, &a, &b, TRUE);
+            if (!rep || strcmp(old, out)) {
+                gtk_text_buffer_begin_user_action(d->buf);
+                gtk_text_buffer_delete(d->buf, &a, &b);
+                int off = gtk_text_iter_get_offset(&a);
+                gtk_text_buffer_insert(d->buf, &a, out, -1);
+                gtk_text_buffer_end_user_action(d->buf);
+                if (rep) {      /* the new text stays selected */
+                    gtk_text_buffer_get_iter_at_offset(d->buf, &b, off);
+                    gtk_text_buffer_select_range(d->buf, &a, &b);
+                }
+            } else
+                status_msg(_("Nothing to change"));
+            g_free(old);
+        }
+        if (*g_strstrip(errs)) status_msg(errs);
+    } else if (!strcmp(r->output, "panel")) {
+        GString *g = g_string_new(both);
+        if (why) {
+            if (g->len && g->str[g->len - 1] != '\n') g_string_append_c(g, '\n');
+            g_string_append_printf(g, "[%s]", why);
+        }
+        panel_set(r->name, g->str, d, NULL);
+        g_string_free(g, TRUE);
+    } else if (!strcmp(r->output, "message")) {
+        char *nl = strchr(out, '\n');
+        if (nl) *nl = 0;
+        status_msg(*out ? out : *g_strstrip(errs) ? errs : r->name);
+    }
+    if (err) g_error_free(err);
+    g_free(why);
+    g_free(both);
+    g_free(out);
+    g_free(errs);
+    g_free(disp);
+    run_free(r);
+}
+
+/* Start argv in dir with input on stdin (NULL: none) */
+static gboolean run_start(Run *r, char **argv, const char *dir, const char *input, Doc *d) {
+    GSubprocessLauncher *l = g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDIN_PIPE
+        | G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
+    if (dir) g_subprocess_launcher_set_cwd(l, dir);
+    g_subprocess_launcher_set_child_setup(l, run_child_setup, NULL, NULL);
+    gchar *path = d && d->file ? g_file_get_path(d->file) : NULL;
+    GtkTextIter it;
+    gtk_text_buffer_get_iter_at_mark(d->buf, &it, gtk_text_buffer_get_insert(d->buf));
+    gchar *ln = g_strdup_printf("%d", gtk_text_iter_get_line(&it) + 1),
+          *co = g_strdup_printf("%d", gtk_text_iter_get_line_offset(&it) + 1);
+    g_subprocess_launcher_setenv(l, "LXTAZ_EDIT_FILE", path ? path : "", TRUE);
+    g_subprocess_launcher_setenv(l, "LXTAZ_EDIT_LINE", ln, TRUE);
+    g_subprocess_launcher_setenv(l, "LXTAZ_EDIT_COLUMN", co, TRUE);
+    g_subprocess_launcher_setenv(l, "LXTAZ_EDIT_SYNTAX", d->syn ? d->syn->name : "", TRUE);
+    g_free(path); g_free(ln); g_free(co);
+    GError *e = NULL;
+    if (dbg()) g_printerr("lxtaz-edit: run %s (cwd %s)\n", argv[0], dir ? dir : ".");
+    r->p = g_subprocess_launcher_spawnv(l, (const char * const *)argv, &e);
+    g_object_unref(l);
+    if (!r->p) {
+        gchar *m = g_strdup_printf("%s: %s", r->name, e->message);
+        status_msg(m);
+        g_free(m);
+        g_error_free(e);
+        run_free(r);
+        return FALSE;
+    }
+    r->c = g_cancellable_new();
+    GBytes *in = g_bytes_new(input ? input : "", input ? strlen(input) : 0);
+    g_subprocess_communicate_async(r->p, in, r->c, run_done, r);
+    g_bytes_unref(in);
+    r->timeout = g_timeout_add_seconds(RUN_TIMEOUT, run_timeout, r);
+    g_run = r;
+    run_busy(TRUE);
+    gchar *m = g_strdup_printf(_("Running %s…"), r->name);
+    status_msg(m);
+    g_free(m);
+    return TRUE;
+}
+
+static gchar *doc_dir(Doc *d) {
+    if (d->file) {
+        GFile *p = g_file_get_parent(d->file);
+        gchar *s = p ? g_file_get_path(p) : NULL;
+        if (p) g_object_unref(p);
+        if (s) return s;
+    }
+    return g_strdup(g_get_home_dir());
+}
+
+static gboolean run_idle_check(void) {
+    if (!g_run) return TRUE;
+    status_msg(_("An action is already running"));
+    return FALSE;
+}
+
+static void a_tool(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)u;
+    Doc *d = cur();
+    if (!d || !run_idle_check()) return;
+    const char *id = g_variant_get_string(p, NULL);
+    Tool *t = NULL;
+    for (guint i = 0; i < g_tools->len && !t; i++)
+        if (!strcmp(((Tool *)g_ptr_array_index(g_tools, i))->id, id)) t = g_ptr_array_index(g_tools, i);
+    if (!t) return;
+    if (!tool_fits(t, d)) {
+        gchar *m = g_strdup_printf(_("%s is not for this syntax"), t->name);
+        status_msg(m);
+        g_free(m);
+        return;
+    }
+    gboolean edits = !strcmp(t->output, "replace") || !strcmp(t->output, "insert");
+    if (edits && (d->readonly || d->viewing)) {
+        status_msg(d->readonly ? _("Read only") : _("Switch to the source to edit (Ctrl+E)"));
+        return;
+    }
+    Run *r = g_new0(Run, 1);
+    r->kind = RUN_TOOL;
+    r->name = g_strdup(t->name);
+    r->output = g_strdup(t->output);
+    r->d = d;
+    gchar *input = NULL;
+    if (strcmp(t->input, "none")) {
+        GtkTextIter s, e;
+        if (strcmp(t->input, "document") && !d->viewing
+            && gtk_text_buffer_get_selection_bounds(d->buf, &s, &e))
+            r->whole = FALSE;
+        else {
+            gtk_text_buffer_get_bounds(d->buf, &s, &e);
+            r->whole = TRUE;
+        }
+        r->ms = gtk_text_buffer_create_mark(d->buf, NULL, &s, TRUE);
+        r->me = gtk_text_buffer_create_mark(d->buf, NULL, &e, FALSE);
+        input = gtk_text_buffer_get_slice(d->buf, &s, &e, TRUE);
+        r->nl = g_str_has_suffix(input, "\n");
+    }
+    char *argv[] = { t->path, NULL };
+    gchar *dir = doc_dir(d);
+    g_free(g_panel_cwd);
+    g_panel_cwd = g_strdup(dir);
+    run_start(r, argv, dir, input, d);
+    g_free(dir);
+    g_free(input);
+}
+
+/* Check and Format: the syntax command + a copy of the buffer */
+static void run_syntax_cmd(int kind) {
+    Doc *d = cur();
+    if (!d || !d->syn || !run_idle_check()) return;
+    const char *cmd = kind == RUN_CHECK ? d->syn->linter : d->syn->formatter;
+    if (!cmd) {
+        status_msg(kind == RUN_CHECK ? _("No checker for this syntax") : _("No formatter for this syntax"));
+        return;
+    }
+    if (kind == RUN_FORMAT && d->readonly) { status_msg(_("Read only")); return; }
+    gchar **argv = NULL;
+    if (!g_shell_parse_argv(cmd, NULL, &argv, NULL)) return;
+    Run *r = g_new0(Run, 1);
+    r->kind = kind;
+    r->name = g_strdup(argv[0]);
+    r->output = g_strdup("panel");
+    r->d = d;
+    r->tmpdir = g_dir_make_tmp("lxtaz-edit-XXXXXX", NULL);
+    if (!r->tmpdir) { g_strfreev(argv); run_free(r); return; }
+    r->tmp = g_build_filename(r->tmpdir, d->name, NULL);
+    GtkTextIter s, e;
+    gtk_text_buffer_get_bounds(d->buf, &s, &e);
+    gchar *text = gtk_text_buffer_get_slice(d->buf, &s, &e, TRUE);
+    gboolean ok = g_file_set_contents(r->tmp, text, -1, NULL);
+    g_free(text);
+    if (!ok) { g_strfreev(argv); run_free(r); return; }
+    int n = g_strv_length(argv);
+    argv = g_renew(gchar *, argv, n + 2);
+    argv[n] = g_strdup(r->tmp);
+    argv[n + 1] = NULL;
+    gchar *dir = doc_dir(d);
+    g_free(g_panel_cwd);
+    g_panel_cwd = g_strdup(dir);
+    run_start(r, argv, dir, NULL, d);
+    g_free(dir);
+    g_strfreev(argv);
+}
+
+static void a_check(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    run_syntax_cmd(RUN_CHECK);
+}
+
+static void a_format(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    run_syntax_cmd(RUN_FORMAT);
+}
+
+static void a_panel(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)p; (void)u;
+    GVariant *st = g_action_get_state(G_ACTION(a));
+    gboolean on = !g_variant_get_boolean(st);
+    g_variant_unref(st);
+    panel_show(on);
+}
+
+static void a_tools_folder(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    gchar *dir = user_tools_dir();
+    g_mkdir_with_parents(dir, 0755);
+    gchar *uri = g_filename_to_uri(dir, NULL, NULL);
+    GError *e = NULL;
+    if (uri && !gtk_show_uri_on_window(GTK_WINDOW(g_win), uri, GDK_CURRENT_TIME, &e)) {
+        status_msg(e->message);
+        g_error_free(e);
+    }
+    g_free(uri);
+    g_free(dir);
+}
+
+static void a_tools_reload(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    tools_scan();
+    tools_menu_fill();
+    gchar *m = g_strdup_printf(_("%u tools"), g_tools->len);
+    status_msg(m);
+    g_free(m);
+}
+
+static gboolean on_panel_key(GtkWidget *w, GdkEventKey *ev, gpointer u) {
+    (void)w; (void)u;
+    if (ev->keyval != GDK_KEY_Escape) return FALSE;
+    panel_show(FALSE);
+    Doc *d = cur();
+    if (d) gtk_widget_grab_focus(d->viewing ? d->mview : d->view);
+    return TRUE;
+}
+
+static void on_panel_close(GtkButton *b, gpointer u) {
+    (void)b; (void)u;
+    panel_show(FALSE);
+}
+
+static GtkWidget *panel_build(void) {
+    g_plinks = g_array_new(FALSE, FALSE, sizeof(PLink));
+    g_panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_set_name(g_panel, "panel");
+    GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_container_set_border_width(GTK_CONTAINER(h), 2);
+    gtk_widget_set_margin_start(h, 6);
+    g_panel_title = gtk_label_new("");
+    gtk_label_set_xalign(GTK_LABEL(g_panel_title), 0);
+    gtk_label_set_ellipsize(GTK_LABEL(g_panel_title), PANGO_ELLIPSIZE_END);
+    gtk_style_context_add_class(gtk_widget_get_style_context(g_panel_title), "dim-label");
+    gtk_box_pack_start(GTK_BOX(h), g_panel_title, TRUE, TRUE, 0);
+    g_panel_stop = gtk_button_new_with_mnemonic(_("_Stop"));
+    g_signal_connect(g_panel_stop, "clicked", G_CALLBACK(on_panel_stop), NULL);
+    gtk_box_pack_start(GTK_BOX(h), g_panel_stop, FALSE, FALSE, 0);
+    GtkWidget *x = gtk_button_new_from_icon_name("window-close-symbolic", GTK_ICON_SIZE_MENU);
+    gtk_button_set_relief(GTK_BUTTON(x), GTK_RELIEF_NONE);
+    gtk_widget_set_tooltip_text(x, _("Close the panel (Escape)"));
+    g_signal_connect(x, "clicked", G_CALLBACK(on_panel_close), NULL);
+    gtk_box_pack_start(GTK_BOX(h), x, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(g_panel), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(g_panel), h, FALSE, FALSE, 0);
+    g_panel_view = gtk_text_view_new();
+    gtk_text_view_set_editable(GTK_TEXT_VIEW(g_panel_view), FALSE);
+    gtk_text_view_set_monospace(GTK_TEXT_VIEW(g_panel_view), TRUE);
+    gtk_text_view_set_left_margin(GTK_TEXT_VIEW(g_panel_view), 8);
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(g_panel_view), GTK_WRAP_WORD_CHAR);
+    GtkTextBuffer *b = gtk_text_view_get_buffer(GTK_TEXT_VIEW(g_panel_view));
+    gtk_text_buffer_create_tag(b, "link", "underline", PANGO_UNDERLINE_SINGLE, NULL);
+    g_signal_connect(g_panel_view, "button-release-event", G_CALLBACK(on_panel_click), NULL);
+    g_signal_connect(g_panel_view, "motion-notify-event", G_CALLBACK(on_panel_motion), NULL);
+    g_signal_connect(g_panel_view, "key-press-event", G_CALLBACK(on_panel_key), NULL);
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_min_content_height(GTK_SCROLLED_WINDOW(sw), 140);
+    gtk_container_add(GTK_CONTAINER(sw), g_panel_view);
+    gtk_box_pack_start(GTK_BOX(g_panel), sw, TRUE, TRUE, 0);
+    gtk_widget_show_all(g_panel);
+    gtk_widget_hide(g_panel_stop);
+    gtk_widget_set_no_show_all(g_panel_stop, TRUE);
+    gtk_widget_hide(g_panel);
+    gtk_widget_set_no_show_all(g_panel, TRUE);
+    return g_panel;
+}
+
 static void a_none(GSimpleAction *a, GVariant *p, gpointer u) {
     (void)a; (void)p; (void)u;
 }
@@ -4547,6 +5303,12 @@ static GActionEntry win_actions[] = {
     { "font", a_font, NULL, NULL, NULL, {0} },
     { "quit", a_quit, NULL, NULL, NULL, {0} },
     { "none", a_none, NULL, NULL, NULL, {0} },
+    { "tool", a_tool, "s", NULL, NULL, {0} },
+    { "check", a_check, NULL, NULL, NULL, {0} },
+    { "format", a_format, NULL, NULL, NULL, {0} },
+    { "panel", a_panel, NULL, "false", NULL, {0} },
+    { "tools-folder", a_tools_folder, NULL, NULL, NULL, {0} },
+    { "tools-reload", a_tools_reload, NULL, NULL, NULL, {0} },
 };
 
 static void act(const char *name) {
@@ -4741,6 +5503,8 @@ static GMenuModel *main_menu(void) {
     g_menu_append(s, _("Toggle _Comment"), "win.comment");
     g_menu_append(s, _("Markdown _View"), "win.view");
     g_menu_append(s, _("_Outline"), "win.outline");
+    g_tools_menu = g_menu_new();
+    g_menu_append_submenu(s, _("_Tools"), G_MENU_MODEL(g_tools_menu));
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
     s = g_menu_new();
@@ -4819,9 +5583,13 @@ static void win_build(void) {
         { "win.comment", { "<Control>slash", NULL } },
         { "win.view", { "<Control>e", NULL } },
         { "win.outline", { "F9", NULL } },
+        { "win.check", { "F7", NULL } },
+        { "win.format", { "<Shift>F7", NULL } },
+        { "win.panel", { "F8", NULL } },
     };
     for (guint i = 0; i < G_N_ELEMENTS(accels); i++)
         gtk_application_set_accels_for_action(g_app, accels[i].a, accels[i].k);
+    tools_scan();
 
     /* header bar: new, open + recent | save, menu */
     g_hb = gtk_header_bar_new();
@@ -4869,6 +5637,7 @@ static void win_build(void) {
     g_signal_connect(g_nb, "page-added", G_CALLBACK(on_page_count), NULL);
     g_signal_connect(g_nb, "page-removed", G_CALLBACK(on_page_count), NULL);
     gtk_box_pack_start(GTK_BOX(v), g_nb, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(v), panel_build(), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), find_bar_build(), FALSE, FALSE, 0);
 
     /* status bar */

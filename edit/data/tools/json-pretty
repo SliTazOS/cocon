@@ -1,0 +1,12 @@
+#!/bin/sh
+# Name: Pretty Print JSON
+# Input: selection
+# Output: replace
+if command -v jq >/dev/null; then
+	jq .
+elif command -v python3 >/dev/null; then
+	python3 -m json.tool
+else
+	echo "jq or python3 is needed" >&2
+	exit 1
+fi

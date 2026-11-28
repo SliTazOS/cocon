@@ -6,6 +6,7 @@
 syntax sh "\.(sh|ash|bash|ksh|zsh)$" "(^|/)(receipt|PKGBUILD|\.?profile|\.(a|ba|k|z)shrc|\.bash_(profile|login|logout))$" "^/etc/(init\.d|profile\.d)/" "^/etc/(rcS\.conf|slitaz/[^/]+\.conf)$"
 header "^#!.*/(env[[:blank:]]+)?(busybox[[:blank:]]+)?(a|ba|da|k|z)?sh([[:blank:]]|$)"
 comment "#"
+linter sh -n
 
 # function definitions
 color yellow "^[[:blank:]]*[[:alpha:]_][[:alnum:]_-]*[[:blank:]]*\(\)"

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Name: Sort Lines
+# Input: selection
+# Output: replace
+sort

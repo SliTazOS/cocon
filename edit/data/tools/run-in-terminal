@@ -1,0 +1,20 @@
+#!/bin/sh
+# Name: Run in a Terminal
+# Input: selection
+# Output: none
+# Syntax: sh
+#
+# The selection, or the whole script, runs in a new terminal window, in
+# the folder of the file. The window stays open at the end.
+t=$(mktemp /tmp/lxtaz-edit-run.XXXXXX) || exit 1
+cat > "$t"
+[ -n "$LXTAZ_EDIT_FILE" ] && cd "$(dirname "$LXTAZ_EDIT_FILE")"
+run='sh "$1"; rm -f "$1"'
+if command -v tazterm >/dev/null; then
+	setsid tazterm -H -e sh -c "$run" sh "$t" </dev/null >/dev/null 2>&1 &
+elif command -v lxterminal >/dev/null; then
+	setsid lxterminal -e sh -c "$run; echo; echo '[Enter]'; read x" sh "$t" \
+		</dev/null >/dev/null 2>&1 &
+else
+	setsid xterm -hold -e sh -c "$run" sh "$t" </dev/null >/dev/null 2>&1 &
+fi

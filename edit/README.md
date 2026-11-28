@@ -11,7 +11,8 @@ for humans and AI agents alike: it colors code, renders Markdown, and
 follows a file that someone else (an agent, a build) is changing.
 
 > **Status: milestones 1 (editor core), 2 (syntax engine), 3
-> (Markdown viewer) and 4 (follow the file) coded, in test.** The rest of this
+> (Markdown viewer), 4 (follow the file) and 5 (action plugins) coded,
+> in test.** The rest of this
 > README is still the spec; it becomes the user documentation as
 > milestones land.
 
@@ -204,11 +205,12 @@ The AI-friendly part: an agent edits a file that is open.
 ## Action plugins (milestone 5)
 
 An action is an executable in `~/.config/lxtaz/edit/tools/` or
-`/usr/share/lxtaz-edit/tools/`. Its header comments declare it:
+`/usr/share/lxtaz-edit/tools/` (a user file of the same name hides
+ours). Its header comments declare it:
 
 ```sh
 #!/bin/sh
-# Name: Trim trailing spaces
+# Name: Trim Trailing Spaces
 # Input: selection          (selection | document | none)
 # Output: replace           (replace | insert | panel | message | none)
 # Key: <Ctrl><Alt>t         (optional)
@@ -216,22 +218,37 @@ An action is an executable in `~/.config/lxtaz/edit/tools/` or
 sed 's/[[:blank:]]*$//'
 ```
 
-- Input goes on stdin (the selection, or the whole document when there
-  is none and `Input: selection`). Environment: `LXTAZ_EDIT_FILE`,
-  `LXTAZ_EDIT_LINE`, `LXTAZ_EDIT_COLUMN`, `LXTAZ_EDIT_SYNTAX`.
-- Output: `replace` the input (one undo step), `insert` at the cursor,
-  `panel` = a bottom pane, `message` = status bar.
-- `file:line:` or `line:col:` patterns in the output (panel) become
-  clickable, so any linter works.
-- Run async (GSubprocess), with a timeout and a Stop button.
-- Tools menu lists them, filtered by the tab syntax.
-- nanorc `linter` and `formatter` show up as *Check* (F7) and
-  *Format* without any script.
+A value stops at two spaces, room for a comment as above.
 
-First actions shipped: trim trailing spaces, sort lines, insert date,
-Markdown table align, JSON pretty print, `hg diff` of the file, `sh -n`
-/ shellcheck when installed, new wok receipt template, send selection to
-a terminal.
+- **Input** on stdin: `selection` is the selection, or the whole
+  document when there is none; `document` always the whole buffer,
+  saved or not; `none` nothing. Environment: `LXTAZ_EDIT_FILE` (empty
+  when untitled), `LXTAZ_EDIT_LINE`, `LXTAZ_EDIT_COLUMN`,
+  `LXTAZ_EDIT_SYNTAX`. The working folder is the file's.
+- **Output**: `replace` the input (one undo step; on the whole document
+  through the line diff of milestone 4, changed lines amber), `insert`
+  at the cursor (the final newline dropped), `panel` the bottom pane,
+  `message` the first line in the status bar, `none` nothing. A non-zero
+  exit never edits: stdout and stderr go to the panel.
+- The panel (F8, Escape closes it) makes `file:line[:col]`, `line:col`
+  at a line start and `line N` clickable: `-` and `<stdin>` are the tab,
+  so any linter fed on stdin works.
+- One action at a time, async (GSubprocess), in its own process group:
+  **Stop** in the panel, or 30 s, kills it with what it started.
+- *Tools* in the menu lists the actions of the tab syntax, then *Output
+  Panel*, *Open the Tools Folder* (created on demand) and *Reload the
+  Tools* (after adding one).
+- The nanorc `linter` and `formatter` of the syntax show up as **Check**
+  (F7) and **Format** (Shift+F7), run on a copy of the buffer (the
+  command + the copy's path, named after the tab in the output). Format
+  reads the copy back and applies it as one undo step. Our `sh.nanorc`
+  has `linter sh -n`.
+
+Actions shipped: Trim Trailing Spaces, Sort Lines, Insert Date
+(Ctrl+Shift+D), Pretty Print JSON (jq or python3), Align Markdown Table
+(select the table), Diff with the Repository (hg or git), ShellCheck
+(`sh -n` without it), Run in a Terminal (tazterm, lxterminal or xterm,
+the window stays open), New Wok Receipt.
 
 ## Config (milestone 6)
 

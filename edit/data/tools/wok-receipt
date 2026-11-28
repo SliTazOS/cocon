@@ -1,0 +1,43 @@
+#!/bin/sh
+# Name: New Wok Receipt
+# Input: none
+# Output: insert
+#
+# A receipt skeleton at the cursor. PACKAGE is the folder name of the
+# file (wok/PACKAGE/receipt), MAINTAINER the hg user email.
+pkg=$(basename "$(dirname "${LXTAZ_EDIT_FILE:-/wok/new-package/receipt}")")
+mail=$(hg config ui.username 2>/dev/null | sed -n 's/.*<\(.*\)>.*/\1/p')
+cat <<EOT
+# SliTaz package receipt.
+
+PACKAGE="$pkg"
+VERSION=""
+CATEGORY="misc"
+SHORT_DESC=""
+MAINTAINER="${mail:-devel@slitaz.org}"
+LICENSE=""
+WEB_SITE=""
+HOST_ARCH="i486 x86_64"
+
+TARBALL="\$PACKAGE-\$VERSION.tar.gz"
+WGET_URL=""
+
+DEPENDS=""
+BUILD_DEPENDS=""
+
+# Rules to configure and make the package.
+compile_rules()
+{
+	./configure \\
+		--prefix=/usr \\
+		\$CONFIGURE_ARGS &&
+	make &&
+	make DESTDIR=\$DESTDIR install
+}
+
+# Rules to gen a SliTaz package suitable for Tazpkg.
+genpkg_rules()
+{
+	cp -a \$install/* \$fs
+}
+EOT

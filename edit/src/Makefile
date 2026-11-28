@@ -30,5 +30,7 @@ install: lxtaz-edit
 	install -Dm755 lxtaz-edit $(DESTDIR)$(BINDIR)/lxtaz-edit
 	install -d $(DESTDIR)$(PKGDATADIR)/syntax
 	install -m644 ../data/syntax/*.nanorc $(DESTDIR)$(PKGDATADIR)/syntax/
+	install -d $(DESTDIR)$(PKGDATADIR)/tools
+	install -m755 ../data/tools/* $(DESTDIR)$(PKGDATADIR)/tools/
 
 .PHONY: all clean install

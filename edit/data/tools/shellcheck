@@ -1,0 +1,14 @@
+#!/bin/sh
+# Name: ShellCheck
+# Input: document
+# Output: panel
+# Syntax: sh
+#
+# The buffer as it is, saved or not. Without shellcheck: sh -n, the
+# syntax only. Lines like "-:3:5:" and "line 3" are links.
+if command -v shellcheck >/dev/null; then
+	shellcheck -f gcc -s sh - && echo "No problems found."
+else
+	echo "shellcheck is not installed, syntax check only (sh -n):"
+	sh -n 2>&1 && echo "No syntax error."
+fi

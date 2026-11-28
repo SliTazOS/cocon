@@ -1,0 +1,59 @@
+#!/bin/sh
+# Name: Align Markdown Table
+# Input: selection
+# Output: replace
+# Syntax: markdown
+#
+# Select the table lines. Pads every cell to its column width, keeps the
+# :--: alignment of the delimiter row. Widths count bytes: a cell with
+# accented letters comes out a little short.
+awk '
+function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+{
+	line[NR] = $0
+	s = trim($0)
+	if (s !~ /\|/) { plain[NR] = 1; next }
+	sub(/^\|/, "", s); sub(/\|$/, "", s)
+	n = split(s, c, "|")
+	if (n > cols) cols = n
+	delim = 1
+	for (i = 1; i <= n; i++) {
+		cell[NR, i] = trim(c[i])
+		if (cell[NR, i] !~ /^:?-+:?$/) delim = 0
+	}
+	if (delim) {
+		isdelim[NR] = 1
+		for (i = 1; i <= n; i++) {
+			a = "l"
+			if (cell[NR, i] ~ /^:.*:$/) a = "c"
+			else if (cell[NR, i] ~ /:$/) a = "r"
+			align[i] = a
+		}
+	} else
+		for (i = 1; i <= n; i++)
+			if (length(cell[NR, i]) > w[i]) w[i] = length(cell[NR, i])
+}
+END {
+	for (i = 1; i <= cols; i++) if (w[i] < 3) w[i] = 3
+	for (r = 1; r <= NR; r++) {
+		if (plain[r]) { print line[r]; continue }
+		out = "|"
+		for (i = 1; i <= cols; i++) {
+			if (isdelim[r]) {
+				d = ""
+				for (k = 0; k < w[i]; k++) d = d "-"
+				if (align[i] == "c") d = ":" substr(d, 3) ":"
+				else if (align[i] == "r") d = substr(d, 2) ":"
+				out = out " " d " |"
+				continue
+			}
+			v = cell[r, i]; pad = w[i] - length(v); sp = ""
+			for (k = 0; k < pad; k++) sp = sp " "
+			if (align[i] == "r") v = sp v
+			else if (align[i] == "c") v = substr(sp, 1, int(pad / 2)) v substr(sp, 1, pad - int(pad / 2))
+			else v = v sp
+			out = out " " v " |"
+		}
+		print out
+	}
+}'

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Name: Insert Date
+# Input: none
+# Output: insert
+# Key: <Control><Shift>d
+date '+%Y-%m-%d'

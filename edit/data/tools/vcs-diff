@@ -1,0 +1,25 @@
+#!/bin/sh
+# Name: Diff with the Repository
+# Input: none
+# Output: panel
+#
+# hg diff or git diff of the file, as saved.
+f="$LXTAZ_EDIT_FILE"
+if [ -z "$f" ]; then
+	echo "Save the file first."
+	exit 1
+fi
+cd "$(dirname "$f")" || exit 1
+if hg root >/dev/null 2>&1; then
+	out=$(hg diff "$f")
+elif git rev-parse --git-dir >/dev/null 2>&1; then
+	out=$(git diff -- "$f")
+else
+	echo "Not in a hg or git repository."
+	exit 1
+fi
+if [ -n "$out" ]; then
+	echo "$out"
+else
+	echo "No changes since the last commit."
+fi
