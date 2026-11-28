@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lxtaz Edit: a white page with text lines, the code ones colored,
+       and a SliTaz orange pencil across it, on the dark tile shared with
+       the lxtaz tools. Readable at 20-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <path d="M14 10 H40 L50 20 V54 H14 Z" fill="#ffffff"/>
+  <path d="M40 10 V20 H50" fill="#d5d8de"/>
+  <g stroke-width="3.4" stroke-linecap="round">
+    <path d="M20 22 H34" stroke="#3a3e46"/>
+    <path d="M20 30 H28" stroke="#4a8fd8"/>
+    <path d="M32 30 H42" stroke="#3a3e46"/>
+    <path d="M24 38 H36" stroke="#5aa55a"/>
+    <path d="M20 46 H30" stroke="#3a3e46"/>
+  </g>
+  <g transform="rotate(45 44 40)">
+    <rect x="40" y="22" width="8" height="26" rx="1.5" fill="#f09609"/>
+    <rect x="40" y="22" width="8" height="5" rx="1.5" fill="#c8c8c8"/>
+    <path d="M40 48 L44 56 L48 48 Z" fill="#f3d3a0"/>
+    <path d="M42.6 53.2 L44 56 L45.4 53.2 Z" fill="#22252b"/>
+  </g>
+</svg>

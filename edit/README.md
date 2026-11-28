@@ -10,11 +10,9 @@ gone, and Geany is an IDE. lxtaz-edit is the small editor in between,
 for humans and AI agents alike: it colors code, renders Markdown, and
 follows a file that someone else (an agent, a build) is changing.
 
-> **Status: milestones 1 (editor core), 2 (syntax engine), 3
-> (Markdown viewer), 4 (follow the file) and 5 (action plugins) coded,
-> in test.** The rest of this
-> README is still the spec; it becomes the user documentation as
-> milestones land.
+> **Status: the six milestones are coded, in test; the wok receipt
+> comes with the first release.** This README describes what the code
+> does.
 
 ```
 edit/                     <- this tool (package + binary: lxtaz-edit)
@@ -23,7 +21,7 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
 │   └── Makefile
 ├── data/
 │   ├── lxtaz-edit.desktop
-│   ├── syntax/           <- our nanorc files (BSD): sh, c, markdown, receipt, diff...
+│   ├── syntax/           <- our nanorc files (BSD): sh (receipts too), c, markdown
 │   ├── tools/            <- our action plugins (shell scripts)
 │   └── icons/hicolor/...
 ├── po/                   <- fr.po; tr.po and ko.po left empty for the translators
@@ -38,7 +36,8 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
   Xvfb: 10 MiB PSS (5.6 anon), leafpad 8.4 (4.2 anon) in the same test.
   With milestone 2: 10.7 MiB with a plain text, 11.0 with a small
   script, 15.4 with a 205 KB C file colored. Milestone 3: 11.9 MiB
-  with the SliTaz AGENTS.md in the view; binary 215 KB.
+  with the SliTaz AGENTS.md in the view. Binary 250 KB with the six
+  milestones.
 - Plugins are **data or scripts, never `.so`**: a syntax is a nanorc
   file, an action is an executable. No ABI to keep, a plugin is written
   in minutes by a human or an agent.
@@ -61,7 +60,8 @@ save as, Ctrl+W close tab, Ctrl+Q quit, Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y)
 undo / redo, Ctrl+F find, Ctrl+H replace (Tab from the find entry to
 the replace entry), Ctrl+G / F3 next, Ctrl+Shift+G / Shift+F3 previous,
 Ctrl+L go to line, Ctrl+/ comment, Ctrl+E Markdown view / source, F9
-outline, Ctrl+Tab / Alt+1..9 tabs.
+outline, F7 check, Shift+F7 format, F8 output panel, Ctrl+Shift+D
+insert date, Ctrl+Tab / Alt+1..9 tabs.
 
 ## Editor (milestone 1)
 
@@ -252,10 +252,25 @@ the window stays open), New Wok Receipt.
 
 ## Config (milestone 6)
 
-`~/.config/lxtaz/edit.conf` (GKeyFile, `[edit]`): font, tab width,
-spaces, wrap, line numbers, last session (open files and cursors),
-window size. A small Preferences dialog, and later a page in
-lxtaz-prefs if it earns it.
+`~/.config/lxtaz/edit.conf` (GKeyFile), written on every change:
+
+- `[edit]`: `font`, `tab-width`, `spaces`, `wrap`, `line-numbers`,
+  `outline`, `markdown-view`, `session`, `width`, `height`, `recent`.
+- `[session]`: `files` (`path:line:col` list) and `current`, written on
+  quit. With `session=true` (off by default), lxtaz-edit started
+  without a file reopens them at their cursor.
+
+*Preferences…* in the menu sets all of it, applied at once: font, tab
+width, spaces, wrap, line numbers, Markdown view and outline, last
+session. Wrap and line numbers stay in the menu as quick toggles. A
+page in lxtaz-prefs later, if it earns it.
+
+Menu entry *Text Editor* (`lxtaz-edit.desktop`, Utility / TextEditor)
+with the MIME types of text, Markdown, C, shell, Python, JSON, XML,
+HTML, CSS, patches and desktop files. Own icon in the lxtaz line: a
+page with colored code lines and a SliTaz orange pencil on the dark
+tile. Translations: `fr.po` ours, `tr.po` and `ko.po` empty for the
+translators.
 
 ## Milestones
 
@@ -275,9 +290,13 @@ later decision, once it has lived on the desktop.
 ## Build
 
 ```
-make -C src
+make -C src && make -C po
 make -C src install DESTDIR=... PREFIX=/usr
+make -C po install DESTDIR=... PREFIX=/usr
 ```
+
+`make -C po update-pot` regenerates `lxtaz-edit.pot` (not tracked) from
+the source, to merge into the `.po` files.
 
 Run from the repo without installing: `src/lxtaz-edit FILE`. When
 `/usr/share/lxtaz-edit` is missing, the syntax files are taken from

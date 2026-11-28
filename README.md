@@ -64,6 +64,9 @@ lxtaz/
 ├── remote/             <- lxtaz-remote: remote terminal and file copy over SSH (saved servers)
 │   ├── src/lxtaz-remote.c, po/fr.po, data/lxtaz-remote.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
+├── edit/               <- lxtaz-edit: text/code editor, Markdown viewer, follows agent edits
+│   ├── src/lxtaz-edit.c, po/fr.po, data/{syntax,tools}/, data/lxtaz-edit.desktop, data/icons/…
+│   └── README.md, CHANGELOG.md
 ├── mon/                <- lxtaz-mon: system monitor (graphs + apps grouped by .desktop)
 │   ├── src/lxtaz-mon.c, po/fr.po, data/lxtaz-mon.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
@@ -88,6 +91,7 @@ lxtaz/
 | `dm/` | `lxtaz-dm` | Login manager replacing slim: GTK3 greeter with theme colors (clock, user, password, session list, power), root daemon with shadow login, X11 and Wayland sessions, autologin once per boot | In test |
 | `shot/` | `lxtaz-shot` | Screenshot of the whole screen, the active window or a mouse-picked area, preview to save / copy / open, script mode (`-o`, `-c`); replaces the `mtpaint -s` Print keybind | In test |
 | `remote/` | `lxtaz-remote` | Remote terminal and file copy over SSH: saved servers, Open Terminal (ssh), Send Files / Send Folder / Download (scp) in a terminal, password asked by ssh itself and never stored, dropbear or openssh; replaces `tazbox ssh` and scp-box | In test |
+| `edit/` | `lxtaz-edit` | Light text and code editor for humans and AI agents: tabs, syntax colors from nanorc files (sh and wok receipts, C, Markdown, then nano's), a Markdown viewer with outline, tables, tasks and code blocks, open files followed live (an agent's change reloads in place, changed lines in amber, one undo step), action plugins as shell scripts with an output panel, Check / Format | In test |
 | `mon/` | `lxtaz-mon` | System monitor: live graphs for processor, memory, network and disks in a 2x2 grid, a Processes page with the applications grouped with their icon (Firefox and its helpers on one row), search, end process; replaces `lxtask` | In test |
 | `player/` | `lxtaz-player` | Light media player for video and sound files: decode-only FFmpeg from `ffmpeg-lite` (about 2 MB on the ISO) and ALSA, no SDL, gstreamer or pulseaudio; play/pause, seek bar, volume, fullscreen with autohidden controls, cover and title for music, drag and drop, files played in a row | In test |
 | `panel/` | `lxtaz-panel` | Top panel: SliTaz button, desktops, window list, clock at the exact center with calendar and notification history, status block (network, Bluetooth, sound, battery), notification server, XEmbed tray; replaces lxpanel in the LXTaz session | In test |

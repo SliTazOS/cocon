@@ -28,8 +28,11 @@
  *   - executables with a comment header in tools/ dirs, a Tools menu by
  *     syntax, an output panel with file:line links, Check / Format.
  *
+ * Milestone 6: Preferences dialog, last session, fr.po, menu entry, icon.
+ *
  * Settings: ~/.config/lxtaz/edit.conf ([edit] font, tab-width, spaces,
- * wrap, line-numbers, outline, markdown-view, width, height, recent).
+ * wrap, line-numbers, outline, markdown-view, session, width, height,
+ * recent; [session] files, current).
  *
  * Usage: lxtaz-edit [-r] [-v] [FILE[:LINE[:COL]]]...
  *
@@ -72,6 +75,7 @@ static gchar *s_font;               /* "Monospace 10" */
 static int s_tabw = 4;
 static gboolean s_spaces, s_wrap, s_lnum = TRUE;
 static gboolean s_outline = TRUE, s_mdview = TRUE;   /* Markdown: outline, open in view */
+static gboolean s_session;          /* no file given: reopen the last ones */
 static int s_width = 820, s_height = 600;
 static GPtrArray *s_recent;         /* paths, newest first */
 
@@ -90,6 +94,7 @@ static void conf_load(void) {
             s_outline = g_key_file_get_boolean(kf, "edit", "outline", NULL);
         if (g_key_file_has_key(kf, "edit", "markdown-view", NULL))
             s_mdview = g_key_file_get_boolean(kf, "edit", "markdown-view", NULL);
+        s_session = g_key_file_get_boolean(kf, "edit", "session", NULL);
         int w = g_key_file_get_integer(kf, "edit", "width", NULL);
         int h = g_key_file_get_integer(kf, "edit", "height", NULL);
         if (w > 200 && h > 150) { s_width = w; s_height = h; }
@@ -115,6 +120,7 @@ static void conf_save(void) {
     g_key_file_set_boolean(kf, "edit", "line-numbers", s_lnum);
     g_key_file_set_boolean(kf, "edit", "outline", s_outline);
     g_key_file_set_boolean(kf, "edit", "markdown-view", s_mdview);
+    g_key_file_set_boolean(kf, "edit", "session", s_session);
     g_key_file_set_integer(kf, "edit", "width", s_width);
     g_key_file_set_integer(kf, "edit", "height", s_height);
     g_key_file_set_string_list(kf, "edit", "recent",
@@ -4502,19 +4508,145 @@ static void a_tab_width(GSimpleAction *a, GVariant *p, gpointer u) {
     views_apply();
 }
 
-static void a_font(GSimpleAction *a, GVariant *p, gpointer u) {
-    (void)a; (void)p; (void)u;
-    GtkWidget *dl = gtk_font_chooser_dialog_new(_("Editor Font"), GTK_WINDOW(g_win));
-    gtk_font_chooser_set_font(GTK_FONT_CHOOSER(dl), s_font);
-    if (gtk_dialog_run(GTK_DIALOG(dl)) == GTK_RESPONSE_OK) {
-        gchar *f = gtk_font_chooser_get_font(GTK_FONT_CHOOSER(dl));
-        if (f) {
-            g_free(s_font);
-            s_font = f;
-            font_apply();
-            conf_save();
-        }
+/* ---------- last session ---------- */
+
+/* [session] files=path:line:col;... current=N, written on quit */
+static void session_save(void) {
+    GKeyFile *kf = g_key_file_new();
+    g_key_file_load_from_file(kf, g_conf, G_KEY_FILE_KEEP_COMMENTS, NULL);
+    GPtrArray *v = g_ptr_array_new_with_free_func(g_free);
+    int n = gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb)), current = 0;
+    for (int i = 0; i < n; i++) {
+        Doc *d = doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), i));
+        gchar *path = d->file ? g_file_get_path(d->file) : NULL;
+        if (!path) continue;
+        GtkTextIter it;
+        gtk_text_buffer_get_iter_at_mark(d->buf, &it, gtk_text_buffer_get_insert(d->buf));
+        if (d == cur()) current = v->len;
+        g_ptr_array_add(v, g_strdup_printf("%s:%d:%d", path,
+            gtk_text_iter_get_line(&it) + 1, gtk_text_iter_get_line_offset(&it) + 1));
+        g_free(path);
     }
+    g_key_file_set_string_list(kf, "session", "files", (const gchar * const *)v->pdata, v->len);
+    g_key_file_set_integer(kf, "session", "current", current);
+    g_key_file_save_to_file(kf, g_conf, NULL);
+    g_ptr_array_free(v, TRUE);
+    g_key_file_free(kf);
+}
+
+static int session_restore(void) {
+    GKeyFile *kf = g_key_file_new();
+    int opened = 0;
+    if (g_key_file_load_from_file(kf, g_conf, G_KEY_FILE_NONE, NULL)) {
+        gchar **v = g_key_file_get_string_list(kf, "session", "files", NULL, NULL);
+        int current = g_key_file_get_integer(kf, "session", "current", NULL);
+        Doc *show = NULL;
+        for (int i = 0; v && v[i]; i++) {
+            int line = 0, col = 0;
+            char *c = strrchr(v[i], ':');
+            if (c) { col = atoi(c + 1); *c = 0; c = strrchr(v[i], ':'); }
+            if (c) { line = atoi(c + 1); *c = 0; }
+            if (!g_file_test(v[i], G_FILE_TEST_IS_REGULAR)) continue;
+            GFile *f = g_file_new_for_path(v[i]);
+            open_file(f, line, col, FALSE);
+            g_object_unref(f);
+            if (i == current) show = cur();
+            opened++;
+        }
+        if (show) doc_show(show);
+        g_strfreev(v);
+    }
+    g_key_file_free(kf);
+    return opened;
+}
+
+/* ---------- preferences ---------- */
+
+static void action_state(const char *name, GVariant *v) {
+    GAction *a = g_action_map_lookup_action(G_ACTION_MAP(g_win), name);
+    if (a) g_simple_action_set_state(G_SIMPLE_ACTION(a), v);
+    else g_variant_unref(g_variant_ref_sink(v));
+}
+
+static void on_pref_check(GtkToggleButton *b, gboolean *opt) {
+    *opt = gtk_toggle_button_get_active(b);
+    action_state("wrap", g_variant_new_boolean(s_wrap));
+    action_state("line-numbers", g_variant_new_boolean(s_lnum));
+    action_state("spaces", g_variant_new_boolean(s_spaces));
+    action_state("outline", g_variant_new_boolean(s_outline));
+    if (opt == &s_outline) {
+        int n = gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb));
+        for (int i = 0; i < n; i++)
+            md_ui_update(doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), i)));
+    }
+    views_apply();
+}
+
+static void on_pref_tabw(GtkSpinButton *sb, gpointer u) {
+    (void)u;
+    s_tabw = gtk_spin_button_get_value_as_int(sb);
+    gchar t[8];
+    g_snprintf(t, sizeof t, "%d", s_tabw);
+    action_state("tab-width", g_variant_new_string(t));
+    views_apply();
+}
+
+static void on_pref_font(GtkFontButton *fb, gpointer u) {
+    (void)u;
+    gchar *f = gtk_font_chooser_get_font(GTK_FONT_CHOOSER(fb));
+    if (!f) return;
+    g_free(s_font);
+    s_font = f;
+    font_apply();
+    conf_save();
+}
+
+static void a_prefs(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    GtkWidget *dl = gtk_dialog_new_with_buttons(_("Preferences"), GTK_WINDOW(g_win),
+        GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_USE_HEADER_BAR,
+        NULL, NULL);
+    GtkWidget *g = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(g), 8);
+    gtk_grid_set_column_spacing(GTK_GRID(g), 12);
+    gtk_container_set_border_width(GTK_CONTAINER(g), 16);
+    int row = 0;
+
+    GtkWidget *l = gtk_label_new_with_mnemonic(_("_Font"));
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    GtkWidget *fb = gtk_font_button_new_with_font(s_font);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(l), fb);
+    g_signal_connect(fb, "font-set", G_CALLBACK(on_pref_font), NULL);
+    gtk_grid_attach(GTK_GRID(g), l, 0, row, 1, 1);
+    gtk_grid_attach(GTK_GRID(g), fb, 1, row++, 1, 1);
+
+    l = gtk_label_new_with_mnemonic(_("_Tab width"));
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    GtkWidget *sp = gtk_spin_button_new_with_range(1, 16, 1);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(sp), s_tabw);
+    gtk_widget_set_halign(sp, GTK_ALIGN_START);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(l), sp);
+    g_signal_connect(sp, "value-changed", G_CALLBACK(on_pref_tabw), NULL);
+    gtk_grid_attach(GTK_GRID(g), l, 0, row, 1, 1);
+    gtk_grid_attach(GTK_GRID(g), sp, 1, row++, 1, 1);
+
+    static const struct { const char *label; gboolean *opt; } checks[] = {
+        { N_("Insert _spaces for Tab"), &s_spaces },
+        { N_("_Wrap lines"), &s_wrap },
+        { N_("Line _numbers"), &s_lnum },
+        { N_("Open Markdown files in the _view"), &s_mdview },
+        { N_("Markdown _outline"), &s_outline },
+        { N_("_Reopen the last files when started without any"), &s_session },
+    };
+    for (guint i = 0; i < G_N_ELEMENTS(checks); i++) {
+        GtkWidget *c = gtk_check_button_new_with_mnemonic(_(checks[i].label));
+        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(c), *checks[i].opt);
+        g_signal_connect(c, "toggled", G_CALLBACK(on_pref_check), checks[i].opt);
+        gtk_grid_attach(GTK_GRID(g), c, 0, row++, 2, 1);
+    }
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dl))), g);
+    gtk_widget_show_all(dl);
+    gtk_dialog_run(GTK_DIALOG(dl));
     gtk_widget_destroy(dl);
 }
 
@@ -4537,6 +4669,7 @@ static void win_size_save(void) {
 static void a_quit(GSimpleAction *a, GVariant *p, gpointer u) {
     (void)a; (void)p; (void)u;
     win_size_save();
+    session_save();
     if (close_all()) gtk_widget_destroy(g_win);
     else if (!gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb))) doc_new();
 }
@@ -5300,7 +5433,7 @@ static GActionEntry win_actions[] = {
     { "goto", a_goto, NULL, NULL, NULL, {0} },
     { "comment", a_comment, NULL, NULL, NULL, {0} },
     { "view", a_view, NULL, NULL, NULL, {0} },
-    { "font", a_font, NULL, NULL, NULL, {0} },
+    { "prefs", a_prefs, NULL, NULL, NULL, {0} },
     { "quit", a_quit, NULL, NULL, NULL, {0} },
     { "none", a_none, NULL, NULL, NULL, {0} },
     { "tool", a_tool, "s", NULL, NULL, {0} },
@@ -5360,6 +5493,7 @@ static void on_page_count(GtkNotebook *nb, GtkWidget *w, guint n, gpointer u) {
 static gboolean on_delete(GtkWidget *w, GdkEvent *ev, gpointer u) {
     (void)w; (void)ev; (void)u;
     win_size_save();
+    session_save();
     if (close_all()) return FALSE;
     if (!gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb))) doc_new();
     return TRUE;
@@ -5510,14 +5644,7 @@ static GMenuModel *main_menu(void) {
     s = g_menu_new();
     g_menu_append(s, _("_Wrap Lines"), "win.wrap");
     g_menu_append(s, _("Line _Numbers"), "win.line-numbers");
-    g_menu_append(s, _("Insert _Spaces for Tab"), "win.spaces");
-    GMenu *tw = g_menu_new();
-    g_menu_append(tw, "2", "win.tab-width::2");
-    g_menu_append(tw, "4", "win.tab-width::4");
-    g_menu_append(tw, "8", "win.tab-width::8");
-    g_menu_append_submenu(s, _("_Tab Width"), G_MENU_MODEL(tw));
-    g_object_unref(tw);
-    g_menu_append(s, _("_Font…"), "win.font");
+    g_menu_append(s, _("_Preferences…"), "win.prefs");
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
     s = g_menu_new();
@@ -5538,7 +5665,7 @@ static void win_build(void) {
     g_win = gtk_application_window_new(g_app);
     gtk_widget_set_name(g_win, "lxtaz-edit");
     gtk_window_set_title(GTK_WINDOW(g_win), _("LXTaz Edit"));
-    gtk_window_set_icon_name(GTK_WINDOW(g_win), "accessories-text-editor");
+    gtk_window_set_icon_name(GTK_WINDOW(g_win), "lxtaz-edit");
     gtk_window_set_default_size(GTK_WINDOW(g_win), s_width, s_height);
     g_signal_connect(g_win, "delete-event", G_CALLBACK(on_delete), NULL);
     g_signal_connect(g_win, "key-press-event", G_CALLBACK(on_win_key), NULL);
@@ -5747,6 +5874,7 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer 
         opened++;
     }
     g_view_arg = FALSE;
+    if (fresh && !opened && s_session) opened = session_restore();
     if (!gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb))) doc_new();
     title_update();
     status_update();

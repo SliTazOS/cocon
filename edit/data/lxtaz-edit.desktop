@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Text Editor
+Name[fr]=Éditeur de texte
+GenericName=Text Editor
+GenericName[fr]=Éditeur de texte
+Comment=Edit text and code, read Markdown, follow files changed by agents
+Comment[fr]=Éditer du texte et du code, lire du Markdown, suivre les fichiers modifiés par des agents
+Exec=lxtaz-edit %F
+Icon=lxtaz-edit
+Terminal=false
+StartupNotify=true
+Categories=Utility;TextEditor;
+Keywords=text;editor;code;markdown;receipt;notes;
+Keywords[fr]=texte;éditeur;code;markdown;receipt;notes;
+MimeType=text/plain;text/markdown;text/x-markdown;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-makefile;application/x-shellscript;text/x-shellscript;text/x-python;text/x-log;text/x-readme;application/json;application/xml;text/xml;text/css;text/html;application/javascript;application/x-desktop;text/x-patch;text/x-diff;

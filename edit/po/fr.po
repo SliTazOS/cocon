@@ -1,0 +1,383 @@
+# French translation of lxtaz-edit.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-edit package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-edit 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-28 18:07+0100\n"
+"PO-Revision-Date: 2026-11-28 18:07+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Read only"
+msgstr "Lecture seule"
+
+msgid "New file"
+msgstr "Nouveau fichier"
+
+msgid "LXTaz Edit"
+msgstr "LXTaz Edit"
+
+#, c-format
+msgid "Ln %d, Col %d"
+msgstr "Ln %d, Col %d"
+
+#, c-format
+msgid "Spaces: %d"
+msgstr "Espaces : %d"
+
+#, c-format
+msgid "Tab width: %d"
+msgstr "Tabulation : %d"
+
+msgid "OVR"
+msgstr "ÉCR"
+
+msgid "INS"
+msgstr "INS"
+
+msgid "No recent file"
+msgstr "Aucun fichier récent"
+
+msgid "Invalid pattern"
+msgstr "Motif invalide"
+
+msgid "No match"
+msgstr "Aucun résultat"
+
+#, c-format
+msgid "%d of %u"
+msgstr "%d sur %u"
+
+#, c-format
+msgid "%u match"
+msgid_plural "%u matches"
+msgstr[0] "%u résultat"
+msgstr[1] "%u résultats"
+
+#, c-format
+msgid "%d replaced"
+msgid_plural "%d replaced"
+msgstr[0] "%d remplacé"
+msgstr[1] "%d remplacés"
+
+msgid "No comment syntax for this file"
+msgstr "Pas de syntaxe de commentaire pour ce fichier"
+
+msgid "Code copied"
+msgstr "Code copié"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Copy the code"
+msgstr "Copier le code"
+
+#, c-format
+msgid "No such file: %s"
+msgstr "Fichier introuvable : %s"
+
+msgid "The viewer is for Markdown files"
+msgstr "La vue est pour les fichiers Markdown"
+
+msgid "Could not start lxtaz-su"
+msgstr "Impossible de lancer lxtaz-su"
+
+msgid "You cannot change this file, it is opened read only."
+msgstr "Vous ne pouvez pas modifier ce fichier, il est ouvert en lecture seule."
+
+msgid "Edit as _Root"
+msgstr "Éditer en _root"
+
+#, c-format
+msgid "Untitled %d"
+msgstr "Sans titre %d"
+
+msgid "Untitled"
+msgstr "Sans titre"
+
+msgid "This is not a text file."
+msgstr "Ce n'est pas un fichier texte."
+
+msgid "Saved as UTF-8: the text does not fit in ISO-8859-1"
+msgstr "Enregistré en UTF-8 : le texte ne tient pas en ISO-8859-1"
+
+#, c-format
+msgid "Could not save %s"
+msgstr "Impossible d'enregistrer %s"
+
+msgid "_Cancel"
+msgstr "_Annuler"
+
+msgid "_Save"
+msgstr "_Enregistrer"
+
+msgid "_Open"
+msgstr "_Ouvrir"
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Save As"
+msgstr "Enregistrer sous"
+
+msgid "This file was deleted or moved. Save to keep it."
+msgstr "Ce fichier a été supprimé ou déplacé. Enregistrez pour le garder."
+
+msgid "This file changed on disk, and your changes are not saved."
+msgstr "Ce fichier a changé sur le disque, et vos modifications ne sont pas enregistrées."
+
+msgid "_Reload"
+msgstr "_Recharger"
+
+msgid "_Keep Mine"
+msgstr "_Garder les miennes"
+
+msgid "Reloaded: the file changed on disk"
+msgstr "Rechargé : le fichier a changé sur le disque"
+
+#, c-format
+msgid "Save the changes to “%s” before closing?"
+msgstr "Enregistrer les modifications de « %s » avant de fermer ?"
+
+msgid "Your changes are lost if you do not save them."
+msgstr "Vos modifications seront perdues si vous ne les enregistrez pas."
+
+msgid "Close _without Saving"
+msgstr "Fermer _sans enregistrer"
+
+#, c-format
+msgid "Could not open %s"
+msgstr "Impossible d'ouvrir %s"
+
+msgid "This is a folder."
+msgstr "C'est un dossier."
+
+msgid "_Redo"
+msgstr "_Rétablir"
+
+msgid "_Undo"
+msgstr "Ann_uler"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Plain Text"
+msgstr "Texte brut"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "_Edit"
+msgstr "_Éditer"
+
+msgid "_View"
+msgstr "_Vue"
+
+msgid "Preferences"
+msgstr "Préférences"
+
+msgid "_Font"
+msgstr "_Police"
+
+msgid "_Tab width"
+msgstr "_Tabulation"
+
+msgid "Insert _spaces for Tab"
+msgstr "Insérer des _espaces pour Tab"
+
+msgid "_Wrap lines"
+msgstr "_Retour à la ligne"
+
+msgid "Line _numbers"
+msgstr "_Numéros de ligne"
+
+msgid "Open Markdown files in the _view"
+msgstr "Ouvrir les fichiers Markdown dans la _vue"
+
+msgid "Markdown _outline"
+msgstr "_Sommaire Markdown"
+
+msgid "_Reopen the last files when started without any"
+msgstr "R_ouvrir les derniers fichiers au lancement sans fichier"
+
+msgid "_Check"
+msgstr "_Vérifier"
+
+msgid "_Format"
+msgstr "_Formater"
+
+msgid "Output _Panel"
+msgstr "_Panneau de sortie"
+
+msgid "Open the Tools _Folder"
+msgstr "Ouvrir le _dossier des outils"
+
+msgid "_Reload the Tools"
+msgstr "_Recharger les outils"
+
+#, c-format
+msgid "%s: stopped after %d s"
+msgstr "%s : arrêté après %d s"
+
+#, c-format
+msgid "%s: stopped"
+msgstr "%s : arrêté"
+
+#, c-format
+msgid "%s: exit status %d"
+msgstr "%s : code de sortie %d"
+
+msgid "Check: no problems found"
+msgstr "Vérification : aucun problème"
+
+#, c-format
+msgid "Check: %s"
+msgstr "Vérification : %s"
+
+msgid "Formatted"
+msgstr "Formaté"
+
+msgid "Format: nothing to change"
+msgstr "Formatage : rien à changer"
+
+#, c-format
+msgid "Format: %s"
+msgstr "Formatage : %s"
+
+msgid "Nothing to change"
+msgstr "Rien à changer"
+
+#, c-format
+msgid "Running %s…"
+msgstr "%s en cours…"
+
+msgid "An action is already running"
+msgstr "Une action est déjà en cours"
+
+#, c-format
+msgid "%s is not for this syntax"
+msgstr "%s n'est pas pour cette syntaxe"
+
+msgid "Switch to the source to edit (Ctrl+E)"
+msgstr "Passez à la source pour éditer (Ctrl+E)"
+
+msgid "No checker for this syntax"
+msgstr "Pas de vérificateur pour cette syntaxe"
+
+msgid "No formatter for this syntax"
+msgstr "Pas de formateur pour cette syntaxe"
+
+#, c-format
+msgid "%u tools"
+msgstr "%u outils"
+
+msgid "_Stop"
+msgstr "_Arrêter"
+
+msgid "Close the panel (Escape)"
+msgstr "Fermer le panneau (Échap)"
+
+msgid "Find"
+msgstr "Rechercher"
+
+msgid "Previous match (Shift+Enter)"
+msgstr "Résultat précédent (Maj+Entrée)"
+
+msgid "Next match (Enter)"
+msgstr "Résultat suivant (Entrée)"
+
+msgid "_Match case"
+msgstr "Respecter la _casse"
+
+msgid "Re_gular expression"
+msgstr "Expression ré_gulière"
+
+msgid "Close (Escape)"
+msgstr "Fermer (Échap)"
+
+msgid "Replace with"
+msgstr "Remplacer par"
+
+msgid "_Replace"
+msgstr "_Remplacer"
+
+msgid "Replace _All"
+msgstr "_Tout remplacer"
+
+msgid "Save _As…"
+msgstr "Enregistrer _sous…"
+
+msgid "_Find…"
+msgstr "Re_chercher…"
+
+msgid "Find and Re_place…"
+msgstr "Rechercher et rem_placer…"
+
+msgid "_Go to Line…"
+msgstr "_Aller à la ligne…"
+
+msgid "Toggle _Comment"
+msgstr "_Commenter / décommenter"
+
+msgid "Markdown _View"
+msgstr "_Vue Markdown"
+
+msgid "_Outline"
+msgstr "_Sommaire"
+
+msgid "_Tools"
+msgstr "_Outils"
+
+msgid "_Wrap Lines"
+msgstr "Retour à la _ligne"
+
+msgid "Line _Numbers"
+msgstr "_Numéros de ligne"
+
+msgid "_Preferences…"
+msgstr "_Préférences…"
+
+msgid "_Close Tab"
+msgstr "_Fermer l'onglet"
+
+msgid "_Quit"
+msgstr "_Quitter"
+
+msgid "Open a file (Ctrl+O)"
+msgstr "Ouvrir un fichier (Ctrl+O)"
+
+msgid "Recent files"
+msgstr "Fichiers récents"
+
+msgid "New tab (Ctrl+N)"
+msgstr "Nouvel onglet (Ctrl+N)"
+
+msgid "Markdown view or source (Ctrl+E)"
+msgstr "Vue Markdown ou source (Ctrl+E)"
+
+msgid "Save (Ctrl+S)"
+msgstr "Enregistrer (Ctrl+S)"
+
+msgid "Go to line (Ctrl+L)"
+msgstr "Aller à la ligne (Ctrl+L)"
+
+msgid "Syntax highlighting"
+msgstr "Coloration syntaxique"
+
+msgid "_Line"
+msgstr "_Ligne"
+
+msgid "line:col"
+msgstr "ligne:col"

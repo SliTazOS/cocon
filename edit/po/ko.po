@@ -1,0 +1,380 @@
+# Korean translation of lxtaz-edit.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-edit package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-edit 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-28 18:07+0100\n"
+"PO-Revision-Date: 2026-11-28 18:07+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Read only"
+msgstr ""
+
+msgid "New file"
+msgstr ""
+
+msgid "LXTaz Edit"
+msgstr ""
+
+#, c-format
+msgid "Ln %d, Col %d"
+msgstr ""
+
+#, c-format
+msgid "Spaces: %d"
+msgstr ""
+
+#, c-format
+msgid "Tab width: %d"
+msgstr ""
+
+msgid "OVR"
+msgstr ""
+
+msgid "INS"
+msgstr ""
+
+msgid "No recent file"
+msgstr ""
+
+msgid "Invalid pattern"
+msgstr ""
+
+msgid "No match"
+msgstr ""
+
+#, c-format
+msgid "%d of %u"
+msgstr ""
+
+#, c-format
+msgid "%u match"
+msgid_plural "%u matches"
+msgstr[0] ""
+
+#, c-format
+msgid "%d replaced"
+msgid_plural "%d replaced"
+msgstr[0] ""
+
+msgid "No comment syntax for this file"
+msgstr ""
+
+msgid "Code copied"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy the code"
+msgstr ""
+
+#, c-format
+msgid "No such file: %s"
+msgstr ""
+
+msgid "The viewer is for Markdown files"
+msgstr ""
+
+msgid "Could not start lxtaz-su"
+msgstr ""
+
+msgid "You cannot change this file, it is opened read only."
+msgstr ""
+
+msgid "Edit as _Root"
+msgstr ""
+
+#, c-format
+msgid "Untitled %d"
+msgstr ""
+
+msgid "Untitled"
+msgstr ""
+
+msgid "This is not a text file."
+msgstr ""
+
+msgid "Saved as UTF-8: the text does not fit in ISO-8859-1"
+msgstr ""
+
+#, c-format
+msgid "Could not save %s"
+msgstr ""
+
+msgid "_Cancel"
+msgstr ""
+
+msgid "_Save"
+msgstr ""
+
+msgid "_Open"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Save As"
+msgstr ""
+
+msgid "This file was deleted or moved. Save to keep it."
+msgstr ""
+
+msgid "This file changed on disk, and your changes are not saved."
+msgstr ""
+
+msgid "_Reload"
+msgstr ""
+
+msgid "_Keep Mine"
+msgstr ""
+
+msgid "Reloaded: the file changed on disk"
+msgstr ""
+
+#, c-format
+msgid "Save the changes to “%s” before closing?"
+msgstr ""
+
+msgid "Your changes are lost if you do not save them."
+msgstr ""
+
+msgid "Close _without Saving"
+msgstr ""
+
+#, c-format
+msgid "Could not open %s"
+msgstr ""
+
+msgid "This is a folder."
+msgstr ""
+
+msgid "_Redo"
+msgstr ""
+
+msgid "_Undo"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Plain Text"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "_Edit"
+msgstr ""
+
+msgid "_View"
+msgstr ""
+
+msgid "Preferences"
+msgstr ""
+
+msgid "_Font"
+msgstr ""
+
+msgid "_Tab width"
+msgstr ""
+
+msgid "Insert _spaces for Tab"
+msgstr ""
+
+msgid "_Wrap lines"
+msgstr ""
+
+msgid "Line _numbers"
+msgstr ""
+
+msgid "Open Markdown files in the _view"
+msgstr ""
+
+msgid "Markdown _outline"
+msgstr ""
+
+msgid "_Reopen the last files when started without any"
+msgstr ""
+
+msgid "_Check"
+msgstr ""
+
+msgid "_Format"
+msgstr ""
+
+msgid "Output _Panel"
+msgstr ""
+
+msgid "Open the Tools _Folder"
+msgstr ""
+
+msgid "_Reload the Tools"
+msgstr ""
+
+#, c-format
+msgid "%s: stopped after %d s"
+msgstr ""
+
+#, c-format
+msgid "%s: stopped"
+msgstr ""
+
+#, c-format
+msgid "%s: exit status %d"
+msgstr ""
+
+msgid "Check: no problems found"
+msgstr ""
+
+#, c-format
+msgid "Check: %s"
+msgstr ""
+
+msgid "Formatted"
+msgstr ""
+
+msgid "Format: nothing to change"
+msgstr ""
+
+#, c-format
+msgid "Format: %s"
+msgstr ""
+
+msgid "Nothing to change"
+msgstr ""
+
+#, c-format
+msgid "Running %s…"
+msgstr ""
+
+msgid "An action is already running"
+msgstr ""
+
+#, c-format
+msgid "%s is not for this syntax"
+msgstr ""
+
+msgid "Switch to the source to edit (Ctrl+E)"
+msgstr ""
+
+msgid "No checker for this syntax"
+msgstr ""
+
+msgid "No formatter for this syntax"
+msgstr ""
+
+#, c-format
+msgid "%u tools"
+msgstr ""
+
+msgid "_Stop"
+msgstr ""
+
+msgid "Close the panel (Escape)"
+msgstr ""
+
+msgid "Find"
+msgstr ""
+
+msgid "Previous match (Shift+Enter)"
+msgstr ""
+
+msgid "Next match (Enter)"
+msgstr ""
+
+msgid "_Match case"
+msgstr ""
+
+msgid "Re_gular expression"
+msgstr ""
+
+msgid "Close (Escape)"
+msgstr ""
+
+msgid "Replace with"
+msgstr ""
+
+msgid "_Replace"
+msgstr ""
+
+msgid "Replace _All"
+msgstr ""
+
+msgid "Save _As…"
+msgstr ""
+
+msgid "_Find…"
+msgstr ""
+
+msgid "Find and Re_place…"
+msgstr ""
+
+msgid "_Go to Line…"
+msgstr ""
+
+msgid "Toggle _Comment"
+msgstr ""
+
+msgid "Markdown _View"
+msgstr ""
+
+msgid "_Outline"
+msgstr ""
+
+msgid "_Tools"
+msgstr ""
+
+msgid "_Wrap Lines"
+msgstr ""
+
+msgid "Line _Numbers"
+msgstr ""
+
+msgid "_Preferences…"
+msgstr ""
+
+msgid "_Close Tab"
+msgstr ""
+
+msgid "_Quit"
+msgstr ""
+
+msgid "Open a file (Ctrl+O)"
+msgstr ""
+
+msgid "Recent files"
+msgstr ""
+
+msgid "New tab (Ctrl+N)"
+msgstr ""
+
+msgid "Markdown view or source (Ctrl+E)"
+msgstr ""
+
+msgid "Save (Ctrl+S)"
+msgstr ""
+
+msgid "Go to line (Ctrl+L)"
+msgstr ""
+
+msgid "Syntax highlighting"
+msgstr ""
+
+msgid "_Line"
+msgstr ""
+
+msgid "line:col"
+msgstr ""
