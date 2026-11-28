@@ -1,0 +1,2080 @@
+/* lxtaz-edit — light text and code editor (GTK3).
+ *
+ * Milestone 1, the editor core (spec: ../README.md):
+ *   - tabs, New / Open / Save / Save As / Close, recent files, drag and
+ *     drop, FILE:LINE[:COL] on the command line, single instance;
+ *   - our own undo / redo stack (GtkTextBuffer has none in GTK3), typing
+ *     grouped by word, the saved point tracked so undo clears the '*';
+ *   - find bar (incremental, case, regex), replace, go to line;
+ *   - line numbers drawn in the left border window, current line
+ *     highlight, auto-indent, tab / shift+tab on a block, spaces or tabs;
+ *   - UTF-8, ISO-8859-1 fallback saved back as such, CRLF kept, atomic
+ *     save (g_file_replace_contents keeps the mode);
+ *   - a file we cannot write opens read only, "Edit as Root" through
+ *     lxtaz-su.
+ *
+ * Settings: ~/.config/lxtaz/edit.conf ([edit] font, tab-width, spaces,
+ * wrap, line-numbers, width, height, recent).
+ *
+ * Usage: lxtaz-edit [-r] [FILE[:LINE[:COL]]]...
+ *
+ * Build: see src/Makefile. Runtime deps: gtk+3.
+ * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+ * Author: Christophe Lincoln <pankso@slitaz.org>
+ * AI assistant: Claude (Anthropic)
+ */
+#include <gtk/gtk.h>
+#include <glib/gi18n.h>
+#include <glib/gstdio.h>
+#include <locale.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#ifndef GETTEXT_PACKAGE
+#define GETTEXT_PACKAGE "lxtaz-edit"
+#endif
+#ifndef LOCALEDIR
+#define LOCALEDIR "/usr/share/locale"
+#endif
+
+#define APP_ID       "org.slitaz.lxtaz.edit"
+#define MAX_RECENT   12
+#define MAX_UNDO     2000
+#define MERGE_US     (2 * G_USEC_PER_SEC)   /* typing grouped within 2 s */
+#define MAX_MARKS    10000                  /* search matches highlighted */
+#define GUTTER_PAD   6
+
+static gboolean dbg(void) {
+    return g_getenv("LXTAZ_EDIT_DEBUG") != NULL;
+}
+
+/* ---------- settings ---------- */
+
+static gchar *g_conf;               /* ~/.config/lxtaz/edit.conf */
+static gchar *s_font;               /* "Monospace 10" */
+static int s_tabw = 4;
+static gboolean s_spaces, s_wrap, s_lnum = TRUE;
+static int s_width = 820, s_height = 600;
+static GPtrArray *s_recent;         /* paths, newest first */
+
+static void conf_load(void) {
+    GKeyFile *kf = g_key_file_new();
+    s_recent = g_ptr_array_new_with_free_func(g_free);
+    if (g_key_file_load_from_file(kf, g_conf, G_KEY_FILE_NONE, NULL)) {
+        s_font = g_key_file_get_string(kf, "edit", "font", NULL);
+        if (g_key_file_has_key(kf, "edit", "tab-width", NULL))
+            s_tabw = CLAMP(g_key_file_get_integer(kf, "edit", "tab-width", NULL), 1, 16);
+        s_spaces = g_key_file_get_boolean(kf, "edit", "spaces", NULL);
+        s_wrap = g_key_file_get_boolean(kf, "edit", "wrap", NULL);
+        if (g_key_file_has_key(kf, "edit", "line-numbers", NULL))
+            s_lnum = g_key_file_get_boolean(kf, "edit", "line-numbers", NULL);
+        int w = g_key_file_get_integer(kf, "edit", "width", NULL);
+        int h = g_key_file_get_integer(kf, "edit", "height", NULL);
+        if (w > 200 && h > 150) { s_width = w; s_height = h; }
+        gchar **r = g_key_file_get_string_list(kf, "edit", "recent", NULL, NULL);
+        for (int i = 0; r && r[i] && i < MAX_RECENT; i++)
+            g_ptr_array_add(s_recent, g_strdup(r[i]));
+        g_strfreev(r);
+    }
+    if (!s_font || !*s_font) {
+        g_free(s_font);
+        s_font = g_strdup("Monospace 10");
+    }
+    g_key_file_free(kf);
+}
+
+static void conf_save(void) {
+    GKeyFile *kf = g_key_file_new();
+    g_key_file_load_from_file(kf, g_conf, G_KEY_FILE_KEEP_COMMENTS, NULL);
+    g_key_file_set_string(kf, "edit", "font", s_font);
+    g_key_file_set_integer(kf, "edit", "tab-width", s_tabw);
+    g_key_file_set_boolean(kf, "edit", "spaces", s_spaces);
+    g_key_file_set_boolean(kf, "edit", "wrap", s_wrap);
+    g_key_file_set_boolean(kf, "edit", "line-numbers", s_lnum);
+    g_key_file_set_integer(kf, "edit", "width", s_width);
+    g_key_file_set_integer(kf, "edit", "height", s_height);
+    g_key_file_set_string_list(kf, "edit", "recent",
+        (const gchar * const *)s_recent->pdata, s_recent->len);
+    gchar *dir = g_path_get_dirname(g_conf);
+    g_mkdir_with_parents(dir, 0700);
+    g_free(dir);
+    GError *e = NULL;
+    if (!g_key_file_save_to_file(kf, g_conf, &e)) {
+        g_printerr("lxtaz-edit: %s\n", e->message);
+        g_error_free(e);
+    }
+    g_key_file_free(kf);
+}
+
+/* ---------- documents ---------- */
+
+enum { OP_INS, OP_DEL };
+
+typedef struct {
+    int kind;           /* OP_INS / OP_DEL */
+    int off;            /* char offset */
+    GString *text;
+} Op;
+
+typedef struct {
+    GPtrArray *ops;     /* Op*, in the order they happened */
+    gint64 time;
+    gboolean typing;    /* one char typed or deleted: may merge */
+} Step;
+
+typedef struct {
+    GtkWidget *page;    /* vbox: info bar + scrolled view */
+    GtkWidget *view;
+    GtkTextBuffer *buf;
+    GtkWidget *label;   /* tab label */
+    GtkWidget *info;    /* current info bar, or NULL */
+    GFile *file;        /* NULL = untitled */
+    gchar *name;
+    int untitled;       /* "Untitled N" */
+    gboolean crlf, latin1, readonly, noperm;
+    GPtrArray *undo, *redo;
+    Step *pending;      /* open user action */
+    int saved;          /* undo->len at the last save, -1 = lost */
+    gboolean quiet;     /* loading or undoing: do not record */
+    GtkTextTag *t_line, *t_search;
+    int gutter_w;
+} Doc;
+
+static GtkApplication *g_app;
+static GtkWidget *g_win, *g_nb, *g_hb;
+static GtkWidget *g_pos, *g_goto_pop, *g_goto_entry;
+static GtkWidget *g_st_msg, *g_st_tab, *g_st_enc, *g_st_eol, *g_st_ovr;
+static GMenu *g_recent_menu;
+static GtkCssProvider *g_font_css;
+static gboolean g_readonly_arg;
+static int g_untitled_n;
+
+static Doc *doc_of(GtkWidget *page) {
+    return page ? g_object_get_data(G_OBJECT(page), "doc") : NULL;
+}
+
+static Doc *cur(void) {
+    int n = gtk_notebook_get_current_page(GTK_NOTEBOOK(g_nb));
+    return n < 0 ? NULL : doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), n));
+}
+
+static gboolean have_prog(const char *p) {
+    gchar *x = g_find_program_in_path(p);
+    gboolean r = x != NULL;
+    g_free(x);
+    return r;
+}
+
+static gboolean can_root(void) {
+    return getuid() != 0 && have_prog("lxtaz-su");
+}
+
+/* "~/dir" for the title and the recent menu */
+static gchar *pretty_dir(GFile *f) {
+    GFile *p = g_file_get_parent(f);
+    gchar *path = p ? g_file_get_path(p) : NULL;
+    if (p) g_object_unref(p);
+    if (!path) return g_file_get_uri(f);
+    const char *home = g_get_home_dir();
+    size_t n = strlen(home);
+    if (!strncmp(path, home, n) && (path[n] == '/' || !path[n])) {
+        gchar *s = g_strconcat("~", path + n, NULL);
+        g_free(path);
+        return s;
+    }
+    return path;
+}
+
+static void status_msg(const char *msg);
+
+/* ---------- undo / redo ---------- */
+
+static void op_free(gpointer p) {
+    Op *o = p;
+    g_string_free(o->text, TRUE);
+    g_free(o);
+}
+
+static Step *step_new(void) {
+    Step *s = g_new0(Step, 1);
+    s->ops = g_ptr_array_new_with_free_func(op_free);
+    return s;
+}
+
+static void step_free(gpointer p) {
+    Step *s = p;
+    if (!s) return;
+    g_ptr_array_free(s->ops, TRUE);
+    g_free(s);
+}
+
+static int op_len(Op *o) {
+    return g_utf8_strlen(o->text->str, o->text->len);
+}
+
+/* A typed char (or a backspace / delete) joins the step on top when it
+ * continues it: same kind, adjacent, quick, and not a new word. */
+static gboolean step_merge(Doc *d, Step *s) {
+    if (!s->typing || !d->undo->len || d->saved == (int)d->undo->len)
+        return FALSE;
+    Step *t = g_ptr_array_index(d->undo, d->undo->len - 1);
+    if (!t->typing || s->time - t->time > MERGE_US)
+        return FALSE;
+    Op *a = g_ptr_array_index(t->ops, 0), *b = g_ptr_array_index(s->ops, 0);
+    if (a->kind != b->kind)
+        return FALSE;
+    if (a->kind == OP_INS) {
+        if (a->off + op_len(a) != b->off)
+            return FALSE;
+        gunichar last = g_utf8_get_char(g_utf8_prev_char(a->text->str + a->text->len));
+        gunichar c = g_utf8_get_char(b->text->str);
+        if (g_unichar_isspace(last) && !g_unichar_isspace(c))
+            return FALSE;
+        g_string_append(a->text, b->text->str);
+    } else if (b->off + op_len(b) == a->off) {      /* backspace */
+        g_string_prepend(a->text, b->text->str);
+        a->off = b->off;
+    } else if (b->off == a->off) {                   /* delete */
+        g_string_append(a->text, b->text->str);
+    } else
+        return FALSE;
+    t->time = s->time;
+    return TRUE;
+}
+
+static void step_close(Doc *d) {
+    Step *s = d->pending;
+    d->pending = NULL;
+    if (!s) return;
+    if (!s->ops->len) { step_free(s); return; }
+    g_ptr_array_set_size(d->redo, 0);
+    if (d->saved > (int)d->undo->len)
+        d->saved = -1;
+    s->time = g_get_monotonic_time();
+    if (s->ops->len == 1) {
+        Op *o = g_ptr_array_index(s->ops, 0);
+        s->typing = op_len(o) == 1 && o->text->str[0] != '\n';
+    }
+    if (step_merge(d, s)) {
+        step_free(s);
+        return;
+    }
+    g_ptr_array_add(d->undo, s);
+    if (d->undo->len > MAX_UNDO) {
+        g_ptr_array_remove_index(d->undo, 0);
+        d->saved = d->saved > 0 ? d->saved - 1 : -1;
+    }
+}
+
+static void record(Doc *d, int kind, int off, const char *text, int len) {
+    if (d->quiet) return;
+    gboolean alone = d->pending == NULL;    /* change outside a user action */
+    if (alone) d->pending = step_new();
+    Op *o = g_new0(Op, 1);
+    o->kind = kind;
+    o->off = off;
+    o->text = g_string_new_len(text, len);
+    g_ptr_array_add(d->pending->ops, o);
+    if (alone) step_close(d);
+}
+
+static void on_insert_text(GtkTextBuffer *b, GtkTextIter *at, gchar *text, gint len, Doc *d) {
+    (void)b;
+    record(d, OP_INS, gtk_text_iter_get_offset(at), text, len);
+}
+
+static void on_delete_range(GtkTextBuffer *b, GtkTextIter *s, GtkTextIter *e, Doc *d) {
+    if (d->quiet) return;
+    gchar *t = gtk_text_buffer_get_slice(b, s, e, TRUE);
+    record(d, OP_DEL, gtk_text_iter_get_offset(s), t, strlen(t));
+    g_free(t);
+}
+
+static void on_begin_ua(GtkTextBuffer *b, Doc *d) {
+    (void)b;
+    if (!d->quiet && !d->pending) d->pending = step_new();
+}
+
+static void on_end_ua(GtkTextBuffer *b, Doc *d) {
+    (void)b;
+    step_close(d);
+}
+
+static void sync_modified(Doc *d) {
+    gtk_text_buffer_set_modified(d->buf, (int)d->undo->len != d->saved);
+}
+
+static void undo_redo(Doc *d, gboolean redo) {
+    GPtrArray *from = redo ? d->redo : d->undo, *to = redo ? d->undo : d->redo;
+    if (!d || d->pending || !from->len || d->readonly) return;
+    /* steal the last step (no g_ptr_array_steal_index before glib 2.58) */
+    Step *s = g_ptr_array_index(from, from->len - 1);
+    from->pdata[from->len - 1] = NULL;
+    g_ptr_array_set_size(from, from->len - 1);
+    d->quiet = TRUE;
+    GtkTextIter a, b;
+    int n = s->ops->len;
+    for (int k = 0; k < n; k++) {
+        Op *o = g_ptr_array_index(s->ops, redo ? k : n - 1 - k);
+        gboolean del = (o->kind == OP_INS) != redo;  /* undo an insert = delete */
+        gtk_text_buffer_get_iter_at_offset(d->buf, &a, o->off);
+        if (del) {
+            gtk_text_buffer_get_iter_at_offset(d->buf, &b, o->off + op_len(o));
+            gtk_text_buffer_delete(d->buf, &a, &b);
+        } else {
+            gtk_text_buffer_insert(d->buf, &a, o->text->str, o->text->len);
+        }
+        gtk_text_buffer_place_cursor(d->buf, &a);
+    }
+    d->quiet = FALSE;
+    g_ptr_array_add(to, s);
+    sync_modified(d);
+    gtk_text_view_scroll_mark_onscreen(GTK_TEXT_VIEW(d->view),
+        gtk_text_buffer_get_insert(d->buf));
+}
+
+static void undo_reset(Doc *d) {
+    g_ptr_array_set_size(d->undo, 0);
+    g_ptr_array_set_size(d->redo, 0);
+    d->saved = 0;
+}
+
+/* ---------- titles and status ---------- */
+
+static void title_update(void) {
+    Doc *d = cur();
+    if (!d) return;
+    gchar *t = g_strdup_printf("%s%s", gtk_text_buffer_get_modified(d->buf) ? "*" : "", d->name);
+    gtk_header_bar_set_title(GTK_HEADER_BAR(g_hb), t);
+    gchar *dir = d->file ? pretty_dir(d->file) : NULL;
+    gchar *sub;
+    if (d->readonly)
+        sub = g_strdup_printf("%s — %s", dir ? dir : "", _("Read only"));
+    else if (d->file && !g_file_query_exists(d->file, NULL))
+        sub = g_strdup_printf("%s — %s", dir ? dir : "", _("New file"));
+    else
+        sub = g_strdup(dir ? dir : "");
+    gtk_header_bar_set_subtitle(GTK_HEADER_BAR(g_hb), sub);
+    gchar *wt = g_strdup_printf("%s - %s", t, _("LXTaz Edit"));
+    gtk_window_set_title(GTK_WINDOW(g_win), wt);
+    g_free(wt);
+    g_free(sub);
+    g_free(dir);
+    g_free(t);
+}
+
+static void label_update(Doc *d) {
+    gchar *t = g_strdup_printf("%s%s", gtk_text_buffer_get_modified(d->buf) ? "*" : "", d->name);
+    gtk_label_set_text(GTK_LABEL(d->label), t);
+    g_free(t);
+    gchar *tip = d->file ? g_file_get_parse_name(d->file) : NULL;
+    gtk_widget_set_tooltip_text(gtk_widget_get_parent(d->label), tip);
+    g_free(tip);
+}
+
+static void status_update(void) {
+    Doc *d = cur();
+    if (!d) return;
+    GtkTextIter it;
+    gtk_text_buffer_get_iter_at_mark(d->buf, &it, gtk_text_buffer_get_insert(d->buf));
+    gchar *p = g_strdup_printf(_("Ln %d, Col %d"),
+        gtk_text_iter_get_line(&it) + 1, gtk_text_iter_get_line_offset(&it) + 1);
+    gtk_button_set_label(GTK_BUTTON(g_pos), p);
+    g_free(p);
+    gchar *t = g_strdup_printf(s_spaces ? _("Spaces: %d") : _("Tab width: %d"), s_tabw);
+    gtk_label_set_text(GTK_LABEL(g_st_tab), t);
+    g_free(t);
+    gtk_label_set_text(GTK_LABEL(g_st_enc), d->latin1 ? "ISO-8859-1" : "UTF-8");
+    gtk_label_set_text(GTK_LABEL(g_st_eol), d->crlf ? "CRLF" : "LF");
+    gtk_label_set_text(GTK_LABEL(g_st_ovr),
+        gtk_text_view_get_overwrite(GTK_TEXT_VIEW(d->view)) ? _("OVR") : _("INS"));
+}
+
+static guint g_msg_id;
+
+static gboolean msg_clear(gpointer u) {
+    (void)u;
+    gtk_label_set_text(GTK_LABEL(g_st_msg), "");
+    g_msg_id = 0;
+    return G_SOURCE_REMOVE;
+}
+
+static void status_msg(const char *msg) {
+    gtk_label_set_text(GTK_LABEL(g_st_msg), msg);
+    if (g_msg_id) g_source_remove(g_msg_id);
+    g_msg_id = g_timeout_add_seconds(4, msg_clear, NULL);
+}
+
+static void error_dialog(const char *what, const char *detail) {
+    GtkWidget *dl = gtk_message_dialog_new(GTK_WINDOW(g_win), GTK_DIALOG_MODAL,
+        GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", what);
+    if (detail)
+        gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dl), "%s", detail);
+    gtk_dialog_run(GTK_DIALOG(dl));
+    gtk_widget_destroy(dl);
+}
+
+/* ---------- recent files ---------- */
+
+static void recent_menu_fill(void) {
+    g_menu_remove_all(g_recent_menu);
+    int n = 0;
+    for (guint i = 0; i < s_recent->len; i++) {
+        const char *path = g_ptr_array_index(s_recent, i);
+        if (!g_file_test(path, G_FILE_TEST_IS_REGULAR)) continue;
+        GFile *f = g_file_new_for_path(path);
+        gchar *base = g_file_get_basename(f), *dir = pretty_dir(f);
+        gchar *label = g_strdup_printf("%s — %s", base, dir);
+        /* '_' would be a mnemonic in a menu label */
+        gchar **parts = g_strsplit(label, "_", -1);
+        gchar *safe = g_strjoinv("__", parts);
+        GMenuItem *mi = g_menu_item_new(safe, NULL);
+        g_menu_item_set_action_and_target(mi, "win.open-recent", "s", path);
+        g_menu_append_item(g_recent_menu, mi);
+        g_object_unref(mi);
+        g_strfreev(parts);
+        g_free(safe); g_free(label); g_free(base); g_free(dir);
+        g_object_unref(f);
+        n++;
+    }
+    if (!n) {
+        GMenuItem *mi = g_menu_item_new(_("No recent file"), "win.none");
+        g_menu_append_item(g_recent_menu, mi);
+        g_object_unref(mi);
+    }
+}
+
+static void recent_add(GFile *f) {
+    gchar *path = g_file_get_path(f);
+    if (!path) return;
+    for (guint i = 0; i < s_recent->len; i++)
+        if (!strcmp(g_ptr_array_index(s_recent, i), path)) {
+            g_ptr_array_remove_index(s_recent, i);
+            break;
+        }
+    g_ptr_array_insert(s_recent, 0, path);
+    if (s_recent->len > MAX_RECENT)
+        g_ptr_array_set_size(s_recent, MAX_RECENT);
+    recent_menu_fill();
+    conf_save();
+}
+
+/* ---------- view: gutter, current line, tabs ---------- */
+
+static int char_width(GtkWidget *w, const char *s) {
+    PangoLayout *l = gtk_widget_create_pango_layout(w, s);
+    int pw;
+    pango_layout_get_pixel_size(l, &pw, NULL);
+    g_object_unref(l);
+    return pw;
+}
+
+static void gutter_update(Doc *d) {
+    int w = 0;
+    if (s_lnum) {
+        int lines = gtk_text_buffer_get_line_count(d->buf), digits = 1;
+        while (lines >= 10) { lines /= 10; digits++; }
+        if (digits < 2) digits = 2;
+        w = digits * char_width(d->view, "0") + 2 * GUTTER_PAD;
+    }
+    if (w != d->gutter_w) {
+        d->gutter_w = w;
+        gtk_text_view_set_border_window_size(GTK_TEXT_VIEW(d->view), GTK_TEXT_WINDOW_LEFT, w);
+    }
+}
+
+static void tabs_update(Doc *d) {
+    PangoTabArray *t = pango_tab_array_new(1, TRUE);
+    pango_tab_array_set_tab(t, 0, PANGO_TAB_LEFT, s_tabw * char_width(d->view, " "));
+    gtk_text_view_set_tabs(GTK_TEXT_VIEW(d->view), t);
+    pango_tab_array_free(t);
+}
+
+static void on_style_updated(GtkWidget *w, Doc *d) {
+    (void)w;
+    GtkStyleContext *sc = gtk_widget_get_style_context(d->view);
+    GdkRGBA fg;
+    gtk_style_context_get_color(sc, gtk_style_context_get_state(sc), &fg);
+    fg.alpha = 0.07;
+    g_object_set(d->t_line, "paragraph-background-rgba", &fg, NULL);
+    tabs_update(d);
+    d->gutter_w = -1;
+    gutter_update(d);
+}
+
+static gboolean on_view_draw(GtkWidget *w, cairo_t *cr, Doc *d) {
+    GtkTextView *tv = GTK_TEXT_VIEW(w);
+    GdkWindow *win = gtk_text_view_get_window(tv, GTK_TEXT_WINDOW_LEFT);
+    if (!s_lnum || !win || !gtk_cairo_should_draw_window(cr, win))
+        return FALSE;
+    cairo_save(cr);
+    gtk_cairo_transform_to_window(cr, w, win);
+    int ww = gdk_window_get_width(win), wh = gdk_window_get_height(win);
+
+    GtkStyleContext *sc = gtk_widget_get_style_context(w);
+    GdkRGBA fg;
+    gtk_style_context_get_color(sc, gtk_style_context_get_state(sc), &fg);
+
+    GtkTextIter it, ins;
+    gtk_text_buffer_get_iter_at_mark(d->buf, &ins, gtk_text_buffer_get_insert(d->buf));
+    int cur_line = gtk_text_iter_get_line(&ins);
+    int bx, by;
+    gtk_text_view_window_to_buffer_coords(tv, GTK_TEXT_WINDOW_LEFT, 0, 0, &bx, &by);
+    gtk_text_view_get_line_at_y(tv, &it, by, NULL);
+
+    PangoLayout *lay = gtk_widget_create_pango_layout(w, NULL);
+    for (;;) {
+        int y, h, wy;
+        gtk_text_view_get_line_yrange(tv, &it, &y, &h);
+        gtk_text_view_buffer_to_window_coords(tv, GTK_TEXT_WINDOW_LEFT, 0, y, NULL, &wy);
+        if (wy > wh) break;
+        int line = gtk_text_iter_get_line(&it);
+        char num[16];
+        g_snprintf(num, sizeof num, "%d", line + 1);
+        pango_layout_set_text(lay, num, -1);
+        int tw;
+        pango_layout_get_pixel_size(lay, &tw, NULL);
+        cairo_set_source_rgba(cr, fg.red, fg.green, fg.blue, line == cur_line ? 0.9 : 0.4);
+        cairo_move_to(cr, ww - tw - GUTTER_PAD, wy);
+        pango_cairo_show_layout(cr, lay);
+        if (!gtk_text_iter_forward_line(&it)) break;
+    }
+    g_object_unref(lay);
+    cairo_restore(cr);
+    return FALSE;
+}
+
+static void current_line_update(Doc *d) {
+    GtkTextIter s, e;
+    gtk_text_buffer_get_bounds(d->buf, &s, &e);
+    gtk_text_buffer_remove_tag(d->buf, d->t_line, &s, &e);
+    if (gtk_text_buffer_get_has_selection(d->buf)) return;
+    gtk_text_buffer_get_iter_at_mark(d->buf, &s, gtk_text_buffer_get_insert(d->buf));
+    gtk_text_iter_set_line_offset(&s, 0);
+    e = s;
+    gtk_text_iter_forward_line(&e);
+    gtk_text_buffer_apply_tag(d->buf, d->t_line, &s, &e);
+}
+
+/* ---------- find bar ---------- */
+
+typedef struct { int s, e, bs, be; } Match;   /* char and byte offsets */
+
+static GtkWidget *f_rev, *f_entry, *f_repl_box, *f_repl, *f_case, *f_regex, *f_count;
+static GArray *f_matches;
+static Doc *f_doc;          /* the doc f_matches belongs to */
+static gboolean f_dirty = TRUE;
+static GRegex *f_re;
+static gchar *f_text;       /* buffer text matching f_matches */
+static int f_origin;        /* where incremental search starts */
+static guint f_idle;
+
+static void find_clear_marks(Doc *d) {
+    if (!d) return;
+    GtkTextIter s, e;
+    gtk_text_buffer_get_bounds(d->buf, &s, &e);
+    gtk_text_buffer_remove_tag(d->buf, d->t_search, &s, &e);
+}
+
+static void find_entry_error(gboolean err) {
+    GtkStyleContext *sc = gtk_widget_get_style_context(f_entry);
+    if (err) gtk_style_context_add_class(sc, "error");
+    else gtk_style_context_remove_class(sc, "error");
+}
+
+/* All the matches of the find entry in the current doc, highlighted */
+static void find_compute(void) {
+    Doc *d = cur();
+    if (f_doc && f_doc != d) find_clear_marks(f_doc);
+    f_doc = d;
+    f_dirty = FALSE;
+    g_array_set_size(f_matches, 0);
+    if (f_re) { g_regex_unref(f_re); f_re = NULL; }
+    g_free(f_text);
+    f_text = NULL;
+    find_entry_error(FALSE);
+    gtk_label_set_text(GTK_LABEL(f_count), "");
+    if (!d) return;
+    find_clear_marks(d);
+    const char *pat = gtk_entry_get_text(GTK_ENTRY(f_entry));
+    if (!*pat) return;
+
+    gboolean rx = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(f_regex));
+    GRegexCompileFlags fl = G_REGEX_MULTILINE;
+    if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(f_case)))
+        fl |= G_REGEX_CASELESS;
+    gchar *p = rx ? g_strdup(pat) : g_regex_escape_string(pat, -1);
+    GError *err = NULL;
+    f_re = g_regex_new(p, fl, 0, &err);
+    g_free(p);
+    if (!f_re) {
+        find_entry_error(TRUE);
+        gtk_label_set_text(GTK_LABEL(f_count), _("Invalid pattern"));
+        g_error_free(err);
+        return;
+    }
+    GtkTextIter s, e;
+    gtk_text_buffer_get_bounds(d->buf, &s, &e);
+    f_text = gtk_text_buffer_get_slice(d->buf, &s, &e, TRUE);
+    GMatchInfo *mi;
+    int lastb = 0, lastc = 0;
+    g_regex_match(f_re, f_text, 0, &mi);
+    while (g_match_info_matches(mi)) {
+        int bs, be;
+        g_match_info_fetch_pos(mi, 0, &bs, &be);
+        if (be > bs) {
+            Match m = { 0, 0, bs, be };
+            m.s = lastc + g_utf8_strlen(f_text + lastb, bs - lastb);
+            m.e = m.s + g_utf8_strlen(f_text + bs, be - bs);
+            lastb = be;
+            lastc = m.e;
+            g_array_append_val(f_matches, m);
+        }
+        g_match_info_next(mi, NULL);
+    }
+    g_match_info_free(mi);
+    for (guint i = 0; i < f_matches->len && i < MAX_MARKS; i++) {
+        Match *m = &g_array_index(f_matches, Match, i);
+        gtk_text_buffer_get_iter_at_offset(d->buf, &s, m->s);
+        gtk_text_buffer_get_iter_at_offset(d->buf, &e, m->e);
+        gtk_text_buffer_apply_tag(d->buf, d->t_search, &s, &e);
+    }
+    if (!f_matches->len) {
+        find_entry_error(TRUE);
+        gtk_label_set_text(GTK_LABEL(f_count), _("No match"));
+    }
+}
+
+/* Index of the match that is exactly the selection, or -1 */
+static int find_selected(Doc *d) {
+    GtkTextIter s, e;
+    if (!gtk_text_buffer_get_selection_bounds(d->buf, &s, &e)) return -1;
+    int so = gtk_text_iter_get_offset(&s), eo = gtk_text_iter_get_offset(&e);
+    for (guint i = 0; i < f_matches->len; i++) {
+        Match *m = &g_array_index(f_matches, Match, i);
+        if (m->s == so && m->e == eo) return i;
+        if (m->s > so) break;
+    }
+    return -1;
+}
+
+static void find_count_update(Doc *d) {
+    if (!f_matches->len) return;
+    int i = find_selected(d);
+    gchar *t = i >= 0
+        ? g_strdup_printf(_("%d of %u"), i + 1, f_matches->len)
+        : g_strdup_printf(ngettext("%u match", "%u matches", f_matches->len), f_matches->len);
+    gtk_label_set_text(GTK_LABEL(f_count), t);
+    g_free(t);
+}
+
+static void find_select(Doc *d, int i) {
+    Match *m = &g_array_index(f_matches, Match, i);
+    GtkTextIter s, e;
+    gtk_text_buffer_get_iter_at_offset(d->buf, &s, m->s);
+    gtk_text_buffer_get_iter_at_offset(d->buf, &e, m->e);
+    gtk_text_buffer_select_range(d->buf, &s, &e);
+    gtk_text_view_scroll_to_mark(GTK_TEXT_VIEW(d->view),
+        gtk_text_buffer_get_insert(d->buf), 0.2, FALSE, 0, 0);
+    find_count_update(d);
+}
+
+/* Next (dir > 0) or previous match from the selection, or the first one
+ * at or after `from` when from >= 0. Wraps around. */
+static void find_go(int dir, int from) {
+    Doc *d = cur();
+    if (!d) return;
+    if (f_dirty || f_doc != d) find_compute();
+    if (!f_matches->len) return;
+    GtkTextIter s, e;
+    gtk_text_buffer_get_selection_bounds(d->buf, &s, &e);
+    int so = gtk_text_iter_get_offset(&s), eo = gtk_text_iter_get_offset(&e);
+    int n = f_matches->len, pick = -1;
+    if (from >= 0 || dir > 0) {
+        int at = from >= 0 ? from : eo;
+        for (int i = 0; i < n && pick < 0; i++)
+            if (g_array_index(f_matches, Match, i).s >= at) pick = i;
+        if (pick < 0) pick = 0;
+    } else {
+        for (int i = n - 1; i >= 0 && pick < 0; i--)
+            if (g_array_index(f_matches, Match, i).e <= so) pick = i;
+        if (pick < 0) pick = n - 1;
+    }
+    find_select(d, pick);
+}
+
+static void on_find_changed(GtkWidget *w, gpointer u) {
+    (void)w; (void)u;
+    f_dirty = TRUE;
+    find_go(1, f_origin);
+}
+
+static void on_find_toggled(GtkWidget *w, gpointer u) {
+    (void)w; (void)u;
+    f_dirty = TRUE;
+    find_go(1, f_origin);
+}
+
+static void find_hide(void) {
+    gtk_revealer_set_reveal_child(GTK_REVEALER(f_rev), FALSE);
+    find_clear_marks(f_doc);
+    f_doc = NULL;
+    f_dirty = TRUE;
+    Doc *d = cur();
+    if (d) gtk_widget_grab_focus(d->view);
+}
+
+static void find_show(gboolean replace) {
+    Doc *d = cur();
+    if (!d) return;
+    GtkTextIter s, e;
+    gboolean sel = gtk_text_buffer_get_selection_bounds(d->buf, &s, &e);
+    f_origin = gtk_text_iter_get_offset(&s);
+    if (sel && gtk_text_iter_get_line(&s) == gtk_text_iter_get_line(&e)) {
+        gchar *t = gtk_text_buffer_get_text(d->buf, &s, &e, FALSE);
+        g_signal_handlers_block_by_func(f_entry, on_find_changed, NULL);
+        gtk_entry_set_text(GTK_ENTRY(f_entry), t);
+        g_signal_handlers_unblock_by_func(f_entry, on_find_changed, NULL);
+        g_free(t);
+    }
+    gtk_widget_set_visible(f_repl_box, replace && !d->readonly);
+    gtk_revealer_set_reveal_child(GTK_REVEALER(f_rev), TRUE);
+    gtk_widget_grab_focus(f_entry);
+    f_dirty = TRUE;
+    find_compute();
+    find_count_update(d);
+}
+
+static gboolean find_refresh_idle(gpointer u) {
+    (void)u;
+    f_idle = 0;
+    if (gtk_revealer_get_reveal_child(GTK_REVEALER(f_rev)) && f_dirty) {
+        find_compute();
+        Doc *d = cur();
+        if (d) find_count_update(d);
+    }
+    return G_SOURCE_REMOVE;
+}
+
+/* The replacement of match i (references expanded in regex mode) */
+static gchar *find_expand(int i) {
+    const char *r = gtk_entry_get_text(GTK_ENTRY(f_repl));
+    if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(f_regex)))
+        return g_strdup(r);
+    Match *m = &g_array_index(f_matches, Match, i);
+    GMatchInfo *mi;
+    gchar *out = NULL;
+    if (g_regex_match_full(f_re, f_text, -1, m->bs, 0, &mi, NULL))
+        out = g_match_info_expand_references(mi, r, NULL);
+    g_match_info_free(mi);
+    return out ? out : g_strdup(r);
+}
+
+static void replace_range(Doc *d, int s, int e, const char *with) {
+    GtkTextIter a, b;
+    gtk_text_buffer_get_iter_at_offset(d->buf, &a, s);
+    gtk_text_buffer_get_iter_at_offset(d->buf, &b, e);
+    gtk_text_buffer_delete(d->buf, &a, &b);
+    gtk_text_buffer_insert(d->buf, &a, with, -1);
+}
+
+static void on_replace(GtkWidget *w, gpointer u) {
+    (void)w; (void)u;
+    Doc *d = cur();
+    if (!d || d->readonly) return;
+    if (f_dirty || f_doc != d) find_compute();
+    int i = find_selected(d);
+    if (i >= 0) {
+        Match m = g_array_index(f_matches, Match, i);
+        gchar *with = find_expand(i);
+        gtk_text_buffer_begin_user_action(d->buf);
+        replace_range(d, m.s, m.e, with);
+        gtk_text_buffer_end_user_action(d->buf);
+        g_free(with);
+        find_compute();
+    }
+    find_go(1, -1);
+}
+
+static void on_replace_all(GtkWidget *w, gpointer u) {
+    (void)w; (void)u;
+    Doc *d = cur();
+    if (!d || d->readonly) return;
+    find_compute();
+    int n = f_matches->len;
+    if (!n) return;
+    gchar **with = g_new0(gchar *, n);
+    for (int i = 0; i < n; i++)
+        with[i] = find_expand(i);
+    gtk_text_buffer_begin_user_action(d->buf);
+    for (int i = n - 1; i >= 0; i--) {
+        Match *m = &g_array_index(f_matches, Match, i);
+        replace_range(d, m->s, m->e, with[i]);
+    }
+    gtk_text_buffer_end_user_action(d->buf);
+    for (int i = 0; i < n; i++) g_free(with[i]);
+    g_free(with);
+    find_compute();
+    gchar *t = g_strdup_printf(ngettext("%d replaced", "%d replaced", n), n);
+    gtk_label_set_text(GTK_LABEL(f_count), t);
+    g_free(t);
+}
+
+static gboolean on_find_key(GtkWidget *w, GdkEventKey *ev, gpointer u) {
+    (void)w; (void)u;
+    if (ev->keyval == GDK_KEY_Escape) {
+        find_hide();
+        return TRUE;
+    }
+    if (ev->keyval == GDK_KEY_Return || ev->keyval == GDK_KEY_KP_Enter) {
+        find_go(ev->state & GDK_SHIFT_MASK ? -1 : 1, -1);
+        return TRUE;
+    }
+    if (ev->keyval == GDK_KEY_Tab && gtk_widget_get_visible(f_repl_box)) {
+        gtk_widget_grab_focus(f_repl);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static gboolean on_repl_key(GtkWidget *w, GdkEventKey *ev, gpointer u) {
+    (void)w; (void)u;
+    if (ev->keyval == GDK_KEY_Escape) {
+        find_hide();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* ---------- editing keys ---------- */
+
+static gchar *indent_unit(void) {
+    return s_spaces ? g_strnfill(s_tabw, ' ') : g_strdup("\t");
+}
+
+/* Tab / Shift+Tab on the lines of the selection */
+static void block_indent(Doc *d, gboolean out) {
+    GtkTextIter s, e;
+    gtk_text_buffer_get_selection_bounds(d->buf, &s, &e);
+    int first = gtk_text_iter_get_line(&s), last = gtk_text_iter_get_line(&e);
+    if (last > first && gtk_text_iter_starts_line(&e)) last--;
+    gchar *unit = indent_unit();
+    gtk_text_buffer_begin_user_action(d->buf);
+    for (int l = first; l <= last; l++) {
+        GtkTextIter a, b;
+        gtk_text_buffer_get_iter_at_line(d->buf, &a, l);
+        if (!out) {
+            if (!gtk_text_iter_ends_line(&a))
+                gtk_text_buffer_insert(d->buf, &a, unit, -1);
+            continue;
+        }
+        b = a;
+        if (gtk_text_iter_get_char(&b) == '\t')
+            gtk_text_iter_forward_char(&b);
+        else
+            for (int k = 0; k < s_tabw && gtk_text_iter_get_char(&b) == ' '; k++)
+                gtk_text_iter_forward_char(&b);
+        gtk_text_buffer_delete(d->buf, &a, &b);
+    }
+    gtk_text_buffer_end_user_action(d->buf);
+    g_free(unit);
+    GtkTextIter a, b;
+    gtk_text_buffer_get_iter_at_line(d->buf, &a, first);
+    gtk_text_buffer_get_iter_at_line(d->buf, &b, last);
+    if (!gtk_text_iter_ends_line(&b)) gtk_text_iter_forward_to_line_end(&b);
+    gtk_text_buffer_select_range(d->buf, &b, &a);
+}
+
+static gboolean on_view_key(GtkWidget *w, GdkEventKey *ev, Doc *d) {
+    (void)w;
+    if (d->readonly) return FALSE;
+    GdkModifierType mods = ev->state & gtk_accelerator_get_default_mod_mask();
+    GtkTextIter s, e;
+
+    if ((ev->keyval == GDK_KEY_Return || ev->keyval == GDK_KEY_KP_Enter) && !mods) {
+        /* auto-indent: the new line starts like the current one */
+        gtk_text_buffer_begin_user_action(d->buf);
+        gtk_text_buffer_delete_selection(d->buf, TRUE, TRUE);
+        gtk_text_buffer_get_iter_at_mark(d->buf, &e, gtk_text_buffer_get_insert(d->buf));
+        s = e;
+        gtk_text_iter_set_line_offset(&s, 0);
+        GString *ind = g_string_new("\n");
+        GtkTextIter i = s;
+        while (gtk_text_iter_compare(&i, &e) < 0
+               && (gtk_text_iter_get_char(&i) == ' ' || gtk_text_iter_get_char(&i) == '\t')) {
+            g_string_append_unichar(ind, gtk_text_iter_get_char(&i));
+            gtk_text_iter_forward_char(&i);
+        }
+        gtk_text_buffer_insert(d->buf, &e, ind->str, ind->len);
+        gtk_text_buffer_end_user_action(d->buf);
+        g_string_free(ind, TRUE);
+        gtk_text_view_scroll_mark_onscreen(GTK_TEXT_VIEW(d->view),
+            gtk_text_buffer_get_insert(d->buf));
+        return TRUE;
+    }
+    if (ev->keyval == GDK_KEY_ISO_Left_Tab || (ev->keyval == GDK_KEY_Tab && mods == GDK_SHIFT_MASK)) {
+        block_indent(d, TRUE);
+        return TRUE;
+    }
+    if (ev->keyval == GDK_KEY_Tab && !mods) {
+        if (gtk_text_buffer_get_selection_bounds(d->buf, &s, &e)
+            && gtk_text_iter_get_line(&s) != gtk_text_iter_get_line(&e)) {
+            block_indent(d, FALSE);
+            return TRUE;
+        }
+        if (s_spaces) {
+            gtk_text_buffer_begin_user_action(d->buf);
+            gtk_text_buffer_delete_selection(d->buf, TRUE, TRUE);
+            gtk_text_buffer_get_iter_at_mark(d->buf, &s, gtk_text_buffer_get_insert(d->buf));
+            /* up to the next tab stop, tabs before counted as stops */
+            GtkTextIter i = s;
+            gtk_text_iter_set_line_offset(&i, 0);
+            int col = 0;
+            while (gtk_text_iter_compare(&i, &s) < 0) {
+                col = gtk_text_iter_get_char(&i) == '\t' ? (col / s_tabw + 1) * s_tabw : col + 1;
+                gtk_text_iter_forward_char(&i);
+            }
+            gchar *sp = g_strnfill(s_tabw - col % s_tabw, ' ');
+            gtk_text_buffer_insert(d->buf, &s, sp, -1);
+            g_free(sp);
+            gtk_text_buffer_end_user_action(d->buf);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/* ---------- open, save, close ---------- */
+
+static void doc_info_hide(Doc *d) {
+    if (d->info) gtk_widget_destroy(d->info);
+    d->info = NULL;
+}
+
+static void on_info_response(GtkInfoBar *ib, int resp, Doc *d) {
+    (void)ib;
+    if (resp == 1 && d->file) {
+        gchar *path = g_file_get_path(d->file);
+        char *argv[] = { "lxtaz-su", "lxtaz-edit", path, NULL };
+        GError *e = NULL;
+        if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &e)) {
+            error_dialog(_("Could not start lxtaz-su"), e->message);
+            g_error_free(e);
+        }
+        g_free(path);
+    }
+    doc_info_hide(d);
+}
+
+static void doc_info_readonly(Doc *d) {
+    doc_info_hide(d);
+    d->info = gtk_info_bar_new();
+    gtk_info_bar_set_message_type(GTK_INFO_BAR(d->info), GTK_MESSAGE_INFO);
+    GtkWidget *l = gtk_label_new(_("You cannot change this file, it is opened read only."));
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+    gtk_container_add(GTK_CONTAINER(gtk_info_bar_get_content_area(GTK_INFO_BAR(d->info))), l);
+    if (can_root())
+        gtk_info_bar_add_button(GTK_INFO_BAR(d->info), _("Edit as _Root"), 1);
+    gtk_info_bar_set_show_close_button(GTK_INFO_BAR(d->info), TRUE);
+    g_signal_connect(d->info, "response", G_CALLBACK(on_info_response), d);
+    gtk_box_pack_start(GTK_BOX(d->page), d->info, FALSE, FALSE, 0);
+    gtk_box_reorder_child(GTK_BOX(d->page), d->info, 0);
+    gtk_widget_show_all(d->info);
+}
+
+static void doc_set_readonly(Doc *d, gboolean ro) {
+    d->readonly = ro;
+    gtk_text_view_set_editable(GTK_TEXT_VIEW(d->view), !ro);
+    gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(d->view), TRUE);
+}
+
+static void doc_set_file(Doc *d, GFile *f) {
+    if (d->file) g_object_unref(d->file);
+    d->file = f ? g_object_ref(f) : NULL;
+    g_free(d->name);
+    d->name = f ? g_file_get_basename(f)
+                : d->untitled > 1 ? g_strdup_printf(_("Untitled %d"), d->untitled)
+                                  : g_strdup(_("Untitled"));
+    label_update(d);
+}
+
+/* Read f into d. FALSE with *err set on failure. */
+static gboolean doc_load(Doc *d, GFile *f, GError **err) {
+    gchar *data;
+    gsize len;
+    if (!g_file_load_contents(f, NULL, &data, &len, NULL, err))
+        return FALSE;
+    if (memchr(data, 0, len)) {
+        g_free(data);
+        g_set_error_literal(err, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+            _("This is not a text file."));
+        return FALSE;
+    }
+    d->latin1 = FALSE;
+    if (!g_utf8_validate(data, len, NULL)) {
+        gsize n;
+        gchar *u = g_convert(data, len, "UTF-8", "ISO-8859-1", NULL, &n, err);
+        g_free(data);
+        if (!u) return FALSE;
+        data = u;
+        len = n;
+        d->latin1 = TRUE;
+    }
+    /* line ends: CRLF when the first line ends so, \r\n -> \n */
+    char *nl = memchr(data, '\n', len);
+    d->crlf = nl && nl > data && nl[-1] == '\r';
+    if (d->crlf) {
+        gsize o = 0;
+        for (gsize i = 0; i < len; i++)
+            if (!(data[i] == '\r' && i + 1 < len && data[i + 1] == '\n'))
+                data[o++] = data[i];
+        len = o;
+    }
+    d->quiet = TRUE;
+    gtk_text_buffer_set_text(d->buf, data, len);
+    d->quiet = FALSE;
+    g_free(data);
+    undo_reset(d);
+    GtkTextIter s;
+    gtk_text_buffer_get_start_iter(d->buf, &s);
+    gtk_text_buffer_place_cursor(d->buf, &s);
+    gtk_text_buffer_set_modified(d->buf, FALSE);
+    return TRUE;
+}
+
+static gboolean doc_write(Doc *d, GFile *f) {
+    GtkTextIter s, e;
+    gtk_text_buffer_get_bounds(d->buf, &s, &e);
+    gchar *text = gtk_text_buffer_get_slice(d->buf, &s, &e, TRUE);
+    gsize len = strlen(text);
+    if (d->crlf) {
+        GString *g = g_string_sized_new(len + len / 20);
+        for (gchar *p = text; *p; p++) {
+            if (*p == '\n') g_string_append_c(g, '\r');
+            g_string_append_c(g, *p);
+        }
+        g_free(text);
+        len = g->len;
+        text = g_string_free(g, FALSE);
+    }
+    if (d->latin1) {
+        gsize n;
+        gchar *l = g_convert(text, len, "ISO-8859-1", "UTF-8", NULL, &n, NULL);
+        if (l) {
+            g_free(text);
+            text = l;
+            len = n;
+        } else {
+            d->latin1 = FALSE;      /* a char ISO-8859-1 lacks: UTF-8 now */
+            status_msg(_("Saved as UTF-8: the text does not fit in ISO-8859-1"));
+        }
+    }
+    GError *err = NULL;
+    gboolean ok = g_file_replace_contents(f, text, len, NULL, FALSE,
+        G_FILE_CREATE_NONE, NULL, NULL, &err);
+    g_free(text);
+    if (!ok) {
+        gchar *n = g_file_get_parse_name(f);
+        gchar *what = g_strdup_printf(_("Could not save %s"), n);
+        error_dialog(what, err->message);
+        g_free(what);
+        g_free(n);
+        g_error_free(err);
+        return FALSE;
+    }
+    d->saved = d->undo->len;
+    gtk_text_buffer_set_modified(d->buf, FALSE);
+    return TRUE;
+}
+
+static GFile *ask_file(const char *title, GFile *current, gboolean save) {
+    GtkWidget *dl = gtk_file_chooser_dialog_new(title, GTK_WINDOW(g_win),
+        save ? GTK_FILE_CHOOSER_ACTION_SAVE : GTK_FILE_CHOOSER_ACTION_OPEN,
+        _("_Cancel"), GTK_RESPONSE_CANCEL,
+        save ? _("_Save") : _("_Open"), GTK_RESPONSE_ACCEPT, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(dl), GTK_RESPONSE_ACCEPT);
+    if (save) {
+        gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(dl), TRUE);
+        if (current)
+            gtk_file_chooser_set_file(GTK_FILE_CHOOSER(dl), current, NULL);
+        else
+            gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dl), _("Untitled"));
+    } else if (current) {
+        GFile *p = g_file_get_parent(current);
+        if (p) {
+            gtk_file_chooser_set_current_folder_file(GTK_FILE_CHOOSER(dl), p, NULL);
+            g_object_unref(p);
+        }
+    }
+    GFile *f = NULL;
+    if (gtk_dialog_run(GTK_DIALOG(dl)) == GTK_RESPONSE_ACCEPT)
+        f = gtk_file_chooser_get_file(GTK_FILE_CHOOSER(dl));
+    gtk_widget_destroy(dl);
+    return f;
+}
+
+static gboolean doc_save(Doc *d, gboolean as) {
+    if (!as && d->file && !d->readonly)
+        return doc_write(d, d->file) ? (status_msg(_("Saved")), TRUE) : FALSE;
+    GFile *f = ask_file(_("Save As"), d->file, TRUE);
+    if (!f) return FALSE;
+    gboolean ok = doc_write(d, f);
+    if (ok) {
+        doc_set_file(d, f);
+        doc_set_readonly(d, FALSE);
+        doc_info_hide(d);
+        recent_add(f);
+        status_msg(_("Saved"));
+    }
+    g_object_unref(f);
+    title_update();
+    return ok;
+}
+
+static void doc_free(Doc *d) {
+    if (f_doc == d) { f_doc = NULL; f_dirty = TRUE; }
+    if (d->pending) step_free(d->pending);
+    g_ptr_array_free(d->undo, TRUE);
+    g_ptr_array_free(d->redo, TRUE);
+    if (d->file) g_object_unref(d->file);
+    g_free(d->name);
+    g_free(d);
+}
+
+static gboolean doc_is_blank(Doc *d) {
+    return d && !d->file && !gtk_text_buffer_get_modified(d->buf)
+        && gtk_text_buffer_get_char_count(d->buf) == 0;
+}
+
+/* Ask to save a modified doc. FALSE = keep it open. */
+static gboolean doc_can_close(Doc *d) {
+    if (!gtk_text_buffer_get_modified(d->buf)) return TRUE;
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(g_nb),
+        gtk_notebook_page_num(GTK_NOTEBOOK(g_nb), d->page));
+    GtkWidget *dl = gtk_message_dialog_new(GTK_WINDOW(g_win), GTK_DIALOG_MODAL,
+        GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
+        _("Save the changes to “%s” before closing?"), d->name);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dl), "%s",
+        _("Your changes are lost if you do not save them."));
+    gtk_dialog_add_buttons(GTK_DIALOG(dl),
+        _("Close _without Saving"), GTK_RESPONSE_NO,
+        _("_Cancel"), GTK_RESPONSE_CANCEL,
+        _("_Save"), GTK_RESPONSE_YES, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(dl), GTK_RESPONSE_YES);
+    int r = gtk_dialog_run(GTK_DIALOG(dl));
+    gtk_widget_destroy(dl);
+    if (r == GTK_RESPONSE_YES) return doc_save(d, FALSE);
+    return r == GTK_RESPONSE_NO;
+}
+
+static Doc *doc_new(void);
+
+static void doc_close(Doc *d, gboolean keep_one) {
+    if (!doc_can_close(d)) return;
+    int n = gtk_notebook_page_num(GTK_NOTEBOOK(g_nb), d->page);
+    gtk_notebook_remove_page(GTK_NOTEBOOK(g_nb), n);
+    doc_free(d);
+    if (keep_one && gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb)) == 0)
+        doc_new();
+}
+
+static void goto_line(Doc *d, int line, int col) {
+    GtkTextIter it;
+    int n = gtk_text_buffer_get_line_count(d->buf);
+    line = CLAMP(line, 1, n);
+    gtk_text_buffer_get_iter_at_line(d->buf, &it, line - 1);
+    int chars = gtk_text_iter_get_chars_in_line(&it);
+    if (!gtk_text_iter_ends_line(&it) || chars > 0) {
+        int max = gtk_text_iter_ends_line(&it) ? 0 : chars;
+        if (line < n) max--;        /* the newline is not a column */
+        if (col > 1) gtk_text_iter_set_line_offset(&it, MIN(col - 1, MAX(max, 0)));
+    }
+    gtk_text_buffer_place_cursor(d->buf, &it);
+    gtk_text_view_scroll_to_mark(GTK_TEXT_VIEW(d->view),
+        gtk_text_buffer_get_insert(d->buf), 0, TRUE, 0, 0.3);
+}
+
+static Doc *doc_find(GFile *f) {
+    int n = gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb));
+    for (int i = 0; i < n; i++) {
+        Doc *d = doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), i));
+        if (d->file && g_file_equal(d->file, f)) return d;
+    }
+    return NULL;
+}
+
+static void doc_show(Doc *d) {
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(g_nb),
+        gtk_notebook_page_num(GTK_NOTEBOOK(g_nb), d->page));
+    gtk_widget_grab_focus(d->view);
+}
+
+/* Open f in a tab (or the tab that has it), at line:col when line > 0. */
+static void open_file(GFile *f, int line, int col, gboolean ro) {
+    Doc *d = doc_find(f);
+    if (d) {
+        doc_show(d);
+        if (line > 0) goto_line(d, line, col);
+        return;
+    }
+    if (g_file_query_file_type(f, G_FILE_QUERY_INFO_NONE, NULL) == G_FILE_TYPE_DIRECTORY) {
+        gchar *n = g_file_get_parse_name(f);
+        gchar *what = g_strdup_printf(_("Could not open %s"), n);
+        error_dialog(what, _("This is a folder."));
+        g_free(what);
+        g_free(n);
+        return;
+    }
+    Doc *blank = cur();
+    if (!doc_is_blank(blank)) blank = NULL;
+
+    gboolean exists = g_file_query_exists(f, NULL);
+    GError *err = NULL;
+    d = doc_new();
+    if (exists && !doc_load(d, f, &err)) {
+        gchar *n = g_file_get_parse_name(f);
+        gchar *what = g_strdup_printf(_("Could not open %s"), n);
+        error_dialog(what, err->message);
+        g_free(what);
+        g_free(n);
+        g_error_free(err);
+        doc_close(d, TRUE);
+        return;
+    }
+    doc_set_file(d, f);
+    /* not writable: read only, offer root */
+    gboolean writable = TRUE;
+    GFileInfo *fi = g_file_query_info(f, G_FILE_ATTRIBUTE_ACCESS_CAN_WRITE,
+        G_FILE_QUERY_INFO_NONE, NULL, NULL);
+    if (exists && fi)
+        writable = g_file_info_get_attribute_boolean(fi, G_FILE_ATTRIBUTE_ACCESS_CAN_WRITE);
+    if (fi) g_object_unref(fi);
+    if (!exists) {
+        GFile *p = g_file_get_parent(f);
+        gchar *pp = p ? g_file_get_path(p) : NULL;
+        writable = pp && access(pp, W_OK) == 0;
+        g_free(pp);
+        if (p) g_object_unref(p);
+    }
+    if (ro || !writable) doc_set_readonly(d, TRUE);
+    if (!writable) doc_info_readonly(d);
+    if (exists) recent_add(f);
+    if (blank) doc_close(blank, FALSE);
+    doc_show(d);
+    if (line > 0) goto_line(d, line, col);
+    title_update();
+    status_update();
+    if (dbg()) {
+        gchar *n = g_file_get_parse_name(f);
+        g_printerr("lxtaz-edit: open %s%s%s%s\n", n, d->latin1 ? " latin1" : "",
+            d->crlf ? " crlf" : "", d->readonly ? " ro" : "");
+        g_free(n);
+    }
+}
+
+/* ---------- the doc widget ---------- */
+
+static void on_modified_changed(GtkTextBuffer *b, Doc *d) {
+    (void)b;
+    label_update(d);
+    if (d == cur()) title_update();
+}
+
+static void on_changed(GtkTextBuffer *b, Doc *d) {
+    (void)b;
+    gutter_update(d);
+    current_line_update(d);
+    if (d == f_doc) {
+        f_dirty = TRUE;
+        if (!f_idle) f_idle = g_idle_add(find_refresh_idle, NULL);
+    }
+    if (d == cur()) status_update();
+}
+
+static void on_mark_set(GtkTextBuffer *b, GtkTextIter *it, GtkTextMark *m, Doc *d) {
+    (void)it;
+    if (m != gtk_text_buffer_get_insert(b) && m != gtk_text_buffer_get_selection_bound(b))
+        return;
+    current_line_update(d);
+    if (s_lnum) {
+        GdkWindow *w = gtk_text_view_get_window(GTK_TEXT_VIEW(d->view), GTK_TEXT_WINDOW_LEFT);
+        if (w) gdk_window_invalidate_rect(w, NULL, FALSE);
+    }
+    if (d == cur()) {
+        status_update();
+        if (d == f_doc && !f_dirty) find_count_update(d);
+    }
+}
+
+static void on_toggle_overwrite(GtkTextView *v, Doc *d) {
+    (void)v; (void)d;
+    status_update();
+}
+
+static void act(const char *name);
+
+static void on_undo_item(GtkMenuItem *mi, gpointer u) {
+    (void)mi;
+    act(u);
+}
+
+/* Undo / Redo on top of the view's context menu */
+static void on_populate_popup(GtkTextView *v, GtkWidget *menu, Doc *d) {
+    (void)v;
+    if (!GTK_IS_MENU(menu) || d->readonly) return;
+    gtk_menu_shell_prepend(GTK_MENU_SHELL(menu), gtk_separator_menu_item_new());
+    GtkWidget *r = gtk_menu_item_new_with_mnemonic(_("_Redo"));
+    gtk_widget_set_sensitive(r, d->redo->len > 0);
+    g_signal_connect(r, "activate", G_CALLBACK(on_undo_item), "redo");
+    gtk_menu_shell_prepend(GTK_MENU_SHELL(menu), r);
+    GtkWidget *un = gtk_menu_item_new_with_mnemonic(_("_Undo"));
+    gtk_widget_set_sensitive(un, d->undo->len > 0);
+    g_signal_connect(un, "activate", G_CALLBACK(on_undo_item), "undo");
+    gtk_menu_shell_prepend(GTK_MENU_SHELL(menu), un);
+    gtk_widget_show_all(menu);
+}
+
+/* Files dropped on the text: open them instead of inserting their URIs */
+static void on_drag_received(GtkWidget *w, GdkDragContext *ctx, int x, int y,
+                             GtkSelectionData *sel, guint info, guint time, Doc *d) {
+    (void)x; (void)y; (void)info; (void)d;
+    gchar **uris = gtk_selection_data_get_uris(sel);
+    if (!uris) return;
+    for (int i = 0; uris[i]; i++) {
+        GFile *f = g_file_new_for_uri(uris[i]);
+        open_file(f, 0, 0, FALSE);
+        g_object_unref(f);
+    }
+    g_strfreev(uris);
+    gtk_drag_finish(ctx, TRUE, FALSE, time);
+    g_signal_stop_emission_by_name(w, "drag-data-received");
+}
+
+static void on_tab_close(GtkButton *b, Doc *d) {
+    (void)b;
+    doc_close(d, TRUE);
+}
+
+static gboolean on_tab_press(GtkWidget *w, GdkEventButton *ev, Doc *d) {
+    (void)w;
+    if (ev->type == GDK_BUTTON_PRESS && ev->button == 2) {
+        doc_close(d, TRUE);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void nb_tabs_update(void) {
+    gtk_notebook_set_show_tabs(GTK_NOTEBOOK(g_nb),
+        gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb)) > 1);
+}
+
+static Doc *doc_new(void) {
+    Doc *d = g_new0(Doc, 1);
+    d->undo = g_ptr_array_new_with_free_func(step_free);
+    d->redo = g_ptr_array_new_with_free_func(step_free);
+    d->gutter_w = -1;
+
+    d->buf = gtk_text_buffer_new(NULL);
+    d->t_line = gtk_text_buffer_create_tag(d->buf, "line", NULL);
+    d->t_search = gtk_text_buffer_create_tag(d->buf, "search", NULL);
+    GdkRGBA hl = { 1.0, 0.75, 0.0, 0.45 };
+    g_object_set(d->t_search, "background-rgba", &hl, NULL);
+    g_signal_connect(d->buf, "insert-text", G_CALLBACK(on_insert_text), d);
+    g_signal_connect(d->buf, "delete-range", G_CALLBACK(on_delete_range), d);
+    g_signal_connect(d->buf, "begin-user-action", G_CALLBACK(on_begin_ua), d);
+    g_signal_connect(d->buf, "end-user-action", G_CALLBACK(on_end_ua), d);
+    g_signal_connect(d->buf, "modified-changed", G_CALLBACK(on_modified_changed), d);
+    g_signal_connect_after(d->buf, "changed", G_CALLBACK(on_changed), d);
+    g_signal_connect_after(d->buf, "mark-set", G_CALLBACK(on_mark_set), d);
+
+    d->view = gtk_text_view_new_with_buffer(d->buf);
+    g_object_unref(d->buf);
+    gtk_style_context_add_class(gtk_widget_get_style_context(d->view), "lxtaz-code");
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(d->view), s_wrap ? GTK_WRAP_WORD_CHAR : GTK_WRAP_NONE);
+    gtk_text_view_set_left_margin(GTK_TEXT_VIEW(d->view), 4);
+    gtk_text_view_set_right_margin(GTK_TEXT_VIEW(d->view), 4);
+    g_signal_connect(d->view, "style-updated", G_CALLBACK(on_style_updated), d);
+    g_signal_connect_after(d->view, "draw", G_CALLBACK(on_view_draw), d);
+    g_signal_connect(d->view, "key-press-event", G_CALLBACK(on_view_key), d);
+    g_signal_connect_after(d->view, "toggle-overwrite", G_CALLBACK(on_toggle_overwrite), d);
+    g_signal_connect(d->view, "populate-popup", G_CALLBACK(on_populate_popup), d);
+    g_signal_connect(d->view, "drag-data-received", G_CALLBACK(on_drag_received), d);
+    /* uri targets first, or a file manager's text/plain wins */
+    GtkTargetList *old = gtk_drag_dest_get_target_list(d->view);
+    GtkTargetList *tl = gtk_target_list_new(NULL, 0);
+    gtk_target_list_add_uri_targets(tl, 0);
+    if (old) {
+        int n;
+        GtkTargetEntry *te = gtk_target_table_new_from_list(old, &n);
+        gtk_target_list_add_table(tl, te, n);
+        gtk_target_table_free(te, n);
+    }
+    gtk_drag_dest_set_target_list(d->view, tl);
+    gtk_target_list_unref(tl);
+
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_container_add(GTK_CONTAINER(sw), d->view);
+    d->page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_box_pack_end(GTK_BOX(d->page), sw, TRUE, TRUE, 0);
+    g_object_set_data(G_OBJECT(d->page), "doc", d);
+
+    /* tab label: name + close button, middle click closes */
+    GtkWidget *ev = gtk_event_box_new();
+    gtk_event_box_set_visible_window(GTK_EVENT_BOX(ev), FALSE);
+    GtkWidget *hb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    d->label = gtk_label_new("");
+    gtk_box_pack_start(GTK_BOX(hb), d->label, TRUE, TRUE, 0);
+    GtkWidget *x = gtk_button_new_from_icon_name("window-close-symbolic", GTK_ICON_SIZE_MENU);
+    gtk_button_set_relief(GTK_BUTTON(x), GTK_RELIEF_NONE);
+    gtk_widget_set_focus_on_click(x, FALSE);
+    gtk_widget_set_tooltip_text(x, _("Close"));
+    g_signal_connect(x, "clicked", G_CALLBACK(on_tab_close), d);
+    gtk_box_pack_start(GTK_BOX(hb), x, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(ev), hb);
+    g_signal_connect(ev, "button-press-event", G_CALLBACK(on_tab_press), d);
+    gtk_widget_show_all(ev);
+
+    d->untitled = ++g_untitled_n;
+    doc_set_file(d, NULL);
+    gtk_widget_show_all(d->page);
+    int n = gtk_notebook_get_current_page(GTK_NOTEBOOK(g_nb));
+    n = gtk_notebook_insert_page(GTK_NOTEBOOK(g_nb), d->page, ev, n + 1);
+    gtk_notebook_set_tab_reorderable(GTK_NOTEBOOK(g_nb), d->page, TRUE);
+    gtk_container_child_set(GTK_CONTAINER(g_nb), d->page, "tab-expand", FALSE, NULL);
+    nb_tabs_update();
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(g_nb), n);
+    current_line_update(d);
+    return d;
+}
+
+/* ---------- font ---------- */
+
+static void font_apply(void) {
+    PangoFontDescription *fd = pango_font_description_from_string(s_font);
+    const char *fam = pango_font_description_get_family(fd);
+    int size = pango_font_description_get_size(fd) / PANGO_SCALE;
+    gboolean px = pango_font_description_get_size_is_absolute(fd);
+    gchar *css = g_strdup_printf(
+        "#lxtaz-edit textview.lxtaz-code { font-family: \"%s\"; font-size: %d%s; }\n",
+        fam ? fam : "Monospace", size > 0 ? size : 10, px ? "px" : "pt");
+    gtk_css_provider_load_from_data(g_font_css, css, -1, NULL);
+    g_free(css);
+    pango_font_description_free(fd);
+}
+
+/* ---------- actions ---------- */
+
+static void a_new(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    Doc *d = doc_new();
+    gtk_widget_grab_focus(d->view);
+    title_update();
+    status_update();
+}
+
+static void a_open(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    Doc *d = cur();
+    GtkWidget *dl = gtk_file_chooser_dialog_new(_("Open"), GTK_WINDOW(g_win),
+        GTK_FILE_CHOOSER_ACTION_OPEN, _("_Cancel"), GTK_RESPONSE_CANCEL,
+        _("_Open"), GTK_RESPONSE_ACCEPT, NULL);
+    gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(dl), TRUE);
+    gtk_dialog_set_default_response(GTK_DIALOG(dl), GTK_RESPONSE_ACCEPT);
+    if (d && d->file) {
+        GFile *par = g_file_get_parent(d->file);
+        if (par) {
+            gtk_file_chooser_set_current_folder_file(GTK_FILE_CHOOSER(dl), par, NULL);
+            g_object_unref(par);
+        }
+    }
+    GSList *files = NULL;
+    if (gtk_dialog_run(GTK_DIALOG(dl)) == GTK_RESPONSE_ACCEPT)
+        files = gtk_file_chooser_get_files(GTK_FILE_CHOOSER(dl));
+    gtk_widget_destroy(dl);
+    for (GSList *l = files; l; l = l->next)
+        open_file(l->data, 0, 0, FALSE);
+    g_slist_free_full(files, g_object_unref);
+}
+
+static void a_open_recent(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)u;
+    GFile *f = g_file_new_for_path(g_variant_get_string(p, NULL));
+    open_file(f, 0, 0, FALSE);
+    g_object_unref(f);
+}
+
+static void a_save(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    Doc *d = cur();
+    if (d) doc_save(d, FALSE);
+}
+
+static void a_save_as(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    Doc *d = cur();
+    if (d) doc_save(d, TRUE);
+}
+
+static void a_close(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    Doc *d = cur();
+    if (d) doc_close(d, TRUE);
+}
+
+static void a_root(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    Doc *d = cur();
+    if (d && d->file) on_info_response(NULL, 1, d);
+}
+
+static void a_undo(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    undo_redo(cur(), FALSE);
+}
+
+static void a_redo(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    undo_redo(cur(), TRUE);
+}
+
+static void a_find(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    find_show(FALSE);
+}
+
+static void a_replace(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    find_show(TRUE);
+}
+
+static void a_find_next(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    if (!*gtk_entry_get_text(GTK_ENTRY(f_entry))) { find_show(FALSE); return; }
+    find_go(1, -1);
+}
+
+static void a_find_prev(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    if (!*gtk_entry_get_text(GTK_ENTRY(f_entry))) { find_show(FALSE); return; }
+    find_go(-1, -1);
+}
+
+static void a_goto(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    gtk_entry_set_text(GTK_ENTRY(g_goto_entry), "");
+    gtk_popover_popup(GTK_POPOVER(g_goto_pop));
+    gtk_widget_grab_focus(g_goto_entry);
+}
+
+static void views_apply(void) {
+    int n = gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb));
+    for (int i = 0; i < n; i++) {
+        Doc *d = doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), i));
+        gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(d->view), s_wrap ? GTK_WRAP_WORD_CHAR : GTK_WRAP_NONE);
+        tabs_update(d);
+        gutter_update(d);
+        gtk_widget_queue_draw(d->view);
+    }
+    status_update();
+    conf_save();
+}
+
+static void a_toggle(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)p;
+    gboolean *opt = u;
+    *opt = !*opt;
+    g_simple_action_set_state(a, g_variant_new_boolean(*opt));
+    views_apply();
+}
+
+static void a_tab_width(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)u;
+    s_tabw = CLAMP(atoi(g_variant_get_string(p, NULL)), 1, 16);
+    g_simple_action_set_state(a, p);
+    views_apply();
+}
+
+static void a_font(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    GtkWidget *dl = gtk_font_chooser_dialog_new(_("Editor Font"), GTK_WINDOW(g_win));
+    gtk_font_chooser_set_font(GTK_FONT_CHOOSER(dl), s_font);
+    if (gtk_dialog_run(GTK_DIALOG(dl)) == GTK_RESPONSE_OK) {
+        gchar *f = gtk_font_chooser_get_font(GTK_FONT_CHOOSER(dl));
+        if (f) {
+            g_free(s_font);
+            s_font = f;
+            font_apply();
+            conf_save();
+        }
+    }
+    gtk_widget_destroy(dl);
+}
+
+static gboolean close_all(void) {
+    while (gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb)) > 0) {
+        Doc *d = doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), 0));
+        if (!doc_can_close(d)) return FALSE;
+        gtk_notebook_remove_page(GTK_NOTEBOOK(g_nb), 0);
+        doc_free(d);
+    }
+    return TRUE;
+}
+
+static void win_size_save(void) {
+    if (!gtk_window_is_maximized(GTK_WINDOW(g_win)))
+        gtk_window_get_size(GTK_WINDOW(g_win), &s_width, &s_height);
+    conf_save();
+}
+
+static void a_quit(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    win_size_save();
+    if (close_all()) gtk_widget_destroy(g_win);
+    else if (!gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb))) doc_new();
+}
+
+static void a_none(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+}
+
+static GActionEntry win_actions[] = {
+    { "new", a_new, NULL, NULL, NULL, {0} },
+    { "open", a_open, NULL, NULL, NULL, {0} },
+    { "open-recent", a_open_recent, "s", NULL, NULL, {0} },
+    { "save", a_save, NULL, NULL, NULL, {0} },
+    { "save-as", a_save_as, NULL, NULL, NULL, {0} },
+    { "close", a_close, NULL, NULL, NULL, {0} },
+    { "root", a_root, NULL, NULL, NULL, {0} },
+    { "undo", a_undo, NULL, NULL, NULL, {0} },
+    { "redo", a_redo, NULL, NULL, NULL, {0} },
+    { "find", a_find, NULL, NULL, NULL, {0} },
+    { "replace", a_replace, NULL, NULL, NULL, {0} },
+    { "find-next", a_find_next, NULL, NULL, NULL, {0} },
+    { "find-prev", a_find_prev, NULL, NULL, NULL, {0} },
+    { "goto", a_goto, NULL, NULL, NULL, {0} },
+    { "font", a_font, NULL, NULL, NULL, {0} },
+    { "quit", a_quit, NULL, NULL, NULL, {0} },
+    { "none", a_none, NULL, NULL, NULL, {0} },
+};
+
+static void act(const char *name) {
+    g_action_group_activate_action(G_ACTION_GROUP(g_win), name, NULL);
+}
+
+static void act_enable(const char *name, gboolean on) {
+    GAction *a = g_action_map_lookup_action(G_ACTION_MAP(g_win), name);
+    if (a) g_simple_action_set_enabled(G_SIMPLE_ACTION(a), on);
+}
+
+static void add_toggle(const char *name, gboolean *opt) {
+    GSimpleAction *a = g_simple_action_new_stateful(name, NULL, g_variant_new_boolean(*opt));
+    g_signal_connect(a, "activate", G_CALLBACK(a_toggle), opt);
+    g_action_map_add_action(G_ACTION_MAP(g_win), G_ACTION(a));
+    g_object_unref(a);
+}
+
+/* ---------- window ---------- */
+
+static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, gpointer u) {
+    (void)nb; (void)n; (void)u;
+    Doc *d = doc_of(page);
+    if (!d) return;
+    /* run after the switch: cur() is the new page then */
+    title_update();
+    status_update();
+    act_enable("root", d->file && can_root());
+    if (gtk_revealer_get_reveal_child(GTK_REVEALER(f_rev))) {
+        find_clear_marks(f_doc);
+        f_doc = NULL;
+        f_dirty = TRUE;
+        if (!f_idle) f_idle = g_idle_add(find_refresh_idle, NULL);
+    }
+}
+
+static void on_page_count(GtkNotebook *nb, GtkWidget *w, guint n, gpointer u) {
+    (void)nb; (void)w; (void)n; (void)u;
+    nb_tabs_update();
+}
+
+static gboolean on_delete(GtkWidget *w, GdkEvent *ev, gpointer u) {
+    (void)w; (void)ev; (void)u;
+    win_size_save();
+    if (close_all()) return FALSE;
+    if (!gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb))) doc_new();
+    return TRUE;
+}
+
+static gboolean on_win_key(GtkWidget *w, GdkEventKey *ev, gpointer u) {
+    (void)w; (void)u;
+    GdkModifierType mods = ev->state & gtk_accelerator_get_default_mod_mask();
+    GtkNotebook *nb = GTK_NOTEBOOK(g_nb);
+    int n = gtk_notebook_get_n_pages(nb), c = gtk_notebook_get_current_page(nb);
+    if (mods == GDK_CONTROL_MASK && ev->keyval == GDK_KEY_Tab) {
+        gtk_notebook_set_current_page(nb, (c + 1) % n);
+        return TRUE;
+    }
+    if (mods == (GDK_CONTROL_MASK | GDK_SHIFT_MASK) && ev->keyval == GDK_KEY_ISO_Left_Tab) {
+        gtk_notebook_set_current_page(nb, (c + n - 1) % n);
+        return TRUE;
+    }
+    if (mods == GDK_MOD1_MASK && ev->keyval >= GDK_KEY_1 && ev->keyval <= GDK_KEY_9) {
+        int i = ev->keyval - GDK_KEY_1;
+        if (i < n) gtk_notebook_set_current_page(nb, i);
+        return TRUE;
+    }
+    if (ev->keyval == GDK_KEY_Escape && !mods
+        && gtk_revealer_get_reveal_child(GTK_REVEALER(f_rev))) {
+        find_hide();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void on_goto_activate(GtkEntry *e, gpointer u) {
+    (void)u;
+    Doc *d = cur();
+    int line = 0, col = 0;
+    if (d && sscanf(gtk_entry_get_text(e), "%d:%d", &line, &col) >= 1 && line > 0) {
+        goto_line(d, line, col);
+        gtk_popover_popdown(GTK_POPOVER(g_goto_pop));
+        gtk_widget_grab_focus(d->view);
+    }
+}
+
+static void on_pos_clicked(GtkButton *b, gpointer u) {
+    (void)b; (void)u;
+    act("goto");
+}
+
+static GtkWidget *icon_button(const char *icon, const char *tip, const char *action) {
+    GtkWidget *b = gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON);
+    gtk_widget_set_tooltip_text(b, tip);
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(b), action);
+    return b;
+}
+
+static GtkWidget *status_label(void) {
+    GtkWidget *l = gtk_label_new("");
+    gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
+    return l;
+}
+
+static GtkWidget *find_bar_build(void) {
+    GtkWidget *g = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(g), 4);
+    gtk_grid_set_column_spacing(GTK_GRID(g), 6);
+    gtk_container_set_border_width(GTK_CONTAINER(g), 4);
+    gtk_widget_set_name(g, "findbar");
+
+    f_entry = gtk_search_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(f_entry), _("Find"));
+    gtk_widget_set_hexpand(f_entry, TRUE);
+    g_signal_connect(f_entry, "search-changed", G_CALLBACK(on_find_changed), NULL);
+    g_signal_connect(f_entry, "key-press-event", G_CALLBACK(on_find_key), NULL);
+    gtk_grid_attach(GTK_GRID(g), f_entry, 0, 0, 1, 1);
+
+    GtkWidget *nav = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(nav), "linked");
+    gtk_box_pack_start(GTK_BOX(nav),
+        icon_button("go-up-symbolic", _("Previous match (Shift+Enter)"), "win.find-prev"), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(nav),
+        icon_button("go-down-symbolic", _("Next match (Enter)"), "win.find-next"), FALSE, FALSE, 0);
+    gtk_grid_attach(GTK_GRID(g), nav, 1, 0, 1, 1);
+
+    f_case = gtk_check_button_new_with_mnemonic(_("_Match case"));
+    g_signal_connect(f_case, "toggled", G_CALLBACK(on_find_toggled), NULL);
+    gtk_grid_attach(GTK_GRID(g), f_case, 2, 0, 1, 1);
+    f_regex = gtk_check_button_new_with_mnemonic(_("Re_gular expression"));
+    g_signal_connect(f_regex, "toggled", G_CALLBACK(on_find_toggled), NULL);
+    gtk_grid_attach(GTK_GRID(g), f_regex, 3, 0, 1, 1);
+    /* Alt+M / Alt+G toggle them while typing stays in the entry */
+    gtk_widget_set_can_focus(f_case, FALSE);
+    gtk_widget_set_can_focus(f_regex, FALSE);
+    f_count = status_label();
+    gtk_label_set_width_chars(GTK_LABEL(f_count), 14);
+    gtk_grid_attach(GTK_GRID(g), f_count, 4, 0, 1, 1);
+    GtkWidget *x = gtk_button_new_from_icon_name("window-close-symbolic", GTK_ICON_SIZE_BUTTON);
+    gtk_button_set_relief(GTK_BUTTON(x), GTK_RELIEF_NONE);
+    gtk_widget_set_tooltip_text(x, _("Close (Escape)"));
+    g_signal_connect_swapped(x, "clicked", G_CALLBACK(find_hide), NULL);
+    gtk_grid_attach(GTK_GRID(g), x, 5, 0, 1, 1);
+
+    f_repl_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    f_repl = gtk_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(f_repl), _("Replace with"));
+    gtk_widget_set_hexpand(f_repl, TRUE);
+    g_signal_connect(f_repl, "activate", G_CALLBACK(on_replace), NULL);
+    g_signal_connect(f_repl, "key-press-event", G_CALLBACK(on_repl_key), NULL);
+    gtk_box_pack_start(GTK_BOX(f_repl_box), f_repl, TRUE, TRUE, 0);
+    GtkWidget *r1 = gtk_button_new_with_mnemonic(_("_Replace"));
+    g_signal_connect(r1, "clicked", G_CALLBACK(on_replace), NULL);
+    gtk_box_pack_start(GTK_BOX(f_repl_box), r1, FALSE, FALSE, 0);
+    GtkWidget *r2 = gtk_button_new_with_mnemonic(_("Replace _All"));
+    g_signal_connect(r2, "clicked", G_CALLBACK(on_replace_all), NULL);
+    gtk_box_pack_start(GTK_BOX(f_repl_box), r2, FALSE, FALSE, 0);
+    gtk_grid_attach(GTK_GRID(g), f_repl_box, 0, 1, 4, 1);
+    gtk_widget_show_all(f_repl_box);   /* children shown, the row hidden */
+    gtk_widget_hide(f_repl_box);
+    gtk_widget_set_no_show_all(f_repl_box, TRUE);
+
+    f_rev = gtk_revealer_new();
+    gtk_revealer_set_transition_type(GTK_REVEALER(f_rev), GTK_REVEALER_TRANSITION_TYPE_SLIDE_UP);
+    gtk_container_add(GTK_CONTAINER(f_rev), g);
+    return f_rev;
+}
+
+static GMenuModel *main_menu(void) {
+    GMenu *m = g_menu_new(), *s;
+    s = g_menu_new();
+    g_menu_append(s, _("_Undo"), "win.undo");
+    g_menu_append(s, _("_Redo"), "win.redo");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("Save _As…"), "win.save-as");
+    if (can_root()) g_menu_append(s, _("Edit as _Root"), "win.root");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("_Find…"), "win.find");
+    g_menu_append(s, _("Find and Re_place…"), "win.replace");
+    g_menu_append(s, _("_Go to Line…"), "win.goto");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("_Wrap Lines"), "win.wrap");
+    g_menu_append(s, _("Line _Numbers"), "win.line-numbers");
+    g_menu_append(s, _("Insert _Spaces for Tab"), "win.spaces");
+    GMenu *tw = g_menu_new();
+    g_menu_append(tw, "2", "win.tab-width::2");
+    g_menu_append(tw, "4", "win.tab-width::4");
+    g_menu_append(tw, "8", "win.tab-width::8");
+    g_menu_append_submenu(s, _("_Tab Width"), G_MENU_MODEL(tw));
+    g_object_unref(tw);
+    g_menu_append(s, _("_Font…"), "win.font");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("_Close Tab"), "win.close");
+    g_menu_append(s, _("_Quit"), "win.quit");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    return G_MENU_MODEL(m);
+}
+
+static void win_build(void) {
+    g_font_css = gtk_css_provider_new();
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(g_font_css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    font_apply();
+
+    g_win = gtk_application_window_new(g_app);
+    gtk_widget_set_name(g_win, "lxtaz-edit");
+    gtk_window_set_title(GTK_WINDOW(g_win), _("LXTaz Edit"));
+    gtk_window_set_icon_name(GTK_WINDOW(g_win), "accessories-text-editor");
+    gtk_window_set_default_size(GTK_WINDOW(g_win), s_width, s_height);
+    g_signal_connect(g_win, "delete-event", G_CALLBACK(on_delete), NULL);
+    g_signal_connect(g_win, "key-press-event", G_CALLBACK(on_win_key), NULL);
+
+    g_action_map_add_action_entries(G_ACTION_MAP(g_win), win_actions,
+        G_N_ELEMENTS(win_actions), NULL);
+    act_enable("none", FALSE);
+    add_toggle("wrap", &s_wrap);
+    add_toggle("line-numbers", &s_lnum);
+    add_toggle("spaces", &s_spaces);
+    gchar tws[8];
+    g_snprintf(tws, sizeof tws, "%d", s_tabw);
+    GSimpleAction *tw = g_simple_action_new_stateful("tab-width", G_VARIANT_TYPE_STRING,
+        g_variant_new_string(tws));
+    g_signal_connect(tw, "activate", G_CALLBACK(a_tab_width), NULL);
+    g_action_map_add_action(G_ACTION_MAP(g_win), G_ACTION(tw));
+    g_object_unref(tw);
+
+    static const struct { const char *a; const char *k[3]; } accels[] = {
+        { "win.new", { "<Control>n", "<Control>t", NULL } },
+        { "win.open", { "<Control>o", NULL } },
+        { "win.save", { "<Control>s", NULL } },
+        { "win.save-as", { "<Control><Shift>s", NULL } },
+        { "win.close", { "<Control>w", NULL } },
+        { "win.quit", { "<Control>q", NULL } },
+        { "win.undo", { "<Control>z", NULL } },
+        { "win.redo", { "<Control><Shift>z", "<Control>y", NULL } },
+        { "win.find", { "<Control>f", NULL } },
+        { "win.replace", { "<Control>h", NULL } },
+        { "win.find-next", { "<Control>g", "F3", NULL } },
+        { "win.find-prev", { "<Control><Shift>g", "<Shift>F3", NULL } },
+        { "win.goto", { "<Control>l", NULL } },
+    };
+    for (guint i = 0; i < G_N_ELEMENTS(accels); i++)
+        gtk_application_set_accels_for_action(g_app, accels[i].a, accels[i].k);
+
+    /* header bar: new, open + recent | save, menu */
+    g_hb = gtk_header_bar_new();
+    gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(g_hb), TRUE);
+    gtk_window_set_titlebar(GTK_WINDOW(g_win), g_hb);
+    GtkWidget *open = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(open), "linked");
+    GtkWidget *ob = gtk_button_new_with_mnemonic(_("_Open"));
+    gtk_widget_set_tooltip_text(ob, _("Open a file (Ctrl+O)"));
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(ob), "win.open");
+    gtk_box_pack_start(GTK_BOX(open), ob, FALSE, FALSE, 0);
+    GtkWidget *rb = gtk_menu_button_new();
+    gtk_widget_set_tooltip_text(rb, _("Recent files"));
+    g_recent_menu = g_menu_new();
+    recent_menu_fill();
+    gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(rb), G_MENU_MODEL(g_recent_menu));
+    gtk_box_pack_start(GTK_BOX(open), rb, FALSE, FALSE, 0);
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(g_hb), open);
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(g_hb),
+        icon_button("tab-new-symbolic", _("New tab (Ctrl+N)"), "win.new"));
+    GtkWidget *mb = gtk_menu_button_new();
+    gtk_button_set_image(GTK_BUTTON(mb),
+        gtk_image_new_from_icon_name("open-menu-symbolic", GTK_ICON_SIZE_BUTTON));
+    GMenuModel *menu = main_menu();
+    gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(mb), menu);
+    g_object_unref(menu);
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(g_hb), mb);
+    GtkWidget *sb = gtk_button_new_with_mnemonic(_("_Save"));
+    gtk_widget_set_tooltip_text(sb, _("Save (Ctrl+S)"));
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(sb), "win.save");
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(g_hb), sb);
+
+    GtkWidget *v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_container_add(GTK_CONTAINER(g_win), v);
+    g_nb = gtk_notebook_new();
+    gtk_notebook_set_scrollable(GTK_NOTEBOOK(g_nb), TRUE);
+    gtk_notebook_set_show_border(GTK_NOTEBOOK(g_nb), FALSE);
+    g_signal_connect_after(g_nb, "switch-page", G_CALLBACK(on_switch_page), NULL);
+    g_signal_connect(g_nb, "page-added", G_CALLBACK(on_page_count), NULL);
+    g_signal_connect(g_nb, "page-removed", G_CALLBACK(on_page_count), NULL);
+    gtk_box_pack_start(GTK_BOX(v), g_nb, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(v), find_bar_build(), FALSE, FALSE, 0);
+
+    /* status bar */
+    gtk_box_pack_start(GTK_BOX(v), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 0);
+    GtkWidget *st = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
+    gtk_widget_set_margin_start(st, 8);
+    gtk_widget_set_margin_end(st, 8);
+    g_st_msg = status_label();
+    gtk_label_set_ellipsize(GTK_LABEL(g_st_msg), PANGO_ELLIPSIZE_END);
+    gtk_box_pack_start(GTK_BOX(st), g_st_msg, TRUE, TRUE, 0);
+    gtk_label_set_xalign(GTK_LABEL(g_st_msg), 0);
+    g_st_ovr = status_label();
+    g_st_eol = status_label();
+    g_st_enc = status_label();
+    g_st_tab = status_label();
+    g_pos = gtk_button_new_with_label("");
+    gtk_button_set_relief(GTK_BUTTON(g_pos), GTK_RELIEF_NONE);
+    gtk_widget_set_focus_on_click(g_pos, FALSE);
+    gtk_widget_set_tooltip_text(g_pos, _("Go to line (Ctrl+L)"));
+    g_signal_connect(g_pos, "clicked", G_CALLBACK(on_pos_clicked), NULL);
+    gtk_box_pack_end(GTK_BOX(st), g_st_ovr, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(st), g_st_eol, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(st), g_st_enc, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(st), g_st_tab, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(st), g_pos, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), st, FALSE, FALSE, 0);
+
+    g_goto_pop = gtk_popover_new(g_pos);
+    GtkWidget *gb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_container_set_border_width(GTK_CONTAINER(gb), 6);
+    gtk_box_pack_start(GTK_BOX(gb), gtk_label_new_with_mnemonic(_("_Line")), FALSE, FALSE, 0);
+    g_goto_entry = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(g_goto_entry), 10);
+    gtk_entry_set_placeholder_text(GTK_ENTRY(g_goto_entry), _("line:col"));
+    g_signal_connect(g_goto_entry, "activate", G_CALLBACK(on_goto_activate), NULL);
+    gtk_box_pack_start(GTK_BOX(gb), g_goto_entry, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(g_goto_pop), gb);
+    gtk_widget_show_all(gb);
+
+    f_matches = g_array_new(FALSE, FALSE, sizeof(Match));
+    gtk_widget_show_all(v);
+    gtk_widget_show_all(g_hb);
+}
+
+/* ---------- command line ---------- */
+
+/* FILE, or FILE:LINE[:COL] when FILE alone does not exist */
+static GFile *arg_file(GApplicationCommandLine *cl, const char *arg, int *line, int *col) {
+    *line = *col = 0;
+    GFile *f = g_application_command_line_create_file_for_arg(cl, arg);
+    if (g_file_query_exists(f, NULL)) return f;
+    gchar *s = g_strdup(arg);
+    int num[2], n = 0;
+    while (n < 2) {
+        char *c = strrchr(s, ':');
+        if (!c || !c[1] || strspn(c + 1, "0123456789") != strlen(c + 1)) break;
+        num[n++] = atoi(c + 1);
+        *c = 0;
+    }
+    if (n && *s) {
+        GFile *g = g_application_command_line_create_file_for_arg(cl, s);
+        if (g_file_query_exists(g, NULL)) {
+            g_object_unref(f);
+            f = g;
+            *line = num[n - 1];
+            *col = n == 2 ? num[0] : 0;
+        } else
+            g_object_unref(g);
+    }
+    g_free(s);
+    return f;
+}
+
+static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
+    (void)app; (void)u;
+    int argc;
+    char **argv = g_application_command_line_get_arguments(cl, &argc);
+    gboolean ro = FALSE, opts = TRUE;
+    for (int i = 1; i < argc && opts; i++) {
+        if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
+            g_application_command_line_print(cl,
+                "Usage: lxtaz-edit [-r] [FILE[:LINE[:COL]]]...\n"
+                "  -r   open read only\n");
+            g_strfreev(argv);
+            return 0;
+        }
+    }
+    gboolean fresh = g_win == NULL;
+    if (fresh) win_build();
+    int opened = 0;
+    for (int i = 1; i < argc; i++) {
+        if (opts && !strcmp(argv[i], "--")) { opts = FALSE; continue; }
+        if (opts && !strcmp(argv[i], "-r")) { ro = TRUE; continue; }
+        int line, col;
+        GFile *f = arg_file(cl, argv[i], &line, &col);
+        open_file(f, line, col, ro || g_readonly_arg);
+        g_object_unref(f);
+        opened++;
+    }
+    if (!gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb))) doc_new();
+    title_update();
+    status_update();
+    gtk_window_present(GTK_WINDOW(g_win));
+    Doc *d = cur();
+    if (d) gtk_widget_grab_focus(d->view);
+    (void)opened;
+    g_strfreev(argv);
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    /* No accessibility bus on SliTaz: cut the atk bridge before GTK init. */
+    g_setenv("NO_AT_BRIDGE", "1", TRUE);
+    setlocale(LC_ALL, "");
+    bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
+    bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+    textdomain(GETTEXT_PACKAGE);
+
+    g_conf = g_build_filename(g_get_user_config_dir(), "lxtaz", "edit.conf", NULL);
+    conf_load();
+    g_app = gtk_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
+    g_signal_connect(g_app, "command-line", G_CALLBACK(on_cmdline), NULL);
+    int st = g_application_run(G_APPLICATION(g_app), argc, argv);
+    g_object_unref(g_app);
+    g_free(g_conf);
+    return st;
+}
