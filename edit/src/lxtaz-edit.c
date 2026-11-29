@@ -1724,6 +1724,11 @@ static int md_end(Md *m) {
     return gtk_text_buffer_get_char_count(m->b);
 }
 
+static void md_gap(Md *m) {
+    TS z = {0};
+    md_put(m, "\n", 1, ts_add(z, mtag(m, "pregap")));
+}
+
 /* A block starts its first line: the pending list bullet goes first */
 static void md_begin(Md *m, TS ts) {
     if (!m->prefix) return;
@@ -2307,6 +2312,7 @@ static void md_code(Md *m, Ln *L, int n, const char *info, int dedent, TS ctx) {
     gtk_text_buffer_get_iter_at_offset(m->b, &a, last);
     gtk_text_buffer_get_end_iter(m->b, &e);
     gtk_text_buffer_apply_tag(m->b, mtag(m, "prelast"), &a, &e);
+    md_gap(m);
     g_strfreev(lines);
     g_ptr_array_free(tags, TRUE);
     g_string_free(code, TRUE);
@@ -2614,6 +2620,7 @@ static void md_frontmatter(Md *m, Ln *L, int n) {
     gtk_text_buffer_get_iter_at_offset(m->b, &a, md_end(m) - 1);
     gtk_text_buffer_get_end_iter(m->b, &e);
     gtk_text_buffer_apply_tag(m->b, mtag(m, "prelast"), &a, &e);
+    md_gap(m);
 }
 
 static void md_tags_create(GtkTextBuffer *b) {
@@ -2634,7 +2641,10 @@ static void md_tags_create(GtkTextBuffer *b) {
         "left-margin", 40, NULL);
     gtk_text_buffer_create_tag(b, "prehead", "family", "monospace", "scale", 0.85,
         "left-margin", 40, "pixels-above-lines", 4, NULL);
-    gtk_text_buffer_create_tag(b, "prelast", "pixels-below-lines", 12, NULL);
+    gtk_text_buffer_create_tag(b, "prelast", "pixels-below-lines", 8, NULL);
+    /* half a line with no background after a boxed block (code, front
+     * matter): the box padding is painted, this gap is not */
+    gtk_text_buffer_create_tag(b, "pregap", "scale", 0.5, NULL);
     gtk_text_buffer_create_tag(b, "quote", NULL);
     gtk_text_buffer_create_tag(b, "link", "underline", PANGO_UNDERLINE_SINGLE, NULL);
     gtk_text_buffer_create_tag(b, "table", "family", "monospace", "wrap-mode", GTK_WRAP_NONE,
@@ -4190,7 +4200,23 @@ static Doc *doc_new(void) {
 
 /* ---------- font ---------- */
 
+/* Theme accent as "#rrggbb": Adwaita names it theme_selected_bg_color,
+ * the SliTaz themes selected_bg_color (same orange in light and dark).
+ * An unknown @name would void the whole CSS rule, so look it up here. */
+static gchar *theme_accent(void) {
+    GtkStyleContext *sc = gtk_style_context_new();
+    gtk_style_context_set_screen(sc, gdk_screen_get_default());
+    GdkRGBA c;
+    if (!gtk_style_context_lookup_color(sc, "theme_selected_bg_color", &c) &&
+        !gtk_style_context_lookup_color(sc, "selected_bg_color", &c))
+        gdk_rgba_parse(&c, "#fcaf3e");
+    g_object_unref(sc);
+    return g_strdup_printf("#%02x%02x%02x", (int)(c.red * 255),
+                           (int)(c.green * 255), (int)(c.blue * 255));
+}
+
 static void font_apply(void) {
+    gchar *acc = theme_accent();
     PangoFontDescription *fd = pango_font_description_from_string(s_font);
     const char *fam = pango_font_description_get_family(fd);
     int size = pango_font_description_get_size(fd) / PANGO_SCALE;
@@ -4199,8 +4225,15 @@ static void font_apply(void) {
         "#lxtaz-edit textview.lxtaz-code { font-family: \"%s\"; font-size: %d%s; }\n"
         /* a compact status bar: flat buttons as tall as the labels */
         "#lxtaz-edit #statusbar button { padding: 3px 6px; min-height: 0; border-width: 0; }\n"
-        "#lxtaz-edit textview.lxtaz-md button.lxtaz-copy { padding: 0 6px; min-height: 0; }\n",
-        fam ? fam : "Monospace", size > 0 ? size : 10, px ? "px" : "pt");
+        /* Copy over a code block: accent outline, not mistaken for code */
+        "#lxtaz-edit textview.lxtaz-md button.lxtaz-copy { padding: 0 8px; min-height: 0;"
+        " font-size: smaller; color: %s; background: none;"
+        " border: 1px solid alpha(%s, 0.55); border-radius: 4px; }\n"
+        "#lxtaz-edit textview.lxtaz-md button.lxtaz-copy:hover {"
+        " background: alpha(%s, 0.15); }\n",
+        fam ? fam : "Monospace", size > 0 ? size : 10, px ? "px" : "pt",
+        acc, acc, acc);
+    g_free(acc);
     gtk_css_provider_load_from_data(g_font_css, css, -1, NULL);
     g_free(css);
     pango_font_description_free(fd);

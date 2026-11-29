@@ -1,5 +1,12 @@
 # CHANGELOG — lxtaz-edit
 
+## [Unreleased]
+
+- Markdown view: the Copy button of a code block takes the theme accent
+  (outline, hover), it no longer looks like the code; half a line with
+  no background after a code block or the front matter, so the next
+  paragraph no longer touches the box.
+
 ## 1.0 (2026-11-28, unreleased)
 
 - New tool: a light GTK3 text and code editor for humans and AI agents,

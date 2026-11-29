@@ -168,18 +168,58 @@ static void oom_protect(void) {
 
 /* ---- display ---------------------------------------------------- */
 
+/* RandR 1.2/1.3 servers (the NVIDIA driver): the CRTC of the primary
+ * output, else the first CRTC in use. */
+static int find_crtc(Window root) {
+    XRRScreenResources *res = XRRGetScreenResourcesCurrent(dpy, root);
+    if (!res)
+        return 0;
+    RROutput prim = XRRGetOutputPrimary(dpy, root);
+    int found = 0;
+    for (int pass = 0; pass < 2 && !found; pass++) {
+        for (int i = 0; i < res->noutput && !found; i++) {
+            if (pass == 0 && res->outputs[i] != prim)
+                continue;
+            XRROutputInfo *o = XRRGetOutputInfo(dpy, res, res->outputs[i]);
+            if (o && o->connection == RR_Connected && o->crtc) {
+                XRRCrtcInfo *c = XRRGetCrtcInfo(dpy, res, o->crtc);
+                if (c && c->width && c->height) {
+                    mon_x = c->x;
+                    mon_y = c->y;
+                    mon_w = c->width;
+                    mon_h = c->height;
+                    found = 1;
+                }
+                if (c)
+                    XRRFreeCrtcInfo(c);
+            }
+            if (o)
+                XRRFreeOutputInfo(o);
+        }
+    }
+    XRRFreeScreenResources(res);
+    return found;
+}
+
+/* The prompt goes on the primary monitor: RandR 1.5 monitors, else the
+ * primary output's CRTC (RandR 1.2+), else the whole X screen. */
 static void find_monitor(void) {
     Screen *s = ScreenOfDisplay(dpy, scr0);
+    Window root = RootWindow(dpy, scr0);
     mon_x = 0;
     mon_y = 0;
     mon_w = WidthOfScreen(s);
     mon_h = HeightOfScreen(s);
     int maj = 0, min = 0;
-    if (rr_event < 0 || !XRRQueryVersion(dpy, &maj, &min) ||
-        maj * 100 + min < 105)
+    if (rr_event < 0 || !XRRQueryVersion(dpy, &maj, &min))
         return;
+    if (maj * 100 + min < 105) {
+        if (maj * 100 + min >= 102)
+            find_crtc(root);
+        return;
+    }
     int n = 0;
-    XRRMonitorInfo *m = XRRGetMonitors(dpy, RootWindow(dpy, scr0), True, &n);
+    XRRMonitorInfo *m = XRRGetMonitors(dpy, root, True, &n);
     if (!m)
         return;
     int pick = -1;

@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-lock
 
 ## [Unreleased]
+- Dual screen on a RandR 1.2/1.3 server (NVIDIA driver): the prompt
+  goes on the primary output's CRTC instead of the middle of the whole
+  X screen. RandR 1.5 monitors stay the first choice.
 - New tool: lock the X session, black screen and a password field.
   Setuid root only to read the caller's hash in /etc/shadow, root
   dropped before X, locale or fonts are touched. Plain Xlib + Xft +
