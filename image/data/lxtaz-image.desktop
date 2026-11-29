@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=LXTaz Image
+Comment=View images, fullscreen and slideshow
+Comment[fr]=Voir des images, plein écran et diaporama
+Exec=lxtaz-image %F
+Icon=lxtaz-image
+Terminal=false
+StartupNotify=true
+Categories=Graphics;Viewer;
+Keywords=image;picture;photo;viewer;slideshow;
+Keywords[fr]=image;photo;visionneuse;diaporama;
+MimeType=image/png;image/jpeg;image/gif;image/bmp;image/x-bmp;image/svg+xml;image/tiff;image/x-icon;image/vnd.microsoft.icon;image/x-xpixmap;image/x-xbitmap;image/x-portable-pixmap;image/x-portable-graymap;image/x-portable-bitmap;image/x-portable-anymap;image/x-tga;image/x-pcx;

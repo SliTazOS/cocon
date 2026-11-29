@@ -24,3 +24,4 @@ syntax: glob
 */src/lxtaz-lock
 */src/lxtaz-lock-test
 */src/lxtaz-lock-watch
+*/src/lxtaz-image
