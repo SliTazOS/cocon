@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-logout\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 13:47+0100\n"
+"POT-Creation-Date: 2026-11-29 17:09+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,23 +17,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-logout.c:198
+#: ../src/lxtaz-logout.c:275
 msgid "SliTaz Logout"
 msgstr "SliTaz 로그아웃"
 
-#: ../src/lxtaz-logout.c:254
+#: ../src/lxtaz-logout.c:331
 msgid "Closing the X session..."
 msgstr "X 세션을 닫는 중..."
 
-#: ../src/lxtaz-logout.c:255
+#: ../src/lxtaz-logout.c:332
 msgid "Rebooting the system..."
 msgstr "시스템을 다시 시작하는 중..."
 
-#: ../src/lxtaz-logout.c:256
+#: ../src/lxtaz-logout.c:333
 msgid "Shutting down the system..."
 msgstr "시스템을 끄는 중..."
 
-#: ../src/lxtaz-logout.c:261
+#: ../src/lxtaz-logout.c:338
 #, c-format
 msgid ""
 "%s\n"
@@ -44,39 +44,44 @@ msgstr ""
 "\n"
 "고른 작업이 %d초 뒤에 자동으로 실행됩니다."
 
-#: ../src/lxtaz-logout.c:298 ../src/lxtaz-logout.c:342
+#: ../src/lxtaz-logout.c:375 ../src/lxtaz-logout.c:423
 msgid "Cancel"
 msgstr "취소"
 
-#: ../src/lxtaz-logout.c:300
+#: ../src/lxtaz-logout.c:377
 msgid "OK"
 msgstr "확인"
 
-#: ../src/lxtaz-logout.c:324
+#: ../src/lxtaz-logout.c:401
 msgid "SliTaz Logout - Please choose an action:"
 msgstr "SliTaz 로그아웃 - 할 작업을 고르세요:"
 
-#: ../src/lxtaz-logout.c:330
+#: ../src/lxtaz-logout.c:407
 msgid "Lock screen"
 msgstr ""
 
-#: ../src/lxtaz-logout.c:333
+#: ../src/lxtaz-logout.c:411
+msgid "Suspend"
+msgstr ""
+
+#: ../src/lxtaz-logout.c:414
 msgid "Close X session"
 msgstr "X 세션 닫기"
 
-#: ../src/lxtaz-logout.c:336
+#: ../src/lxtaz-logout.c:417
 msgid "Reboot system"
 msgstr "시스템 다시 시작"
 
-#: ../src/lxtaz-logout.c:339
+#: ../src/lxtaz-logout.c:420
 msgid "Shutdown system"
 msgstr "시스템 끄기"
 
-#: ../src/lxtaz-logout.c:357
+#: ../src/lxtaz-logout.c:439
 msgid ""
-"Usage: lxtaz-logout [lock|exit|reboot|halt] [--force] [--dry-run]\n"
+"Usage: lxtaz-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
 "  no argument shows the logout dialog.\n"
 "  lock locks the screen at once (lxtaz-lock).\n"
+"  suspend suspends, locked first unless lxtaz-prefs says not to.\n"
 "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
 "  --dry-run runs the dialogs but never executes the action (tests)."
 msgstr ""

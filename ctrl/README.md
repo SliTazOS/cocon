@@ -63,12 +63,17 @@ The panel closes on focus-out, **Escape** or **Ctrl+Super**.
 | Brightness | `/sys/class/backlight/*` (type firmware > platform > raw; row hidden if none) | written to sysfs as group `video` (udev rule shipped with the package), no root fallback (debounced 400 ms, 5% floor) |
 | Packages / System / Monitor | `spk-gui.desktop` / `trame-gui.desktop` / `lxtaz-mon.desktop` present (button hidden if not) | launch the `.desktop` entry (`tazbox su spk-gui` / `trame-gui` / `lxtaz-mon`) |
 | Battery/Network/Memory | sysfs `BAT0`; default route (`/proc/net/route`) → IPv4 of that iface, tooltip Wi-Fi ESSID or `Wired` + sysfs `speed`, else `Offline`; `/proc/meminfo` (MemTotal − MemAvailable) | display only (battery box hidden if no `BAT0`); the daemon notifies at 15 % and 5 % on battery (org.freedesktop.Notifications, kept on screen until AC) and runs `lxtaz-logout halt` at 3 % (5 s dialog to cancel); `LXTAZ_CTRL_TEST_BAT=PCT` fakes the level, the halt then runs `--dry-run` |
+| Lock (square tile, when lxtaz-lock is installed) | — | hides the dropdown, then `lxtaz-lock` |
 | Log Out / Restart / Shut Down | — | `lxtaz-logout exit|reboot|halt` (5 s confirm) |
 
 Privileged bits run `/usr/libexec/lxtaz-ctrl-helper` (plain word
 arguments only) through `lxtaz-su`: doas, no password for admins with
 the default `/etc/doas.conf` nopass rule, root password otherwise. Without
 lxtaz-su: `tazbox su` (root password dialog, or pkexec with ConsoleKit). No sudo: it is on none of the ISOs.
+The helper also holds `suspend` (`trame power suspend`) and
+`can-suspend` (no side effect, exit 0 when the kernel can suspend to
+RAM) for lxtaz-logout, which runs them with `doas -n`: never a password
+prompt, it could hide under a locked screen.
 
 ## Debug
 

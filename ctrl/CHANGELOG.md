@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- lxtaz-ctrl-helper: `suspend` (trame power suspend) and `can-suspend`
+  (no side effect) for the Suspend button of lxtaz-logout.
 - Lock button: a square lxtaz-lock tile at the start of the session
   row; hides the dropdown, then runs lxtaz-lock. Only shown when
   lxtaz-lock is installed.

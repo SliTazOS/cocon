@@ -507,6 +507,30 @@ static void page_panel(void) {
         key_spin(&K_P_TIMEOUT, 1, 60, 1));
 }
 
+/* ---------- Screen and lock ---------- */
+
+/* lock.conf, read by lxtaz-lock-watch (inotify: applies at once) and by
+ * lxtaz-logout (lock before suspend). Same defaults as the watcher. */
+static const Key K_L_OFF = { "lock.conf", NULL, "screen", "off", 10 };
+static const Key K_L_IDLE = { "lock.conf", NULL, "lock", "idle", 10 };
+static const Key K_L_SUSPEND = { "lock.conf", NULL, "lock", "suspend", TRUE };
+
+static void page_lock(void) {
+    GtkWidget *box, *list;
+    page_new("lock", _("Screen and lock"), &box);
+    list = section(box, _("Screen"));
+    row(list, _("Turn the screen off after"), _("Minutes without input, 0 = never"),
+        key_spin(&K_L_OFF, 0, 120, 1));
+    list = section(box, _("Session"));
+    row(list, _("Lock the session after"),
+        _("Minutes without input, 0 = never. Your windows stay open, "
+          "your password unlocks"), key_spin(&K_L_IDLE, 0, 120, 1));
+    row(list, _("Lock before suspend"), _("From the logout dialog"),
+        key_switch(&K_L_SUSPEND));
+    row(list, _("Lock now"), _("Also with Super+L"),
+        run_button(_("Lock"), "lxtaz-lock"));
+}
+
 /* ---------- Dock ---------- */
 
 static const Key K_D_ON = { "dock.conf", NULL, "dock", "enabled", TRUE };
@@ -1344,6 +1368,7 @@ static const Shortcut shortcuts[] = {
     { "key=\"A-Tab\"", NULL, "Alt+Tab", N_("Switch between windows") },
     { "key=\"A-F4\"", NULL, "Alt+F4", N_("Close the window") },
     { "key=\"W-d\"", NULL, "Super+D", N_("Show the desktop") },
+    { "key=\"W-l\"", NULL, "Super+L", N_("Lock the screen") },
     { "key=\"Print\"", NULL, "Print", N_("Screenshot (with Alt: the window, Shift: an area)") },
     { "key=\"W-F1\"", NULL, "Super+F1…F4", N_("Go to desktop 1 to 4") },
     { "key=\"C-A-Left\"", NULL, "Ctrl+Alt+←/→", N_("Previous or next desktop") },
@@ -2111,6 +2136,8 @@ static void win_build(void) {
     if (have("lxtaz-dock")) page_dock();
     page_apps();
     page_input();
+    /* lxtaz-lock and its watcher are X11 only */
+    if (xdpy() && have("lxtaz-lock")) page_lock();
     /* Openbox only: hidden under Wayland (tisse) */
     if (xdpy() && have("openbox")) page_windows();
     page_startup();
@@ -2137,7 +2164,7 @@ static void on_activate(GApplication *app, gpointer u) {
 static const char *USAGE =
     "Usage: lxtaz-prefs [PAGE]\n"
     "       lxtaz-prefs --apply   set mouse, keyboard and touchpad (login)\n"
-    "Pages: appearance panel dock apps input windows startup memory login shortcuts\n";
+    "Pages: appearance panel dock apps input lock windows startup memory login shortcuts\n";
 
 static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
     (void)app; (void)u;

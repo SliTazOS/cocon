@@ -7,6 +7,8 @@
 #
 # Usage: lxtaz-ctrl-helper wifi on|off IFACE
 #        lxtaz-ctrl-helper bt on|off
+#        lxtaz-ctrl-helper suspend       (lxtaz-logout, behind lxtaz-lock)
+#        lxtaz-ctrl-helper can-suspend   exit 0 when the kernel can
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -14,7 +16,7 @@
 #
 
 usage() {
-	echo "Usage: $(basename $0) wifi on|off IFACE | bt on|off" >&2
+	echo "Usage: $(basename $0) wifi on|off IFACE | bt on|off | suspend | can-suspend" >&2
 	exit 1
 }
 
@@ -36,6 +38,11 @@ case "$1 $2" in
 		fi ;;
 	'bt on'|'bt off')
 		trame bluetooth power "$2" ;;
+	'suspend ')
+		trame power suspend ;;
+	'can-suspend ')
+		# no side effect: lxtaz-logout asks it (doas -n) to show Suspend
+		grep -qw mem /sys/power/state 2>/dev/null ;;
 	*)
 		usage ;;
 esac

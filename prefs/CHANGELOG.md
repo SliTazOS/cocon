@@ -2,6 +2,11 @@
 
 ## Unreleased (2026-11-29)
 
+- Screen and lock page (X11, when lxtaz-lock is installed): screen off
+  delay, session lock delay, lock before suspend, Lock now
+  (`lock.conf`, applied at once by lxtaz-lock-watch). Super+L in the
+  Shortcuts page.
+
 - Panel page: "On the right" switch for the clock (`[clock] right` in
   panel.conf, default off = centered).
 

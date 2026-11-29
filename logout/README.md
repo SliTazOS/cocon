@@ -42,6 +42,7 @@ Runtime deps: `gtk+3` — already present on SliTaz LXDE.
 ```sh
 ./src/lxtaz-logout                  # action dialog (menu entry)
 ./src/lxtaz-logout lock             # lock the screen now (lxtaz-lock), no confirm
+./src/lxtaz-logout suspend          # suspend, locked first, no confirm
 ./src/lxtaz-logout exit             # direct action + 5 s confirm
 ./src/lxtaz-logout reboot --force   # direct action, no confirm (lxtaz-ctrl)
 ./src/lxtaz-logout halt --force
@@ -59,6 +60,7 @@ Backends (identical to `tazbox logout`):
 |--------|---------|
 | exit | LXDE: `kill $_LXSESSION_PID` + `openbox --exit`; openbox: `openbox --exit`; compiz: `killall compiz`; else `jwm -exit`, fallback `openbox --exit` |
 | lock | `exec lxtaz-lock` (button hidden when lxtaz-lock is not installed) |
+| suspend | `lxtaz-lock doas -n /usr/libexec/lxtaz-ctrl-helper suspend` (without `lxtaz-lock` when `[lock] suspend=false` in lock.conf); button shown only when `doas -n … can-suspend` passes |
 | reboot | `reboot \|\| reboot -f` |
 | halt | `poweroff \|\| poweroff -f` |
 

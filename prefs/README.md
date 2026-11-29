@@ -36,7 +36,7 @@ the end of its Packages / System / Monitor row that opens lxtaz-prefs.
 ```sh
 cd src && make
 cd ../po && make            # .po -> .mo
-./src/lxtaz-prefs           # or a page: appearance panel dock apps input windows startup login shortcuts
+./src/lxtaz-prefs           # or a page: appearance panel dock apps input windows startup memory login shortcuts
 ./src/lxtaz-prefs --apply   # what the login autostart runs
 ```
 
@@ -53,7 +53,9 @@ when its tool is installed (no Dock page without lxtaz-dock).
 | Applications | browser, terminal, text editor (no file manager: LXTaz always opens folders in LXTaz Files, `FILE_MANAGER` only serves the `file-manager` script of plain Openbox and LXDE) | `~/.config/slitaz/applications.conf` | v1 |
 | Mouse and keyboard | pointer speed, left-handed, touchpad tap and natural scrolling, key repeat delay and speed, beep | lxsession `desktop.conf` (`[Mouse]`, `[Keyboard]`), touchpad: `~/.config/lxtaz/desktop.conf [touchpad]` | v1 |
 | Windows | Openbox, hidden under Wayland: rounded corners, focus follows the mouse, number of desktops (also sent to the running WM); "More options…" runs obconf (themes) | `~/.config/openbox/rc.xml` (values edited as text) + `openbox --reconfigure` | v1.1 |
+| Screen and lock | X11, with lxtaz-lock: screen off after N min, lock the session after N min (0 = never), lock before suspend, Lock now | `lock.conf` (`[screen] off`, `[lock] idle`, `[lock] suspend`) | v1.1 |
 | Startup | autostart entries of the LXTaz session, one switch each (welcome, compositor…); off = a user copy with `Hidden=true` | `~/.config/autostart` | v1 |
+| Memory | read-only: PSS of each running `lxtaz-*` tool of this desktop (user's processes on this display, no X server, no root), total and share of the RAM; refreshed every 2 s while shown | `/proc/<pid>/smaps_rollup` (read) | v1.2 |
 | Login (root) | lxtaz-dm automatic login: user and session; "Save" through lxtaz-su (see below) | `/etc/lxtaz/dm.conf` | v1.1 |
 | Shortcuts | the most used ones, read-only (Super, Ctrl+Super, Alt+Tab, Print, desktops, wheel); an Openbox one only while rc.xml has it | `~/.config/openbox/rc.xml` (read) | v1.1 |
 

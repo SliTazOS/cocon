@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-prefs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:07+0100\n"
+"POT-Creation-Date: 2026-11-29 17:09+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -113,11 +113,11 @@ msgstr "테마, 아이콘, 글꼴"
 msgid "Every GTK theme setting"
 msgstr "GTK 테마 설정 전체"
 
-#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1432
+#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1457
 msgid "More options…"
 msgstr "옵션 더 보기…"
 
-#: ../src/lxtaz-prefs.c:491 ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:1851
+#: ../src/lxtaz-prefs.c:491 ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:1876
 msgid "Panel"
 msgstr "패널"
 
@@ -125,7 +125,7 @@ msgstr "패널"
 msgid "Height"
 msgstr "높이"
 
-#: ../src/lxtaz-prefs.c:493 ../src/lxtaz-prefs.c:798
+#: ../src/lxtaz-prefs.c:493 ../src/lxtaz-prefs.c:822
 msgid "In pixels"
 msgstr "픽셀 단위"
 
@@ -161,7 +161,7 @@ msgstr ""
 msgid "Off: at the center of the panel"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:500 ../src/lxtaz-prefs.c:1407 ../src/lxtaz-prefs.c:1408
+#: ../src/lxtaz-prefs.c:500 ../src/lxtaz-prefs.c:1432 ../src/lxtaz-prefs.c:1433
 msgid "Windows"
 msgstr "창"
 
@@ -197,321 +197,371 @@ msgstr "표시 시간"
 msgid "Seconds on screen, unless the app sets it"
 msgstr "화면에 표시할 시간(초) (프로그램이 따로 정하지 않을 때)"
 
-#: ../src/lxtaz-prefs.c:708
+#: ../src/lxtaz-prefs.c:520
+msgid "Screen and lock"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:521
+msgid "Screen"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:522
+msgid "Turn the screen off after"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:522
+msgid "Minutes without input, 0 = never"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:524 ../src/lxtaz-prefs.c:1663
+msgid "Session"
+msgstr "세션"
+
+#: ../src/lxtaz-prefs.c:525
+msgid "Lock the session after"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:526
+msgid ""
+"Minutes without input, 0 = never. Your windows stay open, your password "
+"unlocks"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:528
+msgid "Lock before suspend"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:528
+msgid "From the logout dialog"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:530
+msgid "Lock now"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:530
+msgid "Also with Super+L"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:531
+msgid "Lock"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:732
 msgid "Add an application"
 msgstr "프로그램 추가"
 
-#: ../src/lxtaz-prefs.c:713
+#: ../src/lxtaz-prefs.c:737
 msgid "Search applications…"
 msgstr "프로그램 검색…"
 
-#: ../src/lxtaz-prefs.c:756
+#: ../src/lxtaz-prefs.c:780
 msgid "Move up"
 msgstr "위로"
 
-#: ../src/lxtaz-prefs.c:758
+#: ../src/lxtaz-prefs.c:782
 msgid "Move down"
 msgstr "아래로"
 
-#: ../src/lxtaz-prefs.c:765
+#: ../src/lxtaz-prefs.c:789
 msgid "Remove from the dock"
 msgstr "독에서 빼기"
 
-#: ../src/lxtaz-prefs.c:769
+#: ../src/lxtaz-prefs.c:793
 msgid "No favorite yet: add one below"
 msgstr "아직 즐겨찾기가 없습니다: 아래에서 추가하세요"
 
-#: ../src/lxtaz-prefs.c:781
+#: ../src/lxtaz-prefs.c:805
 msgid "Add to the dock"
 msgstr "독에 추가"
 
-#: ../src/lxtaz-prefs.c:792 ../src/lxtaz-prefs.c:793 ../src/lxtaz-prefs.c:1852
+#: ../src/lxtaz-prefs.c:816 ../src/lxtaz-prefs.c:817 ../src/lxtaz-prefs.c:1877
 msgid "Dock"
 msgstr "독"
 
-#: ../src/lxtaz-prefs.c:797
+#: ../src/lxtaz-prefs.c:821
 msgid "Show the dock"
 msgstr "독 보기"
 
-#: ../src/lxtaz-prefs.c:797
+#: ../src/lxtaz-prefs.c:821
 msgid "At the bottom, hidden when a window covers it"
 msgstr "화면 아래, 창이 가리면 숨김"
 
-#: ../src/lxtaz-prefs.c:798
+#: ../src/lxtaz-prefs.c:822
 msgid "Icon size"
 msgstr "아이콘 크기"
 
-#: ../src/lxtaz-prefs.c:800
+#: ../src/lxtaz-prefs.c:824
 msgid "Favorites"
 msgstr "즐겨찾기"
 
-#: ../src/lxtaz-prefs.c:801
+#: ../src/lxtaz-prefs.c:825
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "Dash와 같이 씀: 같은 목록이 Dash의 즐겨찾기에 나옵니다"
 
-#: ../src/lxtaz-prefs.c:828
+#: ../src/lxtaz-prefs.c:852
 msgid "Web browser"
 msgstr "웹 브라우저"
 
-#: ../src/lxtaz-prefs.c:829
+#: ../src/lxtaz-prefs.c:853
 msgid "Terminal"
 msgstr "터미널"
 
-#: ../src/lxtaz-prefs.c:830
+#: ../src/lxtaz-prefs.c:854
 msgid "Text editor"
 msgstr "텍스트 편집기"
 
-#: ../src/lxtaz-prefs.c:947 ../src/lxtaz-prefs.c:1854
+#: ../src/lxtaz-prefs.c:971 ../src/lxtaz-prefs.c:1879
 msgid "Applications"
 msgstr "프로그램"
 
-#: ../src/lxtaz-prefs.c:948
+#: ../src/lxtaz-prefs.c:972
 msgid "Default applications"
 msgstr "기본 프로그램"
 
-#: ../src/lxtaz-prefs.c:1153
+#: ../src/lxtaz-prefs.c:1177
 msgid "Mouse and keyboard"
 msgstr "마우스와 키보드"
 
-#: ../src/lxtaz-prefs.c:1155
+#: ../src/lxtaz-prefs.c:1179
 msgid "Mouse"
 msgstr "마우스"
 
-#: ../src/lxtaz-prefs.c:1156 ../src/lxtaz-prefs.c:1180
+#: ../src/lxtaz-prefs.c:1180 ../src/lxtaz-prefs.c:1204
 msgid "Slow"
 msgstr "느리게"
 
-#: ../src/lxtaz-prefs.c:1156 ../src/lxtaz-prefs.c:1180
+#: ../src/lxtaz-prefs.c:1180 ../src/lxtaz-prefs.c:1204
 msgid "Fast"
 msgstr "빠르게"
 
-#: ../src/lxtaz-prefs.c:1158
+#: ../src/lxtaz-prefs.c:1182
 msgid "Pointer speed"
 msgstr "포인터 속도"
 
-#: ../src/lxtaz-prefs.c:1162
+#: ../src/lxtaz-prefs.c:1186
 msgid "Left-handed"
 msgstr "왼손잡이"
 
-#: ../src/lxtaz-prefs.c:1162
+#: ../src/lxtaz-prefs.c:1186
 msgid "Swap the left and right buttons"
 msgstr "왼쪽과 오른쪽 단추 바꾸기"
 
-#: ../src/lxtaz-prefs.c:1165
+#: ../src/lxtaz-prefs.c:1189
 msgid "Touchpad"
 msgstr "터치패드"
 
-#: ../src/lxtaz-prefs.c:1169
+#: ../src/lxtaz-prefs.c:1193
 msgid "Tap to click"
 msgstr "탭하여 클릭"
 
-#: ../src/lxtaz-prefs.c:1173
+#: ../src/lxtaz-prefs.c:1197
 msgid "Natural scrolling"
 msgstr "자연스러운 스크롤"
 
-#: ../src/lxtaz-prefs.c:1173
+#: ../src/lxtaz-prefs.c:1197
 msgid "Content follows the fingers"
 msgstr "내용이 손가락을 따라 움직임"
 
-#: ../src/lxtaz-prefs.c:1176
+#: ../src/lxtaz-prefs.c:1200
 msgid "Keyboard"
 msgstr "키보드"
 
-#: ../src/lxtaz-prefs.c:1177
+#: ../src/lxtaz-prefs.c:1201
 msgid "Short"
 msgstr "짧게"
 
-#: ../src/lxtaz-prefs.c:1177
+#: ../src/lxtaz-prefs.c:1201
 msgid "Long"
 msgstr "길게"
 
-#: ../src/lxtaz-prefs.c:1179
+#: ../src/lxtaz-prefs.c:1203
 msgid "Repeat delay"
 msgstr "반복 지연"
 
-#: ../src/lxtaz-prefs.c:1179
+#: ../src/lxtaz-prefs.c:1203
 msgid "Before a held key repeats"
 msgstr "누른 키가 반복되기까지의 시간"
 
-#: ../src/lxtaz-prefs.c:1182
+#: ../src/lxtaz-prefs.c:1206
 msgid "Repeat speed"
 msgstr "반복 속도"
 
-#: ../src/lxtaz-prefs.c:1183
+#: ../src/lxtaz-prefs.c:1207
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "키보드 배열은 시스템 설정입니다: trame을 보세요."
 
-#: ../src/lxtaz-prefs.c:1342
+#: ../src/lxtaz-prefs.c:1366
 msgid "Applications (Dash)"
 msgstr "프로그램 (Dash)"
 
-#: ../src/lxtaz-prefs.c:1343 ../src/lxtaz-prefs.c:1853
+#: ../src/lxtaz-prefs.c:1367 ../src/lxtaz-prefs.c:1878
 msgid "Quick settings"
 msgstr "빠른 설정"
 
-#: ../src/lxtaz-prefs.c:1344
+#: ../src/lxtaz-prefs.c:1368
 msgid "Switch between windows"
 msgstr "창 사이 전환"
 
-#: ../src/lxtaz-prefs.c:1345
+#: ../src/lxtaz-prefs.c:1369
 msgid "Close the window"
 msgstr "창 닫기"
 
-#: ../src/lxtaz-prefs.c:1346
+#: ../src/lxtaz-prefs.c:1370
 msgid "Show the desktop"
 msgstr "바탕화면 보기"
 
-#: ../src/lxtaz-prefs.c:1347
+#: ../src/lxtaz-prefs.c:1371
+msgid "Lock the screen"
+msgstr ""
+
+#: ../src/lxtaz-prefs.c:1372
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "스크린샷 (Alt: 창, Shift: 영역)"
 
-#: ../src/lxtaz-prefs.c:1348
+#: ../src/lxtaz-prefs.c:1373
 msgid "Go to desktop 1 to 4"
 msgstr "데스크톱 1~4로 가기"
 
-#: ../src/lxtaz-prefs.c:1349
+#: ../src/lxtaz-prefs.c:1374
 msgid "Previous or next desktop"
 msgstr "이전 또는 다음 데스크톱"
 
-#: ../src/lxtaz-prefs.c:1350
+#: ../src/lxtaz-prefs.c:1375
 msgid "On the desktop: previous or next desktop"
 msgstr "바탕화면에서: 이전 또는 다음 데스크톱"
 
-#: ../src/lxtaz-prefs.c:1351
+#: ../src/lxtaz-prefs.c:1376
 msgid "On a window: previous or next desktop"
 msgstr "창 위에서: 이전 또는 다음 데스크톱"
 
 #. key names that differ on French keyboards (Maj, Impr. écran…)
-#: ../src/lxtaz-prefs.c:1354
+#: ../src/lxtaz-prefs.c:1379
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/lxtaz-prefs.c:1354
+#: ../src/lxtaz-prefs.c:1379
 msgid "Print"
 msgstr "Print Screen"
 
-#: ../src/lxtaz-prefs.c:1354
+#: ../src/lxtaz-prefs.c:1379
 msgid "Wheel"
 msgstr "휠"
 
-#: ../src/lxtaz-prefs.c:1383
+#: ../src/lxtaz-prefs.c:1408
 msgid "Shortcuts"
 msgstr "단축키"
 
-#: ../src/lxtaz-prefs.c:1385
+#: ../src/lxtaz-prefs.c:1410
 msgid "Most used"
 msgstr "자주 쓰는 단축키"
 
 #. the one thing a new user cannot guess
-#: ../src/lxtaz-prefs.c:1391
+#: ../src/lxtaz-prefs.c:1416
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Super는 Ctrl과 Alt 사이에 있는 Windows 로고 키입니다."
 
-#: ../src/lxtaz-prefs.c:1399
+#: ../src/lxtaz-prefs.c:1424
 msgid "More help"
 msgstr "도움말 더 보기"
 
-#: ../src/lxtaz-prefs.c:1400 ../src/lxtaz-prefs.c:1858
+#: ../src/lxtaz-prefs.c:1425 ../src/lxtaz-prefs.c:1883
 msgid "Welcome to SliTaz"
 msgstr "SliTaz에 오신 것을 환영합니다"
 
-#: ../src/lxtaz-prefs.c:1400
+#: ../src/lxtaz-prefs.c:1425
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "시작하는 법, 핸드북, 포럼, 문제 알리기"
 
-#: ../src/lxtaz-prefs.c:1401
+#: ../src/lxtaz-prefs.c:1426
 msgid "Open"
 msgstr "열기"
 
-#: ../src/lxtaz-prefs.c:1414
+#: ../src/lxtaz-prefs.c:1439
 msgid "Rounded corners"
 msgstr "둥근 모서리"
 
-#: ../src/lxtaz-prefs.c:1414
+#: ../src/lxtaz-prefs.c:1439
 msgid "Maximized windows keep square corners"
 msgstr "최대화한 창은 각진 모서리 유지"
 
-#: ../src/lxtaz-prefs.c:1420
+#: ../src/lxtaz-prefs.c:1445
 msgid "Focus follows the mouse"
 msgstr "마우스를 따라 초점 이동"
 
-#: ../src/lxtaz-prefs.c:1421
+#: ../src/lxtaz-prefs.c:1446
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "포인터가 들어간 창이 키보드 입력을 받음"
 
-#: ../src/lxtaz-prefs.c:1422
+#: ../src/lxtaz-prefs.c:1447
 msgid "Desktops"
 msgstr "데스크톱"
 
-#: ../src/lxtaz-prefs.c:1428
+#: ../src/lxtaz-prefs.c:1453
 msgid "Number of desktops"
 msgstr "데스크톱 수"
 
-#: ../src/lxtaz-prefs.c:1428
+#: ../src/lxtaz-prefs.c:1453
 msgid "Shown as buttons in the panel"
 msgstr "패널에 단추로 표시"
 
-#: ../src/lxtaz-prefs.c:1430
+#: ../src/lxtaz-prefs.c:1455
 msgid "More"
 msgstr "더 보기"
 
-#: ../src/lxtaz-prefs.c:1431
+#: ../src/lxtaz-prefs.c:1456
 msgid "Openbox settings"
 msgstr "Openbox 설정"
 
-#: ../src/lxtaz-prefs.c:1431
+#: ../src/lxtaz-prefs.c:1456
 msgid "Window themes, title bar, margins…"
 msgstr "창 테마, 제목 표시줄, 여백…"
 
-#: ../src/lxtaz-prefs.c:1544
+#: ../src/lxtaz-prefs.c:1569
 msgid "Saved"
 msgstr "저장됨"
 
-#: ../src/lxtaz-prefs.c:1544
+#: ../src/lxtaz-prefs.c:1569
 msgid "Not saved"
 msgstr "저장 안 됨"
 
-#: ../src/lxtaz-prefs.c:1625
+#: ../src/lxtaz-prefs.c:1650
 msgid "Login"
 msgstr "로그인"
 
-#: ../src/lxtaz-prefs.c:1626
+#: ../src/lxtaz-prefs.c:1651
 msgid "Automatic login"
 msgstr "자동 로그인"
 
-#: ../src/lxtaz-prefs.c:1628
+#: ../src/lxtaz-prefs.c:1653
 msgid "Nobody"
 msgstr "없음"
 
-#: ../src/lxtaz-prefs.c:1636
+#: ../src/lxtaz-prefs.c:1661
 msgid "User"
 msgstr "사용자"
 
-#: ../src/lxtaz-prefs.c:1636
+#: ../src/lxtaz-prefs.c:1661
 msgid "Logged in without a password, once per boot"
 msgstr "부팅할 때마다 한 번, 비밀번호 없이 로그인"
 
-#: ../src/lxtaz-prefs.c:1637
+#: ../src/lxtaz-prefs.c:1662
 msgid "Last session used"
 msgstr "마지막으로 쓴 세션"
 
-#: ../src/lxtaz-prefs.c:1638
-msgid "Session"
-msgstr "세션"
-
-#: ../src/lxtaz-prefs.c:1638
+#: ../src/lxtaz-prefs.c:1663
 msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
 msgstr "열릴 데스크톱: LXTaz, LXDE, Openbox…"
 
-#: ../src/lxtaz-prefs.c:1642
+#: ../src/lxtaz-prefs.c:1667
 msgid "Save"
 msgstr "저장"
 
-#: ../src/lxtaz-prefs.c:1647
+#: ../src/lxtaz-prefs.c:1672
 msgid "Needs the administrator password"
 msgstr "관리자 비밀번호가 필요합니다"
 
-#: ../src/lxtaz-prefs.c:1656
+#: ../src/lxtaz-prefs.c:1681
 msgid ""
 "The login manager is not lxtaz-dm: these settings apply once "
 "LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
@@ -519,81 +569,81 @@ msgstr ""
 "로그인 관리자가 lxtaz-dm이 아닙니다: /etc/rcS.conf에 LOGIN_MANAGER=\"lxtaz-"
 "dm\"을 설정하면 이 설정이 적용됩니다."
 
-#: ../src/lxtaz-prefs.c:1797
+#: ../src/lxtaz-prefs.c:1822
 msgid "Remove from startup"
 msgstr "시작 프로그램에서 빼기"
 
-#: ../src/lxtaz-prefs.c:1810
+#: ../src/lxtaz-prefs.c:1835
 msgid "Nothing to start besides the desktop itself"
 msgstr "데스크톱 외에 시작할 프로그램이 없습니다"
 
-#: ../src/lxtaz-prefs.c:1822
+#: ../src/lxtaz-prefs.c:1847
 msgid "Start with the session"
 msgstr "세션과 함께 시작"
 
-#: ../src/lxtaz-prefs.c:1833
+#: ../src/lxtaz-prefs.c:1858
 msgid "Startup"
 msgstr "시작 프로그램"
 
-#: ../src/lxtaz-prefs.c:1834
+#: ../src/lxtaz-prefs.c:1859
 msgid "Started with the session"
 msgstr "세션과 함께 시작됨"
 
-#: ../src/lxtaz-prefs.c:1850
+#: ../src/lxtaz-prefs.c:1875
 msgid "Files and desktop"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:1855
+#: ../src/lxtaz-prefs.c:1880
 msgid "System Monitor"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:1856
+#: ../src/lxtaz-prefs.c:1881
 msgid "Media Player"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:1857
+#: ../src/lxtaz-prefs.c:1882
 msgid "Screenshot"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:1968
+#: ../src/lxtaz-prefs.c:1993
 #, c-format
 msgid "%.1f MiB"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:2002
+#: ../src/lxtaz-prefs.c:2027
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] ""
 
-#: ../src/lxtaz-prefs.c:2011
+#: ../src/lxtaz-prefs.c:2036
 msgid "No LXTaz tool is running"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:2014
+#: ../src/lxtaz-prefs.c:2039
 msgid "Total"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:2031
+#: ../src/lxtaz-prefs.c:2056
 #, c-format
 msgid "%s, %.1f %% of the RAM"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:2057
+#: ../src/lxtaz-prefs.c:2082
 msgid "Memory"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:2059
+#: ../src/lxtaz-prefs.c:2084
 msgid "LXTaz desktop"
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:2060
+#: ../src/lxtaz-prefs.c:2085
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
 "what the LXTaz desktop really uses. What you do not need can be turned off "
 "in Startup."
 msgstr ""
 
-#: ../src/lxtaz-prefs.c:2089
+#: ../src/lxtaz-prefs.c:2114
 msgid "LXTaz Desktop Preferences"
 msgstr "LXTaz 데스크톱 설정"

@@ -115,7 +115,10 @@ idle=10    # minutes without input before the session locks, 0 = never
   must do the same (mpv does, a browser may not).
 - `LXTAZ_LOCK_DEBUG=1 lxtaz-lock-watch` prints what it applies and sees.
 
-## Next
+## Settings and suspend
 
-- lxtaz-prefs: "Turn the screen off after N min", "Lock after N min /
-  never", "Lock before suspend"; Suspend in lxtaz-logout.
+- **lxtaz-prefs**, "Screen and lock" page: the two delays, "Lock
+  before suspend" (`[lock] suspend`, default true), Lock now.
+- **lxtaz-logout**, Suspend: `lxtaz-lock doas -n
+  /usr/libexec/lxtaz-ctrl-helper suspend`, the lock is in place before
+  the machine sleeps and waits on resume.

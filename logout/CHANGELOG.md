@@ -1,6 +1,13 @@
 # CHANGELOG — lxtaz-logout
 
 ## [Unreleased]
+- Suspend: second button of the dialog and `lxtaz-logout suspend`, no
+  confirmation. Locked first with lxtaz-lock (`lxtaz-lock COMMAND`,
+  so the lock waits on resume) unless `[lock] suspend=false` in
+  `~/.config/lxtaz/lock.conf` (lxtaz-prefs). Runs
+  `doas -n /usr/libexec/lxtaz-ctrl-helper suspend`; the button only
+  shows when `can-suspend` passes that way (admins of group wheel, a
+  kernel with `mem` sleep): no password prompt under a locked screen.
 - Lock screen: first button of the dialog and `lxtaz-logout lock`, runs
   lxtaz-lock with no confirmation (nothing is lost). The button only
   shows when lxtaz-lock is installed.

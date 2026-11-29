@@ -8,6 +8,7 @@
  * Usage:
  *   lxtaz-logout                 show the action dialog
  *   lxtaz-logout lock            lock the screen (lxtaz-lock), no confirm
+ *   lxtaz-logout suspend         suspend (locked first, see lock.conf)
  *   lxtaz-logout exit|reboot|halt [--force]
  *                                run one action; a 5 s auto-confirm dialog
  *                                shows first unless --force is given
@@ -41,7 +42,12 @@
 
 #define CONFIRM_TIMEOUT 5
 
-typedef enum { ACT_NONE, ACT_EXIT, ACT_REBOOT, ACT_HALT, ACT_LOCK } Action;
+typedef enum { ACT_NONE, ACT_EXIT, ACT_REBOOT, ACT_HALT, ACT_LOCK,
+               ACT_SUSPEND } Action;
+
+/* Root half of lxtaz-ctrl: its suspend action runs through doas with no
+ * password for admins (group wheel, /etc/doas.conf). */
+#define CTRL_HELPER "/usr/libexec/lxtaz-ctrl-helper"
 
 static gboolean opt_force = FALSE;
 static gboolean opt_dryrun = FALSE; /* test mode: dialogs run, no action executed */
@@ -111,10 +117,78 @@ static gboolean have_lock(void) {
     return ok;
 }
 
+/* "doas -n HELPER ARG" (or the helper alone for root): never prompts,
+ * so no password dialog can hide under a locked screen. */
+static void helper_argv(const char **argv, const char *arg) {
+    int i = 0;
+    if (getuid() != 0) {
+        argv[i++] = "doas";
+        argv[i++] = "-n";
+    }
+    argv[i++] = CTRL_HELPER;
+    argv[i++] = arg;
+    argv[i] = NULL;
+}
+
+/* Suspend shows only when the helper may run without a password and the
+ * kernel can suspend to RAM. */
+static gboolean have_suspend(void) {
+    if (!g_file_test(CTRL_HELPER, G_FILE_TEST_IS_EXECUTABLE))
+        return FALSE;
+    const char *argv[6];
+    helper_argv(argv, "can-suspend");
+    int st = 1;
+    if (!g_spawn_sync(NULL, (char **)argv, NULL,
+                      G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL |
+                      G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL,
+                      &st, NULL))
+        return FALSE;
+    return g_spawn_check_exit_status(st, NULL);
+}
+
+/* lock.conf [lock] suspend, the lxtaz-prefs switch (default on) */
+static gboolean lock_before_suspend(void) {
+    gboolean on = TRUE;
+    char *user = g_build_filename(g_get_user_config_dir(), "lxtaz",
+                                  "lock.conf", NULL);
+    const char *files[] = { user, "/etc/xdg/lxtaz/lock.conf" };
+    for (int i = 0; i < 2; i++) {
+        GKeyFile *kf = g_key_file_new();
+        if (g_key_file_load_from_file(kf, files[i], G_KEY_FILE_NONE, NULL)) {
+            GError *e = NULL;
+            gboolean v = g_key_file_get_boolean(kf, "lock", "suspend", &e);
+            if (!e)
+                on = v;
+            g_clear_error(&e);
+            g_key_file_free(kf);
+            break;
+        }
+        g_key_file_free(kf);
+    }
+    g_free(user);
+    return on;
+}
+
+/* lxtaz-lock COMMAND runs the command once the screen is locked: on
+ * resume the lock is already there. */
+static void do_suspend(void) {
+    const char *argv[8];
+    int i = 0;
+    gboolean lock = have_lock() && lock_before_suspend();
+    if (lock)
+        argv[i++] = "lxtaz-lock";
+    helper_argv(argv + i, "suspend");
+    if (dbg())
+        g_printerr("lxtaz-logout: suspend%s\n", lock ? " (locked)" : "");
+    gdk_display_sync(gdk_display_get_default());
+    execvp(argv[0], (char **)argv);
+    g_printerr("lxtaz-logout: cannot run %s\n", argv[0]);
+}
+
 static void run_action(Action a) {
     const char *name =
         a == ACT_EXIT ? "exit" : a == ACT_REBOOT ? "reboot" :
-        a == ACT_LOCK ? "lock" : "halt";
+        a == ACT_LOCK ? "lock" : a == ACT_SUSPEND ? "suspend" : "halt";
     if (opt_dryrun) {
         /* NEVER execute in test mode: the live desktop shares our env
          * (_LXSESSION_PID would kill the real session). */
@@ -126,6 +200,7 @@ static void run_action(Action a) {
     case ACT_REBOOT: do_reboot(); break;
     case ACT_HALT:   do_halt();   break;
     case ACT_LOCK:   do_lock();   break;
+    case ACT_SUSPEND: do_suspend(); break;
     default: break;
     }
 }
@@ -142,6 +217,8 @@ static Action parse_action(const char *s) {
         return ACT_HALT;
     if (strcmp(s, "lock") == 0)
         return ACT_LOCK;
+    if (strcmp(s, "suspend") == 0)
+        return ACT_SUSPEND;
     return ACT_NONE;
 }
 
@@ -329,6 +406,10 @@ static Action choice_dialog(void) {
         gtk_box_pack_start(GTK_BOX(box),
             action_button(_("Lock screen"), "system-lock-screen", 5, &o),
             FALSE, FALSE, 0);
+    if (have_suspend())
+        gtk_box_pack_start(GTK_BOX(box),
+            action_button(_("Suspend"), "system-suspend", 6, &o),
+            FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box),
         action_button(_("Close X session"), "system-log-out", 4, &o),
         FALSE, FALSE, 0);
@@ -344,6 +425,7 @@ static Action choice_dialog(void) {
 
     overlay_end(&o);
     switch (o.response) {
+    case 6: return ACT_SUSPEND;
     case 5: return ACT_LOCK;
     case 4: return ACT_EXIT;
     case 3: return ACT_REBOOT;
@@ -354,9 +436,10 @@ static Action choice_dialog(void) {
 
 static void usage(void) {
     g_printerr("%s\n",
-        _("Usage: lxtaz-logout [lock|exit|reboot|halt] [--force] [--dry-run]\n"
+        _("Usage: lxtaz-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
           "  no argument shows the logout dialog.\n"
           "  lock locks the screen at once (lxtaz-lock).\n"
+          "  suspend suspends, locked first unless lxtaz-prefs says not to.\n"
           "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
           "  --dry-run runs the dialogs but never executes the action (tests)."));
 }
@@ -403,8 +486,8 @@ int main(int argc, char *argv[]) {
         a = choice_dialog();
     if (a == ACT_NONE)
         return 0; /* cancelled */
-    /* nothing is lost on a lock: no confirmation */
-    if (a != ACT_LOCK && !opt_force && !confirm_dialog(a))
+    /* nothing is lost on a lock or a suspend: no confirmation */
+    if (a != ACT_LOCK && a != ACT_SUSPEND && !opt_force && !confirm_dialog(a))
         return 0; /* cancelled at confirm step */
     run_action(a);
     return 0;
