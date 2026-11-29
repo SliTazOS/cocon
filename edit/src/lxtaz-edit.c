@@ -57,6 +57,13 @@
 #define LOCALEDIR "/usr/share/locale"
 #endif
 
+#ifndef HELPDIR
+#define HELPDIR "/usr/share/doc/lxtaz-edit"
+#endif
+#ifndef VERSION
+#define VERSION "dev"
+#endif
+
 #define APP_ID       "org.slitaz.lxtaz.edit"
 #define MAX_RECENT   12
 #define MAX_UNDO     2000
@@ -224,6 +231,7 @@ static GtkWidget *g_st_msg, *g_st_tab, *g_st_enc, *g_st_eol, *g_st_ovr, *g_st_sy
 static GMenu *g_recent_menu;
 static GtkCssProvider *g_font_css;
 static gboolean g_readonly_arg, g_view_arg;
+static gboolean g_help;            /* open_file() is opening the help */
 
 static Doc *doc_of(GtkWidget *page) {
     return page ? g_object_get_data(G_OBJECT(page), "doc") : NULL;
@@ -3999,12 +4007,12 @@ static void open_file(GFile *f, int line, int col, gboolean ro) {
         if (p) g_object_unref(p);
     }
     if (ro || !writable) doc_set_readonly(d, TRUE);
-    if (!writable) doc_info_readonly(d);
-    if (exists) recent_add(f);
+    if (!writable && !g_help) doc_info_readonly(d);
+    if (exists && !g_help) recent_add(f);
     if (blank) doc_close(blank, FALSE);
     doc_show(d);
     if (line > 0) goto_line(d, line, col);
-    else if (is_md(d) && (s_mdview || g_view_arg)) md_show(d, TRUE);
+    else if (is_md(d) && (s_mdview || g_view_arg || g_help)) md_show(d, TRUE);
     title_update();
     status_update();
     if (dbg()) {
@@ -4566,6 +4574,10 @@ static void session_save(void) {
         Doc *d = doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), i));
         gchar *path = d->file ? g_file_get_path(d->file) : NULL;
         if (!path) continue;
+        if (g_str_has_prefix(path, HELPDIR "/")) {     /* F1 opens it */
+            g_free(path);
+            continue;
+        }
         GtkTextIter it;
         gtk_text_buffer_get_iter_at_mark(d->buf, &it, gtk_text_buffer_get_insert(d->buf));
         if (d == cur()) current = v->len;
@@ -4698,6 +4710,58 @@ static void a_prefs(GSimpleAction *a, GVariant *p, gpointer u) {
     gtk_widget_show_all(dl);
     gtk_dialog_run(GTK_DIALOG(dl));
     gtk_widget_destroy(dl);
+}
+
+/* Help: a Markdown page, help.<lang>.md for the first of the user's
+ * languages that has one (fr_FR, then fr), else help.md in English.
+ * A translator adds a file, no code. Installed in HELPDIR, else taken
+ * from data/help when run from the repo. */
+static gchar *help_file(void) {
+    gchar *dir = g_file_test(HELPDIR, G_FILE_TEST_IS_DIR) ? g_strdup(HELPDIR)
+                                                           : data_dir("help");
+    const gchar * const *lang = g_get_language_names();
+    gchar *path = NULL;
+    for (int i = 0; lang[i] && !path; i++) {
+        if (!strcmp(lang[i], "C") || strchr(lang[i], '.') || strchr(lang[i], '@'))
+            continue;
+        gchar *n = g_strdup_printf("help.%s.md", lang[i]);
+        path = g_build_filename(dir, n, NULL);
+        g_free(n);
+        if (!g_file_test(path, G_FILE_TEST_IS_REGULAR)) {
+            g_free(path);
+            path = NULL;
+        }
+    }
+    if (!path) path = g_build_filename(dir, "help.md", NULL);
+    g_free(dir);
+    return path;
+}
+
+/* F1: the help in a read-only tab, in the view; again: back to it */
+static void a_help(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    gchar *path = help_file();
+    if (g_file_test(path, G_FILE_TEST_IS_REGULAR)) {
+        GFile *f = g_file_new_for_path(path);
+        g_help = TRUE;
+        open_file(f, 0, 0, TRUE);
+        g_help = FALSE;
+        g_object_unref(f);
+    } else
+        error_dialog(_("The help is not installed"), path);
+    g_free(path);
+}
+
+static void a_about(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a; (void)p; (void)u;
+    const char *authors[] = { "Christophe Lincoln <pankso@slitaz.org>", NULL };
+    gtk_show_about_dialog(GTK_WINDOW(g_win),
+        "program-name", "LXTaz Edit", "version", VERSION,
+        "logo-icon-name", "lxtaz-edit",
+        "comments", _("Light text and code editor with a Markdown viewer"),
+        "website", "https://slitaz.org", "license-type", GTK_LICENSE_BSD,
+        "authors", authors, "translator-credits", _("translator-credits"),
+        NULL);
 }
 
 static gboolean close_all(void) {
@@ -5484,6 +5548,8 @@ static GActionEntry win_actions[] = {
     { "comment", a_comment, NULL, NULL, NULL, {0} },
     { "view", a_view, NULL, NULL, NULL, {0} },
     { "prefs", a_prefs, NULL, NULL, NULL, {0} },
+    { "help", a_help, NULL, NULL, NULL, {0} },
+    { "about", a_about, NULL, NULL, NULL, {0} },
     { "quit", a_quit, NULL, NULL, NULL, {0} },
     { "none", a_none, NULL, NULL, NULL, {0} },
     { "tool", a_tool, "s", NULL, NULL, {0} },
@@ -5670,7 +5736,8 @@ static GtkWidget *find_bar_build(void) {
 
 static GMenuModel *main_menu(void) {
     /* No duplicates: settings live in Preferences, the Markdown view in
-     * its header button (Ctrl+E), undo/redo in the context menu (Ctrl+Z);
+     * its header button (Ctrl+E), undo/redo in the context menu (Ctrl+Z),
+     * close and quit in the tab and window buttons (Ctrl+W, Ctrl+Q);
      * their actions and shortcuts stay. */
     GMenu *m = g_menu_new(), *s;
     s = g_menu_new();
@@ -5695,8 +5762,8 @@ static GMenuModel *main_menu(void) {
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
     s = g_menu_new();
-    g_menu_append(s, _("_Close Tab"), "win.close");
-    g_menu_append(s, _("_Quit"), "win.quit");
+    g_menu_append(s, _("_Help"), "win.help");
+    g_menu_append(s, _("_About"), "win.about");
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
     return G_MENU_MODEL(m);
@@ -5760,6 +5827,7 @@ static void win_build(void) {
         { "win.check", { "F7", NULL } },
         { "win.format", { "<Shift>F7", NULL } },
         { "win.panel", { "F8", NULL } },
+        { "win.help", { "F1", NULL } },
     };
     for (guint i = 0; i < G_N_ELEMENTS(accels); i++)
         gtk_application_set_accels_for_action(g_app, accels[i].a, accels[i].k);

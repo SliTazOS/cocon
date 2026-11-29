@@ -23,6 +23,7 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
 │   ├── lxtaz-edit.desktop
 │   ├── syntax/           <- our nanorc files (BSD): sh (receipts too), c, markdown
 │   ├── tools/            <- our action plugins (shell scripts)
+│   ├── help/             <- user help in Markdown: help.md, help.<lang>.md
 │   └── icons/hicolor/...
 ├── po/                   <- fr.po; tr.po and ko.po left empty for the translators
 └── CHANGELOG.md
@@ -56,7 +57,7 @@ Single instance (GApplication): a second call opens its files as tabs
 in the running window, relative paths from its own directory.
 
 Keys: Ctrl+N / Ctrl+T new tab, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S
-save as, Ctrl+W close tab, Ctrl+Q quit, Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y)
+save as, Ctrl+W close tab, Ctrl+Q quit, F1 help, Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y)
 undo / redo, Ctrl+F find, Ctrl+H replace (Tab from the find entry to
 the replace entry), Ctrl+G / F3 next, Ctrl+Shift+G / Shift+F3 previous,
 Ctrl+L go to line, Ctrl+/ comment, Ctrl+E Markdown view / source, F9
@@ -265,10 +266,22 @@ width, spaces, wrap, line numbers, Markdown view and outline, last
 session. A page in lxtaz-prefs later, if it earns it.
 
 The ☰ menu has no duplicates: Save As, Edit as Root | Find, Replace,
-Go to Line | Toggle Comment, Tools | Preferences | Close Tab, Quit.
+Go to Line | Toggle Comment, Tools | Preferences | Help, About.
 Settings live in Preferences, the Markdown view in its header button
 (Ctrl+E), the outline on F9, undo and redo in the context menu (Ctrl+Z,
-Ctrl+Shift+Z).
+Ctrl+Shift+Z), close and quit in the tab and window buttons (Ctrl+W,
+Ctrl+Q).
+
+## Help
+
+*Help* (F1) opens the user guide, a Markdown page, in a read-only tab
+in the view; F1 again comes back to it. Installed in
+`/usr/share/doc/lxtaz-edit/`: `help.<lang>.md` for the first of the
+user's languages that has one (`fr_FR`, then `fr`), else `help.md` in
+English. A translator adds `data/help/help.<lang>.md`, no code to touch;
+the help follows the English file, keep them in step when a feature
+changes. Run from the repo, `data/help/` is used. Not in the recent
+files nor in the saved session.
 
 Menu entry *Text Editor* (`lxtaz-edit.desktop`, Utility / TextEditor)
 with the MIME types of text, Markdown, C, shell, Python, JSON, XML,
@@ -289,7 +302,8 @@ translators.
 | 6 | Prefs, fr.po, .desktop + MIME, icon, wok receipt | cooked natively and in the chroot, spk-add tested |
 
 Release as for every lxtaz tool: hg push lxtaz, then `lxtaz-edit/receipt`
-in the wok (`VERSION` = lxtaz rev). Replacing leafpad on the ISOs is a
+in the wok (`VERSION` = lxtaz rev, passed to `make VERSION=` for the
+About dialog). Replacing leafpad on the ISOs is a
 later decision, once it has lived on the desktop.
 
 ## Build

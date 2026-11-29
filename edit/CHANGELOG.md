@@ -6,6 +6,11 @@
   Outline are in Preferences (outline also on F9), Markdown View in the
   header button (Ctrl+E), Undo/Redo in the context menu (Ctrl+Z).
 
+- Help (F1): a user guide in Markdown, English and French, in
+  /usr/share/doc/lxtaz-edit, opened read only in the view; translators
+  add help.<lang>.md. About dialog. Close Tab and Quit leave the menu
+  (tab and window buttons, Ctrl+W, Ctrl+Q).
+
 - Preferences dialog: wider, more air, the checks in three groups
   (editing, Markdown, session).
 

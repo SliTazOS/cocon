@@ -15,8 +15,11 @@ DATADIR ?= $(PREFIX)/share
 GETTEXT_PACKAGE ?= lxtaz-edit
 LOCALEDIR ?= $(PREFIX)/share/locale
 PKGDATADIR ?= $(DATADIR)/lxtaz-edit
+HELPDIR ?= $(DATADIR)/doc/lxtaz-edit
+VERSION ?= dev
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
-           -DPKGDATADIR=\"$(PKGDATADIR)\"
+           -DPKGDATADIR=\"$(PKGDATADIR)\" -DHELPDIR=\"$(HELPDIR)\" \
+           -DVERSION=\"$(VERSION)\"
 
 all: lxtaz-edit
 
@@ -32,6 +35,8 @@ install: lxtaz-edit
 	install -m644 ../data/syntax/*.nanorc $(DESTDIR)$(PKGDATADIR)/syntax/
 	install -d $(DESTDIR)$(PKGDATADIR)/tools
 	install -m755 ../data/tools/* $(DESTDIR)$(PKGDATADIR)/tools/
+	install -d $(DESTDIR)$(HELPDIR)
+	install -m644 ../data/help/*.md $(DESTDIR)$(HELPDIR)/
 	install -Dm644 ../data/lxtaz-edit.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-edit.desktop
 	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-edit.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-edit.svg
 	for s in 22 24 32 48; do \
