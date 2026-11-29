@@ -3,6 +3,12 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Wi-Fi switch (#1082): the switch going back to off after the network
+  list opens is now done from `g_idle_add()`, once GTK is done with the
+  click. Done inside the `notify::active` handler, it came back as a real
+  "off" and ran `network.sh stop` on a fresh live boot. Switching off
+  while Wi-Fi is not up now does nothing (`network.sh stop` took every
+  interface down).
 - No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it
   opened the display, only to pick visuals. `GDK_GL=disable` before GTK
   init, dropped again at startup so launched apps keep GL (2.2 MiB of

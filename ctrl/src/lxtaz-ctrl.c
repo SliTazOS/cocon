@@ -1649,6 +1649,14 @@ static gboolean on_poll_once(gpointer u) {
 
 static void on_networks_clicked(GtkButton *b, gpointer u);
 
+/* Back to off once GTK is done with the click: a reset inside the
+ * notify::active handler is delivered after it, when g_syncing is
+ * already FALSE, and turned Wi-Fi off (bug #1082). */
+static gboolean wifi_switch_reset(gpointer sw) {
+    set_switch_blocked(GTK_SWITCH(sw), FALSE);
+    return G_SOURCE_REMOVE;
+}
+
 static void on_wifi_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
     (void)ps;
     (void)u;
@@ -1658,10 +1666,14 @@ static void on_wifi_toggled(GObject *sw, GParamSpec *ps, gpointer u) {
     if (on && wifi_no_network()) {
         /* Nothing to connect to yet: the list, not a switch that
          * falls back to off */
-        set_switch_blocked(GTK_SWITCH(sw), FALSE);
+        g_idle_add(wifi_switch_reset, sw);
         on_networks_clicked(NULL, NULL);
         return;
     }
+    /* Off while Wi-Fi is not up: nothing to stop, and network.sh stop
+     * would take every interface down */
+    if (!on && !wifi_info().up)
+        return;
     wifi_set(on);
 }
 
