@@ -1,0 +1,75 @@
+# Turkish translations for lxtaz-lock package.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz-lock package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz-lock\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 12:45+0100\n"
+"PO-Revision-Date: 2026-11-29 12:45+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/lxtaz-lock.c:245
+msgid "Password"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:264
+msgid "Checking..."
+msgstr ""
+
+#: ../src/lxtaz-lock.c:266
+#, c-format
+msgid "Wrong password, wait %d s"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:270
+msgid "Wrong password"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:273
+msgid "Caps Lock is on"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:348
+msgid "cannot grab the keyboard: already locked, or a menu is open"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:349
+msgid "cannot grab the pointer: already locked, or a menu is open"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:360
+msgid "cannot open display"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:377
+msgid "cannot load a font"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:569
+#, c-format
+msgid ""
+"Usage: lxtaz-lock [COMMAND [ARG...]]\n"
+"Lock the X session until the user's password is typed.\n"
+"COMMAND runs once the screen is locked.\n"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:576
+msgid "no passwd entry for this user"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:578
+msgid "cannot read the password hash: is lxtaz-lock setuid root?"
+msgstr ""
+
+#: ../src/lxtaz-lock.c:580
+msgid "this account has no usable password, not locking"
+msgstr ""

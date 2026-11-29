@@ -21,3 +21,5 @@ syntax: glob
 */src/lxtaz-player
 */src/lxtaz-remote
 */src/lxtaz-edit
+*/src/lxtaz-lock
+*/src/lxtaz-lock-test
