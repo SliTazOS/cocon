@@ -8,9 +8,14 @@
   without a fake lock when it fails), every X screen covered, raised
   again over any window mapped later, OOM killer kept away.
 - Prompt centered on the primary monitor, follows screen changes:
-  name, field with one dot per character, Caps Lock warning, waits
+  full name and login ("SliTaz User (tux)"), field with one dot per character, Caps Lock warning, waits
   after wrong passwords (1, 2, 4... up to 30 s). Hidden after 30 s
   without input, back on a key or a mouse move.
 - `lxtaz-lock COMMAND [ARG...]` runs COMMAND once the screen is locked.
+- lxtaz-lock-watch: session watcher (LXTaz autostart, not setuid),
+  `~/.config/lxtaz/lock.conf` `[screen] off` and `[lock] idle` in
+  minutes (defaults: off 10, idle 10, the screen turns off and locks
+  together); DPMS for the screen, X screen saver timer and its
+  ScreenSaverNotify event for the lock, inotify reload, one per display.
 - Refuses to lock an account with a locked password (`!` or `*`): it
   could never unlock.

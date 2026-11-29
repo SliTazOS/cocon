@@ -113,8 +113,11 @@ static int read_hash(void) {
     if (!pw)
         return E_NOUSER;
     size_t n = strcspn(pw->pw_gecos ? pw->pw_gecos : "", ",");
-    if (n && n < sizeof who)
-        memcpy(who, pw->pw_gecos, n);
+    /* "Full Name (login)", or the login alone */
+    if (n && n < 64 && (strncmp(pw->pw_gecos, pw->pw_name, n) ||
+                        pw->pw_name[n]))
+        snprintf(who, sizeof who, "%.*s (%.32s)", (int)n, pw->pw_gecos,
+                 pw->pw_name);
     else
         snprintf(who, sizeof who, "%s", pw->pw_name);
 #ifdef LOCK_TEST

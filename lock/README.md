@@ -65,8 +65,9 @@ the user's `:0`.
 
 ## Build
 
-Dependencies: `xorg-libX11`, `xorg-libXft`, `xorg-libXrandr`; build:
-the `-dev` packages and `gettext-tools`.
+Dependencies: `xorg-libX11`, `xorg-libXft`, `xorg-libXrandr`,
+`xorg-libXext`, `xorg-libXss` (all on the core ISOs); build: the `-dev`
+packages and `gettext-tools`.
 
 ```sh
 make -C src && make -C po
@@ -84,9 +85,37 @@ runs as root in cook).
 - **lxtaz-logout**: "Lock screen" button (shown only when lxtaz-lock is
   installed) and `lxtaz-logout lock`.
 
+## Idle: lxtaz-lock-watch
+
+A small session watcher, started in the LXTaz session by
+`/etc/xdg/autostart/lxtaz-lock-watch.desktop`. Not setuid: it only runs
+lxtaz-lock. It reads `~/.config/lxtaz/lock.conf`, else
+`/etc/xdg/lxtaz/lock.conf` (a flavor's defaults, never packaged), else
+its built-in defaults:
+
+```ini
+[screen]
+off=10     # minutes before the screen turns off (DPMS), 0 = never
+
+[lock]
+idle=10    # minutes without input before the session locks, 0 = never
+```
+
+- The screen off delay goes to DPMS (standby = suspend = off), the lock
+  delay to the X screen saver timer (the defaults turn the screen off and
+  lock together), whose own `ScreenSaverNotify`
+  event starts lxtaz-lock: no polling, no xautolock. Without an idle
+  lock the timer is off, so X never blanks the screen by itself.
+- The file is followed with inotify: a change from lxtaz-prefs or a
+  text editor applies at once.
+- One watcher per display (`_LXTAZ_LOCK_WATCH` X selection); a second
+  one exits quietly.
+- Videos: lxtaz-player resets the X screen saver every 30 s while a
+  video plays, so the screen neither turns off nor locks. Other players
+  must do the same (mpv does, a browser may not).
+- `LXTAZ_LOCK_DEBUG=1 lxtaz-lock-watch` prints what it applies and sees.
+
 ## Next
 
-- `lxtaz-lock --watch`: session watcher on the XScreenSaver extension,
-  `xset s` / `xset dpms` from the settings, lock after N minutes idle.
 - lxtaz-prefs: "Turn the screen off after N min", "Lock after N min /
   never", "Lock before suspend"; Suspend in lxtaz-logout.
