@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-logout 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-22 01:40+0200\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 13:47+0100\n"
 "PO-Revision-Date: 2026-09-22 01:40+0200\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,47 +17,71 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: ../src/lxtaz-logout.c:198
 msgid "SliTaz Logout"
 msgstr "Déconnexion SliTaz"
 
-msgid "SliTaz Logout - Please choose an action:"
-msgstr "Déconnexion SliTaz - Choisissez une action :"
-
-msgid "Close X session"
-msgstr "Fermer la session X"
-
-msgid "Reboot system"
-msgstr "Redémarrer le système"
-
-msgid "Shutdown system"
-msgstr "Éteindre le système"
-
-msgid "Cancel"
-msgstr "Annuler"
-
-msgid "OK"
-msgstr "OK"
-
+#: ../src/lxtaz-logout.c:254
 msgid "Closing the X session..."
 msgstr "Fermeture de la session X..."
 
+#: ../src/lxtaz-logout.c:255
 msgid "Rebooting the system..."
 msgstr "Redémarrage du système..."
 
+#: ../src/lxtaz-logout.c:256
 msgid "Shutting down the system..."
 msgstr "Extinction du système..."
 
+#: ../src/lxtaz-logout.c:261
 #, c-format
-msgid "%s\n\nSelected action will be executed automatically in %d seconds."
-msgstr "%s\n\nL'action choisie sera exécutée automatiquement dans %d secondes."
-
 msgid ""
-"Usage: lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+"%s\n"
+"\n"
+"Selected action will be executed automatically in %d seconds."
+msgstr ""
+"%s\n"
+"\n"
+"L'action choisie sera exécutée automatiquement dans %d secondes."
+
+#: ../src/lxtaz-logout.c:298 ../src/lxtaz-logout.c:342
+msgid "Cancel"
+msgstr "Annuler"
+
+#: ../src/lxtaz-logout.c:300
+msgid "OK"
+msgstr "OK"
+
+#: ../src/lxtaz-logout.c:324
+msgid "SliTaz Logout - Please choose an action:"
+msgstr "Déconnexion SliTaz - Choisissez une action :"
+
+#: ../src/lxtaz-logout.c:330
+msgid "Lock screen"
+msgstr "Verrouiller l'écran"
+
+#: ../src/lxtaz-logout.c:333
+msgid "Close X session"
+msgstr "Fermer la session X"
+
+#: ../src/lxtaz-logout.c:336
+msgid "Reboot system"
+msgstr "Redémarrer le système"
+
+#: ../src/lxtaz-logout.c:339
+msgid "Shutdown system"
+msgstr "Éteindre le système"
+
+#: ../src/lxtaz-logout.c:357
+msgid ""
+"Usage: lxtaz-logout [lock|exit|reboot|halt] [--force] [--dry-run]\n"
 "  no argument shows the logout dialog.\n"
+"  lock locks the screen at once (lxtaz-lock).\n"
 "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
 "  --dry-run runs the dialogs but never executes the action (tests)."
 msgstr ""
-"Usage : lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+"Usage : lxtaz-logout [lock|exit|reboot|halt] [--force] [--dry-run]\n"
 "  sans argument affiche le dialogue de déconnexion.\n"
+"  lock verrouille l'écran tout de suite (lxtaz-lock).\n"
 "  --force saute la confirmation de 5 s (utilisé par lxtaz-ctrl).\n"
 "  --dry-run joue les dialogues mais n'exécute jamais l'action (tests)."

@@ -56,7 +56,7 @@ root for the system part.
 | root | `LOGIN_MANAGER="lxtaz-dm"` in `/etc/rcS.conf` (old file kept as `/etc/rcS.conf.<old>`) |
 | root | `default-session=lxtaz` in `/etc/lxtaz/dm.conf` (kept on upgrades; an explicit other session is left alone) |
 | root | `/etc/xdg/lxsession/LXTaz`, the system and skel `applications.conf` |
-| user, root | Openbox keybinds of a user `~/.config/openbox/rc.xml` (lxtaz-ctrl copies the system file at the first theme switch): the old `lxpanelctl run` / `menu` keys, dead in LXTaz, become the session-aware ones of slitaz-configs 377 (Super+E files, Alt+F2 run, Ctrl+Alt+T terminal, Ctrl+Alt+Delete logout); only those lines change, old file kept as `rc.xml.old`. `lxtaz-session` runs this check alone (`--fix-openbox`) at each login |
+| user, root | Openbox keybinds of a user `~/.config/openbox/rc.xml` (lxtaz-ctrl copies the system file at the first theme switch): the old `lxpanelctl run` / `menu` keys, dead in LXTaz, become the session-aware ones of slitaz-configs 377 (Super+E files, Alt+F2 run, Ctrl+Alt+T terminal, Ctrl+Alt+Delete logout), and Super+L (lxtaz-lock) is added when no W-l key exists; only those lines change, old file kept as `rc.xml.old`. `lxtaz-session` runs this check alone (`--fix-openbox`) at each login |
 
 With lxtaz-dm, the session picked in the greeter wins over
 `applications.conf`: `.xinitrc` gets it as `$1`.

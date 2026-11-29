@@ -1,6 +1,8 @@
 # CHANGELOG — lxtaz (session)
 
 ## [Unreleased]
+- lxtaz-setup adds Super+L (lxtaz-lock) to a user Openbox `rc.xml`
+  that has no W-l key, like the other keybinds of slitaz-configs.
 - `lxtaz-session` loads `/etc/profile.d/*.sh` before the session starts,
   as a login shell would (lxtaz-dm reads only `/etc/locale.conf`): kime's
   `XMODIFIERS` now reaches the programs started from the menu, so

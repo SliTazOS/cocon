@@ -1,6 +1,9 @@
 # CHANGELOG — lxtaz-logout
 
 ## [Unreleased]
+- Lock screen: first button of the dialog and `lxtaz-logout lock`, runs
+  lxtaz-lock with no confirmation (nothing is lost). The button only
+  shows when lxtaz-lock is installed.
 - The big dialog image is the lxtaz-icons tile of the action (log out,
   restart, shut down); the buttons keep the theme icons.
 - Exit also ends an LXTaz session (`XDG_CURRENT_DESKTOP=LXTaz`), like

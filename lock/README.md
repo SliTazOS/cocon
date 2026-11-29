@@ -77,9 +77,15 @@ make -C po install DESTDIR=... PREFIX=/usr
 The package must keep the binary `root:root 4755` (`install -m4755`
 runs as root in cook).
 
+## Triggers
+
+- **Super+L**: Openbox keybind of slitaz-configs; `lxtaz-setup` adds it
+  to a user `rc.xml` copy that has none.
+- **lxtaz-logout**: "Lock screen" button (shown only when lxtaz-lock is
+  installed) and `lxtaz-logout lock`.
+
 ## Next
 
-- Lock button in lxtaz-logout, Super+L in the Openbox keybinds.
 - `lxtaz-lock --watch`: session watcher on the XScreenSaver extension,
   `xset s` / `xset dpms` from the settings, lock after N minutes idle.
 - lxtaz-prefs: "Turn the screen off after N min", "Lock after N min /

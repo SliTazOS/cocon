@@ -6,7 +6,8 @@
  * SliTaz so only the Logout button ever shows).
  *
  * Usage:
- *   lxtaz-logout                 show the 3-action dialog
+ *   lxtaz-logout                 show the action dialog
+ *   lxtaz-logout lock            lock the screen (lxtaz-lock), no confirm
  *   lxtaz-logout exit|reboot|halt [--force]
  *                                run one action; a 5 s auto-confirm dialog
  *                                shows first unless --force is given
@@ -40,7 +41,7 @@
 
 #define CONFIRM_TIMEOUT 5
 
-typedef enum { ACT_NONE, ACT_EXIT, ACT_REBOOT, ACT_HALT } Action;
+typedef enum { ACT_NONE, ACT_EXIT, ACT_REBOOT, ACT_HALT, ACT_LOCK } Action;
 
 static gboolean opt_force = FALSE;
 static gboolean opt_dryrun = FALSE; /* test mode: dialogs run, no action executed */
@@ -92,9 +93,28 @@ static void do_halt(void) {
         system("poweroff -f 2>/dev/null");
 }
 
+/* Lock: the session and its windows stay. lxtaz-lock is optional, the
+ * button only shows when it is installed. Our overlay is gone by now:
+ * sync so the X server has unmapped it before lxtaz-lock grabs. */
+static void do_lock(void) {
+    if (dbg())
+        g_printerr("lxtaz-logout: lock\n");
+    gdk_display_sync(gdk_display_get_default());
+    execlp("lxtaz-lock", "lxtaz-lock", NULL);
+    g_printerr("lxtaz-logout: cannot run lxtaz-lock\n");
+}
+
+static gboolean have_lock(void) {
+    gchar *p = g_find_program_in_path("lxtaz-lock");
+    gboolean ok = p != NULL;
+    g_free(p);
+    return ok;
+}
+
 static void run_action(Action a) {
     const char *name =
-        a == ACT_EXIT ? "exit" : a == ACT_REBOOT ? "reboot" : "halt";
+        a == ACT_EXIT ? "exit" : a == ACT_REBOOT ? "reboot" :
+        a == ACT_LOCK ? "lock" : "halt";
     if (opt_dryrun) {
         /* NEVER execute in test mode: the live desktop shares our env
          * (_LXSESSION_PID would kill the real session). */
@@ -105,6 +125,7 @@ static void run_action(Action a) {
     case ACT_EXIT:   do_exit();   break;
     case ACT_REBOOT: do_reboot(); break;
     case ACT_HALT:   do_halt();   break;
+    case ACT_LOCK:   do_lock();   break;
     default: break;
     }
 }
@@ -119,6 +140,8 @@ static Action parse_action(const char *s) {
     if (strcmp(s, "halt") == 0 || strcmp(s, "shutdown") == 0 ||
         strcmp(s, "poweroff") == 0 || strcmp(s, "2") == 0)
         return ACT_HALT;
+    if (strcmp(s, "lock") == 0)
+        return ACT_LOCK;
     return ACT_NONE;
 }
 
@@ -284,7 +307,7 @@ static gboolean confirm_dialog(Action a) {
     return o.response == 1;
 }
 
-/* ---------- main 3-action dialog ---------- */
+/* ---------- main action dialog ---------- */
 
 static Action choice_dialog(void) {
     Overlay o;
@@ -302,6 +325,10 @@ static Action choice_dialog(void) {
     gtk_box_pack_start(GTK_BOX(box), label, FALSE, FALSE, 10);
 
     /* Response ids mirror the old yad --button exit codes (4/3/2). */
+    if (have_lock())
+        gtk_box_pack_start(GTK_BOX(box),
+            action_button(_("Lock screen"), "system-lock-screen", 5, &o),
+            FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box),
         action_button(_("Close X session"), "system-log-out", 4, &o),
         FALSE, FALSE, 0);
@@ -317,6 +344,7 @@ static Action choice_dialog(void) {
 
     overlay_end(&o);
     switch (o.response) {
+    case 5: return ACT_LOCK;
     case 4: return ACT_EXIT;
     case 3: return ACT_REBOOT;
     case 2: return ACT_HALT;
@@ -326,8 +354,9 @@ static Action choice_dialog(void) {
 
 static void usage(void) {
     g_printerr("%s\n",
-        _("Usage: lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+        _("Usage: lxtaz-logout [lock|exit|reboot|halt] [--force] [--dry-run]\n"
           "  no argument shows the logout dialog.\n"
+          "  lock locks the screen at once (lxtaz-lock).\n"
           "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
           "  --dry-run runs the dialogs but never executes the action (tests)."));
 }
@@ -374,7 +403,8 @@ int main(int argc, char *argv[]) {
         a = choice_dialog();
     if (a == ACT_NONE)
         return 0; /* cancelled */
-    if (!opt_force && !confirm_dialog(a))
+    /* nothing is lost on a lock: no confirmation */
+    if (a != ACT_LOCK && !opt_force && !confirm_dialog(a))
         return 0; /* cancelled at confirm step */
     run_action(a);
     return 0;

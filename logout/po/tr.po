@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-logout 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 08:45+0300\n"
+"POT-Creation-Date: 2026-11-29 13:47+0100\n"
 "PO-Revision-Date: 2026-11-05 08:56+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -18,23 +18,23 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.7\n"
 
-#: ../src/lxtaz-logout.c:175
+#: ../src/lxtaz-logout.c:198
 msgid "SliTaz Logout"
 msgstr "SliTaz Çıkış"
 
-#: ../src/lxtaz-logout.c:231
+#: ../src/lxtaz-logout.c:254
 msgid "Closing the X session..."
 msgstr "X oturumunu kapatılıyor..."
 
-#: ../src/lxtaz-logout.c:232
+#: ../src/lxtaz-logout.c:255
 msgid "Rebooting the system..."
 msgstr "Sistem yeniden başlatılıyor..."
 
-#: ../src/lxtaz-logout.c:233
+#: ../src/lxtaz-logout.c:256
 msgid "Shutting down the system..."
 msgstr "Sistem kapatılıyor..."
 
-#: ../src/lxtaz-logout.c:238
+#: ../src/lxtaz-logout.c:261
 #, c-format
 msgid ""
 "%s\n"
@@ -45,38 +45,50 @@ msgstr ""
 "\n"
 "Seçili işlem %d saniye içinde çalıştırılacaktır."
 
-#: ../src/lxtaz-logout.c:275 ../src/lxtaz-logout.c:315
+#: ../src/lxtaz-logout.c:298 ../src/lxtaz-logout.c:342
 msgid "Cancel"
 msgstr "İptal"
 
-#: ../src/lxtaz-logout.c:277
+#: ../src/lxtaz-logout.c:300
 msgid "OK"
 msgstr "Tamam"
 
-#: ../src/lxtaz-logout.c:301
+#: ../src/lxtaz-logout.c:324
 msgid "SliTaz Logout - Please choose an action:"
 msgstr "SliTaz'dan Çık - Lütfen işlem seçin:"
 
-#: ../src/lxtaz-logout.c:306
+#: ../src/lxtaz-logout.c:330
+msgid "Lock screen"
+msgstr ""
+
+#: ../src/lxtaz-logout.c:333
 msgid "Close X session"
 msgstr "X oturumunu kapat"
 
-#: ../src/lxtaz-logout.c:309
+#: ../src/lxtaz-logout.c:336
 msgid "Reboot system"
 msgstr "Yeniden başlat"
 
-#: ../src/lxtaz-logout.c:312
+#: ../src/lxtaz-logout.c:339
 msgid "Shutdown system"
 msgstr "Kapat"
 
-#: ../src/lxtaz-logout.c:329
+#: ../src/lxtaz-logout.c:357
 msgid ""
-"Usage: lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+"Usage: lxtaz-logout [lock|exit|reboot|halt] [--force] [--dry-run]\n"
 "  no argument shows the logout dialog.\n"
+"  lock locks the screen at once (lxtaz-lock).\n"
 "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
 "  --dry-run runs the dialogs but never executes the action (tests)."
 msgstr ""
-"Kullanım : lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
-"  seçenek yoksa çıkış menüsü gösterilir.\n"
-"  --force \t5 sn onay süresini beklemez (lxtaz-ctrl kullanır).\n"
-"  --dry-run \tpencere iş yapmadan açılır (deneme)."
+
+#~ msgid ""
+#~ "Usage: lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+#~ "  no argument shows the logout dialog.\n"
+#~ "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
+#~ "  --dry-run runs the dialogs but never executes the action (tests)."
+#~ msgstr ""
+#~ "Kullanım : lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+#~ "  seçenek yoksa çıkış menüsü gösterilir.\n"
+#~ "  --force \t5 sn onay süresini beklemez (lxtaz-ctrl kullanır).\n"
+#~ "  --dry-run \tpencere iş yapmadan açılır (deneme)."
