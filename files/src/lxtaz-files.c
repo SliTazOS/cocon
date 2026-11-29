@@ -5362,6 +5362,15 @@ static const char *css =
     "  border-top: 1px solid alpha(currentColor, 0.15);"
     "  border-left: 1px solid alpha(currentColor, 0.15); }"
     "#lxtaz-files .lxtaz-empty { font-size: 15px; opacity: 0.55; }"
+    /* sidebar edge: a 1 px line in a 5 px handle (still easy to grab),
+     * no grip dots, no theme margins, no border; base_color: the SliTaz
+     * themes name it so, other themes fall back to their background */
+    "#lxtaz-files paned > separator { margin: 0; min-width: 5px;"
+    "  -gtk-icon-source: none; background-color: @base_color;"
+    "  background-image: linear-gradient(alpha(currentColor, 0.10),"
+    "  alpha(currentColor, 0.10)); background-size: 1px 100%;"
+    "  background-position: center; background-repeat: no-repeat; }"
+    "#lxtaz-files placessidebar, #lxtaz-files placessidebar > * { border: none; }"
     "#lxtaz-files .lxtaz-pathbar button.current { font-weight: bold; }"
     "#lxtaz-files .lxtaz-pathbar button { padding-left: 8px; padding-right: 8px; }"
     "#lxtaz-files .lxtaz-search image.left { margin-right: 6px; }"

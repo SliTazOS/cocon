@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Sidebar edge (pankso): the theme drew a 16 px grip (separator margins
+  plus GTK grip dots) and a border. Now a 1 px line in a 5 px handle of
+  the view color, still easy to grab, no border.
 - Extract: password protected zip files. unzip asked the password on a
   terminal there is none of ("unable to get password"); it now gets one
   with `-P`, empty first, and its exit 82 (no or wrong password) opens a
