@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-image\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 23:13+0100\n"
+"POT-Creation-Date: 2026-11-29 23:20+0100\n"
 "PO-Revision-Date: 2026-11-29 22:50+0100\n"
 "Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -17,185 +17,306 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../src/lxtaz-image.c:298
+#: ../src/lxtaz-image.c:320 ../src/lxtaz-image.c:719 ../src/lxtaz-image.c:852
 msgid "Not enough memory for this image."
 msgstr ""
 
-#: ../src/lxtaz-image.c:300
+#: ../src/lxtaz-image.c:322
 msgid "This file cannot be opened."
 msgstr ""
 
-#: ../src/lxtaz-image.c:356 ../src/lxtaz-image.c:856 ../src/lxtaz-image.c:1100
+#: ../src/lxtaz-image.c:393 ../src/lxtaz-image.c:1299 ../src/lxtaz-image.c:1585
 msgid "LXTaz Image"
 msgstr ""
 
-#: ../src/lxtaz-image.c:482
+#: ../src/lxtaz-image.c:521
 msgid "Open an image or drop one here"
 msgstr ""
 
-#: ../src/lxtaz-image.c:615
+#: ../src/lxtaz-image.c:663
 msgid "This image cannot be moved to the trash."
 msgstr ""
 
-#: ../src/lxtaz-image.c:749 ../src/lxtaz-image.c:873
-msgid "Open images"
+#: ../src/lxtaz-image.c:840
+msgid "This file type cannot be written."
 msgstr ""
 
-#: ../src/lxtaz-image.c:750
-msgid "_Open"
+#: ../src/lxtaz-image.c:841
+msgid "Use a name ending in .png or .jpg."
 msgstr ""
 
-#: ../src/lxtaz-image.c:750
-msgid "_Cancel"
-msgstr ""
-
-#: ../src/lxtaz-image.c:754 ../src/lxtaz-image.c:867
-msgid "Images"
-msgstr ""
-
-#: ../src/lxtaz-image.c:758
-msgid "All files"
-msgstr ""
-
-#: ../src/lxtaz-image.c:858
-msgid "Light image viewer for SliTaz"
-msgstr ""
-
-#: ../src/lxtaz-image.c:868 ../src/lxtaz-image.c:1024
-msgid "Next image"
-msgstr ""
-
-#: ../src/lxtaz-image.c:869 ../src/lxtaz-image.c:1023
-msgid "Previous image"
-msgstr ""
-
-#: ../src/lxtaz-image.c:870
-msgid "First image"
-msgstr ""
-
-#: ../src/lxtaz-image.c:871
-msgid "Last image"
-msgstr ""
-
-#: ../src/lxtaz-image.c:872
-msgid "Move to the trash"
-msgstr ""
-
-#: ../src/lxtaz-image.c:874
-msgid "Zoom"
-msgstr ""
-
-#: ../src/lxtaz-image.c:875
-msgid "Zoom in"
-msgstr ""
-
-#: ../src/lxtaz-image.c:876
-msgid "Zoom out"
-msgstr ""
-
-#: ../src/lxtaz-image.c:877
-msgid "Best fit"
-msgstr ""
-
-#: ../src/lxtaz-image.c:878
-msgid "Normal size"
-msgstr ""
-
-#: ../src/lxtaz-image.c:879
-msgid "Move a zoomed image"
-msgstr ""
-
-#: ../src/lxtaz-image.c:880
-msgid "Window"
-msgstr ""
-
-#: ../src/lxtaz-image.c:881 ../src/lxtaz-image.c:1036
-msgid "Fullscreen"
+#: ../src/lxtaz-image.c:863
+msgid "The image cannot be saved."
 msgstr ""
 
 #: ../src/lxtaz-image.c:882
-msgid "Slideshow"
+msgid "Save the image as"
 msgstr ""
 
-#: ../src/lxtaz-image.c:883
-msgid "Leave the fullscreen or the slideshow"
+#: ../src/lxtaz-image.c:883 ../src/lxtaz-image.c:931
+msgid "_Save"
 msgstr ""
 
-#: ../src/lxtaz-image.c:884
-msgid "Keyboard shortcuts"
+#: ../src/lxtaz-image.c:883 ../src/lxtaz-image.c:931 ../src/lxtaz-image.c:1180
+msgid "_Cancel"
 msgstr ""
 
-#: ../src/lxtaz-image.c:885
-msgid "Quit"
-msgstr ""
-
-#: ../src/lxtaz-image.c:926
-msgid "_Open…"
-msgstr ""
-
-#: ../src/lxtaz-image.c:928
-msgid "_Previous Image"
+#: ../src/lxtaz-image.c:927
+#, c-format
+msgid "Save the changes to “%s”?"
 msgstr ""
 
 #: ../src/lxtaz-image.c:929
+msgid "They are lost if you do not save them."
+msgstr ""
+
+#: ../src/lxtaz-image.c:930
+msgid "_Discard"
+msgstr ""
+
+#: ../src/lxtaz-image.c:965
+msgid "Rotate left (Shift+R)"
+msgstr ""
+
+#: ../src/lxtaz-image.c:967
+msgid "Rotate right (R)"
+msgstr ""
+
+#: ../src/lxtaz-image.c:969
+msgid "Flip horizontally (H)"
+msgstr ""
+
+#: ../src/lxtaz-image.c:971
+msgid "Flip vertically (V)"
+msgstr ""
+
+#: ../src/lxtaz-image.c:973
+msgid "Crop"
+msgstr ""
+
+#: ../src/lxtaz-image.c:974
+msgid "Keep the selection only (Enter)"
+msgstr ""
+
+#: ../src/lxtaz-image.c:979
+msgid "Save (Ctrl+S)"
+msgstr ""
+
+#: ../src/lxtaz-image.c:981
+msgid "Revert to the file"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1179 ../src/lxtaz-image.c:1316
+msgid "Open images"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1180
+msgid "_Open"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1184 ../src/lxtaz-image.c:1310
+msgid "Images"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1188
+msgid "All files"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1301
+msgid "Light image viewer and editor for SliTaz"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1311 ../src/lxtaz-image.c:1499
+msgid "Next image"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1312 ../src/lxtaz-image.c:1498
+msgid "Previous image"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1313
+msgid "First image"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1314
+msgid "Last image"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1315
+msgid "Move to the trash"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1317
+msgid "Zoom"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1318
+msgid "Zoom in"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1319
+msgid "Zoom out"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1320
+msgid "Best fit"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1321
+msgid "Normal size"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1322
+msgid "Move a zoomed image"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1323
+msgid "Edit"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1324
+msgid "Edit mode: drag to select"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1325
+msgid "Rotate right"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1326
+msgid "Rotate left"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1327
+msgid "Flip horizontally"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1328
+msgid "Flip vertically"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1329
+msgid "Crop to the selection"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1330
+msgid "Save"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1331
+msgid "Save as"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1332
+msgid "Window"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1333 ../src/lxtaz-image.c:1511
+msgid "Fullscreen"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1334
+msgid "Slideshow"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1335
+msgid "Leave the fullscreen or the slideshow"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1336
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1337
+msgid "Quit"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1387
+msgid "_Open…"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1389
+msgid "_Previous Image"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1390
 msgid "_Next Image"
 msgstr ""
 
-#: ../src/lxtaz-image.c:931
+#: ../src/lxtaz-image.c:1392
 msgid "Zoom _In"
 msgstr ""
 
-#: ../src/lxtaz-image.c:932
+#: ../src/lxtaz-image.c:1393
 msgid "Zoom O_ut"
 msgstr ""
 
-#: ../src/lxtaz-image.c:933
+#: ../src/lxtaz-image.c:1394
 msgid "_Best Fit"
 msgstr ""
 
-#: ../src/lxtaz-image.c:934
+#: ../src/lxtaz-image.c:1395
 msgid "Normal Si_ze"
 msgstr ""
 
-#: ../src/lxtaz-image.c:936
+#: ../src/lxtaz-image.c:1397
 msgid "_Fullscreen"
 msgstr ""
 
-#: ../src/lxtaz-image.c:937
+#: ../src/lxtaz-image.c:1398
 msgid "_Slideshow"
 msgstr ""
 
-#: ../src/lxtaz-image.c:940
+#: ../src/lxtaz-image.c:1401
+msgid "_Edit Mode"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1402
+msgid "Sa_ve"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1403
+msgid "Save _As…"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1404
+msgid "_Revert"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1406
 msgid "Move to the _Trash"
 msgstr ""
 
-#: ../src/lxtaz-image.c:942
+#: ../src/lxtaz-image.c:1408
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
-#: ../src/lxtaz-image.c:943
+#: ../src/lxtaz-image.c:1409
 msgid "_About LXTaz Image"
 msgstr ""
 
-#: ../src/lxtaz-image.c:953
+#: ../src/lxtaz-image.c:1419
 #, c-format
 msgid "%d second"
 msgid_plural "%d seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../src/lxtaz-image.c:960
+#: ../src/lxtaz-image.c:1426
 msgid "Slideshow _Delay"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1020
+#: ../src/lxtaz-image.c:1495
 msgid "Open"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1109
+#: ../src/lxtaz-image.c:1515
+msgid "Edit mode (E)"
+msgstr ""
+
+#: ../src/lxtaz-image.c:1594
 msgid "Start in fullscreen"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1111
+#: ../src/lxtaz-image.c:1596
 msgid "Start the slideshow"
 msgstr ""

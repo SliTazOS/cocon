@@ -73,7 +73,7 @@ lxtaz/
 ├── player/             <- lxtaz-player: light media player (ffmpeg-lite + ALSA)
 │   ├── src/lxtaz-player.c, po/fr.po, data/lxtaz-player.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
-├── image/              <- lxtaz-image: light image viewer (folder walk, zoom, fullscreen, slideshow)
+├── image/              <- lxtaz-image: light image viewer and editor (zoom, slideshow, rotate, crop)
 │   ├── src/lxtaz-image.c, po/fr.po, data/lxtaz-image.desktop, data/icons/…
 │   └── README.md, CHANGELOG.md
 ├── panel/              <- lxtaz-panel: top panel (windows, clock, status, notifications, tray)
@@ -98,7 +98,7 @@ lxtaz/
 | `edit/` | `lxtaz-edit` | Light text and code editor for humans and AI agents: tabs, syntax colors from nanorc files (sh and wok receipts, C, Markdown, then nano's), a Markdown viewer with outline, tables, tasks and code blocks, open files followed live (an agent's change reloads in place, changed lines in amber, one undo step), action plugins as shell scripts with an output panel, Check / Format | In test |
 | `mon/` | `lxtaz-mon` | System monitor: live graphs for processor, memory, network and disks in a 2x2 grid, a Processes page with the applications grouped with their icon (Firefox and its helpers on one row), search, end process; replaces `lxtask` | In test |
 | `player/` | `lxtaz-player` | Light media player for video and sound files: decode-only FFmpeg from `ffmpeg-lite` (about 2 MB on the ISO) and ALSA, no SDL, gstreamer or pulseaudio; play/pause, seek bar, volume, fullscreen with autohidden controls, cover and title for music, drag and drop, files played in a row | In test |
-| `image/` | `lxtaz-image` | Light image viewer for what gdk-pixbuf loads (PNG, JPEG, animated GIF, SVG...): walks the images of a folder, zoom at the pointer, fullscreen, slideshow, move to the trash; one image in memory at a time. To grow into a simple editor (rotate, crop, pencil, plugins) | Milestone 1, not released |
+| `image/` | `lxtaz-image` | Light image viewer for what gdk-pixbuf loads (PNG, JPEG, animated GIF, SVG...): walks the images of a folder, zoom at the pointer, fullscreen, slideshow, move to the trash; one image in memory at a time. Edits: rotate, flip, crop to a selection, save as PNG or JPEG; pencil and plugins to come | Milestone 2, not released |
 | `panel/` | `lxtaz-panel` | Top panel: SliTaz button, desktops, window list, clock at the exact center with calendar and notification history, status block (network, Bluetooth, sound, battery), notification server, XEmbed tray; replaces lxpanel in the LXTaz session | In test |
 | `prefs/` | `lxtaz-prefs` | Desktop preferences: one window for appearance (light/dark, wallpaper), panel, dock, default applications, mouse/keyboard/touchpad, Openbox windows, startup entries and login (lxtaz-dm); each tool keeps its own config file (spec in `prefs/README.md`); opened from the lxtaz-ctrl gear | In test |
 | `lock/` | `lxtaz-lock` | Screen lock: black screen and a password field, the session and its windows stay open; checks the user's own password in /etc/shadow (setuid root, root dropped at once), Xlib + Xft, no GTK; `lxtaz-lock COMMAND` runs a command once locked (suspend) | In progress |

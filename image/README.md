@@ -1,7 +1,7 @@
 # lxtaz-image
 
-Light **image viewer** for the LXTaz desktop, to grow into a simple
-image editor (rotate, crop, pencil, plugins: see the milestones). Part
+Light **image viewer and editor** for the LXTaz desktop: view, rotate,
+flip, crop and save now; pencil and plugins to come (milestones). Part
 of the [lxtaz](../README.md) monorepo. GTK3; tested under Xorg, not yet
 under Wayland. Replaces gpicsview.
 
@@ -56,12 +56,20 @@ lxtaz-image -s ~/Images       # start the slideshow
 | right click | the menu (the way to everything in fullscreen) |
 | Ctrl + mouse wheel, mouse back / forward buttons | previous / next image |
 | Ctrl+O | open images |
+| R / Shift+R | rotate right / left |
+| H / V | flip horizontally / vertically |
+| E, pencil button | edit mode: the edit bar, drag to select |
+| Enter | crop to the selection |
+| Escape | drop the selection |
+| Ctrl+S | save over the file |
+| Ctrl+Shift+S | save under another name |
 | F1, Ctrl+? | keyboard shortcuts window |
 | Q, Ctrl+Q, Ctrl+W | quit |
 
-Window: a GTK header bar like the other LXTaz tools. Open, previous and
-next on the left; the name of the file with its place in the list, its
-size in pixels and the zoom; fullscreen and the menu on the right.
+Window: a GTK header bar like the other LXTaz tools. Open, previous,
+next and fullscreen on the left; the name of the file with its place in
+the list, its size in pixels and the zoom; edit mode and the menu on
+the right.
 
 An image opens at best fit: shrunk to the window when bigger, never
 enlarged. Photos are turned as the camera was held (EXIF). The list
@@ -76,6 +84,30 @@ number of seconds can be written there). Escape leaves it.
 The trash is the desktop one (LXTaz Files shows and restores it). There
 is no question asked: nothing is deleted. On a disk without a trash
 (`/tmp`, some USB keys) a message says so and the file stays.
+
+## Editing
+
+Rotate and flip work from the keyboard at any time. The **edit mode**
+(E, or the pencil button of the header bar) shows an edit bar under the
+header bar (built on first use: a plain viewer never pays for it):
+rotate, flip, Crop, the size of the selection, revert and save. In edit
+mode the left button drags a selection (the rest of the image dims),
+the middle button moves a zoomed image, and a double click no longer
+goes fullscreen. Crop, or Enter, keeps the selection only.
+
+A changed image has a `*` before its name. Nothing is written until
+you save: Ctrl+S writes over the file, Ctrl+Shift+S asks for a name,
+and the new file joins the list right after the original. The type
+follows the name: `.png`, `.jpg` (quality 90, transparent parts on
+white), or another type gdk-pixbuf writes (BMP, TIFF, ICO). A type that
+can only be read (GIF, SVG...) is saved as PNG under a new name.
+Leaving a changed image (next image, open, quit) asks: save, discard
+or cancel. Revert loads the file again.
+
+Limits: saving a JPEG encodes it again and drops its EXIF data (the
+orientation is already applied to the pixels). An animated GIF keeps
+the frame shown once edited. Rotating needs room for two copies of the
+image for a moment.
 
 ## How it works
 
@@ -94,12 +126,14 @@ after the last zoom or move. Above 200 % the pixels are shown as they
 are.
 
 Debug: `LXTAZ_IMAGE_DEBUG=1` prints each file loaded with its size, the
-zoom changes, the fullscreen and slideshow switches.
+zoom changes, the fullscreen and slideshow switches, each edit with the
+new size and each save.
 
 ## Milestones
 
 1. **Viewer** (done): folder walk, zoom, fullscreen, slideshow, trash.
-2. Rotate, flip, crop, save (PNG, JPEG).
+2. **Rotate, flip, crop, save** (done): edit mode, selection, PNG and
+   JPEG, unsaved changes asked.
 3. Select an area into a new image, color picker, pencil (color and
    width), undo.
 4. Plugins: executables called with `in.png out.png`, the result is

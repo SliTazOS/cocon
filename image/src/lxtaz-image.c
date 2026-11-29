@@ -1,4 +1,5 @@
-/* lxtaz-image — light image viewer for the SliTaz LXTaz desktop (GTK3).
+/* lxtaz-image — light image viewer and editor for the SliTaz LXTaz desktop
+ * (GTK3).
  *
  * Shows the image formats gdk-pixbuf can load on the system (PNG, JPEG,
  * GIF with animation, SVG, BMP, TIFF...), nothing else to install. Opened
@@ -16,6 +17,13 @@
  * open, F1 keyboard shortcuts, Q or Ctrl+Q quit. Wheel: zoom at the
  * pointer, with Ctrl previous/next image; drag: move a zoomed image;
  * right click: the menu.
+ *
+ * Editing: R / Shift+R rotate, H / V flip, E the edit mode (an edit bar,
+ * the left button drags a selection, the middle one moves the image),
+ * Enter crops to the selection, Ctrl+S saves over the file, Ctrl+Shift+S
+ * under another name; the type follows the name (PNG, JPEG at quality
+ * 90, what gdk-pixbuf writes). Edits work on the cairo surface itself,
+ * pixel for pixel.
  *
  * How: one image in memory at a time, as a cairo surface (4 bytes per
  * pixel, the gdk-pixbuf copy is freed once converted). Only the visible
@@ -60,7 +68,8 @@
 /* ---------- state ---------- */
 
 static GtkApplication *app;
-static GtkWidget *win, *hbar, *area, *btn_prev, *btn_next;
+static GtkWidget *win, *hbar, *vbox, *area, *btn_prev, *btn_next;
+static GtkWidget *toolbar, *lbl_sel;    /* edit mode, built on first use */
 static GMenuModel *menu_model;
 
 static GPtrArray *list;          /* image paths */
@@ -89,8 +98,16 @@ static int slide_secs = 5;
 static gboolean slide_full;      /* the slideshow went fullscreen itself */
 static gboolean opt_full, opt_slide;
 
+static gboolean editing;         /* edit mode */
+static gboolean modified;        /* img differs from the file */
+static gboolean sel_on, sel_drag;/* selection, in image pixels */
+static int sel_x, sel_y, sel_w, sel_h, sel_ax, sel_ay;
+static gboolean cursor_hidden;
+
 static void show_index(int i);
 static void slideshow_set(gboolean on);
+static gboolean leave_ok(void);
+static void draw_selection(cairo_t *cr);
 
 static gboolean dbg(void) {
     static int d = -1;
@@ -154,6 +171,10 @@ static void add_folder(GPtrArray *out, const char *dir, const char *keep) {
 /* New list from the command line, the dialog or a drop (takes `paths`).
  * One file: the images of its folder, starting on it. */
 static void open_paths(GPtrArray *paths) {
+    if (!leave_ok()) {
+        g_ptr_array_unref(paths);
+        return;
+    }
     GPtrArray *l = g_ptr_array_new_with_free_func(g_free);
     int start = 0;
     if (paths->len == 1 && !g_file_test(g_ptr_array_index(paths, 0), G_FILE_TEST_IS_DIR)) {
@@ -210,6 +231,7 @@ static void image_free(void) {
     g_clear_pointer(&load_err, g_free);
     img_w = img_h = 0;
     img_scaled = FALSE;
+    modified = sel_on = sel_drag = FALSE;
 }
 
 /* Pixbuf pixels (RGB or RGBA bytes) into a plain cairo image surface.
@@ -352,6 +374,21 @@ static gboolean on_title_idle(gpointer data) {
     gboolean has = list && cur >= 0;
     gtk_widget_set_sensitive(btn_prev, has && list->len > 1);
     gtk_widget_set_sensitive(btn_next, has && list->len > 1);
+    /* the actions follow the image, the changes and the selection */
+    const struct { const char *name; gboolean on; } en[] = {
+        { "rotate-left", img != NULL }, { "rotate-right", img != NULL },
+        { "flip-h", img != NULL }, { "flip-v", img != NULL },
+        { "save-as", img != NULL }, { "crop", sel_on },
+        { "save", modified }, { "revert", modified },
+    };
+    for (guint i = 0; i < G_N_ELEMENTS(en); i++)
+        g_simple_action_set_enabled(G_SIMPLE_ACTION(
+            g_action_map_lookup_action(G_ACTION_MAP(win), en[i].name)), en[i].on);
+    if (lbl_sel) {
+        gchar *s = sel_on ? g_strdup_printf("%d × %d", sel_w, sel_h) : NULL;
+        gtk_label_set_text(GTK_LABEL(lbl_sel), s ? s : "");
+        g_free(s);
+    }
     if (!has) {
         gtk_header_bar_set_title(GTK_HEADER_BAR(hbar), _("LXTaz Image"));
         gtk_header_bar_set_subtitle(GTK_HEADER_BAR(hbar), NULL);
@@ -365,8 +402,10 @@ static gboolean on_title_idle(gpointer data) {
                               img_w, img_h, (int)round(cur_zoom() * 100));
     else
         sub = g_strdup_printf("%d / %u", cur + 1, list->len);
-    gtk_header_bar_set_title(GTK_HEADER_BAR(hbar), name);
+    gchar *title = g_strconcat(modified ? "*" : "", name, NULL);
+    gtk_header_bar_set_title(GTK_HEADER_BAR(hbar), title);
     gtk_header_bar_set_subtitle(GTK_HEADER_BAR(hbar), sub);
+    g_free(title);
     g_free(sub);
     g_free(name);
     g_free(base);
@@ -491,6 +530,7 @@ static gboolean on_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
     }
     cairo_set_source_surface(cr, view, view_x, view_y);
     cairo_paint(cr);
+    if (sel_on) draw_selection(cr);
     return FALSE;
 }
 
@@ -529,7 +569,7 @@ static void show_index(int i) {
 
 /* Next or previous image, around the ends */
 static void go(int step) {
-    if (!list || list->len < 2) return;
+    if (!list || list->len < 2 || !leave_ok()) return;
     show_index((cur + step + (int)list->len) % (int)list->len);
 }
 
@@ -564,19 +604,26 @@ static void toggle_fullscreen(void) {
     else gtk_window_fullscreen(GTK_WINDOW(win));
 }
 
-static void set_cursor_hidden(gboolean hidden) {
+/* Area cursor: hidden (idle fullscreen), a cross in edit mode, else default */
+static void area_cursor(void) {
     GdkWindow *gw = gtk_widget_get_window(area);
     if (!gw) return;
-    GdkCursor *c = hidden ?
-        gdk_cursor_new_for_display(gdk_window_get_display(gw), GDK_BLANK_CURSOR) : NULL;
+    GdkDisplay *dpy = gdk_window_get_display(gw);
+    GdkCursor *c = cursor_hidden ? gdk_cursor_new_for_display(dpy, GDK_BLANK_CURSOR) :
+                   editing ? gdk_cursor_new_from_name(dpy, "crosshair") : NULL;
     gdk_window_set_cursor(gw, c);
     if (c) g_object_unref(c);
+}
+
+static void set_cursor_hidden(gboolean hidden) {
+    cursor_hidden = hidden;
+    area_cursor();
 }
 
 static gboolean on_hide_timer(gpointer data) {
     (void)data;
     hide_timer = 0;
-    if (is_fullscreen) set_cursor_hidden(TRUE);
+    if (is_fullscreen && !editing) set_cursor_hidden(TRUE);
     return G_SOURCE_REMOVE;
 }
 
@@ -592,6 +639,7 @@ static gboolean on_window_state(GtkWidget *w, GdkEventWindowState *e, gpointer d
     if (!(e->changed_mask & GDK_WINDOW_STATE_FULLSCREEN)) return FALSE;
     is_fullscreen = (e->new_window_state & GDK_WINDOW_STATE_FULLSCREEN) != 0;
     if (dbg()) g_printerr("lxtaz-image: fullscreen %d\n", is_fullscreen);
+    if (toolbar) gtk_widget_set_visible(toolbar, editing && !is_fullscreen);
     if (is_fullscreen) {
         poke_cursor();
     } else {
@@ -632,6 +680,355 @@ static void trash_current(void) {
     }
 }
 
+/* ---------- editing: rotate, flip, crop, save ---------- */
+
+static void error_dialog(const char *what, const char *why) {
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(win), GTK_DIALOG_MODAL,
+        GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", what);
+    if (why) gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", why);
+    gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+}
+
+/* The pixels changed: in place (s NULL) or into a new surface */
+static void edited(cairo_surface_t *s) {
+    if (s) {
+        cairo_surface_destroy(img);
+        img = s;
+        img_w = cairo_image_surface_get_width(s);
+        img_h = cairo_image_surface_get_height(s);
+    }
+    cairo_surface_mark_dirty(img);
+    if (anim_timer) g_source_remove(anim_timer);    /* an animation: this frame */
+    anim_timer = 0;
+    g_clear_object(&anim_iter);
+    g_clear_object(&anim);
+    modified = TRUE;
+    sel_on = sel_drag = FALSE;
+    slideshow_set(FALSE);
+    if (dbg()) g_printerr("lxtaz-image: edited, now %dx%d\n", img_w, img_h);
+    view_changed();
+}
+
+/* Empty surface for an edit, NULL (and a message) without memory */
+static cairo_surface_t *new_surface(int w, int h) {
+    cairo_surface_t *s = cairo_image_surface_create(
+        cairo_image_surface_get_format(img), w, h);
+    if (cairo_surface_status(s) == CAIRO_STATUS_SUCCESS) return s;
+    cairo_surface_destroy(s);
+    error_dialog(_("Not enough memory for this image."), NULL);
+    return NULL;
+}
+
+/* Quarter turn, pixel for pixel (both formats are 4 bytes a pixel) */
+static void rotate(gboolean clockwise) {
+    if (!img) return;
+    cairo_surface_t *s = new_surface(img_h, img_w);
+    if (!s) return;
+    cairo_surface_flush(img);
+    const guchar *src = cairo_image_surface_get_data(img);
+    guchar *dst = cairo_image_surface_get_data(s);
+    int ss = cairo_image_surface_get_stride(img), ds = cairo_image_surface_get_stride(s);
+    for (int ny = 0; ny < img_w; ny++) {
+        guint32 *q = (guint32 *)(dst + (gsize)ny * ds);
+        int x = clockwise ? ny : img_w - 1 - ny;
+        for (int nx = 0; nx < img_h; nx++) {
+            int y = clockwise ? img_h - 1 - nx : nx;
+            q[nx] = ((const guint32 *)(src + (gsize)y * ss))[x];
+        }
+    }
+    edited(s);
+}
+
+static void flip(gboolean horizontal) {
+    if (!img) return;
+    cairo_surface_flush(img);
+    guchar *d = cairo_image_surface_get_data(img);
+    int st = cairo_image_surface_get_stride(img);
+    if (horizontal) {
+        for (int y = 0; y < img_h; y++) {
+            guint32 *p = (guint32 *)(d + (gsize)y * st);
+            for (int x = 0; x < img_w / 2; x++) {
+                guint32 t = p[x];
+                p[x] = p[img_w - 1 - x];
+                p[img_w - 1 - x] = t;
+            }
+        }
+    } else {
+        guchar *t = g_malloc(st);
+        for (int y = 0; y < img_h / 2; y++) {
+            guchar *a = d + (gsize)y * st, *b = d + (gsize)(img_h - 1 - y) * st;
+            memcpy(t, a, st);
+            memcpy(a, b, st);
+            memcpy(b, t, st);
+        }
+        g_free(t);
+    }
+    edited(NULL);
+}
+
+/* Keep the selection only */
+static void crop(void) {
+    if (!img || !sel_on) return;
+    cairo_surface_t *s = new_surface(sel_w, sel_h);
+    if (!s) return;
+    cairo_surface_flush(img);
+    const guchar *src = cairo_image_surface_get_data(img);
+    guchar *dst = cairo_image_surface_get_data(s);
+    int ss = cairo_image_surface_get_stride(img), ds = cairo_image_surface_get_stride(s);
+    for (int y = 0; y < sel_h; y++)
+        memcpy(dst + (gsize)y * ds, src + (gsize)(sel_y + y) * ss + sel_x * 4, sel_w * 4);
+    fit = TRUE;
+    scroll_x = scroll_y = 0;
+    edited(s);
+}
+
+/* gdk-pixbuf writer for a file name, from its extension ("png", "jpeg"...),
+ * NULL when nothing installed writes it. */
+static gchar *writer_for(const char *path) {
+    const char *dot = strrchr(path, '.');
+    if (!dot || strchr(dot, '/')) return NULL;
+    gchar *low = g_ascii_strdown(dot + 1, -1), *name = NULL;
+    GSList *fmts = gdk_pixbuf_get_formats();
+    for (GSList *l = fmts; l && !name; l = l->next) {
+        if (!gdk_pixbuf_format_is_writable(l->data)) continue;
+        gchar **e = gdk_pixbuf_format_get_extensions(l->data);
+        for (int i = 0; e[i] && !name; i++)
+            if (!strcmp(e[i], low)) name = gdk_pixbuf_format_get_name(l->data);
+        g_strfreev(e);
+    }
+    g_slist_free(fmts);
+    g_free(low);
+    return name;
+}
+
+/* The image as a pixbuf to write. Without `alpha` (JPEG, BMP) the
+ * transparent parts are laid on white. */
+static GdkPixbuf *pixbuf_from_surface(gboolean alpha) {
+    gboolean has_a = cairo_image_surface_get_format(img) == CAIRO_FORMAT_ARGB32;
+    GdkPixbuf *pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, has_a && alpha, 8, img_w, img_h);
+    if (!pb) return NULL;
+    cairo_surface_flush(img);
+    const guchar *src = cairo_image_surface_get_data(img);
+    guchar *dst = gdk_pixbuf_get_pixels(pb);
+    int ss = cairo_image_surface_get_stride(img), ds = gdk_pixbuf_get_rowstride(pb);
+    for (int y = 0; y < img_h; y++) {
+        const guint32 *q = (const guint32 *)(src + (gsize)y * ss);
+        guchar *p = dst + (gsize)y * ds;
+        for (int x = 0; x < img_w; x++) {
+            guint a = q[x] >> 24, r = q[x] >> 16 & 255, g = q[x] >> 8 & 255, b = q[x] & 255;
+            if (!has_a) {
+                *p++ = r; *p++ = g; *p++ = b;
+            } else if (alpha) {     /* back from colors times alpha */
+                *p++ = a ? MIN(255, (r * 255 + a / 2) / a) : 0;
+                *p++ = a ? MIN(255, (g * 255 + a / 2) / a) : 0;
+                *p++ = a ? MIN(255, (b * 255 + a / 2) / a) : 0;
+                *p++ = a;
+            } else {
+                *p++ = r + 255 - a; *p++ = g + 255 - a; *p++ = b + 255 - a;
+            }
+        }
+    }
+    return pb;
+}
+
+/* Write the image, the type from the name; encoded in memory first so a
+ * failure never leaves half a file. */
+static gboolean save_to(const char *path) {
+    gchar *type = writer_for(path);
+    if (!type) {
+        error_dialog(_("This file type cannot be written."),
+                     _("Use a name ending in .png or .jpg."));
+        return FALSE;
+    }
+    gboolean jpeg = !strcmp(type, "jpeg");
+    GdkPixbuf *pb = pixbuf_from_surface(!jpeg && strcmp(type, "bmp"));
+    gchar *buf = NULL;
+    gsize len = 0;
+    GError *e = NULL;
+    gboolean ok = FALSE;
+    if (!pb)
+        g_set_error_literal(&e, G_FILE_ERROR, G_FILE_ERROR_NOMEM,
+                            _("Not enough memory for this image."));
+    else if (jpeg)
+        ok = gdk_pixbuf_save_to_buffer(pb, &buf, &len, type, &e, "quality", "90", NULL);
+    else
+        ok = gdk_pixbuf_save_to_buffer(pb, &buf, &len, type, &e, NULL);
+    g_clear_object(&pb);
+    if (ok) ok = g_file_set_contents(path, buf, len, &e);
+    g_free(buf);
+    if (dbg()) g_printerr("lxtaz-image: save %s as %s: %s\n", path, type, ok ? "ok" : "FAILED");
+    g_free(type);
+    if (!ok) {
+        error_dialog(_("The image cannot be saved."), e ? e->message : NULL);
+        g_clear_error(&e);
+        return FALSE;
+    }
+    modified = FALSE;
+    img_scaled = FALSE;
+    /* a new name: it joins the list, right after the original */
+    int at = -1;
+    for (guint i = 0; i < list->len && at < 0; i++)
+        if (!strcmp(g_ptr_array_index(list, i), path)) at = i;
+    if (at < 0) g_ptr_array_insert(list, at = cur + 1, g_strdup(path));
+    cur = at;
+    title_queue();
+    return TRUE;
+}
+
+static gboolean save_as(void) {
+    if (!img) return FALSE;
+    GtkFileChooserNative *dlg = gtk_file_chooser_native_new(
+        _("Save the image as"), GTK_WINDOW(win), GTK_FILE_CHOOSER_ACTION_SAVE,
+        _("_Save"), _("_Cancel"));
+    GtkFileChooser *fc = GTK_FILE_CHOOSER(dlg);
+    gtk_file_chooser_set_do_overwrite_confirmation(fc, TRUE);
+    const char *path = g_ptr_array_index(list, cur);
+    gchar *dir = g_path_get_dirname(path), *base = g_path_get_basename(path);
+    gchar *type = writer_for(path);
+    if (!type) {                /* a type we only read: offer PNG */
+        char *dot = strrchr(base, '.');
+        if (dot) *dot = 0;
+        gchar *png = g_strconcat(base, ".png", NULL);
+        g_free(base);
+        base = png;
+    }
+    gtk_file_chooser_set_current_folder(fc, dir);
+    gtk_file_chooser_set_current_name(fc, base);
+    g_free(type);
+    g_free(base);
+    g_free(dir);
+    gboolean ok = FALSE;
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dlg)) == GTK_RESPONSE_ACCEPT) {
+        gchar *to = gtk_file_chooser_get_filename(fc);
+        ok = to && save_to(to);
+        g_free(to);
+    }
+    g_object_unref(dlg);
+    return ok;
+}
+
+/* Over the file itself when its type can be written, else Save As */
+static gboolean save(void) {
+    if (!img) return FALSE;
+    const char *path = g_ptr_array_index(list, cur);
+    gchar *type = writer_for(path);
+    gboolean direct = type && !img_scaled;
+    g_free(type);
+    return direct ? save_to(path) : save_as();
+}
+
+/* Before the image goes away: TRUE when it may (saved, or changes dropped) */
+static gboolean leave_ok(void) {
+    if (!modified || !img) return TRUE;
+    gchar *base = g_path_get_basename(g_ptr_array_index(list, cur));
+    gchar *name = g_filename_display_name(base);
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(win), GTK_DIALOG_MODAL,
+        GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, _("Save the changes to “%s”?"), name);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s",
+        _("They are lost if you do not save them."));
+    gtk_dialog_add_buttons(GTK_DIALOG(d), _("_Discard"), GTK_RESPONSE_REJECT,
+        _("_Cancel"), GTK_RESPONSE_CANCEL, _("_Save"), GTK_RESPONSE_ACCEPT, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+    int r = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    g_free(name);
+    g_free(base);
+    if (r == GTK_RESPONSE_ACCEPT) return save();
+    if (r != GTK_RESPONSE_REJECT) return FALSE;
+    modified = FALSE;
+    return TRUE;
+}
+
+static void revert(void) {
+    if (modified) show_index(cur);
+}
+
+
+static GtkWidget *tool_button(const char *icon, const char *label, const char *tip,
+                              const char *action) {
+    GtkWidget *b = icon ? gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON)
+                        : gtk_button_new_with_label(label);
+    gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+    gtk_widget_set_tooltip_text(b, tip);
+    gtk_widget_set_can_focus(b, FALSE);
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(b), action);
+    return b;
+}
+
+/* The edit bar, built the first time the edit mode is used */
+static void build_toolbar(void) {
+    toolbar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+    gtk_style_context_add_class(gtk_widget_get_style_context(toolbar), "editbar");
+    GtkBox *b = GTK_BOX(toolbar);
+    gtk_box_pack_start(b, tool_button("object-rotate-left-symbolic", NULL,
+        _("Rotate left (Shift+R)"), "win.rotate-left"), FALSE, FALSE, 0);
+    gtk_box_pack_start(b, tool_button("object-rotate-right-symbolic", NULL,
+        _("Rotate right (R)"), "win.rotate-right"), FALSE, FALSE, 0);
+    gtk_box_pack_start(b, tool_button("object-flip-horizontal-symbolic", NULL,
+        _("Flip horizontally (H)"), "win.flip-h"), FALSE, FALSE, 0);
+    gtk_box_pack_start(b, tool_button("object-flip-vertical-symbolic", NULL,
+        _("Flip vertically (V)"), "win.flip-v"), FALSE, FALSE, 0);
+    gtk_box_pack_start(b, gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 4);
+    gtk_box_pack_start(b, tool_button(NULL, _("Crop"),
+        _("Keep the selection only (Enter)"), "win.crop"), FALSE, FALSE, 0);
+    lbl_sel = gtk_label_new(NULL);
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl_sel), "dim-label");
+    gtk_box_pack_start(b, lbl_sel, FALSE, FALSE, 6);
+    gtk_box_pack_end(b, tool_button("document-save-symbolic", NULL,
+        _("Save (Ctrl+S)"), "win.save"), FALSE, FALSE, 0);
+    gtk_box_pack_end(b, tool_button("document-revert-symbolic", NULL,
+        _("Revert to the file"), "win.revert"), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), toolbar, FALSE, FALSE, 0);
+    gtk_box_reorder_child(GTK_BOX(vbox), toolbar, 0);
+    gtk_widget_show_all(toolbar);
+}
+
+/* Edit mode: the edit bar, and the left button draws a selection */
+static void edit_set(gboolean on) {
+    editing = on;
+    if (!on) sel_on = sel_drag = FALSE;
+    if (on && !toolbar) build_toolbar();
+    if (toolbar) gtk_widget_set_visible(toolbar, on && !is_fullscreen);
+    area_cursor();
+    g_simple_action_set_state(G_SIMPLE_ACTION(
+        g_action_map_lookup_action(G_ACTION_MAP(win), "edit")),
+        g_variant_new_boolean(on));
+    gtk_widget_queue_draw(area);
+    title_queue();
+}
+
+/* Area point to image pixel, kept inside the image */
+static void to_image(double px, double py, int *ix, int *iy) {
+    double z = cur_zoom(), x0, y0;
+    view_origin(z, &x0, &y0);
+    *ix = CLAMP((int)round((px - x0) / z), 0, img_w);
+    *iy = CLAMP((int)round((py - y0) / z), 0, img_h);
+}
+
+/* The selection over the image: the rest dimmed, a two color frame */
+static void draw_selection(cairo_t *cr) {
+    double z = cur_zoom(), x0, y0;
+    view_origin(z, &x0, &y0);
+    double x = round(x0 + sel_x * z), y = round(y0 + sel_y * z);
+    double w = MAX(1, round(sel_w * z)), h = MAX(1, round(sel_h * z));
+    cairo_save(cr);
+    cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
+    cairo_rectangle(cr, x0, y0, round(img_w * z), round(img_h * z));
+    cairo_rectangle(cr, x, y, w, h);
+    cairo_set_source_rgba(cr, 0, 0, 0, 0.5);
+    cairo_fill(cr);
+    const double dash[] = { 4, 4 };
+    cairo_set_line_width(cr, 1);
+    cairo_rectangle(cr, x + 0.5, y + 0.5, w - 1, h - 1);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_stroke_preserve(cr);
+    cairo_set_dash(cr, dash, 2, 0);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+    cairo_stroke(cr);
+    cairo_restore(cr);
+}
+
 /* ---------- mouse, keys, drop ---------- */
 
 static void popup_menu(GdkEvent *ev) {
@@ -643,11 +1040,18 @@ static void popup_menu(GdkEvent *ev) {
 
 static gboolean on_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
     (void)w; (void)data;
-    if (e->type == GDK_2BUTTON_PRESS && e->button == 1) {
+    if (e->type == GDK_2BUTTON_PRESS && e->button == 1 && !editing) {
         dragging = FALSE;
         toggle_fullscreen();
     } else if (e->type == GDK_BUTTON_PRESS) {
-        if (e->button == 1 && overflows()) {
+        if (e->button == 1 && editing) {        /* a new selection */
+            if (!img) return TRUE;
+            sel_drag = TRUE;
+            sel_on = FALSE;
+            to_image(e->x, e->y, &sel_ax, &sel_ay);
+            gtk_widget_queue_draw(area);
+            title_queue();
+        } else if ((e->button == 1 || e->button == 2) && overflows()) {
             dragging = TRUE;
             drag_x = e->x_root; drag_y = e->y_root;
             drag_sx = scroll_x; drag_sy = scroll_y;
@@ -658,8 +1062,9 @@ static gboolean on_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
         } else if (e->button == 9) {
             go(1);
         }
-    } else if (e->type == GDK_BUTTON_RELEASE && e->button == 1) {
+    } else if (e->type == GDK_BUTTON_RELEASE && (e->button == 1 || e->button == 2)) {
         dragging = FALSE;
+        if (e->button == 1) sel_drag = FALSE;
     }
     return TRUE;
 }
@@ -667,7 +1072,17 @@ static gboolean on_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
 static gboolean on_motion(GtkWidget *w, GdkEventMotion *e, gpointer data) {
     (void)w; (void)data;
     poke_cursor();
-    if (dragging && (e->state & GDK_BUTTON1_MASK)) {
+    if (sel_drag && (e->state & GDK_BUTTON1_MASK)) {
+        int ix, iy;
+        to_image(e->x, e->y, &ix, &iy);
+        sel_x = MIN(ix, sel_ax);
+        sel_y = MIN(iy, sel_ay);
+        sel_w = abs(ix - sel_ax);
+        sel_h = abs(iy - sel_ay);
+        sel_on = sel_w > 0 && sel_h > 0;
+        gtk_widget_queue_draw(area);    /* drawn over the view, no rescale */
+        title_queue();
+    } else if (dragging && (e->state & (GDK_BUTTON1_MASK | GDK_BUTTON2_MASK))) {
         scroll_x = drag_sx - (e->x_root - drag_x);
         scroll_y = drag_sy - (e->y_root - drag_y);
         view_invalidate();
@@ -707,7 +1122,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
     guint mods = e->state & gtk_accelerator_get_default_mod_mask();
     if (mods == GDK_CONTROL_MASK) {
         if (e->keyval == GDK_KEY_q || e->keyval == GDK_KEY_w) {
-            gtk_widget_destroy(win);
+            gtk_window_close(GTK_WINDOW(win));
             return TRUE;
         }
         return FALSE;
@@ -722,9 +1137,20 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
     case GDK_KEY_n: go(1); break;
     case GDK_KEY_BackSpace: case GDK_KEY_Page_Up: case GDK_KEY_KP_Page_Up:
     case GDK_KEY_p: go(-1); break;
-    case GDK_KEY_Home: case GDK_KEY_KP_Home: show_index(0); break;
+    case GDK_KEY_Home: case GDK_KEY_KP_Home:
+        if (leave_ok()) show_index(0);
+        break;
     case GDK_KEY_End: case GDK_KEY_KP_End:
-        if (list) show_index(list->len - 1);
+        if (list && leave_ok()) show_index(list->len - 1);
+        break;
+    case GDK_KEY_e: edit_set(!editing); break;
+    case GDK_KEY_r: rotate(TRUE); break;
+    case GDK_KEY_R: rotate(FALSE); break;
+    case GDK_KEY_h: flip(TRUE); break;
+    case GDK_KEY_v: flip(FALSE); break;
+    case GDK_KEY_Return: case GDK_KEY_KP_Enter:
+        if (!sel_on) return FALSE;
+        crop();
         break;
     case GDK_KEY_plus: case GDK_KEY_equal: case GDK_KEY_KP_Add:
         zoom_step(ZOOM_STEP); break;
@@ -735,10 +1161,14 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
     case GDK_KEY_s: slideshow_set(!slide_timer); break;
     case GDK_KEY_Delete: case GDK_KEY_KP_Delete: trash_current(); break;
     case GDK_KEY_Escape:
-        if (slide_timer && !slide_full) slideshow_set(FALSE);
+        if (sel_on || sel_drag) {
+            sel_on = sel_drag = FALSE;
+            gtk_widget_queue_draw(area);
+            title_queue();
+        } else if (slide_timer && !slide_full) slideshow_set(FALSE);
         else if (is_fullscreen) gtk_window_unfullscreen(GTK_WINDOW(win));
         break;
-    case GDK_KEY_q: gtk_widget_destroy(win); break;
+    case GDK_KEY_q: gtk_window_close(GTK_WINDOW(win)); break;
     default: return FALSE;
     }
     return TRUE;
@@ -833,6 +1263,19 @@ ACTION(a_zoom_fit, zoom_fit())
 ACTION(a_zoom_one, zoom_step(1 / cur_zoom()))
 ACTION(a_fullscreen, toggle_fullscreen())
 ACTION(a_trash, trash_current())
+ACTION(a_rotate_left, rotate(FALSE))
+ACTION(a_rotate_right, rotate(TRUE))
+ACTION(a_flip_h, flip(TRUE))
+ACTION(a_flip_v, flip(FALSE))
+ACTION(a_crop, crop())
+ACTION(a_save, save())
+ACTION(a_save_as, save_as())
+ACTION(a_revert, revert())
+
+static void a_edit(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a; (void)d;
+    edit_set(g_variant_get_boolean(v));
+}
 
 static void a_slideshow(GSimpleAction *a, GVariant *v, gpointer d) {
     (void)a; (void)d;
@@ -855,7 +1298,7 @@ static void a_about(GSimpleAction *a, GVariant *p, gpointer d) {
     gtk_show_about_dialog(GTK_WINDOW(win),
         "program-name", _("LXTaz Image"), "version", VERSION,
         "logo-icon-name", "lxtaz-image",
-        "comments", _("Light image viewer for SliTaz"),
+        "comments", _("Light image viewer and editor for SliTaz"),
         "website", "https://slitaz.org", "license-type", GTK_LICENSE_BSD,
         "authors", authors, NULL);
 }
@@ -877,6 +1320,15 @@ static void a_shortcuts(GSimpleAction *a, GVariant *p, gpointer d) {
         { "0", N_("Best fit") },
         { "1", N_("Normal size") },
         { "Left Right Up Down", N_("Move a zoomed image") },
+        { NULL, N_("Edit") },
+        { "e", N_("Edit mode: drag to select") },
+        { "r", N_("Rotate right") },
+        { "<Shift>r", N_("Rotate left") },
+        { "h", N_("Flip horizontally") },
+        { "v", N_("Flip vertically") },
+        { "Return", N_("Crop to the selection") },
+        { "<Primary>s", N_("Save") },
+        { "<Primary><Shift>s", N_("Save as") },
         { NULL, N_("Window") },
         { "f F11", N_("Fullscreen") },
         { "s F5", N_("Slideshow") },
@@ -916,6 +1368,15 @@ static const GActionEntry win_actions[] = {
     { "slideshow", NULL, NULL, "false", a_slideshow, { 0 } },
     { "delay", NULL, "s", "'5'", a_delay, { 0 } },
     { "trash", a_trash, NULL, NULL, NULL, { 0 } },
+    { "edit", NULL, NULL, "false", a_edit, { 0 } },
+    { "rotate-left", a_rotate_left, NULL, NULL, NULL, { 0 } },
+    { "rotate-right", a_rotate_right, NULL, NULL, NULL, { 0 } },
+    { "flip-h", a_flip_h, NULL, NULL, NULL, { 0 } },
+    { "flip-v", a_flip_v, NULL, NULL, NULL, { 0 } },
+    { "crop", a_crop, NULL, NULL, NULL, { 0 } },
+    { "save", a_save, NULL, NULL, NULL, { 0 } },
+    { "save-as", a_save_as, NULL, NULL, NULL, { 0 } },
+    { "revert", a_revert, NULL, NULL, NULL, { 0 } },
     { "shortcuts", a_shortcuts, NULL, NULL, NULL, { 0 } },
     { "about", a_about, NULL, NULL, NULL, { 0 } },
 };
@@ -936,6 +1397,11 @@ static GMenuModel *build_menu(void) {
         { N_("_Fullscreen"), "win.fullscreen" },
         { N_("_Slideshow"), "win.slideshow" },
         { NULL, "delay" },
+        { NULL, NULL },
+        { N_("_Edit Mode"), "win.edit" },
+        { N_("Sa_ve"), "win.save" },
+        { N_("Save _As…"), "win.save-as" },
+        { N_("_Revert"), "win.revert" },
         { NULL, NULL },
         { N_("Move to the _Trash"), "win.trash" },
         { NULL, NULL },
@@ -980,8 +1446,15 @@ static GtkWidget *header_button(const char *icon, const char *tip, const char *a
     return b;
 }
 
+/* Closing: unsaved changes first */
+static gboolean on_delete(GtkWidget *w, GdkEvent *e, gpointer data) {
+    (void)w; (void)e; (void)data;
+    return !leave_ok();
+}
+
 static void on_destroy(GtkWidget *w, gpointer data) {
     (void)w; (void)data;
+    toolbar = lbl_sel = NULL;
     guint *timers[] = { &hide_timer, &slide_timer, &title_idle };
     for (guint i = 0; i < G_N_ELEMENTS(timers); i++) {
         if (*timers[i]) g_source_remove(*timers[i]);
@@ -1007,12 +1480,14 @@ static void build_window(void) {
         { "win.open", { "<Primary>o", NULL } },
         { "win.fullscreen", { "F11", NULL } },
         { "win.slideshow", { "F5", NULL } },
+        { "win.save", { "<Primary>s", NULL } },
+        { "win.save-as", { "<Primary><Shift>s", NULL } },
         { "win.shortcuts", { "F1", "<Primary>question", NULL } },
     };
     for (guint k = 0; k < G_N_ELEMENTS(accels); k++)
         gtk_application_set_accels_for_action(app, accels[k].action, accels[k].accels);
 
-    /* header bar: open, previous, next | name | fullscreen, menu */
+    /* header bar: open, previous, next, fullscreen | name | edit, menu */
     hbar = gtk_header_bar_new();
     gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(hbar), TRUE);
     gtk_window_set_titlebar(GTK_WINDOW(win), hbar);
@@ -1032,8 +1507,15 @@ static void build_window(void) {
     gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(menu_btn), menu_model);
     gtk_widget_set_focus_on_click(menu_btn, FALSE);
     gtk_header_bar_pack_end(GTK_HEADER_BAR(hbar), menu_btn);
-    gtk_header_bar_pack_end(GTK_HEADER_BAR(hbar),
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(hbar),
         header_button("view-fullscreen-symbolic", _("Fullscreen"), "win.fullscreen"));
+    GtkWidget *edit_btn = gtk_toggle_button_new();
+    gtk_button_set_image(GTK_BUTTON(edit_btn),
+        gtk_image_new_from_icon_name("document-edit-symbolic", GTK_ICON_SIZE_BUTTON));
+    gtk_widget_set_tooltip_text(edit_btn, _("Edit mode (E)"));
+    gtk_widget_set_focus_on_click(edit_btn, FALSE);
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(edit_btn), "win.edit");
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(hbar), edit_btn);
 
     area = gtk_drawing_area_new();
     gtk_widget_add_events(area, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK |
@@ -1045,9 +1527,12 @@ static void build_window(void) {
     g_signal_connect(area, "button-release-event", G_CALLBACK(on_button), NULL);
     g_signal_connect(area, "motion-notify-event", G_CALLBACK(on_motion), NULL);
     g_signal_connect(area, "scroll-event", G_CALLBACK(on_scroll), NULL);
-    gtk_container_add(GTK_CONTAINER(win), area);
+    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);    /* edit bar, image */
+    gtk_box_pack_start(GTK_BOX(vbox), area, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(win), vbox);
 
     g_signal_connect(win, "key-press-event", G_CALLBACK(on_key), NULL);
+    g_signal_connect(win, "delete-event", G_CALLBACK(on_delete), NULL);
     g_signal_connect(win, "window-state-event", G_CALLBACK(on_window_state), NULL);
     g_signal_connect(win, "destroy", G_CALLBACK(on_destroy), NULL);
     gtk_drag_dest_set(win, GTK_DEST_DEFAULT_ALL, NULL, 0, GDK_ACTION_COPY);

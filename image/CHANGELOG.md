@@ -19,4 +19,16 @@
   image out of cairo's X shared memory pool, which is never freed
   (187 MB left after a 24 megapixel photo, 5 MB now). mallopt keeps
   big blocks out of the heap.
+- Milestone 2, first edits. R / Shift+R rotate, H / V flip, from the
+  keyboard at any time; pixel for pixel on the cairo surface (checked
+  against ImageMagick: no pixel differs).
+- Edit mode (E, pencil button): an edit bar built on first use, the
+  left button drags a selection shown with the rest dimmed and its size
+  in the bar, the middle button moves the image. Crop (button, Enter)
+  keeps the selection.
+- Save: Ctrl+S over the file, Ctrl+Shift+S under another name (added to
+  the list); type from the name, PNG and JPEG (quality 90, transparency
+  on white) and what else gdk-pixbuf writes; encoded in memory then
+  written in one go. A changed image shows `*`, and leaving it asks to
+  save, discard or cancel. Revert loads the file again.
 - French translation; tr and ko left to their translators.
