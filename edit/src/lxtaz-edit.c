@@ -224,7 +224,6 @@ static GtkWidget *g_st_msg, *g_st_tab, *g_st_enc, *g_st_eol, *g_st_ovr, *g_st_sy
 static GMenu *g_recent_menu;
 static GtkCssProvider *g_font_css;
 static gboolean g_readonly_arg, g_view_arg;
-static int g_untitled_n;
 
 static Doc *doc_of(GtkWidget *page) {
     return page ? g_object_get_data(G_OBJECT(page), "doc") : NULL;
@@ -3397,6 +3396,20 @@ static void doc_set_readonly(Doc *d, gboolean ro) {
 
 static void follow_start(Doc *d);
 
+/* Lowest "Untitled N" not shown by an open tab: numbers come back when
+ * tabs close, so they stay small over a long session. */
+static int untitled_next(void) {
+    int n = gtk_notebook_get_n_pages(GTK_NOTEBOOK(g_nb));
+    for (int u = 1;; u++) {
+        int used = 0;
+        for (int i = 0; i < n && !used; i++) {
+            Doc *o = doc_of(gtk_notebook_get_nth_page(GTK_NOTEBOOK(g_nb), i));
+            used = o && !o->file && o->untitled == u;
+        }
+        if (!used) return u;
+    }
+}
+
 static void doc_set_file(Doc *d, GFile *f) {
     if (d->file) g_object_unref(d->file);
     d->file = f ? g_object_ref(f) : NULL;
@@ -4185,7 +4198,7 @@ static Doc *doc_new(void) {
     g_signal_connect(ev, "button-press-event", G_CALLBACK(on_tab_press), d);
     gtk_widget_show_all(ev);
 
-    d->untitled = ++g_untitled_n;
+    d->untitled = untitled_next();
     doc_set_file(d, NULL);
     gtk_widget_show_all(d->page);
     int n = gtk_notebook_get_current_page(GTK_NOTEBOOK(g_nb));
@@ -4639,15 +4652,17 @@ static void a_prefs(GSimpleAction *a, GVariant *p, gpointer u) {
     GtkWidget *dl = gtk_dialog_new_with_buttons(_("Preferences"), GTK_WINDOW(g_win),
         GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_USE_HEADER_BAR,
         NULL, NULL);
+    gtk_window_set_default_size(GTK_WINDOW(dl), 440, -1);
     GtkWidget *g = gtk_grid_new();
-    gtk_grid_set_row_spacing(GTK_GRID(g), 8);
-    gtk_grid_set_column_spacing(GTK_GRID(g), 12);
-    gtk_container_set_border_width(GTK_CONTAINER(g), 16);
+    gtk_grid_set_row_spacing(GTK_GRID(g), 10);
+    gtk_grid_set_column_spacing(GTK_GRID(g), 24);
+    gtk_container_set_border_width(GTK_CONTAINER(g), 24);
     int row = 0;
 
     GtkWidget *l = gtk_label_new_with_mnemonic(_("_Font"));
     gtk_label_set_xalign(GTK_LABEL(l), 0);
     GtkWidget *fb = gtk_font_button_new_with_font(s_font);
+    gtk_widget_set_hexpand(fb, TRUE);
     gtk_label_set_mnemonic_widget(GTK_LABEL(l), fb);
     g_signal_connect(fb, "font-set", G_CALLBACK(on_pref_font), NULL);
     gtk_grid_attach(GTK_GRID(g), l, 0, row, 1, 1);
@@ -4663,16 +4678,18 @@ static void a_prefs(GSimpleAction *a, GVariant *p, gpointer u) {
     gtk_grid_attach(GTK_GRID(g), l, 0, row, 1, 1);
     gtk_grid_attach(GTK_GRID(g), sp, 1, row++, 1, 1);
 
-    static const struct { const char *label; gboolean *opt; } checks[] = {
-        { N_("Insert _spaces for Tab"), &s_spaces },
-        { N_("_Wrap lines"), &s_wrap },
-        { N_("Line _numbers"), &s_lnum },
-        { N_("Open Markdown files in the _view"), &s_mdview },
-        { N_("Markdown _outline"), &s_outline },
-        { N_("_Reopen the last files when started without any"), &s_session },
+    /* Three groups (editing, Markdown, session), a gap before each */
+    static const struct { const char *label; gboolean *opt; int gap; } checks[] = {
+        { N_("Insert _spaces for Tab"), &s_spaces, 1 },
+        { N_("_Wrap lines"), &s_wrap, 0 },
+        { N_("Line _numbers"), &s_lnum, 0 },
+        { N_("Open Markdown files in the _view"), &s_mdview, 1 },
+        { N_("Markdown _outline"), &s_outline, 0 },
+        { N_("_Reopen the last files when started without any"), &s_session, 1 },
     };
     for (guint i = 0; i < G_N_ELEMENTS(checks); i++) {
         GtkWidget *c = gtk_check_button_new_with_mnemonic(_(checks[i].label));
+        if (checks[i].gap) gtk_widget_set_margin_top(c, 10);
         gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(c), *checks[i].opt);
         g_signal_connect(c, "toggled", G_CALLBACK(on_pref_check), checks[i].opt);
         gtk_grid_attach(GTK_GRID(g), c, 0, row++, 2, 1);
@@ -5652,12 +5669,10 @@ static GtkWidget *find_bar_build(void) {
 }
 
 static GMenuModel *main_menu(void) {
+    /* No duplicates: settings live in Preferences, the Markdown view in
+     * its header button (Ctrl+E), undo/redo in the context menu (Ctrl+Z);
+     * their actions and shortcuts stay. */
     GMenu *m = g_menu_new(), *s;
-    s = g_menu_new();
-    g_menu_append(s, _("_Undo"), "win.undo");
-    g_menu_append(s, _("_Redo"), "win.redo");
-    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
-    g_object_unref(s);
     s = g_menu_new();
     g_menu_append(s, _("Save _As…"), "win.save-as");
     if (can_root()) g_menu_append(s, _("Edit as _Root"), "win.root");
@@ -5667,16 +5682,15 @@ static GMenuModel *main_menu(void) {
     g_menu_append(s, _("_Find…"), "win.find");
     g_menu_append(s, _("Find and Re_place…"), "win.replace");
     g_menu_append(s, _("_Go to Line…"), "win.goto");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
     g_menu_append(s, _("Toggle _Comment"), "win.comment");
-    g_menu_append(s, _("Markdown _View"), "win.view");
-    g_menu_append(s, _("_Outline"), "win.outline");
     g_tools_menu = g_menu_new();
     g_menu_append_submenu(s, _("_Tools"), G_MENU_MODEL(g_tools_menu));
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
     s = g_menu_new();
-    g_menu_append(s, _("_Wrap Lines"), "win.wrap");
-    g_menu_append(s, _("Line _Numbers"), "win.line-numbers");
     g_menu_append(s, _("_Preferences…"), "win.prefs");
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);

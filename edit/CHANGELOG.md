@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- ☰ menu without duplicates, 10 entries: Wrap Lines, Line Numbers and
+  Outline are in Preferences (outline also on F9), Markdown View in the
+  header button (Ctrl+E), Undo/Redo in the context menu (Ctrl+Z).
+
+- Preferences dialog: wider, more air, the checks in three groups
+  (editing, Markdown, session).
+
+- New tabs take the lowest free "Untitled N": numbers come back when
+  tabs close instead of growing all session long.
+
 - Markdown view: the Copy button of a code block takes the theme accent
   (outline, hover), it no longer looks like the code; half a line with
   no background after a code block or the front matter, so the next

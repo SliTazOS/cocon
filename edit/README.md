@@ -262,8 +262,13 @@ the window stays open), New Wok Receipt.
 
 *Preferences…* in the menu sets all of it, applied at once: font, tab
 width, spaces, wrap, line numbers, Markdown view and outline, last
-session. Wrap and line numbers stay in the menu as quick toggles. A
-page in lxtaz-prefs later, if it earns it.
+session. A page in lxtaz-prefs later, if it earns it.
+
+The ☰ menu has no duplicates: Save As, Edit as Root | Find, Replace,
+Go to Line | Toggle Comment, Tools | Preferences | Close Tab, Quit.
+Settings live in Preferences, the Markdown view in its header button
+(Ctrl+E), the outline on F9, undo and redo in the context menu (Ctrl+Z,
+Ctrl+Shift+Z).
 
 Menu entry *Text Editor* (`lxtaz-edit.desktop`, Utility / TextEditor)
 with the MIME types of text, Markdown, C, shell, Python, JSON, XML,

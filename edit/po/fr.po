@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-edit 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-28 18:07+0100\n"
+"POT-Creation-Date: 2026-11-29 19:26+0100\n"
 "PO-Revision-Date: 2026-11-28 18:07+0100\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,367 +17,483 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: ../src/lxtaz-edit.c:433 ../src/lxtaz-edit.c:2973 ../src/lxtaz-edit.c:5150
+#: ../src/lxtaz-edit.c:5279 ../src/lxtaz-edit.c:5320
 msgid "Read only"
 msgstr "Lecture seule"
 
+#: ../src/lxtaz-edit.c:435
 msgid "New file"
 msgstr "Nouveau fichier"
 
+#: ../src/lxtaz-edit.c:439 ../src/lxtaz-edit.c:5697
 msgid "LXTaz Edit"
 msgstr "LXTaz Edit"
 
+#: ../src/lxtaz-edit.c:461
 #, c-format
 msgid "Ln %d, Col %d"
 msgstr "Ln %d, Col %d"
 
+#: ../src/lxtaz-edit.c:467
 #, c-format
 msgid "Spaces: %d"
 msgstr "Espaces : %d"
 
+#: ../src/lxtaz-edit.c:467
 #, c-format
 msgid "Tab width: %d"
 msgstr "Tabulation : %d"
 
+#: ../src/lxtaz-edit.c:473
 msgid "OVR"
 msgstr "ÉCR"
 
+#: ../src/lxtaz-edit.c:473
 msgid "INS"
 msgstr "INS"
 
+#: ../src/lxtaz-edit.c:524
 msgid "No recent file"
 msgstr "Aucun fichier récent"
 
+#: ../src/lxtaz-edit.c:726
 msgid "Invalid pattern"
 msgstr "Motif invalide"
 
+#: ../src/lxtaz-edit.c:758
 msgid "No match"
 msgstr "Aucun résultat"
 
+#: ../src/lxtaz-edit.c:779
 #, c-format
 msgid "%d of %u"
 msgstr "%d sur %u"
 
+#: ../src/lxtaz-edit.c:780
 #, c-format
 msgid "%u match"
 msgid_plural "%u matches"
 msgstr[0] "%u résultat"
 msgstr[1] "%u résultats"
 
+#: ../src/lxtaz-edit.c:932
 #, c-format
 msgid "%d replaced"
 msgid_plural "%d replaced"
 msgstr[0] "%d remplacé"
 msgstr[1] "%d remplacés"
 
+#: ../src/lxtaz-edit.c:1600
 msgid "No comment syntax for this file"
 msgstr "Pas de syntaxe de commentaire pour ce fichier"
 
+#: ../src/lxtaz-edit.c:2239
 msgid "Code copied"
 msgstr "Code copié"
 
+#: ../src/lxtaz-edit.c:2280
 msgid "Copy"
 msgstr "Copier"
 
+#: ../src/lxtaz-edit.c:2284
 msgid "Copy the code"
 msgstr "Copier le code"
 
+#: ../src/lxtaz-edit.c:2940
 #, c-format
 msgid "No such file: %s"
 msgstr "Fichier introuvable : %s"
 
+#: ../src/lxtaz-edit.c:3190
 msgid "The viewer is for Markdown files"
 msgstr "La vue est pour les fichiers Markdown"
 
+#: ../src/lxtaz-edit.c:3367
 msgid "Could not start lxtaz-su"
 msgstr "Impossible de lancer lxtaz-su"
 
+#: ../src/lxtaz-edit.c:3379
 msgid "You cannot change this file, it is opened read only."
-msgstr "Vous ne pouvez pas modifier ce fichier, il est ouvert en lecture seule."
+msgstr ""
+"Vous ne pouvez pas modifier ce fichier, il est ouvert en lecture seule."
 
+#: ../src/lxtaz-edit.c:3384 ../src/lxtaz-edit.c:5661
 msgid "Edit as _Root"
 msgstr "Éditer en _root"
 
+#: ../src/lxtaz-edit.c:3406
 #, c-format
 msgid "Untitled %d"
 msgstr "Sans titre %d"
 
+#: ../src/lxtaz-edit.c:3407 ../src/lxtaz-edit.c:3536
 msgid "Untitled"
 msgstr "Sans titre"
 
+#: ../src/lxtaz-edit.c:3421
 msgid "This is not a text file."
 msgstr "Ce n'est pas un fichier texte."
 
+#. a char ISO-8859-1 lacks: UTF-8 now
+#: ../src/lxtaz-edit.c:3498
 msgid "Saved as UTF-8: the text does not fit in ISO-8859-1"
 msgstr "Enregistré en UTF-8 : le texte ne tient pas en ISO-8859-1"
 
+#: ../src/lxtaz-edit.c:3513
 #, c-format
 msgid "Could not save %s"
 msgstr "Impossible d'enregistrer %s"
 
+#: ../src/lxtaz-edit.c:3528 ../src/lxtaz-edit.c:3879 ../src/lxtaz-edit.c:4256
 msgid "_Cancel"
 msgstr "_Annuler"
 
+#: ../src/lxtaz-edit.c:3529 ../src/lxtaz-edit.c:3880 ../src/lxtaz-edit.c:5781
 msgid "_Save"
 msgstr "_Enregistrer"
 
+#: ../src/lxtaz-edit.c:3529 ../src/lxtaz-edit.c:4257 ../src/lxtaz-edit.c:5757
 msgid "_Open"
 msgstr "_Ouvrir"
 
+#: ../src/lxtaz-edit.c:3553 ../src/lxtaz-edit.c:3563
 msgid "Saved"
 msgstr "Enregistré"
 
+#: ../src/lxtaz-edit.c:3554
 msgid "Save As"
 msgstr "Enregistrer sous"
 
+#: ../src/lxtaz-edit.c:3732
 msgid "This file was deleted or moved. Save to keep it."
 msgstr "Ce fichier a été supprimé ou déplacé. Enregistrez pour le garder."
 
+#: ../src/lxtaz-edit.c:3733
 msgid "This file changed on disk, and your changes are not saved."
-msgstr "Ce fichier a changé sur le disque, et vos modifications ne sont pas enregistrées."
+msgstr ""
+"Ce fichier a changé sur le disque, et vos modifications ne sont pas "
+"enregistrées."
 
+#: ../src/lxtaz-edit.c:3738
 msgid "_Reload"
 msgstr "_Recharger"
 
+#: ../src/lxtaz-edit.c:3739
 msgid "_Keep Mine"
 msgstr "_Garder les miennes"
 
+#: ../src/lxtaz-edit.c:3796
 msgid "Reloaded: the file changed on disk"
 msgstr "Rechargé : le fichier a changé sur le disque"
 
+#: ../src/lxtaz-edit.c:3874
 #, c-format
 msgid "Save the changes to “%s” before closing?"
 msgstr "Enregistrer les modifications de « %s » avant de fermer ?"
 
+#: ../src/lxtaz-edit.c:3876
 msgid "Your changes are lost if you do not save them."
 msgstr "Vos modifications seront perdues si vous ne les enregistrez pas."
 
+#: ../src/lxtaz-edit.c:3878
 msgid "Close _without Saving"
 msgstr "Fermer _sans enregistrer"
 
+#: ../src/lxtaz-edit.c:3950 ../src/lxtaz-edit.c:3964
 #, c-format
 msgid "Could not open %s"
 msgstr "Impossible d'ouvrir %s"
 
+#: ../src/lxtaz-edit.c:3951
 msgid "This is a folder."
 msgstr "C'est un dossier."
 
+#: ../src/lxtaz-edit.c:4057
 msgid "_Redo"
 msgstr "_Rétablir"
 
+#: ../src/lxtaz-edit.c:4061
 msgid "_Undo"
 msgstr "Ann_uler"
 
+#: ../src/lxtaz-edit.c:4181
 msgid "Close"
 msgstr "Fermer"
 
+#: ../src/lxtaz-edit.c:4255
 msgid "Open"
 msgstr "Ouvrir"
 
+#: ../src/lxtaz-edit.c:4361 ../src/lxtaz-edit.c:4382 ../src/lxtaz-edit.c:4461
+#: ../src/lxtaz-edit.c:5827
 msgid "Plain Text"
 msgstr "Texte brut"
 
+#: ../src/lxtaz-edit.c:4440
 msgid "Filter"
 msgstr "Filtrer"
 
+#: ../src/lxtaz-edit.c:4488
 msgid "_Edit"
 msgstr "_Éditer"
 
+#: ../src/lxtaz-edit.c:4488 ../src/lxtaz-edit.c:5777
 msgid "_View"
 msgstr "_Vue"
 
+#: ../src/lxtaz-edit.c:4639
 msgid "Preferences"
 msgstr "Préférences"
 
+#: ../src/lxtaz-edit.c:4648
 msgid "_Font"
 msgstr "_Police"
 
+#: ../src/lxtaz-edit.c:4656
 msgid "_Tab width"
 msgstr "_Tabulation"
 
+#: ../src/lxtaz-edit.c:4667
 msgid "Insert _spaces for Tab"
 msgstr "Insérer des _espaces pour Tab"
 
+#: ../src/lxtaz-edit.c:4668
 msgid "_Wrap lines"
 msgstr "_Retour à la ligne"
 
+#: ../src/lxtaz-edit.c:4669
 msgid "Line _numbers"
 msgstr "_Numéros de ligne"
 
+#: ../src/lxtaz-edit.c:4670
 msgid "Open Markdown files in the _view"
 msgstr "Ouvrir les fichiers Markdown dans la _vue"
 
+#: ../src/lxtaz-edit.c:4671
 msgid "Markdown _outline"
 msgstr "_Sommaire Markdown"
 
+#: ../src/lxtaz-edit.c:4672
 msgid "_Reopen the last files when started without any"
 msgstr "R_ouvrir les derniers fichiers au lancement sans fichier"
 
+#: ../src/lxtaz-edit.c:4829
 msgid "_Check"
 msgstr "_Vérifier"
 
+#: ../src/lxtaz-edit.c:4830
 msgid "_Format"
 msgstr "_Formater"
 
+#: ../src/lxtaz-edit.c:4847
 msgid "Output _Panel"
 msgstr "_Panneau de sortie"
 
+#: ../src/lxtaz-edit.c:4848
 msgid "Open the Tools _Folder"
 msgstr "Ouvrir le _dossier des outils"
 
+#: ../src/lxtaz-edit.c:4849
 msgid "_Reload the Tools"
 msgstr "_Recharger les outils"
 
+#: ../src/lxtaz-edit.c:5107
 #, c-format
 msgid "%s: stopped after %d s"
 msgstr "%s : arrêté après %d s"
 
+#: ../src/lxtaz-edit.c:5108
 #, c-format
 msgid "%s: stopped"
 msgstr "%s : arrêté"
 
+#: ../src/lxtaz-edit.c:5110
 #, c-format
 msgid "%s: exit status %d"
 msgstr "%s : code de sortie %d"
 
+#: ../src/lxtaz-edit.c:5114
 msgid "Check: no problems found"
 msgstr "Vérification : aucun problème"
 
+#: ../src/lxtaz-edit.c:5117
 #, c-format
 msgid "Check: %s"
 msgstr "Vérification : %s"
 
+#: ../src/lxtaz-edit.c:5130
 msgid "Formatted"
 msgstr "Formaté"
 
+#: ../src/lxtaz-edit.c:5132
 msgid "Format: nothing to change"
 msgstr "Formatage : rien à changer"
 
+#: ../src/lxtaz-edit.c:5138
 #, c-format
 msgid "Format: %s"
 msgstr "Formatage : %s"
 
+#: ../src/lxtaz-edit.c:5156 ../src/lxtaz-edit.c:5179
 msgid "Nothing to change"
 msgstr "Rien à changer"
 
+#: ../src/lxtaz-edit.c:5240
 #, c-format
 msgid "Running %s…"
 msgstr "%s en cours…"
 
+#: ../src/lxtaz-edit.c:5258
 msgid "An action is already running"
 msgstr "Une action est déjà en cours"
 
+#: ../src/lxtaz-edit.c:5272
 #, c-format
 msgid "%s is not for this syntax"
 msgstr "%s n'est pas pour cette syntaxe"
 
+#: ../src/lxtaz-edit.c:5279
 msgid "Switch to the source to edit (Ctrl+E)"
 msgstr "Passez à la source pour éditer (Ctrl+E)"
 
+#: ../src/lxtaz-edit.c:5317
 msgid "No checker for this syntax"
 msgstr "Pas de vérificateur pour cette syntaxe"
 
+#: ../src/lxtaz-edit.c:5317
 msgid "No formatter for this syntax"
 msgstr "Pas de formateur pour cette syntaxe"
 
+#: ../src/lxtaz-edit.c:5385
 #, c-format
 msgid "%u tools"
 msgstr "%u outils"
 
+#: ../src/lxtaz-edit.c:5416
 msgid "_Stop"
 msgstr "_Arrêter"
 
+#: ../src/lxtaz-edit.c:5421
 msgid "Close the panel (Escape)"
 msgstr "Fermer le panneau (Échap)"
 
+#: ../src/lxtaz-edit.c:5598
 msgid "Find"
 msgstr "Rechercher"
 
+#: ../src/lxtaz-edit.c:5607
 msgid "Previous match (Shift+Enter)"
 msgstr "Résultat précédent (Maj+Entrée)"
 
+#: ../src/lxtaz-edit.c:5609
 msgid "Next match (Enter)"
 msgstr "Résultat suivant (Entrée)"
 
+#: ../src/lxtaz-edit.c:5612
 msgid "_Match case"
 msgstr "Respecter la _casse"
 
+#: ../src/lxtaz-edit.c:5615
 msgid "Re_gular expression"
 msgstr "Expression ré_gulière"
 
+#: ../src/lxtaz-edit.c:5626
 msgid "Close (Escape)"
 msgstr "Fermer (Échap)"
 
+#: ../src/lxtaz-edit.c:5632
 msgid "Replace with"
 msgstr "Remplacer par"
 
+#: ../src/lxtaz-edit.c:5637
 msgid "_Replace"
 msgstr "_Remplacer"
 
+#: ../src/lxtaz-edit.c:5640
 msgid "Replace _All"
 msgstr "_Tout remplacer"
 
+#: ../src/lxtaz-edit.c:5660
 msgid "Save _As…"
 msgstr "Enregistrer _sous…"
 
+#: ../src/lxtaz-edit.c:5665
 msgid "_Find…"
 msgstr "Re_chercher…"
 
+#: ../src/lxtaz-edit.c:5666
 msgid "Find and Re_place…"
 msgstr "Rechercher et rem_placer…"
 
+#: ../src/lxtaz-edit.c:5667
 msgid "_Go to Line…"
 msgstr "_Aller à la ligne…"
 
+#: ../src/lxtaz-edit.c:5671
 msgid "Toggle _Comment"
 msgstr "_Commenter / décommenter"
 
-msgid "Markdown _View"
-msgstr "_Vue Markdown"
-
-msgid "_Outline"
-msgstr "_Sommaire"
-
+#: ../src/lxtaz-edit.c:5673
 msgid "_Tools"
 msgstr "_Outils"
 
-msgid "_Wrap Lines"
-msgstr "Retour à la _ligne"
-
-msgid "Line _Numbers"
-msgstr "_Numéros de ligne"
-
+#: ../src/lxtaz-edit.c:5677
 msgid "_Preferences…"
 msgstr "_Préférences…"
 
+#: ../src/lxtaz-edit.c:5681
 msgid "_Close Tab"
 msgstr "_Fermer l'onglet"
 
+#: ../src/lxtaz-edit.c:5682
 msgid "_Quit"
 msgstr "_Quitter"
 
+#: ../src/lxtaz-edit.c:5758
 msgid "Open a file (Ctrl+O)"
 msgstr "Ouvrir un fichier (Ctrl+O)"
 
+#: ../src/lxtaz-edit.c:5762
 msgid "Recent files"
 msgstr "Fichiers récents"
 
+#: ../src/lxtaz-edit.c:5769
 msgid "New tab (Ctrl+N)"
 msgstr "Nouvel onglet (Ctrl+N)"
 
+#: ../src/lxtaz-edit.c:5778
 msgid "Markdown view or source (Ctrl+E)"
 msgstr "Vue Markdown ou source (Ctrl+E)"
 
+#: ../src/lxtaz-edit.c:5782
 msgid "Save (Ctrl+S)"
 msgstr "Enregistrer (Ctrl+S)"
 
+#: ../src/lxtaz-edit.c:5816
 msgid "Go to line (Ctrl+L)"
 msgstr "Aller à la ligne (Ctrl+L)"
 
+#: ../src/lxtaz-edit.c:5825
 msgid "Syntax highlighting"
 msgstr "Coloration syntaxique"
 
+#: ../src/lxtaz-edit.c:5835
 msgid "_Line"
 msgstr "_Ligne"
 
+#: ../src/lxtaz-edit.c:5838
 msgid "line:col"
 msgstr "ligne:col"
+
+#~ msgid "Markdown _View"
+#~ msgstr "_Vue Markdown"
+
+#~ msgid "_Outline"
+#~ msgstr "_Sommaire"
+
+#~ msgid "_Wrap Lines"
+#~ msgstr "Retour à la _ligne"
+
+#~ msgid "Line _Numbers"
+#~ msgstr "_Numéros de ligne"
