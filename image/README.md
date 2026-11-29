@@ -1,7 +1,7 @@
 # lxtaz-image
 
 Light **image viewer and editor** for the LXTaz desktop: view, rotate,
-flip, crop and save now; pencil and plugins to come (milestones). Part
+flip, crop, pencil, color picker and save; plugins to come. Part
 of the [lxtaz](../README.md) monorepo. GTK3; tested under Xorg, not yet
 under Wayland. Replaces gpicsview.
 
@@ -58,8 +58,15 @@ lxtaz-image -s ~/Images       # start the slideshow
 | Ctrl+O | open images |
 | R / Shift+R | rotate right / left |
 | H / V | flip horizontally / vertically |
-| E, pencil button | edit mode: the edit bar, drag to select |
+| E, palette button | edit mode: the edit bar and its tools |
+| M | selection tool: drag over the image |
+| D | pencil |
+| I | color picker |
+| [ / ] | pencil width |
 | Enter | crop to the selection |
+| Ctrl+N | save the selection as a new image |
+| Ctrl+C | copy the selection, else the image |
+| Ctrl+Z | undo |
 | Escape | drop the selection |
 | Ctrl+S | save over the file |
 | Ctrl+Shift+S | save under another name |
@@ -88,12 +95,30 @@ is no question asked: nothing is deleted. On a disk without a trash
 ## Editing
 
 Rotate and flip work from the keyboard at any time. The **edit mode**
-(E, or the pencil button of the header bar) shows an edit bar under the
-header bar (built on first use: a plain viewer never pays for it):
-rotate, flip, Crop, the size of the selection, revert and save. In edit
-mode the left button drags a selection (the rest of the image dims),
-the middle button moves a zoomed image, and a double click no longer
-goes fullscreen. Crop, or Enter, keeps the selection only.
+(E, or the palette button of the header bar) shows an edit bar under
+the header bar, built on first use: a plain viewer never pays for it.
+From left to right: the three tools, the pencil color and width,
+rotate and flip, Crop and New Image, a line of information, undo and
+save. The middle button moves a zoomed image whatever the tool, and a
+double click no longer goes fullscreen.
+
+The tools work with the left button:
+
+- **Selection** (M): drag a rectangle, the rest of the image dims and
+  the bar shows its size. Crop, or Enter, keeps it only. New Image, or
+  Ctrl+N, saves it as a file of its own (`name-part.png` proposed) and
+  adds it to the list after the image; the image and the selection
+  stay, to take several parts in a row. Ctrl+C copies it.
+- **Pencil** (D): draws round lines in the color and width of the bar
+  (1 to 200 image pixels, `[` and `]`). No layers, no text.
+- **Color picker** (I): a click, or a drag, takes the color under the
+  pointer for the pencil, shows its `#rrggbb` in the bar and copies
+  that text to the clipboard.
+
+Undo (Ctrl+Z) goes back one edit, a whole pencil stroke counting as
+one: up to 10 steps within 128 MB of images, and always the last one.
+The pencil color and width are kept in `image.conf` (`pencil-color`,
+`pencil-width`).
 
 A changed image has a `*` before its name. Nothing is written until
 you save: Ctrl+S writes over the file, Ctrl+Shift+S asks for a name,
@@ -102,12 +127,12 @@ follows the name: `.png`, `.jpg` (quality 90, transparent parts on
 white), or another type gdk-pixbuf writes (BMP, TIFF, ICO). A type that
 can only be read (GIF, SVG...) is saved as PNG under a new name.
 Leaving a changed image (next image, open, quit) asks: save, discard
-or cancel. Revert loads the file again.
+or cancel. Revert (menu) loads the file again.
 
 Limits: saving a JPEG encodes it again and drops its EXIF data (the
 orientation is already applied to the pixels). An animated GIF keeps
-the frame shown once edited. Rotating needs room for two copies of the
-image for a moment.
+the frame shown once edited. Each undo step is a full copy of the
+image: a 24 megapixel photo keeps one step only. No redo.
 
 ## How it works
 
@@ -134,8 +159,7 @@ new size and each save.
 1. **Viewer** (done): folder walk, zoom, fullscreen, slideshow, trash.
 2. **Rotate, flip, crop, save** (done): edit mode, selection, PNG and
    JPEG, unsaved changes asked.
-3. Select an area into a new image, color picker, pencil (color and
-   width), undo.
+3. **Selection as a new image, color picker, pencil, undo** (done).
 4. Plugins: executables called with `in.png out.png`, the result is
    loaded back.
 5. Release: wok receipt, default image viewer in slitaz-configs,

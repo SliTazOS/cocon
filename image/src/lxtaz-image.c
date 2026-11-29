@@ -18,12 +18,15 @@
  * pointer, with Ctrl previous/next image; drag: move a zoomed image;
  * right click: the menu.
  *
- * Editing: R / Shift+R rotate, H / V flip, E the edit mode (an edit bar,
- * the left button drags a selection, the middle one moves the image),
- * Enter crops to the selection, Ctrl+S saves over the file, Ctrl+Shift+S
- * under another name; the type follows the name (PNG, JPEG at quality
- * 90, what gdk-pixbuf writes). Edits work on the cairo surface itself,
- * pixel for pixel.
+ * Editing: R / Shift+R rotate, H / V flip, E the edit mode: an edit bar
+ * and three tools on the left button, M selection (Enter crops to it,
+ * Ctrl+N saves it as a new image), D pencil (color and width in the bar,
+ * [ ] for the width), I color picker (sets the pencil color, #rrggbb to
+ * the clipboard); the middle button moves the image. Ctrl+Z undoes (10
+ * steps within 128 MB, one at least), Ctrl+C copies the selection or the
+ * image, Ctrl+S saves over the file, Ctrl+Shift+S under another name;
+ * the type follows the name (PNG, JPEG at quality 90, what gdk-pixbuf
+ * writes). Edits work on the cairo surface itself.
  *
  * How: one image in memory at a time, as a cairo surface (4 bytes per
  * pixel, the gdk-pixbuf copy is freed once converted). Only the visible
@@ -64,6 +67,9 @@
 #define MAX_SIDE    16384       /* bigger images are loaded scaled down */
 #define REFINE_MS   120         /* good scaling after the last zoom/move */
 #define HIDE_MS     2000        /* fullscreen: the cursor fades out */
+#define UNDO_MAX    10          /* edits that can be undone... */
+#define UNDO_BYTES  (128u * 1024 * 1024)    /* ...within this much memory */
+#define PEN_MAX     200         /* pencil width, image pixels */
 
 /* ---------- state ---------- */
 
@@ -103,6 +109,25 @@ static gboolean modified;        /* img differs from the file */
 static gboolean sel_on, sel_drag;/* selection, in image pixels */
 static int sel_x, sel_y, sel_w, sel_h, sel_ax, sel_ay;
 static gboolean cursor_hidden;
+
+typedef struct {
+    cairo_surface_t *s;          /* the image before the edit */
+    gboolean modified;           /* and whether it differed from the file */
+} Undo;
+static GQueue undo = G_QUEUE_INIT;
+
+enum { TOOL_SELECT, TOOL_PENCIL, TOOL_PICKER, N_TOOLS };
+static const char *tool_names[N_TOOLS] = { "select", "pencil", "picker" };
+static int tool = TOOL_SELECT;
+static GdkRGBA pen_color = { 0.94, 0.59, 0.04, 1 };  /* SliTaz orange */
+static int pen_width = 4;
+static gboolean drawing;         /* a pencil stroke is going on */
+static double pen_x, pen_y;      /* its last point, image pixels */
+static gchar *pick_hex;          /* last color picked, "#rrggbb" */
+static GtkWidget *btn_color, *spin_width;
+static gboolean settings_dirty;
+
+static void undo_clear(void);
 
 static void show_index(int i);
 static void slideshow_set(gboolean on);
@@ -231,7 +256,8 @@ static void image_free(void) {
     g_clear_pointer(&load_err, g_free);
     img_w = img_h = 0;
     img_scaled = FALSE;
-    modified = sel_on = sel_drag = FALSE;
+    modified = sel_on = sel_drag = drawing = FALSE;
+    undo_clear();
 }
 
 /* Pixbuf pixels (RGB or RGBA bytes) into a plain cairo image surface.
@@ -378,14 +404,16 @@ static gboolean on_title_idle(gpointer data) {
     const struct { const char *name; gboolean on; } en[] = {
         { "rotate-left", img != NULL }, { "rotate-right", img != NULL },
         { "flip-h", img != NULL }, { "flip-v", img != NULL },
-        { "save-as", img != NULL }, { "crop", sel_on },
+        { "save-as", img != NULL }, { "copy", img != NULL },
+        { "crop", sel_on }, { "new", sel_on }, { "undo", undo.length > 0 },
         { "save", modified }, { "revert", modified },
     };
     for (guint i = 0; i < G_N_ELEMENTS(en); i++)
         g_simple_action_set_enabled(G_SIMPLE_ACTION(
             g_action_map_lookup_action(G_ACTION_MAP(win), en[i].name)), en[i].on);
     if (lbl_sel) {
-        gchar *s = sel_on ? g_strdup_printf("%d × %d", sel_w, sel_h) : NULL;
+        gchar *s = sel_on ? g_strdup_printf("%d × %d", sel_w, sel_h) :
+                   tool == TOOL_PICKER ? g_strdup(pick_hex) : NULL;
         gtk_label_set_text(GTK_LABEL(lbl_sel), s ? s : "");
         g_free(s);
     }
@@ -610,7 +638,9 @@ static void area_cursor(void) {
     if (!gw) return;
     GdkDisplay *dpy = gdk_window_get_display(gw);
     GdkCursor *c = cursor_hidden ? gdk_cursor_new_for_display(dpy, GDK_BLANK_CURSOR) :
+                   editing && tool == TOOL_PENCIL ? gdk_cursor_new_from_name(dpy, "pencil") :
                    editing ? gdk_cursor_new_from_name(dpy, "crosshair") : NULL;
+    if (editing && !cursor_hidden && !c) c = gdk_cursor_new_from_name(dpy, "crosshair");
     gdk_window_set_cursor(gw, c);
     if (c) g_object_unref(c);
 }
@@ -690,24 +720,44 @@ static void error_dialog(const char *what, const char *why) {
     gtk_widget_destroy(d);
 }
 
-/* The pixels changed: in place (s NULL) or into a new surface */
-static void edited(cairo_surface_t *s) {
-    if (s) {
-        cairo_surface_destroy(img);
-        img = s;
-        img_w = cairo_image_surface_get_width(s);
-        img_h = cairo_image_surface_get_height(s);
-    }
-    cairo_surface_mark_dirty(img);
-    if (anim_timer) g_source_remove(anim_timer);    /* an animation: this frame */
+/* Before a change: an animation stays on its frame, the slideshow stops */
+static void edit_prepare(void) {
+    if (anim_timer) g_source_remove(anim_timer);
     anim_timer = 0;
     g_clear_object(&anim_iter);
     g_clear_object(&anim);
-    modified = TRUE;
-    sel_on = sel_drag = FALSE;
     slideshow_set(FALSE);
-    if (dbg()) g_printerr("lxtaz-image: edited, now %dx%d\n", img_w, img_h);
-    view_changed();
+}
+
+/* ----- undo: the images before the last edits, newest first ----- */
+
+static gsize surface_bytes(cairo_surface_t *s) {
+    return (gsize)cairo_image_surface_get_stride(s) * cairo_image_surface_get_height(s);
+}
+
+static void undo_clear(void) {
+    Undo *u;
+    while ((u = g_queue_pop_head(&undo))) {
+        cairo_surface_destroy(u->s);
+        g_free(u);
+    }
+}
+
+/* Keep `s` (taken over) as the image before an edit. The oldest go
+ * beyond UNDO_MAX steps or UNDO_BYTES, the last step always stays. */
+static void undo_push(cairo_surface_t *s) {
+    Undo *u = g_new(Undo, 1);
+    u->s = s;
+    u->modified = modified;
+    g_queue_push_head(&undo, u);
+    gsize total = 0;
+    for (GList *l = undo.head; l; l = l->next) total += surface_bytes(((Undo *)l->data)->s);
+    while (undo.length > 1 && (undo.length > UNDO_MAX || total > UNDO_BYTES)) {
+        u = g_queue_pop_tail(&undo);
+        total -= surface_bytes(u->s);
+        cairo_surface_destroy(u->s);
+        g_free(u);
+    }
 }
 
 /* Empty surface for an edit, NULL (and a message) without memory */
@@ -718,6 +768,50 @@ static cairo_surface_t *new_surface(int w, int h) {
     cairo_surface_destroy(s);
     error_dialog(_("Not enough memory for this image."), NULL);
     return NULL;
+}
+
+/* For an edit made in place: a copy of the image goes to the undo list.
+ * FALSE (the edit is given up) without memory. */
+static gboolean undo_keep(void) {
+    cairo_surface_t *c = new_surface(img_w, img_h);
+    if (!c) return FALSE;
+    cairo_surface_flush(img);
+    memcpy(cairo_image_surface_get_data(c), cairo_image_surface_get_data(img),
+           surface_bytes(img));
+    cairo_surface_mark_dirty(c);
+    undo_push(c);
+    return TRUE;
+}
+
+static void undo_last(void) {
+    Undo *u = g_queue_pop_head(&undo);
+    if (!u) return;
+    cairo_surface_destroy(img);
+    img = u->s;
+    img_w = cairo_image_surface_get_width(img);
+    img_h = cairo_image_surface_get_height(img);
+    modified = u->modified;
+    g_free(u);
+    sel_on = sel_drag = drawing = FALSE;
+    if (dbg()) g_printerr("lxtaz-image: undo, now %dx%d, %u left\n", img_w, img_h, undo.length);
+    view_changed();
+}
+
+/* The pixels changed: in place (s NULL, undo_keep() called before) or
+ * into a new surface, the old one then goes to the undo list. */
+static void edited(cairo_surface_t *s) {
+    edit_prepare();
+    if (s) {
+        undo_push(img);
+        img = s;
+        img_w = cairo_image_surface_get_width(s);
+        img_h = cairo_image_surface_get_height(s);
+    }
+    cairo_surface_mark_dirty(img);
+    modified = TRUE;
+    sel_on = sel_drag = FALSE;
+    if (dbg()) g_printerr("lxtaz-image: edited, now %dx%d\n", img_w, img_h);
+    view_changed();
 }
 
 /* Quarter turn, pixel for pixel (both formats are 4 bytes a pixel) */
@@ -741,7 +835,7 @@ static void rotate(gboolean clockwise) {
 }
 
 static void flip(gboolean horizontal) {
-    if (!img) return;
+    if (!img || !undo_keep()) return;
     cairo_surface_flush(img);
     guchar *d = cairo_image_surface_get_data(img);
     int st = cairo_image_surface_get_stride(img);
@@ -802,20 +896,20 @@ static gchar *writer_for(const char *path) {
     return name;
 }
 
-/* The image as a pixbuf to write. Without `alpha` (JPEG, BMP) the
- * transparent parts are laid on white. */
-static GdkPixbuf *pixbuf_from_surface(gboolean alpha) {
+/* A part of the image as a pixbuf, to write or to copy. Without `alpha`
+ * (JPEG, BMP) the transparent parts are laid on white. */
+static GdkPixbuf *pixbuf_from_rect(gboolean alpha, int rx, int ry, int rw, int rh) {
     gboolean has_a = cairo_image_surface_get_format(img) == CAIRO_FORMAT_ARGB32;
-    GdkPixbuf *pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, has_a && alpha, 8, img_w, img_h);
+    GdkPixbuf *pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, has_a && alpha, 8, rw, rh);
     if (!pb) return NULL;
     cairo_surface_flush(img);
     const guchar *src = cairo_image_surface_get_data(img);
     guchar *dst = gdk_pixbuf_get_pixels(pb);
     int ss = cairo_image_surface_get_stride(img), ds = gdk_pixbuf_get_rowstride(pb);
-    for (int y = 0; y < img_h; y++) {
-        const guint32 *q = (const guint32 *)(src + (gsize)y * ss);
+    for (int y = 0; y < rh; y++) {
+        const guint32 *q = (const guint32 *)(src + (gsize)(ry + y) * ss) + rx;
         guchar *p = dst + (gsize)y * ds;
-        for (int x = 0; x < img_w; x++) {
+        for (int x = 0; x < rw; x++) {
             guint a = q[x] >> 24, r = q[x] >> 16 & 255, g = q[x] >> 8 & 255, b = q[x] & 255;
             if (!has_a) {
                 *p++ = r; *p++ = g; *p++ = b;
@@ -832,9 +926,9 @@ static GdkPixbuf *pixbuf_from_surface(gboolean alpha) {
     return pb;
 }
 
-/* Write the image, the type from the name; encoded in memory first so a
- * failure never leaves half a file. */
-static gboolean save_to(const char *path) {
+/* Write a part of the image, the type from the name; encoded in memory
+ * first so a failure never leaves half a file. Says why when it fails. */
+static gboolean write_rect(const char *path, int rx, int ry, int rw, int rh) {
     gchar *type = writer_for(path);
     if (!type) {
         error_dialog(_("This file type cannot be written."),
@@ -842,7 +936,7 @@ static gboolean save_to(const char *path) {
         return FALSE;
     }
     gboolean jpeg = !strcmp(type, "jpeg");
-    GdkPixbuf *pb = pixbuf_from_surface(!jpeg && strcmp(type, "bmp"));
+    GdkPixbuf *pb = pixbuf_from_rect(!jpeg && strcmp(type, "bmp"), rx, ry, rw, rh);
     gchar *buf = NULL;
     gsize len = 0;
     GError *e = NULL;
@@ -857,55 +951,97 @@ static gboolean save_to(const char *path) {
     g_clear_object(&pb);
     if (ok) ok = g_file_set_contents(path, buf, len, &e);
     g_free(buf);
-    if (dbg()) g_printerr("lxtaz-image: save %s as %s: %s\n", path, type, ok ? "ok" : "FAILED");
+    if (dbg()) g_printerr("lxtaz-image: save %s as %s, %dx%d: %s\n", path, type,
+                          rw, rh, ok ? "ok" : "FAILED");
     g_free(type);
-    if (!ok) {
-        error_dialog(_("The image cannot be saved."), e ? e->message : NULL);
-        g_clear_error(&e);
-        return FALSE;
-    }
+    if (!ok) error_dialog(_("The image cannot be saved."), e ? e->message : NULL);
+    g_clear_error(&e);
+    return ok;
+}
+
+/* Place of a path in the list; a new one joins it right after the image */
+static int list_place(const char *path) {
+    for (guint i = 0; i < list->len; i++)
+        if (!strcmp(g_ptr_array_index(list, i), path)) return i;
+    g_ptr_array_insert(list, cur + 1, g_strdup(path));
+    return cur + 1;
+}
+
+static gboolean save_to(const char *path) {
+    if (!write_rect(path, 0, 0, img_w, img_h)) return FALSE;
     modified = FALSE;
     img_scaled = FALSE;
-    /* a new name: it joins the list, right after the original */
-    int at = -1;
-    for (guint i = 0; i < list->len && at < 0; i++)
-        if (!strcmp(g_ptr_array_index(list, i), path)) at = i;
-    if (at < 0) g_ptr_array_insert(list, at = cur + 1, g_strdup(path));
-    cur = at;
+    for (GList *l = undo.head; l; l = l->next)  /* older states: not the file */
+        ((Undo *)l->data)->modified = TRUE;
+    cur = list_place(path);
     title_queue();
     return TRUE;
 }
 
-static gboolean save_as(void) {
-    if (!img) return FALSE;
+/* File chooser to save under `name` next to the image; NULL if cancelled */
+static gchar *ask_save_name(const char *title, const char *name) {
     GtkFileChooserNative *dlg = gtk_file_chooser_native_new(
-        _("Save the image as"), GTK_WINDOW(win), GTK_FILE_CHOOSER_ACTION_SAVE,
-        _("_Save"), _("_Cancel"));
+        title, GTK_WINDOW(win), GTK_FILE_CHOOSER_ACTION_SAVE, _("_Save"), _("_Cancel"));
     GtkFileChooser *fc = GTK_FILE_CHOOSER(dlg);
     gtk_file_chooser_set_do_overwrite_confirmation(fc, TRUE);
-    const char *path = g_ptr_array_index(list, cur);
-    gchar *dir = g_path_get_dirname(path), *base = g_path_get_basename(path);
-    gchar *type = writer_for(path);
-    if (!type) {                /* a type we only read: offer PNG */
-        char *dot = strrchr(base, '.');
-        if (dot) *dot = 0;
-        gchar *png = g_strconcat(base, ".png", NULL);
-        g_free(base);
-        base = png;
-    }
+    gchar *dir = g_path_get_dirname(g_ptr_array_index(list, cur));
     gtk_file_chooser_set_current_folder(fc, dir);
-    gtk_file_chooser_set_current_name(fc, base);
+    gtk_file_chooser_set_current_name(fc, name);
+    g_free(dir);
+    gchar *to = NULL;
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dlg)) == GTK_RESPONSE_ACCEPT)
+        to = gtk_file_chooser_get_filename(fc);
+    g_object_unref(dlg);
+    return to;
+}
+
+/* Name of the image with `tail` before the extension, which becomes
+ * .png when the type of the image cannot be written. */
+static gchar *name_with(const char *tail) {
+    const char *path = g_ptr_array_index(list, cur);
+    gchar *base = g_path_get_basename(path), *type = writer_for(path);
+    char *dot = strrchr(base, '.');
+    gchar *ext = g_strdup(type && dot ? dot : ".png");
+    if (dot) *dot = 0;
+    gchar *name = g_strconcat(base, tail, ext, NULL);
+    g_free(ext);
     g_free(type);
     g_free(base);
-    g_free(dir);
-    gboolean ok = FALSE;
-    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dlg)) == GTK_RESPONSE_ACCEPT) {
-        gchar *to = gtk_file_chooser_get_filename(fc);
-        ok = to && save_to(to);
-        g_free(to);
-    }
-    g_object_unref(dlg);
+    return name;
+}
+
+static gboolean save_as(void) {
+    if (!img) return FALSE;
+    gchar *name = name_with("");
+    gchar *to = ask_save_name(_("Save the image as"), name);
+    gboolean ok = to && save_to(to);
+    g_free(to);
+    g_free(name);
     return ok;
+}
+
+/* The selection as a new image file, next in the list; the image and
+ * its selection stay, to take several parts in a row. */
+static void save_selection(void) {
+    if (!img || !sel_on) return;
+    gchar *name = name_with("-part");
+    gchar *to = ask_save_name(_("Save the selection as a new image"), name);
+    if (to && write_rect(to, sel_x, sel_y, sel_w, sel_h)) {
+        list_place(to);
+        title_queue();
+    }
+    g_free(to);
+    g_free(name);
+}
+
+/* Selection, else the whole image, to the clipboard */
+static void copy_image(void) {
+    if (!img) return;
+    GdkPixbuf *pb = sel_on ? pixbuf_from_rect(TRUE, sel_x, sel_y, sel_w, sel_h)
+                           : pixbuf_from_rect(TRUE, 0, 0, img_w, img_h);
+    if (!pb) return;
+    gtk_clipboard_set_image(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD), pb);
+    g_object_unref(pb);
 }
 
 /* Over the file itself when its type can be written, else Save As */
@@ -945,40 +1081,157 @@ static void revert(void) {
 }
 
 
+/* ----- tools of the edit mode: selection, pencil, color picker ----- */
+
+
+static void tool_set(int t) {
+    tool = t;
+    drawing = sel_drag = FALSE;
+    g_simple_action_set_state(G_SIMPLE_ACTION(
+        g_action_map_lookup_action(G_ACTION_MAP(win), "tool")),
+        g_variant_new_string(tool_names[t]));
+    area_cursor();
+}
+
+static void pen_width_set(int w) {
+    pen_width = CLAMP(w, 1, PEN_MAX);
+    settings_dirty = TRUE;
+    if (spin_width) gtk_spin_button_set_value(GTK_SPIN_BUTTON(spin_width), pen_width);
+}
+
+static void on_width_changed(GtkSpinButton *s, gpointer data) {
+    (void)data;
+    int w = gtk_spin_button_get_value_as_int(s);
+    if (w != pen_width) pen_width_set(w);
+}
+
+static void on_color_set(GtkColorButton *b, gpointer data) {
+    (void)data;
+    gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(b), &pen_color);
+    pen_color.alpha = 1;
+    settings_dirty = TRUE;
+}
+
+/* A stroke starts: one undo step for the whole of it */
+static void pencil_start(double x, double y) {
+    edit_prepare();
+    if (!undo_keep()) return;
+    drawing = TRUE;
+    modified = TRUE;
+    pen_x = x;
+    pen_y = y;
+    title_queue();
+}
+
+/* A round line from the last point to (x, y), in image pixels; the same
+ * point twice makes a dot. */
+static void pencil_to(double x, double y) {
+    cairo_t *cr = cairo_create(img);
+    gdk_cairo_set_source_rgba(cr, &pen_color);
+    cairo_set_line_width(cr, pen_width);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+    cairo_move_to(cr, pen_x, pen_y);
+    cairo_line_to(cr, x, y);
+    cairo_stroke(cr);
+    cairo_destroy(cr);
+    pen_x = x;
+    pen_y = y;
+    view_invalidate();
+}
+
+/* The color under an image pixel becomes the pencil color; its #rrggbb
+ * goes to the edit bar and to the clipboard. */
+static void pick_color(int x, int y) {
+    if (x < 0 || y < 0 || x >= img_w || y >= img_h) return;
+    cairo_surface_flush(img);
+    guint32 px = ((const guint32 *)(cairo_image_surface_get_data(img) +
+                  (gsize)y * cairo_image_surface_get_stride(img)))[x];
+    guint a = cairo_image_surface_get_format(img) == CAIRO_FORMAT_ARGB32 ? px >> 24 : 255;
+    guint r = px >> 16 & 255, g = px >> 8 & 255, b = px & 255;
+    if (a && a < 255) {         /* back from colors times alpha */
+        r = MIN(255, r * 255 / a); g = MIN(255, g * 255 / a); b = MIN(255, b * 255 / a);
+    }
+    pen_color.red = r / 255.0;
+    pen_color.green = g / 255.0;
+    pen_color.blue = b / 255.0;
+    settings_dirty = TRUE;
+    g_free(pick_hex);
+    pick_hex = g_strdup_printf("#%02x%02x%02x", r, g, b);
+    if (btn_color) gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(btn_color), &pen_color);
+    gtk_clipboard_set_text(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD), pick_hex, -1);
+    if (dbg()) g_printerr("lxtaz-image: picked %s at %d,%d\n", pick_hex, x, y);
+    title_queue();
+}
+
 static GtkWidget *tool_button(const char *icon, const char *label, const char *tip,
                               const char *action) {
-    GtkWidget *b = icon ? gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON)
-                        : gtk_button_new_with_label(label);
+    GtkWidget *b = strstr(action, "::") ? gtk_toggle_button_new() : gtk_button_new();
+    if (icon)
+        gtk_button_set_image(GTK_BUTTON(b),
+            gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_BUTTON));
+    else
+        gtk_button_set_label(GTK_BUTTON(b), label);
     gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
     gtk_widget_set_tooltip_text(b, tip);
     gtk_widget_set_can_focus(b, FALSE);
-    gtk_actionable_set_action_name(GTK_ACTIONABLE(b), action);
+    gtk_actionable_set_detailed_action_name(GTK_ACTIONABLE(b), action);
     return b;
 }
 
-/* The edit bar, built the first time the edit mode is used */
+/* The edit bar, built the first time the edit mode is used:
+ * tools, color, width | rotate, flip | crop, new image, info ... undo, save */
 static void build_toolbar(void) {
+    static const struct { const char *icon, *label, *tip, *action; } items[] = {
+        { "edit-select-all-symbolic", NULL, N_("Selection: drag over the image (M)"),
+          "win.tool::select" },
+        { "document-edit-symbolic", NULL, N_("Pencil (D)"), "win.tool::pencil" },
+        { "color-select-symbolic", NULL, N_("Color picker (I)"), "win.tool::picker" },
+        { "", NULL, NULL, NULL },           /* color and width go here */
+        { "object-rotate-left-symbolic", NULL, N_("Rotate left (Shift+R)"),
+          "win.rotate-left" },
+        { "object-rotate-right-symbolic", NULL, N_("Rotate right (R)"),
+          "win.rotate-right" },
+        { "object-flip-horizontal-symbolic", NULL, N_("Flip horizontally (H)"),
+          "win.flip-h" },
+        { "object-flip-vertical-symbolic", NULL, N_("Flip vertically (V)"), "win.flip-v" },
+        { NULL, NULL, NULL, NULL },
+        { NULL, N_("Crop"), N_("Keep the selection only (Enter)"), "win.crop" },
+        { NULL, N_("New Image"), N_("Save the selection as a new image (Ctrl+N)"),
+          "win.new" },
+    };
     toolbar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
     gtk_style_context_add_class(gtk_widget_get_style_context(toolbar), "editbar");
     GtkBox *b = GTK_BOX(toolbar);
-    gtk_box_pack_start(b, tool_button("object-rotate-left-symbolic", NULL,
-        _("Rotate left (Shift+R)"), "win.rotate-left"), FALSE, FALSE, 0);
-    gtk_box_pack_start(b, tool_button("object-rotate-right-symbolic", NULL,
-        _("Rotate right (R)"), "win.rotate-right"), FALSE, FALSE, 0);
-    gtk_box_pack_start(b, tool_button("object-flip-horizontal-symbolic", NULL,
-        _("Flip horizontally (H)"), "win.flip-h"), FALSE, FALSE, 0);
-    gtk_box_pack_start(b, tool_button("object-flip-vertical-symbolic", NULL,
-        _("Flip vertically (V)"), "win.flip-v"), FALSE, FALSE, 0);
-    gtk_box_pack_start(b, gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 4);
-    gtk_box_pack_start(b, tool_button(NULL, _("Crop"),
-        _("Keep the selection only (Enter)"), "win.crop"), FALSE, FALSE, 0);
+    for (guint i = 0; i < G_N_ELEMENTS(items); i++) {
+        if (items[i].action) {
+            gtk_box_pack_start(b, tool_button(items[i].icon,
+                items[i].label ? _(items[i].label) : NULL, _(items[i].tip),
+                items[i].action), FALSE, FALSE, 0);
+            continue;
+        }
+        if (items[i].icon) {
+            btn_color = gtk_color_button_new_with_rgba(&pen_color);
+            gtk_widget_set_tooltip_text(btn_color, _("Pencil color"));
+            gtk_widget_set_can_focus(btn_color, FALSE);
+            g_signal_connect(btn_color, "color-set", G_CALLBACK(on_color_set), NULL);
+            gtk_box_pack_start(b, btn_color, FALSE, FALSE, 4);
+            spin_width = gtk_spin_button_new_with_range(1, PEN_MAX, 1);
+            gtk_spin_button_set_value(GTK_SPIN_BUTTON(spin_width), pen_width);
+            gtk_widget_set_tooltip_text(spin_width, _("Pencil width, in pixels ([ and ])"));
+            gtk_widget_set_can_focus(spin_width, FALSE);    /* the keys stay ours */
+            g_signal_connect(spin_width, "value-changed", G_CALLBACK(on_width_changed), NULL);
+            gtk_box_pack_start(b, spin_width, FALSE, FALSE, 0);
+        }
+        gtk_box_pack_start(b, gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 4);
+    }
     lbl_sel = gtk_label_new(NULL);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_sel), "dim-label");
     gtk_box_pack_start(b, lbl_sel, FALSE, FALSE, 6);
     gtk_box_pack_end(b, tool_button("document-save-symbolic", NULL,
         _("Save (Ctrl+S)"), "win.save"), FALSE, FALSE, 0);
-    gtk_box_pack_end(b, tool_button("document-revert-symbolic", NULL,
-        _("Revert to the file"), "win.revert"), FALSE, FALSE, 0);
+    gtk_box_pack_end(b, tool_button("edit-undo-symbolic", NULL,
+        _("Undo (Ctrl+Z)"), "win.undo"), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vbox), toolbar, FALSE, FALSE, 0);
     gtk_box_reorder_child(GTK_BOX(vbox), toolbar, 0);
     gtk_widget_show_all(toolbar);
@@ -996,6 +1249,14 @@ static void edit_set(gboolean on) {
         g_variant_new_boolean(on));
     gtk_widget_queue_draw(area);
     title_queue();
+}
+
+/* Area point to image coordinates, as they come (pencil, picker) */
+static void to_image_f(double px, double py, double *fx, double *fy) {
+    double z = cur_zoom(), x0, y0;
+    view_origin(z, &x0, &y0);
+    *fx = (px - x0) / z;
+    *fy = (py - y0) / z;
 }
 
 /* Area point to image pixel, kept inside the image */
@@ -1044,13 +1305,24 @@ static gboolean on_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
         dragging = FALSE;
         toggle_fullscreen();
     } else if (e->type == GDK_BUTTON_PRESS) {
-        if (e->button == 1 && editing) {        /* a new selection */
+        if (e->button == 1 && editing) {        /* the tool at work */
             if (!img) return TRUE;
-            sel_drag = TRUE;
-            sel_on = FALSE;
-            to_image(e->x, e->y, &sel_ax, &sel_ay);
-            gtk_widget_queue_draw(area);
-            title_queue();
+            if (tool == TOOL_PENCIL) {
+                double fx, fy;
+                to_image_f(e->x, e->y, &fx, &fy);
+                pencil_start(fx, fy);
+                if (drawing) pencil_to(fx, fy);
+            } else if (tool == TOOL_PICKER) {
+                double fx, fy;
+                to_image_f(e->x, e->y, &fx, &fy);
+                pick_color((int)floor(fx), (int)floor(fy));
+            } else {                            /* a new selection */
+                sel_drag = TRUE;
+                sel_on = FALSE;
+                to_image(e->x, e->y, &sel_ax, &sel_ay);
+                gtk_widget_queue_draw(area);
+                title_queue();
+            }
         } else if ((e->button == 1 || e->button == 2) && overflows()) {
             dragging = TRUE;
             drag_x = e->x_root; drag_y = e->y_root;
@@ -1064,7 +1336,7 @@ static gboolean on_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
         }
     } else if (e->type == GDK_BUTTON_RELEASE && (e->button == 1 || e->button == 2)) {
         dragging = FALSE;
-        if (e->button == 1) sel_drag = FALSE;
+        if (e->button == 1) sel_drag = drawing = FALSE;
     }
     return TRUE;
 }
@@ -1072,7 +1344,12 @@ static gboolean on_button(GtkWidget *w, GdkEventButton *e, gpointer data) {
 static gboolean on_motion(GtkWidget *w, GdkEventMotion *e, gpointer data) {
     (void)w; (void)data;
     poke_cursor();
-    if (sel_drag && (e->state & GDK_BUTTON1_MASK)) {
+    if (editing && tool != TOOL_SELECT && img && (e->state & GDK_BUTTON1_MASK)) {
+        double fx, fy;
+        to_image_f(e->x, e->y, &fx, &fy);
+        if (tool == TOOL_PICKER) pick_color((int)floor(fx), (int)floor(fy));
+        else if (drawing) pencil_to(fx, fy);
+    } else if (sel_drag && (e->state & GDK_BUTTON1_MASK)) {
         int ix, iy;
         to_image(e->x, e->y, &ix, &iy);
         sel_x = MIN(ix, sel_ax);
@@ -1144,6 +1421,11 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
         if (list && leave_ok()) show_index(list->len - 1);
         break;
     case GDK_KEY_e: edit_set(!editing); break;
+    case GDK_KEY_m: tool_set(TOOL_SELECT); edit_set(TRUE); break;
+    case GDK_KEY_d: tool_set(TOOL_PENCIL); edit_set(TRUE); break;
+    case GDK_KEY_i: tool_set(TOOL_PICKER); edit_set(TRUE); break;
+    case GDK_KEY_bracketleft: pen_width_set(pen_width - 1); break;
+    case GDK_KEY_bracketright: pen_width_set(pen_width + 1); break;
     case GDK_KEY_r: rotate(TRUE); break;
     case GDK_KEY_R: rotate(FALSE); break;
     case GDK_KEY_h: flip(TRUE); break;
@@ -1230,6 +1512,15 @@ static void load_settings(void) {
     if (g_key_file_load_from_file(kf, p, G_KEY_FILE_NONE, NULL)) {
         int s = g_key_file_get_integer(kf, "image", "slideshow", NULL);
         if (s > 0) slide_secs = CLAMP(s, 1, 3600);
+        int w = g_key_file_get_integer(kf, "image", "pencil-width", NULL);
+        if (w > 0) pen_width = MIN(w, PEN_MAX);
+        gchar *c = g_key_file_get_string(kf, "image", "pencil-color", NULL);
+        GdkRGBA rgba;
+        if (c && gdk_rgba_parse(&rgba, c)) {
+            pen_color = rgba;
+            pen_color.alpha = 1;
+        }
+        g_free(c);
     }
     g_free(p);
     g_key_file_free(kf);
@@ -1240,6 +1531,12 @@ static void save_settings(void) {
     gchar *p = conf_path();
     g_key_file_load_from_file(kf, p, G_KEY_FILE_KEEP_COMMENTS, NULL);
     g_key_file_set_integer(kf, "image", "slideshow", slide_secs);
+    g_key_file_set_integer(kf, "image", "pencil-width", pen_width);
+    gchar *c = g_strdup_printf("#%02x%02x%02x", (int)round(pen_color.red * 255),
+        (int)round(pen_color.green * 255), (int)round(pen_color.blue * 255));
+    g_key_file_set_string(kf, "image", "pencil-color", c);
+    g_free(c);
+    settings_dirty = FALSE;
     gchar *dir = g_path_get_dirname(p);
     g_mkdir_with_parents(dir, 0755);
     g_key_file_save_to_file(kf, p, NULL);
@@ -1271,6 +1568,17 @@ ACTION(a_crop, crop())
 ACTION(a_save, save())
 ACTION(a_save_as, save_as())
 ACTION(a_revert, revert())
+ACTION(a_undo, undo_last())
+ACTION(a_new, save_selection())
+ACTION(a_copy, copy_image())
+
+static void a_tool(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a; (void)d;
+    const char *t = g_variant_get_string(v, NULL);
+    for (int i = 0; i < N_TOOLS; i++)
+        if (!strcmp(t, tool_names[i])) tool_set(i);
+    title_queue();
+}
 
 static void a_edit(GSimpleAction *a, GVariant *v, gpointer d) {
     (void)a; (void)d;
@@ -1326,7 +1634,14 @@ static void a_shortcuts(GSimpleAction *a, GVariant *p, gpointer d) {
         { "<Shift>r", N_("Rotate left") },
         { "h", N_("Flip horizontally") },
         { "v", N_("Flip vertically") },
+        { "m", N_("Selection tool") },
+        { "d", N_("Pencil") },
+        { "i", N_("Color picker") },
+        { "bracketleft bracketright", N_("Pencil width") },
         { "Return", N_("Crop to the selection") },
+        { "<Primary>n", N_("Selection as a new image") },
+        { "<Primary>c", N_("Copy the selection or the image") },
+        { "<Primary>z", N_("Undo") },
         { "<Primary>s", N_("Save") },
         { "<Primary><Shift>s", N_("Save as") },
         { NULL, N_("Window") },
@@ -1377,6 +1692,10 @@ static const GActionEntry win_actions[] = {
     { "save", a_save, NULL, NULL, NULL, { 0 } },
     { "save-as", a_save_as, NULL, NULL, NULL, { 0 } },
     { "revert", a_revert, NULL, NULL, NULL, { 0 } },
+    { "undo", a_undo, NULL, NULL, NULL, { 0 } },
+    { "new", a_new, NULL, NULL, NULL, { 0 } },
+    { "copy", a_copy, NULL, NULL, NULL, { 0 } },
+    { "tool", NULL, "s", "'select'", a_tool, { 0 } },
     { "shortcuts", a_shortcuts, NULL, NULL, NULL, { 0 } },
     { "about", a_about, NULL, NULL, NULL, { 0 } },
 };
@@ -1399,6 +1718,8 @@ static GMenuModel *build_menu(void) {
         { NULL, "delay" },
         { NULL, NULL },
         { N_("_Edit Mode"), "win.edit" },
+        { N_("_Undo"), "win.undo" },
+        { N_("_Copy"), "win.copy" },
         { N_("Sa_ve"), "win.save" },
         { N_("Save _As…"), "win.save-as" },
         { N_("_Revert"), "win.revert" },
@@ -1454,7 +1775,8 @@ static gboolean on_delete(GtkWidget *w, GdkEvent *e, gpointer data) {
 
 static void on_destroy(GtkWidget *w, gpointer data) {
     (void)w; (void)data;
-    toolbar = lbl_sel = NULL;
+    toolbar = lbl_sel = btn_color = spin_width = NULL;
+    if (settings_dirty) save_settings();        /* pencil color and width */
     guint *timers[] = { &hide_timer, &slide_timer, &title_idle };
     for (guint i = 0; i < G_N_ELEMENTS(timers); i++) {
         if (*timers[i]) g_source_remove(*timers[i]);
@@ -1465,6 +1787,17 @@ static void on_destroy(GtkWidget *w, gpointer data) {
 }
 
 static void build_window(void) {
+    /* the flat buttons of the edit bar: show which tool is on */
+    GtkCssProvider *css = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(css,
+        "#lxtaz-image .editbar { padding: 2px 4px; }\n"
+        "#lxtaz-image .editbar button:checked { background-image: none;"
+        " background-color: alpha(currentColor, 0.22); }\n",
+        -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    g_object_unref(css);
+
     win = gtk_application_window_new(app);
     gtk_widget_set_name(win, "lxtaz-image");
     gtk_window_set_icon_name(GTK_WINDOW(win), "lxtaz-image");
@@ -1482,6 +1815,9 @@ static void build_window(void) {
         { "win.slideshow", { "F5", NULL } },
         { "win.save", { "<Primary>s", NULL } },
         { "win.save-as", { "<Primary><Shift>s", NULL } },
+        { "win.undo", { "<Primary>z", NULL } },
+        { "win.new", { "<Primary>n", NULL } },
+        { "win.copy", { "<Primary>c", NULL } },
         { "win.shortcuts", { "F1", "<Primary>question", NULL } },
     };
     for (guint k = 0; k < G_N_ELEMENTS(accels); k++)
@@ -1511,7 +1847,7 @@ static void build_window(void) {
         header_button("view-fullscreen-symbolic", _("Fullscreen"), "win.fullscreen"));
     GtkWidget *edit_btn = gtk_toggle_button_new();
     gtk_button_set_image(GTK_BUTTON(edit_btn),
-        gtk_image_new_from_icon_name("document-edit-symbolic", GTK_ICON_SIZE_BUTTON));
+        gtk_image_new_from_icon_name("applications-graphics-symbolic", GTK_ICON_SIZE_BUTTON));
     gtk_widget_set_tooltip_text(edit_btn, _("Edit mode (E)"));
     gtk_widget_set_focus_on_click(edit_btn, FALSE);
     gtk_actionable_set_action_name(GTK_ACTIONABLE(edit_btn), "win.edit");

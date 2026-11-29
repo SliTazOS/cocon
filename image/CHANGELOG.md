@@ -31,4 +31,17 @@
   on white) and what else gdk-pixbuf writes; encoded in memory then
   written in one go. A changed image shows `*`, and leaving it asks to
   save, discard or cancel. Revert loads the file again.
+- Milestone 3, tools and undo. The edit bar gets three tools for the
+  left button: selection (M), pencil (D) with its color and width
+  (1 to 200 pixels, `[` `]`) kept in image.conf, color picker (I) that
+  sets the pencil color and puts `#rrggbb` in the bar and the
+  clipboard. The tool in use is highlighted.
+- New Image (Ctrl+N): the selection saved as a file of its own, added
+  to the list, the image and the selection stay. Ctrl+C copies the
+  selection, else the image, to the clipboard.
+- Undo (Ctrl+Z, bar button): 10 steps within 128 MB, the last one
+  always kept; a pencil stroke is one step; a rotate or a crop keeps
+  the old image itself, no copy. The `*` follows the undo.
+- The header bar button of the edit mode is now a palette, the pencil
+  icon is the pencil tool. Revert moved to the menu.
 - French translation; tr and ko left to their translators.
