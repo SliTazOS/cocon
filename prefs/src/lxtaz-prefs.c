@@ -480,6 +480,7 @@ static const Key K_P_HEIGHT = { "panel.conf", NULL, "panel", "height", 30 };
 static const Key K_P_DATE = { "panel.conf", NULL, "clock", "date", TRUE };
 static const Key K_P_SECONDS = { "panel.conf", NULL, "clock", "seconds", FALSE };
 static const Key K_P_WEEKS = { "panel.conf", NULL, "clock", "weeks", FALSE };
+static const Key K_P_RIGHT = { "panel.conf", NULL, "clock", "right", FALSE };
 static const Key K_P_TITLES = { "panel.conf", NULL, "windows", "titles", TRUE };
 static const Key K_P_ALLDESK = { "panel.conf", NULL, "windows", "all-desktops", FALSE };
 static const Key K_P_NOTIFY = { "panel.conf", NULL, "notify", "enabled", TRUE };
@@ -494,6 +495,8 @@ static void page_panel(void) {
     row(list, _("Date"), _("Short date before the time"), key_switch(&K_P_DATE));
     row(list, _("Seconds"), NULL, key_switch(&K_P_SECONDS));
     row(list, _("Week numbers"), _("In the calendar"), key_switch(&K_P_WEEKS));
+    row(list, _("On the right"), _("Off: at the center of the panel"),
+        key_switch(&K_P_RIGHT));
     list = section(box, _("Windows"));
     row(list, _("Window titles"), _("Off: icons only"), key_switch(&K_P_TITLES));
     row(list, _("Windows of every desktop"), NULL, key_switch(&K_P_ALLDESK));
@@ -1833,12 +1836,245 @@ static void page_startup(void) {
     startup_refresh();
 }
 
+/* ---------- Memory ---------- */
+
+/* What each running LXTaz tool costs, in PSS: the memory shared between
+ * processes (GTK and the other libraries) is split between them, so the
+ * rows add up to what the desktop really takes. Only the user's own
+ * lxtaz-* processes (their smaps_rollup needs no root) on this display,
+ * prefs itself left out. Read every 2 s while the page is on screen. */
+
+#define MEM_PAGE "memory"
+
+static const struct { const char *cmd, *name; } mem_names[] = {
+    { "lxtaz-files",   N_("Files and desktop") },
+    { "lxtaz-panel",   N_("Panel") },
+    { "lxtaz-dock",    N_("Dock") },
+    { "lxtaz-ctrl",    N_("Quick settings") },
+    { "lxtaz-dash",    N_("Applications") },
+    { "lxtaz-mon",     N_("System Monitor") },
+    { "lxtaz-player",  N_("Media Player") },
+    { "lxtaz-shot",    N_("Screenshot") },
+    { "lxtaz-welcome", N_("Welcome to SliTaz") },
+};
+
+typedef struct {
+    char   *cmd;
+    guint64 pss;     /* kB */
+    int     n;       /* processes */
+} MemUse;
+
+static GtkWidget  *g_mem_list;
+static GHashTable *g_mem_labels;    /* cmd -> value label, "" -> total */
+static char       *g_mem_sig;       /* the tools listed, to rebuild on change */
+
+/* "lxtaz-foo" from the command line, also for a script run by a shell */
+static char *mem_tool(const char *pid) {
+    char *path = g_strdup_printf("/proc/%s/cmdline", pid), *data = NULL, *tool = NULL;
+    gsize len;
+    if (g_file_get_contents(path, &data, &len, NULL) && len) {
+        const char *a = data;
+        char *b = g_path_get_basename(a);
+        if (strlen(a) + 1 < len && (!strcmp(b, "sh") || !strcmp(b, "ash")
+            || !strcmp(b, "bash") || !strcmp(b, "busybox"))) {
+            g_free(b);
+            b = g_path_get_basename(a + strlen(a) + 1);
+        }
+        if (g_str_has_prefix(b, "lxtaz-")) tool = b;
+        else g_free(b);
+    }
+    g_free(data);
+    g_free(path);
+    return tool;
+}
+
+/* a process of this desktop: same display (a user may run two sessions) */
+static gboolean mem_here(const char *pid) {
+    const char *key = g_getenv("WAYLAND_DISPLAY") ? "WAYLAND_DISPLAY=" : "DISPLAY=";
+    const char *mine = g_getenv(key[0] == 'W' ? "WAYLAND_DISPLAY" : "DISPLAY");
+    char *path = g_strdup_printf("/proc/%s/environ", pid), *data = NULL;
+    gsize len, kl = strlen(key);
+    gboolean here = FALSE;
+    if (mine && g_file_get_contents(path, &data, &len, NULL))
+        for (gsize i = 0; i < len; i += strlen(data + i) + 1)
+            if (!strncmp(data + i, key, kl)) {
+                here = !strcmp(data + i + kl, mine);
+                break;
+            }
+    g_free(data);
+    g_free(path);
+    return here;
+}
+
+static guint64 mem_pss(const char *pid) {
+    char *path = g_strdup_printf("/proc/%s/smaps_rollup", pid), *data = NULL;
+    guint64 kb = 0;
+    if (g_file_get_contents(path, &data, NULL, NULL)) {
+        char *p = strstr(data, "\nPss:");
+        if (p) kb = g_ascii_strtoull(p + 5, NULL, 10);
+    }
+    g_free(data);
+    g_free(path);
+    return kb;
+}
+
+static void mem_free(gpointer u) {
+    MemUse *m = u;
+    g_free(m->cmd);
+    g_free(m);
+}
+
+static gint mem_cmp(gconstpointer a, gconstpointer b) {
+    const MemUse *x = *(MemUse **)a, *y = *(MemUse **)b;
+    return x->pss < y->pss ? 1 : x->pss > y->pss ? -1 : strcmp(x->cmd, y->cmd);
+}
+
+/* the running tools, most costly first */
+static GPtrArray *mem_scan(void) {
+    GHashTable *by = g_hash_table_new(g_str_hash, g_str_equal);
+    GPtrArray *a = g_ptr_array_new_with_free_func(mem_free);
+    GDir *d = g_dir_open("/proc", 0, NULL);
+    const char *pid;
+    char self[16];
+    g_snprintf(self, sizeof self, "%d", (int)getpid());
+    while (d && (pid = g_dir_read_name(d))) {
+        if (!g_ascii_isdigit(*pid) || !strcmp(pid, self)) continue;
+        char *dir = g_build_filename("/proc", pid, NULL);
+        GStatBuf st;
+        gboolean mine = !g_stat(dir, &st) && st.st_uid == getuid();
+        g_free(dir);
+        char *tool = mine ? mem_tool(pid) : NULL;
+        if (tool && !mem_here(pid)) g_clear_pointer(&tool, g_free);
+        if (!tool) continue;
+        guint64 kb = mem_pss(pid);
+        MemUse *m = g_hash_table_lookup(by, tool);
+        if (!m) {
+            m = g_new0(MemUse, 1);
+            m->cmd = tool;
+            g_hash_table_insert(by, m->cmd, m);
+            g_ptr_array_add(a, m);
+        } else
+            g_free(tool);
+        m->pss += kb;
+        m->n++;
+    }
+    if (d) g_dir_close(d);
+    g_hash_table_destroy(by);
+    g_ptr_array_sort(a, mem_cmp);
+    return a;
+}
+
+static char *mem_mib(guint64 kb) {
+    return g_strdup_printf(_("%.1f MiB"), kb / 1024.0);
+}
+
+static guint64 mem_total_kb(void) {
+    char *data = NULL;
+    guint64 kb = 0;
+    if (g_file_get_contents("/proc/meminfo", &data, NULL, NULL)
+        && g_str_has_prefix(data, "MemTotal:"))
+        kb = g_ascii_strtoull(data + 9, NULL, 10);
+    g_free(data);
+    return kb;
+}
+
+static void mem_refresh(void) {
+    GPtrArray *a = mem_scan();
+    GString *sig = g_string_new(NULL);
+    guint64 total = 0;
+    for (guint i = 0; i < a->len; i++) {
+        MemUse *m = a->pdata[i];
+        g_string_append_printf(sig, "%s %d\n", m->cmd, m->n);
+        total += m->pss;
+    }
+    /* same tools: values only, rows keep their place (no jumping list) */
+    if (g_strcmp0(sig->str, g_mem_sig)) {
+        g_free(g_mem_sig);
+        g_mem_sig = g_string_free(sig, FALSE);
+        list_clear(g_mem_list);
+        g_hash_table_remove_all(g_mem_labels);
+        for (guint i = 0; i < a->len; i++) {
+            MemUse *m = a->pdata[i];
+            const char *name = m->cmd;
+            for (guint j = 0; j < G_N_ELEMENTS(mem_names); j++)
+                if (!strcmp(mem_names[j].cmd, m->cmd)) name = _(mem_names[j].name);
+            char *detail = m->n > 1
+                ? g_strdup_printf(ngettext("%s, %d process", "%s, %d processes", m->n),
+                                  m->cmd, m->n)
+                : g_strdup(m->cmd);
+            GtkWidget *l = gtk_label_new(NULL);
+            row(g_mem_list, name, detail, l);
+            g_hash_table_insert(g_mem_labels, g_strdup(m->cmd), l);
+            g_free(detail);
+        }
+        if (!a->len)
+            row(g_mem_list, _("No LXTaz tool is running"), NULL, NULL);
+        else {
+            GtkWidget *l = gtk_label_new(NULL);
+            row(g_mem_list, _("Total"), NULL, l);
+            g_hash_table_insert(g_mem_labels, g_strdup(""), l);
+        }
+        gtk_widget_show_all(g_mem_list);
+    } else
+        g_string_free(sig, TRUE);
+    for (guint i = 0; i < a->len; i++) {
+        MemUse *m = a->pdata[i];
+        GtkWidget *l = g_hash_table_lookup(g_mem_labels, m->cmd);
+        char *v = mem_mib(m->pss);
+        if (l) gtk_label_set_text(GTK_LABEL(l), v);
+        g_free(v);
+    }
+    GtkWidget *l = g_hash_table_lookup(g_mem_labels, "");
+    if (l) {
+        guint64 ram = mem_total_kb();
+        char *v = mem_mib(total);
+        char *t = ram ? g_strdup_printf(_("%s, %.1f %% of the RAM"), v, total * 100.0 / ram)
+                      : g_strdup(v);
+        char *mk = g_markup_printf_escaped("<b>%s</b>", t);
+        gtk_label_set_markup(GTK_LABEL(l), mk);
+        g_free(mk);
+        g_free(t);
+        g_free(v);
+    }
+    g_ptr_array_unref(a);
+}
+
+static gboolean mem_tick(gpointer u) {
+    (void)u;
+    if (g_win && gtk_widget_get_mapped(g_win)
+        && !g_strcmp0(gtk_stack_get_visible_child_name(GTK_STACK(g_stack)), MEM_PAGE))
+        mem_refresh();
+    return G_SOURCE_CONTINUE;
+}
+
+static void on_page_changed(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)o; (void)ps; (void)u;
+    mem_tick(NULL);
+}
+
+static void page_memory(void) {
+    GtkWidget *box;
+    page_new(MEM_PAGE, _("Memory"), &box);
+    g_mem_labels = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    g_mem_list = section(box, _("LXTaz desktop"));
+    GtkWidget *hint = gtk_label_new(_("Memory shared by several programs is split "
+        "between them, so the total is what the LXTaz desktop really uses. "
+        "What you do not need can be turned off in Startup."));
+    gtk_label_set_xalign(GTK_LABEL(hint), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(hint), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(hint), "detail");
+    gtk_box_pack_start(GTK_BOX(box), hint, FALSE, FALSE, 4);
+    g_signal_connect(g_stack, "notify::visible-child-name", G_CALLBACK(on_page_changed), NULL);
+    g_timeout_add_seconds(2, mem_tick, NULL);
+}
+
 /* ---------- window ---------- */
 
 static const char *CSS =
     ".section { font-weight: bold; margin-top: 18px; margin-bottom: 4px; }\n"
     ".detail { opacity: 0.65; font-size: 0.9em; }\n"
     "stacksidebar row { padding: 6px 14px; }\n"
+    "stacksidebar separator { min-height: 0; background: none; }\n"
     ".keycap { padding: 2px 8px; border-radius: 5px; font-size: 0.9em;"
     " border: 1px solid alpha(currentColor, 0.3); background: alpha(currentColor, 0.06); }\n";
 
@@ -1878,6 +2114,7 @@ static void win_build(void) {
     /* Openbox only: hidden under Wayland (tisse) */
     if (xdpy() && have("openbox")) page_windows();
     page_startup();
+    page_memory();
     if (g_file_test(DM_CONF, G_FILE_TEST_EXISTS)) page_login();
     page_shortcuts();                     /* help, not a setting: last */
     gtk_widget_show_all(g_win);
@@ -1900,7 +2137,7 @@ static void on_activate(GApplication *app, gpointer u) {
 static const char *USAGE =
     "Usage: lxtaz-prefs [PAGE]\n"
     "       lxtaz-prefs --apply   set mouse, keyboard and touchpad (login)\n"
-    "Pages: appearance panel dock apps input windows startup login shortcuts\n";
+    "Pages: appearance panel dock apps input windows startup memory login shortcuts\n";
 
 static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer u) {
     (void)app; (void)u;

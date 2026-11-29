@@ -132,3 +132,18 @@
 - No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it
   opened the display, only to pick visuals. `GDK_GL=disable` before GTK
   init, dropped again at startup so launched apps keep GL.
+
+## Unreleased (2026-11-29)
+
+- Clock position (user request): `right=true` in `[clock]` moves the clock
+  to the right end, after the status block; default stays the exact
+  center. Switch in lxtaz-prefs (Panel > Clock > On the right), live.
+  The calendar popup opens under the clock, kept on the monitor. On the
+  right, the Do Not Disturb and unseen marks are hidden when off (not just
+  transparent) and the padding is smaller: no empty space around the time.
+- Fix: panel at 100% CPU after any right-click menu (panel or window
+  button) on i486. The menu was destroyed from an idle source with
+  `gtk_widget_destroy` cast to `GSourceFunc`: it returns void, the source
+  read garbage as its return value and ran forever (0 by chance on
+  x86_64). Now a real `gboolean` callback. Reproduced in a VM on the
+  i486 core ISO of 2026-11-27 (user report).

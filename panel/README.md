@@ -8,7 +8,8 @@ opens an existing LXTaz tool. The panel **shows state**, the tools act.
 > Status: **v1** (2026-11-21): panel per monitor with strut,
 > dash button, desktop dots, window list, centered clock, calendar popup,
 > status block (network, Bluetooth, sound, battery), notifications with
-> history and Do Not Disturb, XEmbed tray. Package `lxtaz-panel`, started
+> history and Do Not Disturb, XEmbed tray, StatusNotifierItem tray
+> (2026-11-25). Package `lxtaz-panel`, started
 > by the LXTaz session in place of lxpanel.
 > Decisions below were agreed with pankso on 2026-11-20.
 
@@ -54,7 +55,8 @@ LXTAZ_PANEL_DEBUG=1 ./src/lxtaz-panel   # trace window list syncs
 ## Layout
 
 A `GtkBox` with `gtk_box_set_center_widget()`: the clock stays at the exact
-screen center whatever the width of the sides. The window list is the only
+screen center whatever the width of the sides. With `right=true` in `[clock]`
+it goes to the right end instead, after the status block. The window list is the only
 elastic part: titles ellipsize first, then buttons shrink to icon only, they
 never push the clock.
 
@@ -90,8 +92,17 @@ never push the clock.
 
 ### End
 
-- **Tray**: XEmbed system tray (`_NET_SYSTEM_TRAY_S<n>`, `GtkSocket`) for
-  third-party apps. StatusNotifierItem later.
+- **Tray**, one box for both protocols, on the primary monitor's panel:
+  - XEmbed system tray (`_NET_SYSTEM_TRAY_S<n>`, `GtkSocket`): GTK
+    `GtkStatusIcon` apps and old X11 tools.
+  - StatusNotifierItem: the panel is `org.kde.StatusNotifierWatcher` and
+    its host. Qt, Electron and libayatana-appindicator apps switch to it as
+    soon as a watcher is on the bus. Icon name or ARGB pixmap, attention
+    icon, `Passive` items hidden, tooltip. Left click `Activate` (the menu
+    when `ItemIsMenu` or when the app has no Activate), middle
+    `SecondaryActivate`, right the `com.canonical.dbusmenu` menu (fetched
+    at each click, nothing kept in sync), wheel `Scroll`. Another watcher
+    already on the bus keeps it: the panel waits in the queue.
 - **Status block**, one button, click opens `lxtaz-ctrl` anchored under it:
   - **Network**: icon follows the interface that carries the default route
     (`/proc/net/route`), so the eth ↔ wlan switch is always right.
@@ -148,6 +159,8 @@ seconds=false
 format=
 # week numbers in the calendar
 weeks=false
+# clock at the right end, false = exact center
+right=false
 
 [windows]
 # false = icons only
@@ -178,7 +191,6 @@ weather, plugins, several panels, a config dialog.
 - **Updates**: a dot when `spk up` has packages to offer, opens the update tool.
 - **Removable media**: icon when a USB key is mounted, Open / Eject.
 - **Keyboard layout** code, only when several layouts are set.
-- **StatusNotifierItem** tray (D-Bus) next to XEmbed (XEmbed done).
 - **Wayland backend** for tisse (gtk-layer-shell must be packaged first).
 
 ## Technique

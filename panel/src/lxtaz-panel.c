@@ -1,10 +1,11 @@
 /* lxtaz-panel — top panel of the LXTaz desktop (SliTaz + Openbox).
  *
  * - Three fixed zones in a GtkBox with a center widget: the clock stays at
- *   the exact screen center whatever the width of the sides.
+ *   the exact screen center whatever the width of the sides, or goes to
+ *   the right end (right=true in [clock]).
  * - Start: SliTaz button (lxtaz-dash), desktop dots, window list of the
  *   current desktop (EWMH over Xlib, driven by PropertyNotify, no polling).
- * - Center: clock, click opens the calendar popup with the notification
+ * - Center (or right): clock, click opens the calendar popup with the notification
  *   history and Do Not Disturb.
  * - End: tray (XEmbed + StatusNotifierItem with dbusmenu), status block (network, Bluetooth, sound, battery,
  *   click opens lxtaz-ctrl).
@@ -75,6 +76,7 @@ typedef struct {
     gboolean  seconds;
     char     *format;        /* strftime override, NULL = locale */
     gboolean  weeks;         /* week numbers in the calendar */
+    gboolean  clock_right;   /* clock at the right end, else centered */
     gboolean  titles;        /* window titles, else icons only */
     gboolean  all_desktops;  /* list windows of every desktop */
     gboolean  notify_enabled; /* own org.freedesktop.Notifications */
@@ -159,6 +161,7 @@ static void config_load(void) {
     g_cfg.date = kf_bool(kf, "clock", "date", TRUE);
     g_cfg.seconds = kf_bool(kf, "clock", "seconds", FALSE);
     g_cfg.weeks = kf_bool(kf, "clock", "weeks", FALSE);
+    g_cfg.clock_right = kf_bool(kf, "clock", "right", FALSE);
     g_free(g_cfg.format);
     g_cfg.format = g_key_file_get_string(kf, "clock", "format", NULL);
     if (g_cfg.format) {
@@ -442,9 +445,17 @@ static void task_set_icon(Task *t) {
             gtk_image_set_from_pixbuf(GTK_IMAGE(t->img[p]), t->icon);
 }
 
+/* gtk_widget_destroy() returns void: cast to a GSourceFunc, the idle
+ * source got whatever was left in the return register and, on i486,
+ * ran again forever (panel at 100% CPU after any right-click menu) */
+static gboolean menu_destroy_idle(gpointer m) {
+    gtk_widget_destroy(m);
+    return G_SOURCE_REMOVE;
+}
+
 static void menu_destroy(GtkMenuShell *m, gpointer u) {
     (void)u;
-    g_idle_add((GSourceFunc)gtk_widget_destroy, m);
+    g_idle_add(menu_destroy_idle, m);
 }
 
 static void on_menu_min(GtkMenuItem *i, gpointer u) {
@@ -1421,15 +1432,19 @@ static GtkWidget *notif_column(void) {
 }
 
 /* clock marks: Do Not Disturb icon on the left, unseen dot on the right;
- * always allocated (opacity only) so the clock never moves */
+ * centered, always allocated (opacity only) so the clock never moves;
+ * on the right, hidden when off: no empty space around the time */
 static void clock_marks(void) {
     gboolean any = FALSE;
     for (GList *l = g_notifs; l && !any; l = l->next)
         if (!((Notif *)l->data)->transient) any = TRUE;
     for (int p = 0; p < g_npanels; p++) {
         if (!g_panels[p].dnd_img) continue;
-        gtk_widget_set_opacity(g_panels[p].dnd_img, g_dnd ? 1.0 : 0.0);
-        gtk_widget_set_opacity(g_panels[p].dot, g_unseen && any ? 1.0 : 0.0);
+        gboolean dnd = g_dnd, dot = g_unseen && any;
+        gtk_widget_set_visible(g_panels[p].dnd_img, dnd || !g_cfg.clock_right);
+        gtk_widget_set_visible(g_panels[p].dot, dot || !g_cfg.clock_right);
+        gtk_widget_set_opacity(g_panels[p].dnd_img, dnd ? 1.0 : 0.0);
+        gtk_widget_set_opacity(g_panels[p].dot, dot ? 1.0 : 0.0);
     }
 }
 
@@ -1746,8 +1761,12 @@ static void cal_show(Panel *p) {
     GtkRequisition req;
     gtk_widget_get_preferred_size(g_cal, NULL, &req);
     gtk_window_resize(GTK_WINDOW(g_cal), 1, 1);
-    gtk_window_move(GTK_WINDOW(g_cal), p->geo.x + (p->geo.width - req.width) / 2,
-                    p->geo.y + g_cfg.height + 4);
+    /* under the clock, centered or right, kept on the monitor */
+    int cx = 0, cy;
+    gtk_widget_translate_coordinates(p->clock, p->win, 0, 0, &cx, &cy);
+    int x = p->geo.x + cx + gtk_widget_get_allocated_width(p->clock) / 2 - req.width / 2;
+    x = CLAMP(x, p->geo.x + EDGE_PX, p->geo.x + p->geo.width - req.width - EDGE_PX);
+    gtk_window_move(GTK_WINDOW(g_cal), x, p->geo.y + g_cfg.height + 4);
     gtk_widget_show(g_cal);
     gtk_window_present_with_time(GTK_WINDOW(g_cal), gtk_get_current_event_time());
 }
@@ -3362,11 +3381,13 @@ static void panel_build(int i, GdkMonitor *mon) {
     gtk_box_pack_start(GTK_BOX(start), p->tasks, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bar), sev, FALSE, FALSE, 0);
 
-    /* center: clock, always at the exact middle */
+    /* clock: at the exact middle, or at the right end after the status */
     p->clock = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(p->clock), GTK_RELIEF_NONE);
     gtk_widget_set_can_focus(p->clock, FALSE);
     gtk_style_context_add_class(gtk_widget_get_style_context(p->clock), "clock");
+    if (g_cfg.clock_right)
+        gtk_style_context_add_class(gtk_widget_get_style_context(p->clock), "right");
     p->clock_lbl = gtk_label_new("");
     GtkWidget *cbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     p->dnd_img = gtk_image_new_from_icon_name("notifications-disabled-symbolic",
@@ -3381,7 +3402,8 @@ static void panel_build(int i, GdkMonitor *mon) {
     gtk_box_pack_start(GTK_BOX(cbox), p->dot, FALSE, FALSE, 0);
     gtk_container_add(GTK_CONTAINER(p->clock), cbox);
     g_signal_connect(p->clock, "clicked", G_CALLBACK(on_clock_clicked), p);
-    gtk_box_set_center_widget(GTK_BOX(bar), p->clock);
+    if (!g_cfg.clock_right)
+        gtk_box_set_center_widget(GTK_BOX(bar), p->clock);
 
     /* end: status block (opens lxtaz-ctrl) */
     GtkWidget *end = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
@@ -3392,6 +3414,8 @@ static void panel_build(int i, GdkMonitor *mon) {
     gtk_box_pack_start(GTK_BOX(end), p->tray, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(end),
         status_build(p), FALSE, FALSE, 0);
+    if (g_cfg.clock_right)
+        gtk_box_pack_start(GTK_BOX(end), p->clock, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(bar), end, FALSE, FALSE, 0);
 
     gtk_container_add(GTK_CONTAINER(p->win), bar);
@@ -3511,6 +3535,7 @@ static void css_init(void) {
         "#lxtaz-panel button.desk { min-width: 8px; min-height: 8px; padding: 0;"
         " margin: 0 3px; border-radius: 99px; }"
         "#lxtaz-panel button.clock { padding: 0 12px; }"
+        "#lxtaz-panel button.clock.right { padding: 0 8px; }"
         "#lxtaz-panel button.status { padding: 0 10px; }"
         "#lxtaz-panel label.low { color: #e01b24; font-weight: bold; }"
         "label.tip-title { font-weight: bold; font-size: 105%; }"
