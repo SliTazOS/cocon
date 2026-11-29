@@ -1883,6 +1883,15 @@ static void on_session_clicked(GtkButton *b, gpointer u) {
     ctrl_hide();
 }
 
+/* Hide first: the dropdown is gone before lxtaz-lock grabs the keyboard
+ * (it retries for 1 s anyway). */
+static void on_lock_clicked(GtkButton *b, gpointer u) {
+    (void)b;
+    (void)u;
+    ctrl_hide();
+    run_async("lxtaz-lock");
+}
+
 static void on_prefs_clicked(GtkButton *b, gpointer u) {
     (void)b;
     (void)u;
@@ -2146,12 +2155,12 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
         FALSE, FALSE, 2);
 
-    /* Apps row: Packages / System / Monitor, each only if installed, then
-     * the desktop preferences gear (square) when lxtaz-prefs is */
+    /* Apps row: the desktop preferences gear (square) when lxtaz-prefs
+     * is installed, above the lock square, then Packages / System /
+     * Monitor, each only if installed */
     GtkWidget *arow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *apps = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_set_homogeneous(GTK_BOX(apps), TRUE);
-    gtk_box_pack_start(GTK_BOX(arow), apps, TRUE, TRUE, 0);
     char *prefs = g_find_program_in_path("lxtaz-prefs");
     if (prefs) {
         /* its own icon, like the app buttons beside it */
@@ -2161,8 +2170,9 @@ static void build_ui(void) {
         gtk_widget_set_tooltip_text(g, _("Desktop Preferences"));
         gtk_style_context_add_class(gtk_widget_get_style_context(g), "sess");
         g_signal_connect(g, "clicked", G_CALLBACK(on_prefs_clicked), NULL);
-        gtk_box_pack_end(GTK_BOX(arow), g, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(arow), g, FALSE, FALSE, 0);
     }
+    gtk_box_pack_start(GTK_BOX(arow), apps, TRUE, TRUE, 0);
     GtkWidget *pkg_btn = app_button("spk-gui.desktop", _("Packages"));
     GtkWidget *sys_btn = app_button("trame-gui.desktop", _("System"));
     GtkWidget *mon_btn = app_button("lxtaz-mon.desktop", _("Monitor"));
@@ -2178,9 +2188,23 @@ static void build_ui(void) {
         gtk_widget_destroy(arow);
     g_free(prefs);
 
-    /* Session row */
+    /* Session row: the lock square (when lxtaz-lock is installed), then
+     * Log Out / Restart / Shut Down, same layout as the apps row */
+    GtkWidget *srow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    char *lock = g_find_program_in_path("lxtaz-lock");
+    if (lock) {
+        GtkWidget *l = gtk_button_new_from_icon_name(
+            gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "lxtaz-lock")
+            ? "lxtaz-lock" : "system-lock-screen-symbolic", GTK_ICON_SIZE_BUTTON);
+        gtk_widget_set_tooltip_text(l, _("Lock Screen"));
+        gtk_style_context_add_class(gtk_widget_get_style_context(l), "sess");
+        g_signal_connect(l, "clicked", G_CALLBACK(on_lock_clicked), NULL);
+        gtk_box_pack_start(GTK_BOX(srow), l, FALSE, FALSE, 0);
+    }
+    g_free(lock);
     GtkWidget *sess = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_set_homogeneous(GTK_BOX(sess), TRUE);
+    gtk_box_pack_start(GTK_BOX(srow), sess, TRUE, TRUE, 0);
     struct {
         const char *label;
         const char *icon;
@@ -2203,7 +2227,7 @@ static void build_ui(void) {
             (gpointer)buttons[i].action);
         gtk_box_pack_start(GTK_BOX(sess), b, TRUE, TRUE, 0);
     }
-    gtk_box_pack_start(GTK_BOX(vbox), sess, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), srow, FALSE, FALSE, 0);
 
     g_signal_connect(g_win, "key-press-event", G_CALLBACK(on_win_key), NULL);
     g_signal_connect(g_win, "focus-out-event", G_CALLBACK(on_win_focus_out), NULL);

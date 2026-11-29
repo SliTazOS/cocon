@@ -48,7 +48,7 @@ The set grows when a tool needs a tile, it does not try to be a theme.
 | Accounts | `lxtaz-users`, `-user` |
 | Printers | `lxtaz-printer` |
 | Settings | `lxtaz-lang`, `-time` |
-| Session | `lxtaz-logout`, `-reboot`, `-shutdown`, `-password` |
+| Session | `lxtaz-logout`, `-reboot`, `-shutdown`, `-password`, `-lock` (a screen with a padlock: lxtaz-lock, the lxtaz-ctrl lock button) |
 | Welcome | `lxtaz-install`, `-terminal`, `-forum`, `-help`, `-news` |
 | Packages | `lxtaz-update` |
 | Notifications | `lxtaz-notification` (lxtaz-panel, for notifications without an icon) |

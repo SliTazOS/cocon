@@ -3,6 +3,11 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Lock button: a square lxtaz-lock tile at the start of the session
+  row; hides the dropdown, then runs lxtaz-lock. Only shown when
+  lxtaz-lock is installed.
+- The preferences gear moves to the start of the apps row: both
+  squares in one column on the left.
 - Wi-Fi switch (#1082): the switch going back to off after the network
   list opens is now done from `g_idle_add()`, once GTK is done with the
   click. Done inside the `notify::active` handler, it came back as a real

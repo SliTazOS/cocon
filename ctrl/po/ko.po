@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lxtaz-ctrl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"POT-Creation-Date: 2026-11-29 14:14+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,181 +17,185 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-ctrl.c:978
+#: ../src/lxtaz-ctrl.c:999
 #, c-format
 msgid "%d%% left, the system shuts down now."
 msgstr "%d%% 남음, 지금 시스템을 끕니다."
 
-#: ../src/lxtaz-ctrl.c:979
+#: ../src/lxtaz-ctrl.c:1000
 #, c-format
 msgid "%d%% left, plug in the charger."
 msgstr "%d%% 남음, 충전기를 연결하세요."
 
-#: ../src/lxtaz-ctrl.c:981
+#: ../src/lxtaz-ctrl.c:1002
 msgid "Battery critically low"
 msgstr "배터리가 거의 없음"
 
-#: ../src/lxtaz-ctrl.c:981
+#: ../src/lxtaz-ctrl.c:1002
 msgid "Battery low"
 msgstr "배터리 부족"
 
-#: ../src/lxtaz-ctrl.c:1429
+#: ../src/lxtaz-ctrl.c:1450
 msgid "Easier on the eyes"
 msgstr "눈이 편안함"
 
-#: ../src/lxtaz-ctrl.c:1429
+#: ../src/lxtaz-ctrl.c:1450
 msgid "Bright and clear"
 msgstr "밝고 선명함"
 
-#: ../src/lxtaz-ctrl.c:1483
+#: ../src/lxtaz-ctrl.c:1504
 #, c-format
 msgid "%s · %d%%"
 msgstr "%s · %d%%"
 
-#: ../src/lxtaz-ctrl.c:1486 ../src/lxtaz-ctrl.c:1546 ../src/lxtaz-ctrl.c:1555
-#: ../src/lxtaz-ctrl.c:1660
+#: ../src/lxtaz-ctrl.c:1507 ../src/lxtaz-ctrl.c:1567 ../src/lxtaz-ctrl.c:1576
+#: ../src/lxtaz-ctrl.c:1703
 msgid "On"
 msgstr "켜짐"
 
-#: ../src/lxtaz-ctrl.c:1486 ../src/lxtaz-ctrl.c:1546 ../src/lxtaz-ctrl.c:1555
-#: ../src/lxtaz-ctrl.c:1660
+#: ../src/lxtaz-ctrl.c:1507 ../src/lxtaz-ctrl.c:1567 ../src/lxtaz-ctrl.c:1576
+#: ../src/lxtaz-ctrl.c:1703
 msgid "Off"
 msgstr "꺼짐"
 
-#: ../src/lxtaz-ctrl.c:1496
+#: ../src/lxtaz-ctrl.c:1517
 msgid "Offline"
 msgstr "오프라인"
 
-#: ../src/lxtaz-ctrl.c:1506
+#: ../src/lxtaz-ctrl.c:1527
 #, c-format
 msgid "Wired · %d Gb/s"
 msgstr "유선 · %d Gb/s"
 
-#: ../src/lxtaz-ctrl.c:1507
+#: ../src/lxtaz-ctrl.c:1528
 #, c-format
 msgid "Wired · %d Mb/s"
 msgstr "유선 · %d Mb/s"
 
-#: ../src/lxtaz-ctrl.c:1508
+#: ../src/lxtaz-ctrl.c:1529
 msgid "Wired"
 msgstr "유선"
 
-#: ../src/lxtaz-ctrl.c:1522
+#: ../src/lxtaz-ctrl.c:1543
 #, c-format
 msgid "%.1f / %.1f GB"
 msgstr "%.1f / %.1f GB"
 
-#: ../src/lxtaz-ctrl.c:1565
+#: ../src/lxtaz-ctrl.c:1586
 msgid "No sound device"
 msgstr "소리 장치 없음"
 
-#: ../src/lxtaz-ctrl.c:1569
+#: ../src/lxtaz-ctrl.c:1590
 msgid "Muted"
 msgstr "음소거"
 
-#: ../src/lxtaz-ctrl.c:1570 ../src/lxtaz-ctrl.c:1585 ../src/lxtaz-ctrl.c:1705
-#: ../src/lxtaz-ctrl.c:1767
+#: ../src/lxtaz-ctrl.c:1591 ../src/lxtaz-ctrl.c:1606 ../src/lxtaz-ctrl.c:1748
+#: ../src/lxtaz-ctrl.c:1810
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
-#: ../src/lxtaz-ctrl.c:1597
+#: ../src/lxtaz-ctrl.c:1618
 msgid "Charging"
 msgstr "충전 중"
 
-#: ../src/lxtaz-ctrl.c:1598
+#: ../src/lxtaz-ctrl.c:1619
 msgid "Discharging"
 msgstr "방전 중"
 
-#: ../src/lxtaz-ctrl.c:1599
+#: ../src/lxtaz-ctrl.c:1620
 msgid "Full"
 msgstr "완전 충전"
 
-#: ../src/lxtaz-ctrl.c:1599
+#: ../src/lxtaz-ctrl.c:1620
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: ../src/lxtaz-ctrl.c:1601
+#: ../src/lxtaz-ctrl.c:1622
 #, c-format
 msgid "%d%% · %s"
 msgstr "%d%% · %s"
 
-#: ../src/lxtaz-ctrl.c:2015
+#: ../src/lxtaz-ctrl.c:2067
 msgid "Networks…"
 msgstr "네트워크…"
 
-#: ../src/lxtaz-ctrl.c:2020
+#: ../src/lxtaz-ctrl.c:2072
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/lxtaz-ctrl.c:2028
+#: ../src/lxtaz-ctrl.c:2080
 msgid "Devices…"
 msgstr "장치…"
 
-#: ../src/lxtaz-ctrl.c:2033
+#: ../src/lxtaz-ctrl.c:2085
 msgid "Bluetooth"
 msgstr "블루투스"
 
-#: ../src/lxtaz-ctrl.c:2041
+#: ../src/lxtaz-ctrl.c:2093
 msgid "Dark mode"
 msgstr "어두운 모드"
 
-#: ../src/lxtaz-ctrl.c:2047
+#: ../src/lxtaz-ctrl.c:2099
 msgid "Theme not installed"
 msgstr "테마가 설치되지 않음"
 
-#: ../src/lxtaz-ctrl.c:2062
+#: ../src/lxtaz-ctrl.c:2114
 msgid "Open mixer (right-click: mute)"
 msgstr "믹서 열기 (오른쪽 클릭: 음소거)"
 
-#: ../src/lxtaz-ctrl.c:2067
+#: ../src/lxtaz-ctrl.c:2119
 msgid "Sound"
 msgstr "소리"
 
-#: ../src/lxtaz-ctrl.c:2074
+#: ../src/lxtaz-ctrl.c:2126
 msgid "Mixer control driven by the slider"
 msgstr "슬라이더로 조절하는 믹서 항목"
 
-#: ../src/lxtaz-ctrl.c:2087
+#: ../src/lxtaz-ctrl.c:2139
 msgid "Brightness"
 msgstr "밝기"
 
-#: ../src/lxtaz-ctrl.c:2097
+#: ../src/lxtaz-ctrl.c:2149
 msgid "Battery"
 msgstr "배터리"
 
-#: ../src/lxtaz-ctrl.c:2099
+#: ../src/lxtaz-ctrl.c:2151
 msgid "Network"
 msgstr "네트워크"
 
-#: ../src/lxtaz-ctrl.c:2100
+#: ../src/lxtaz-ctrl.c:2152
 msgid "Memory"
 msgstr "메모리"
 
-#: ../src/lxtaz-ctrl.c:2118
+#: ../src/lxtaz-ctrl.c:2170
 msgid "Desktop Preferences"
 msgstr "데스크톱 설정"
 
-#: ../src/lxtaz-ctrl.c:2123
+#: ../src/lxtaz-ctrl.c:2175
 msgid "Packages"
 msgstr "패키지"
 
-#: ../src/lxtaz-ctrl.c:2124
+#: ../src/lxtaz-ctrl.c:2176
 msgid "System"
 msgstr "시스템"
 
-#: ../src/lxtaz-ctrl.c:2125
+#: ../src/lxtaz-ctrl.c:2177
 msgid "Monitor"
 msgstr "시스템 모니터"
 
-#: ../src/lxtaz-ctrl.c:2147
+#: ../src/lxtaz-ctrl.c:2198
+msgid "Lock Screen"
+msgstr ""
+
+#: ../src/lxtaz-ctrl.c:2213
 msgid "Log Out"
 msgstr "로그아웃"
 
-#: ../src/lxtaz-ctrl.c:2148
+#: ../src/lxtaz-ctrl.c:2214
 msgid "Restart"
 msgstr "다시 시작"
 
-#: ../src/lxtaz-ctrl.c:2149
+#: ../src/lxtaz-ctrl.c:2215
 msgid "Shut Down"
 msgstr "끄기"
