@@ -85,10 +85,11 @@ enum {
 enum { SORT_NAME, SORT_SIZE, SORT_MTIME, SORT_TYPE, N_SORT };
 static const char *sort_names[] = { "name", "size", "mtime", "type" };
 
-typedef enum { OP_COPY, OP_MOVE, OP_LINK, OP_TRASH, OP_DELETE, OP_EXTRACT } OpKind;
+typedef enum { OP_COPY, OP_MOVE, OP_LINK, OP_TRASH, OP_DELETE, OP_EXTRACT,
+               OP_COMPRESS } OpKind;
 static const char *op_verbs[] = {
     N_("Copying"), N_("Moving"), N_("Linking"), N_("Moving to trash"),
-    N_("Deleting"), N_("Extracting")
+    N_("Deleting"), N_("Extracting"), N_("Compressing")
 };
 
 enum { ANS_NONE, ANS_SKIP, ANS_RENAME, ANS_REPLACE, ANS_CANCEL };
@@ -98,8 +99,9 @@ enum { ANS_NONE, ANS_SKIP, ANS_RENAME, ANS_REPLACE, ANS_CANCEL };
 static struct {
     gboolean list_view, show_hidden, sort_desc;
     int icon_size, sort, width, height, sidebar;
+    char *archive;      /* last format of a new archive, ".tar.gz" */
     char *terminal;
-} cfg = { FALSE, FALSE, FALSE, 64, SORT_NAME, 960, 620, 190, NULL };
+} cfg = { FALSE, FALSE, FALSE, 64, SORT_NAME, 960, 620, 190, NULL, NULL };
 
 typedef struct Win Win;
 struct Win {
@@ -232,6 +234,8 @@ static void cfg_load(void) {
         cfg.sidebar = kf_int(kf, "sidebar", cfg.sidebar);
         g_free(cfg.terminal);
         cfg.terminal = g_key_file_get_string(kf, "files", "terminal", NULL);
+        g_free(cfg.archive);
+        cfg.archive = g_key_file_get_string(kf, "files", "archive", NULL);
     }
     int best = zoom_levels[0];
     for (int i = 0; i < N_ZOOM; i++)
@@ -261,6 +265,8 @@ static void cfg_save(void) {
     g_key_file_set_integer(kf, "files", "width", cfg.width);
     g_key_file_set_integer(kf, "files", "height", cfg.height);
     g_key_file_set_integer(kf, "files", "sidebar", cfg.sidebar);
+    if (cfg.archive)
+        g_key_file_set_string(kf, "files", "archive", cfg.archive);
     /* terminal is never written: a hand-set value is kept by the load
      * above, the built-in default stays free to change */
     g_mkdir_with_parents(d, 0755);
@@ -1497,6 +1503,20 @@ static gboolean is_archive(GFile *f) {
     return r;
 }
 
+/* New archives, made with what is there: busybox tar and gzip always,
+ * xz, bzip2 and zip when installed. tar: the compression flag. */
+static const struct { const char *ext, *tar, *need; } packers[] = {
+    { ".tar.gz", "z", NULL }, { ".tar.xz", "J", "xz" },
+    { ".tar.bz2", "j", "bzip2" }, { ".tar", "", NULL },
+    { ".zip", NULL, "zip" },
+};
+
+static gboolean packer_ok(guint i) {
+    char *p = packers[i].need ? g_find_program_in_path(packers[i].need) : NULL;
+    g_free(p);
+    return !packers[i].need || p;
+}
+
 /* ---------- launching ---------- */
 
 static void launch_app(Win *w, GAppInfo *a, GList *files) {
@@ -2196,11 +2216,95 @@ out:
     g_free(path);
 }
 
+/* One archive (op->dest) of all the items, which share their folder.
+ * It is written in a hidden folder first: a cancelled or failed run
+ * leaves nothing behind, and the name only shows up once complete. */
+static void compress_all(Op *op) {
+    char *arc = g_file_get_path(op->dest), *name = g_file_get_basename(op->dest);
+    GFile *parent = g_file_get_parent(op->src->data);
+    char *dir = parent ? g_file_get_path(parent) : NULL, *err = NULL;
+    char *adir = arc ? g_path_get_dirname(arc) : NULL, *tmp = NULL, *tarc = NULL;
+    GError *e = NULL;
+    int fmt = -1;
+    op_label(op, op->dest);
+    for (guint i = 0; i < G_N_ELEMENTS(packers); i++)
+        if (g_str_has_suffix(name, packers[i].ext))
+            fmt = i;
+    if (!arc || !dir || fmt < 0) {
+        e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("The operation failed"));
+        goto out;
+    }
+    tmp = g_build_filename(adir, ".lxtaz-archive-XXXXXX", NULL);
+    if (!g_mkdtemp(tmp)) {
+        e = g_error_new_literal(G_IO_ERROR, g_io_error_from_errno(errno), g_strerror(errno));
+        goto out;
+    }
+    tarc = g_build_filename(tmp, name, NULL);
+    GPtrArray *av = g_ptr_array_new_with_free_func(g_free);
+    GSubprocessLauncher *l = g_subprocess_launcher_new(
+        G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
+    g_subprocess_launcher_set_child_setup(l, own_group, NULL, NULL);
+    g_subprocess_launcher_set_cwd(l, dir);
+    if (packers[fmt].tar) {
+        g_ptr_array_add(av, g_strdup("tar"));
+        g_ptr_array_add(av, g_strdup_printf("-c%sf", packers[fmt].tar));
+    } else {
+        g_ptr_array_add(av, g_strdup("zip"));
+        g_ptr_array_add(av, g_strdup("-rqy"));      /* links stay links */
+    }
+    g_ptr_array_add(av, g_strdup(tarc));
+    g_ptr_array_add(av, g_strdup("--"));
+    for (GList *s = op->src; s; s = s->next)
+        g_ptr_array_add(av, g_file_get_basename(s->data));
+    g_ptr_array_add(av, NULL);
+    GSubprocess *p = g_subprocess_launcher_spawnv(l, (const char * const *)av->pdata, &e);
+    g_object_unref(l);
+    g_ptr_array_free(av, TRUE);
+    if (p) {
+        const char *id = g_subprocess_get_identifier(p);
+        pid_t pid = id ? atoi(id) : 0;
+        if (!g_subprocess_communicate_utf8(p, NULL, op->cancel, NULL, &err, &e) && pid > 0)
+            kill(-pid, SIGTERM);        /* cancelled: tar and its compressor */
+        g_subprocess_wait(p, NULL, NULL);
+        if (!e && !g_subprocess_get_successful(p)) {
+            g_strstrip(err ? err : (err = g_strdup("")));
+            size_t n = strlen(err);
+            e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_FAILED,
+                n ? err + (n > 400 ? n - 400 : 0) : _("The operation failed"));
+        }
+        g_object_unref(p);
+    }
+    if (!e && g_file_test(arc, G_FILE_TEST_EXISTS | G_FILE_TEST_IS_SYMLINK))
+        e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_EXISTS, g_strerror(EEXIST));
+    if (!e && rename(tarc, arc) < 0)
+        e = g_error_new_literal(G_IO_ERROR, g_io_error_from_errno(errno), g_strerror(errno));
+    nftw(tmp, rm_cb, 16, FTW_DEPTH | FTW_PHYS);
+out:
+    if (e) {
+        op_error(op, op->dest, e);
+        g_error_free(e);
+    }
+    if (parent)
+        g_object_unref(parent);
+    g_free(err);
+    g_free(tarc);
+    g_free(tmp);
+    g_free(adir);
+    g_free(dir);
+    g_free(name);
+    g_free(arc);
+}
+
 static gboolean op_done(gpointer data);
 
 static gpointer op_thread(gpointer data) {
     Op *op = data;
     op->nitems = g_list_length(op->src);
+    if (op->kind == OP_COMPRESS) {      /* one run for the whole list */
+        compress_all(op);
+        g_idle_add(op_done, op);
+        return NULL;
+    }
     if (op->kind == OP_COPY)
         for (GList *l = op->src; l; l = l->next)
             scan_rec(op, l->data);
@@ -2227,6 +2331,8 @@ static gpointer op_thread(gpointer data) {
             break;
         case OP_EXTRACT:
             extract_one(op, s);
+            break;
+        case OP_COMPRESS:       /* done above */
             break;
         case OP_COPY:
             p = g_file_get_parent(s);
@@ -2318,7 +2424,7 @@ static gboolean op_tick(gpointer data) {
         g_free(t);
         double f = op->total > 0 ? (double)(op->done + op->cur) / op->total
                  : op->nitems ? (double)op->nitem / op->nitems : 0;
-        if (op->kind == OP_EXTRACT)     /* size unknown before the end */
+        if (op->kind == OP_EXTRACT || op->kind == OP_COMPRESS)  /* no size to follow */
             gtk_progress_bar_pulse(GTK_PROGRESS_BAR(op->row_bar));
         else
             gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(op->row_bar), CLAMP(f, 0, 1));
@@ -2700,8 +2806,9 @@ static gboolean ren_select_idle(gpointer data) {
     return G_SOURCE_REMOVE;
 }
 
-static void rename_popover(Win *w, GtkTreePath *p, GFile *file, const char *name,
-                           int mk, gboolean is_dir) {
+/* A popover of the view pointing to the item at p, or to where a new
+ * one will most likely land. */
+static GtkWidget *item_popover(Win *w, GtkTreePath *p) {
     GtkWidget *view = cur_view(w);
     GdkRectangle rect;
     if (p && w->list) {
@@ -2714,7 +2821,6 @@ static void rename_popover(Win *w, GtkTreePath *p, GFile *file, const char *name
     } else if (p) {
         gtk_icon_view_get_cell_rect(GTK_ICON_VIEW(view), p, NULL, &rect);
     } else if (w->desktop) {
-        /* new folder or file: where it will most likely land */
         desk_cell_rect(w, w->filter ? gtk_tree_model_iter_n_children(w->filter, NULL) : 0, &rect);
     } else {
         rect.x = gtk_widget_get_allocated_width(view) / 2;
@@ -2724,6 +2830,12 @@ static void rename_popover(Win *w, GtkTreePath *p, GFile *file, const char *name
     GtkWidget *pop = gtk_popover_new(view);
     gtk_popover_set_pointing_to(GTK_POPOVER(pop), &rect);
     gtk_popover_set_position(GTK_POPOVER(pop), GTK_POS_BOTTOM);
+    return pop;
+}
+
+static void rename_popover(Win *w, GtkTreePath *p, GFile *file, const char *name,
+                           int mk, gboolean is_dir) {
+    GtkWidget *pop = item_popover(w, p);
     Ren *r = g_new0(Ren, 1);
     r->w = w;
     r->file = file ? g_object_ref(file) : NULL;
@@ -2804,6 +2916,120 @@ static void new_item(Win *w, int mk) {
 
 static void act_new_folder(Win *w) { new_item(w, MK_DIR); }
 static void act_new_file(Win *w) { new_item(w, MK_FILE); }
+
+/* ---------- new archive popover ---------- */
+
+typedef struct {
+    Win *w;
+    GList *files;
+    GtkWidget *pop, *entry, *combo, *err;
+} Arc;
+
+static void arc_free(gpointer data) {
+    Arc *a = data;
+    files_free(a->files);
+    g_free(a);
+}
+
+static void arc_commit(Arc *a) {
+    char *n = g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(a->entry))));
+    const char *ext = gtk_combo_box_get_active_id(GTK_COMBO_BOX(a->combo));
+    const char *msg = NULL;
+    if (!*n || !ext || strcmp(n, ".") == 0 || strcmp(n, "..") == 0)
+        msg = _("Please enter a valid name.");
+    else if (strchr(n, '/'))
+        msg = _("Names cannot contain “/”.");
+    if (msg) {
+        gtk_label_set_text(GTK_LABEL(a->err), msg);
+        gtk_widget_show(a->err);
+    } else {
+        char *full = g_strconcat(n, ext, NULL);
+        GFile *dst = g_file_get_child(a->w->dir, full);
+        if (g_file_query_exists(dst, NULL)) {
+            char *m = g_strdup_printf(_("“%s” already exists."), full);
+            gtk_label_set_text(GTK_LABEL(a->err), m);
+            gtk_widget_show(a->err);
+            g_free(m);
+            g_free(full);
+        } else {
+            g_free(cfg.archive);
+            cfg.archive = g_strdup(ext);
+            g_free(a->w->select_after);
+            a->w->select_after = full;
+            op_start(a->w, OP_COMPRESS, a->files, dst);
+            gtk_popover_popdown(GTK_POPOVER(a->pop));
+        }
+        g_object_unref(dst);
+    }
+    g_free(n);
+}
+
+/* Name and format of an archive of the selection, made in this folder. */
+static void act_compress(Win *w) {
+    GList *paths = sel_paths(w);
+    if (!paths || in_trash(w->dir) || !g_file_is_native(w->dir)) {
+        paths_free(paths);
+        return;
+    }
+    GtkTreeIter it;
+    char *name;
+    gboolean dir;
+    gtk_tree_model_get_iter(w->filter, &it, paths->data);
+    gtk_tree_model_get(w->filter, &it, COL_NAME, &name, COL_IS_DIR, &dir, -1);
+    if (paths->next) {
+        g_free(name);
+        name = g_strdup(_("Archive"));
+    } else if (!dir) {
+        char *dot = strrchr(name, '.');
+        if (dot && dot != name)
+            *dot = '\0';
+    }
+    scroll_to(w, paths->data);
+    Arc *a = g_new0(Arc, 1);
+    a->w = w;
+    a->files = sel_files(w);
+    a->pop = item_popover(w, paths->data);
+    g_object_set_data_full(G_OBJECT(a->pop), "lxtaz-arc", a, arc_free);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 10);
+    GtkWidget *title = gtk_label_new(_("Archive name"));
+    gtk_label_set_xalign(GTK_LABEL(title), 0);
+    gtk_style_context_add_class(gtk_widget_get_style_context(title), "dim-label");
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    a->entry = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(a->entry), 24);
+    gtk_entry_set_text(GTK_ENTRY(a->entry), name);
+    a->combo = gtk_combo_box_text_new();
+    for (guint i = 0; i < G_N_ELEMENTS(packers); i++)
+        if (packer_ok(i))
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(a->combo), packers[i].ext,
+                                      packers[i].ext);
+    if (!cfg.archive || !gtk_combo_box_set_active_id(GTK_COMBO_BOX(a->combo), cfg.archive))
+        gtk_combo_box_set_active(GTK_COMBO_BOX(a->combo), 0);
+    GtkWidget *btn = gtk_button_new_with_mnemonic(_("C_reate"));
+    gtk_style_context_add_class(gtk_widget_get_style_context(btn), "suggested-action");
+    a->err = gtk_label_new("");
+    gtk_label_set_xalign(GTK_LABEL(a->err), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(a->err), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(a->err), 36);
+    gtk_box_pack_start(GTK_BOX(row), a->entry, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(row), a->combo, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), title, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), row, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), a->err, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(a->pop), box);
+    g_signal_connect_swapped(a->entry, "activate", G_CALLBACK(arc_commit), a);
+    g_signal_connect_swapped(btn, "clicked", G_CALLBACK(arc_commit), a);
+    g_signal_connect(a->pop, "closed", G_CALLBACK(pop_closed), NULL);
+    gtk_widget_show_all(box);
+    gtk_widget_hide(a->err);
+    gtk_popover_popup(GTK_POPOVER(a->pop));
+    gtk_widget_grab_focus(a->entry);
+    g_free(name);
+    paths_free(paths);
+}
 
 /* ---------- properties ---------- */
 
@@ -3344,6 +3570,8 @@ static void item_menu(Win *w, GdkEvent *ev) {
     }
     if (all_archives)
         mitem(m, _("E_xtract Here"), 0, 0, G_CALLBACK(act_extract), w);
+    if (g_file_is_native(w->dir))
+        mitem(m, _("Compr_ess…"), 0, 0, G_CALLBACK(act_compress), w);
     msep(m);
     mitem(m, _("Cu_t"), GDK_KEY_x, GDK_CONTROL_MASK, G_CALLBACK(act_cut), w);
     mitem(m, _("_Copy"), GDK_KEY_c, GDK_CONTROL_MASK, G_CALLBACK(act_copy), w);
@@ -5362,15 +5590,14 @@ static const char *css =
     "  border-top: 1px solid alpha(currentColor, 0.15);"
     "  border-left: 1px solid alpha(currentColor, 0.15); }"
     "#lxtaz-files .lxtaz-empty { font-size: 15px; opacity: 0.55; }"
-    /* sidebar edge: a 1 px line in a 5 px handle (still easy to grab),
-     * no grip dots, no theme margins, no border; base_color: the SliTaz
-     * themes name it so, other themes fall back to their background */
-    "#lxtaz-files paned > separator { margin: 0; min-width: 5px;"
-    "  -gtk-icon-source: none; background-color: @base_color;"
-    "  background-image: linear-gradient(alpha(currentColor, 0.10),"
-    "  alpha(currentColor, 0.10)); background-size: 1px 100%;"
-    "  background-position: center; background-repeat: no-repeat; }"
+    /* sidebar edge: one solid bar as in Pli and TazTerm, no grip dots,
+     * no theme margins, no border */
+    "#lxtaz-files paned > separator { min-width: 4px; margin: 0;"
+    "  border: none; background-image: none; -gtk-icon-source: none;"
+    "  background-color: alpha(currentColor, 0.05); }"
     "#lxtaz-files placessidebar, #lxtaz-files placessidebar > * { border: none; }"
+    /* its section lines run up to the bar */
+    "#lxtaz-files placessidebar separator { margin-left: 0; margin-right: 0; }"
     "#lxtaz-files .lxtaz-pathbar button.current { font-weight: bold; }"
     "#lxtaz-files .lxtaz-pathbar button { padding-left: 8px; padding-right: 8px; }"
     "#lxtaz-files .lxtaz-search image.left { margin-right: 6px; }"

@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+- Compress… in the right-click menu: one archive of the selection, made
+  in the current folder. A popover asks the name and the format (tar.gz
+  and tar always with busybox; tar.xz, tar.bz2 and zip when `xz`,
+  `bzip2`, `zip` are installed), the last format is remembered (`archive`
+  in files.conf). Runs as an operation (progress row, cancel); the
+  archive is written in a hidden folder and only shows up once complete.
 - Sidebar edge (pankso): the theme drew a 16 px grip (separator margins
-  plus GTK grip dots) and a border. Now a 1 px line in a 5 px handle of
-  the view color, still easy to grab, no border.
+  plus GTK grip dots) and a border. Now one solid 4 px bar, the same as
+  in Pli and TazTerm, no border.
 - Extract: password protected zip files. unzip asked the password on a
   terminal there is none of ("unable to get password"); it now gets one
   with `-P`, empty first, and its exit 82 (no or wrong password) opens a
