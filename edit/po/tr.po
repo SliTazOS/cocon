@@ -73,7 +73,7 @@ msgstr "%d / %u"
 #: ../src/lxtaz-edit.c:787
 #, c-format
 msgid "%u match"
-msgstr "%u eşleşti"
+msgstr "%u sonuç"
 
 #: ../src/lxtaz-edit.c:939
 #, c-format
@@ -233,7 +233,7 @@ msgstr "_Düzenle"
 
 #: ../src/lxtaz-edit.c:4509 ../src/lxtaz-edit.c:5858
 msgid "_View"
-msgstr "_Göster"
+msgstr "_Önizleme"
 
 #: ../src/lxtaz-edit.c:4660
 msgid "Preferences"
@@ -249,7 +249,7 @@ msgstr "_Sekme genişliği"
 
 #: ../src/lxtaz-edit.c:4691
 msgid "Insert _spaces for Tab"
-msgstr "Sekme için _spaces ekleyin"
+msgstr "Sekme yerine boşluk ekle"
 
 #: ../src/lxtaz-edit.c:4692
 msgid "_Wrap lines"
@@ -257,15 +257,15 @@ msgstr "_Satırları sar"
 
 #: ../src/lxtaz-edit.c:4693
 msgid "Line _numbers"
-msgstr "Satır_numaraları"
+msgstr "Satır _numarası"
 
 #: ../src/lxtaz-edit.c:4694
 msgid "Open Markdown files in the _view"
-msgstr "Markdown dosyalarını _view'de açın"
+msgstr "Markdown dosyalarını önizlemede aç"
 
 #: ../src/lxtaz-edit.c:4695
 msgid "Markdown _outline"
-msgstr "Markdown _outline"
+msgstr "Markdown başlıkları"
 
 #: ../src/lxtaz-edit.c:4696
 msgid "_Reopen the last files when started without any"
@@ -389,15 +389,15 @@ msgstr "Bul"
 
 #: ../src/lxtaz-edit.c:5686
 msgid "Previous match (Shift+Enter)"
-msgstr "Önceki eşleşme (Shift+Enter)"
+msgstr "Önceki sonuç (Shift+Enter)"
 
 #: ../src/lxtaz-edit.c:5688
 msgid "Next match (Enter)"
-msgstr "Sonraki eşleşme (Enter)"
+msgstr "Sonraki sonuç (Enter)"
 
 #: ../src/lxtaz-edit.c:5691
 msgid "_Match case"
-msgstr "_Eşleşme durumu"
+msgstr "_Tam eşleşme"
 
 #: ../src/lxtaz-edit.c:5694
 msgid "Re_gular expression"
