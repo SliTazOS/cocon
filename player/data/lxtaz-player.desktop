@@ -1,10 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Media Player
+Name[zh_CN]=媒体播放器
 Name[fr]=Lecteur multimédia
 Name[ko]=미디어 플레이어
 Name[tr]=Medya Oynatıcı
 Comment=Play video and sound files
+Comment[zh_CN]=播放视频和音频文件
 Comment[fr]=Lire des fichiers vidéo et audio
 Comment[ko]=영상과 소리 파일 재생
 Comment[tr]=Video ve ses dosyalarını oynatır
@@ -13,6 +15,7 @@ Icon=lxtaz-player
 Terminal=false
 Categories=AudioVideo;Player;Video;Audio;
 Keywords=video;movie;music;audio;player;
+Keywords[zh_CN]=视频;电影;音乐;音频;播放器;
 Keywords[fr]=vidéo;film;musique;audio;lecteur;
 Keywords[ko]=영상;동영상;영화;음악;오디오;플레이어;
 Keywords[tr]=video;film;müzik;ses;oynatıcı;

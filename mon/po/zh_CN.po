@@ -1,0 +1,147 @@
+# Simplified Chinese translation for lxtaz-mon.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz package.
+# Current gettext source coverage is synchronized; runtime review remains separate.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz 167\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-mon.c:248
+#, c-format
+msgid "%s/s"
+msgstr "%s/秒"
+
+#: ../src/lxtaz-mon.c:794
+#, c-format
+msgid "%d cores · %d °C · load %.2f"
+msgstr "%d 个核心 · %d °C · 负载 %.2f"
+
+#: ../src/lxtaz-mon.c:797
+#, c-format
+msgid "%d cores · load %.2f"
+msgstr "%d 个核心 · 负载 %.2f"
+
+#: ../src/lxtaz-mon.c:821
+#, c-format
+msgid "%s of %s · swap %s"
+msgstr "%s / %s · 交换分区 %s"
+
+#: ../src/lxtaz-mon.c:824
+#, c-format
+msgid "%s of %s"
+msgstr "%s / %s"
+
+#: ../src/lxtaz-mon.c:848
+#, c-format
+msgid "Down %s"
+msgstr "下行 %s"
+
+#: ../src/lxtaz-mon.c:851
+#, c-format
+msgid "Up %s"
+msgstr "上行 %s"
+
+#: ../src/lxtaz-mon.c:864
+#, c-format
+msgid "Read %s"
+msgstr "读取 %s"
+
+#: ../src/lxtaz-mon.c:867
+#, c-format
+msgid "Write %s"
+msgstr "写入 %s"
+
+#: ../src/lxtaz-mon.c:1007
+msgid "Name"
+msgstr "名称"
+
+#: ../src/lxtaz-mon.c:1075
+#, c-format
+msgid "End “%s”?"
+msgstr "要结束“%s”吗？"
+
+#: ../src/lxtaz-mon.c:1078
+#, c-format
+msgid "%u process will be stopped. Unsaved data will be lost."
+msgid_plural "%u processes will be stopped. Unsaved data will be lost."
+msgstr[0] "将停止 %u 个进程，未保存的数据会丢失。"
+
+#: ../src/lxtaz-mon.c:1083
+msgid "Unsaved data in this program will be lost."
+msgstr "此程序中未保存的数据会丢失。"
+
+#: ../src/lxtaz-mon.c:1084
+msgid "_Cancel"
+msgstr "取消(_C)"
+
+#: ../src/lxtaz-mon.c:1085 ../src/lxtaz-mon.c:1240
+msgid "_End Process"
+msgstr "结束进程(_E)"
+
+#: ../src/lxtaz-mon.c:1099
+#, c-format
+msgid "Could not end “%s”"
+msgstr "无法结束“%s”"
+
+#: ../src/lxtaz-mon.c:1101
+msgid "This process belongs to another user."
+msgstr "此进程属于其他用户。"
+
+#: ../src/lxtaz-mon.c:1208
+msgid "Processor"
+msgstr "处理器"
+
+#: ../src/lxtaz-mon.c:1210 ../src/lxtaz-mon.c:1265
+msgid "Memory"
+msgstr "内存"
+
+#: ../src/lxtaz-mon.c:1212
+msgid "Network"
+msgstr "网络"
+
+#: ../src/lxtaz-mon.c:1214
+msgid "Disks"
+msgstr "磁盘"
+
+#: ../src/lxtaz-mon.c:1218
+msgid "_Processes"
+msgstr "进程(_P)"
+
+#: ../src/lxtaz-mon.c:1219
+msgid "Running applications and processes"
+msgstr "正在运行的应用程序和进程"
+
+#: ../src/lxtaz-mon.c:1232
+msgid "_Back"
+msgstr "返回(_B)"
+
+#: ../src/lxtaz-mon.c:1233
+msgid "Back to the graphs (Esc)"
+msgstr "返回图表（Esc）"
+
+#: ../src/lxtaz-mon.c:1236
+msgid "Search an application or a process"
+msgstr "搜索应用程序或进程"
+
+#: ../src/lxtaz-mon.c:1238
+msgid "_All processes"
+msgstr "所有进程(_A)"
+
+#: ../src/lxtaz-mon.c:1263
+msgid "User"
+msgstr "用户"
+
+#: ../src/lxtaz-mon.c:1282
+msgid "System Monitor"
+msgstr "系统监视器"

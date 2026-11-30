@@ -1,10 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=LXTaz Panel
+Name[zh_CN]=LXTaz 面板
 Name[fr]=Panneau LXTaz
 Name[ko]=LXTaz 패널
 Name[tr]=LXTaz Paneli
 Comment=Top bar of the LXTaz desktop
+Comment[zh_CN]=LXTaz 桌面的顶部面板
 Comment[fr]=Barre du haut du bureau LXTaz
 Comment[ko]=LXTaz 데스크톱의 위쪽 막대
 Comment[tr]=LXTaz masaüstünün üst çubuğu

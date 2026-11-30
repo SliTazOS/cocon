@@ -1,0 +1,74 @@
+# Simplified Chinese translation for lxtaz-logout.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz package.
+# Current gettext source coverage is synchronized; runtime review remains separate.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz 167\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-logout.c:175
+msgid "SliTaz Logout"
+msgstr "SliTaz 注销"
+
+#: ../src/lxtaz-logout.c:231
+msgid "Closing the X session..."
+msgstr "正在结束 X 会话…"
+
+#: ../src/lxtaz-logout.c:232
+msgid "Rebooting the system..."
+msgstr "正在重启系统…"
+
+#: ../src/lxtaz-logout.c:233
+msgid "Shutting down the system..."
+msgstr "正在关闭系统…"
+
+#: ../src/lxtaz-logout.c:238
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"Selected action will be executed automatically in %d seconds."
+msgstr "%s\n\n所选操作将在 %d 秒后自动执行。"
+
+#: ../src/lxtaz-logout.c:275 ../src/lxtaz-logout.c:315
+msgid "Cancel"
+msgstr "取消"
+
+#: ../src/lxtaz-logout.c:277
+msgid "OK"
+msgstr "确定"
+
+#: ../src/lxtaz-logout.c:301
+msgid "SliTaz Logout - Please choose an action:"
+msgstr "SliTaz 注销 - 请选择操作："
+
+#: ../src/lxtaz-logout.c:306
+msgid "Close X session"
+msgstr "结束 X 会话"
+
+#: ../src/lxtaz-logout.c:309
+msgid "Reboot system"
+msgstr "重启系统"
+
+#: ../src/lxtaz-logout.c:312
+msgid "Shutdown system"
+msgstr "关闭系统"
+
+#: ../src/lxtaz-logout.c:329
+msgid ""
+"Usage: lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+"  no argument shows the logout dialog.\n"
+"  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
+"  --dry-run runs the dialogs but never executes the action (tests)."
+msgstr "用法：lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n  不带参数时显示注销对话框。\n  --force 跳过 5 秒确认（供 lxtaz-ctrl 使用）。\n  --dry-run 显示对话框但不执行操作（用于测试）。"

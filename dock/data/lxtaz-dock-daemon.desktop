@@ -1,11 +1,14 @@
 [Desktop Entry]
 Type=Application
 Name=Lxtaz Dock (daemon)
+Name[zh_CN]=LXTaz Dock（守护进程）
 GenericName=Lxtaz Dock daemon
+GenericName[zh_CN]=LXTaz Dock 守护进程
 GenericName[fr]=Démon Lxtaz Dock
 GenericName[ko]=Lxtaz Dock 데몬
 GenericName[tr]=Lxtaz Çekmece (arka plan programı)
 Comment=Bottom dock with favorite launchers, autohides when a window is open (SliTaz LXDE)
+Comment[zh_CN]=SliTaz LXDE 桌面底部的收藏应用启动栏，窗口遮挡时自动隐藏
 Comment[fr]=Barre favorites en bas d'écran, masquée quand une fenêtre est ouverte (SliTaz LXDE)
 Comment[ko]=화면 아래 즐겨찾기 막대, 창이 열려 있으면 숨김 (SliTaz LXDE)
 Comment[tr]=Favori başlatıcılara sahip alt yuva, bir pencere açıldığında otomatik olarak gizlenir (SliTaz LXDE)

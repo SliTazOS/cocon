@@ -1,0 +1,54 @@
+# Simplified Chinese translation for lxtaz-dm.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz package.
+# Current gettext source coverage is synchronized; runtime review remains separate.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz 167\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-dm.c:304
+msgid "Enter a user name"
+msgstr "请输入用户名"
+
+#: ../src/lxtaz-dm.c:310 ../src/lxtaz-dm.c:330
+msgid "Wrong password"
+msgstr "密码错误"
+
+#: ../src/lxtaz-dm.c:320
+msgid "Checking…"
+msgstr "正在验证…"
+
+#: ../src/lxtaz-dm.c:394
+msgid "Session"
+msgstr "会话"
+
+#: ../src/lxtaz-dm.c:514
+msgid "User"
+msgstr "用户"
+
+#: ../src/lxtaz-dm.c:523
+msgid "Password"
+msgstr "密码"
+
+#: ../src/lxtaz-dm.c:527
+msgid "Log in"
+msgstr "登录"
+
+#: ../src/lxtaz-dm.c:546
+msgid "Shut down"
+msgstr "关机"
+
+#: ../src/lxtaz-dm.c:548
+msgid "Restart"
+msgstr "重启"

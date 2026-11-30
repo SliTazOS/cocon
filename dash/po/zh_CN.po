@@ -1,0 +1,104 @@
+# Simplified Chinese translation for lxtaz-dash.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz package.
+# Current gettext source coverage is synchronized; runtime review remains separate.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz 167\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-dash.c:69
+msgid "All"
+msgstr "全部"
+
+#: ../src/lxtaz-dash.c:70
+msgid "Favorites"
+msgstr "收藏夹"
+
+#: ../src/lxtaz-dash.c:71
+msgid "Multimedia"
+msgstr "多媒体"
+
+#: ../src/lxtaz-dash.c:72
+msgid "Internet"
+msgstr "互联网"
+
+#: ../src/lxtaz-dash.c:73
+msgid "Office"
+msgstr "办公"
+
+#: ../src/lxtaz-dash.c:74
+msgid "Graphics"
+msgstr "图形"
+
+#: ../src/lxtaz-dash.c:75
+msgid "Games"
+msgstr "游戏"
+
+#: ../src/lxtaz-dash.c:76
+msgid "Accessories"
+msgstr "附件"
+
+#: ../src/lxtaz-dash.c:77
+msgid "System"
+msgstr "系统"
+
+#: ../src/lxtaz-dash.c:78
+msgid "Preferences"
+msgstr "首选项"
+
+#: ../src/lxtaz-dash.c:79
+msgid "Development"
+msgstr "开发"
+
+#: ../src/lxtaz-dash.c:330
+#, c-format
+msgid ""
+"Unable to launch '%s':\n"
+"%s"
+msgstr "无法启动“%s”：\n%s"
+
+#: ../src/lxtaz-dash.c:436
+msgid "Remove from favorites"
+msgstr "从收藏夹移除"
+
+#: ../src/lxtaz-dash.c:436
+msgid "Add to favorites"
+msgstr "添加到收藏夹"
+
+#: ../src/lxtaz-dash.c:552
+#, c-format
+msgid "%d application"
+msgid_plural "%d applications"
+msgstr[0] "%d 个应用程序"
+
+#: ../src/lxtaz-dash.c:560
+#, c-format
+msgid "Search \"%s\" in packages…"
+msgstr "在软件包中搜索“%s”…"
+
+#: ../src/lxtaz-dash.c:913
+msgid "Type to search for an application…"
+msgstr "输入以搜索应用程序…"
+
+#: ../src/lxtaz-dash.c:921
+msgid "Packages"
+msgstr "软件包"
+
+#: ../src/lxtaz-dash.c:929
+msgid "Log out, restart or shut down"
+msgstr "注销、重启或关机"
+
+#: ../src/lxtaz-dash.c:1008
+msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
+msgstr "Super：打开/关闭　•　Esc：关闭　•　Enter：启动第一个结果"

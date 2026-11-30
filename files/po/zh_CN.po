@@ -1,0 +1,520 @@
+# Simplified Chinese translation for lxtaz-files.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz package.
+# Current gettext source coverage is synchronized; runtime review remains separate.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz 167\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/lxtaz-files.c:90
+msgid "Copying"
+msgstr "正在复制"
+
+#: ../src/lxtaz-files.c:90
+msgid "Moving"
+msgstr "正在移动"
+
+#: ../src/lxtaz-files.c:90
+msgid "Linking"
+msgstr "正在创建链接"
+
+#: ../src/lxtaz-files.c:90
+msgid "Moving to trash"
+msgstr "正在移至回收站"
+
+#: ../src/lxtaz-files.c:91
+msgid "Deleting"
+msgstr "正在删除"
+
+#: ../src/lxtaz-files.c:91
+msgid "Extracting"
+msgstr "正在解压"
+
+#: ../src/lxtaz-files.c:309 ../src/lxtaz-files.c:1557 ../src/lxtaz-files.c:1737
+msgid "_Cancel"
+msgstr "取消(_C)"
+
+#: ../src/lxtaz-files.c:331 ../src/lxtaz-files.c:1276
+msgid "Home"
+msgstr "主目录"
+
+#: ../src/lxtaz-files.c:340 ../src/lxtaz-files.c:1279 ../src/lxtaz-files.c:4621
+msgid "Trash"
+msgstr "回收站"
+
+#: ../src/lxtaz-files.c:395 ../src/lxtaz-files.c:396
+msgid "copy"
+msgstr "副本"
+
+#: ../src/lxtaz-files.c:866 ../src/lxtaz-files.c:904
+msgid "Loading…"
+msgstr "正在加载…"
+
+#: ../src/lxtaz-files.c:868 ../src/lxtaz-files.c:2979
+#, c-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d 个项目"
+
+#: ../src/lxtaz-files.c:886
+#, c-format
+msgid "“%s” selected"
+msgstr "已选中“%s”"
+
+#: ../src/lxtaz-files.c:889
+#, c-format
+msgid "%d item selected"
+msgid_plural "%d items selected"
+msgstr[0] "已选中 %d 个项目"
+
+#: ../src/lxtaz-files.c:891
+#, c-format
+msgid "%d item selected (%s)"
+msgid_plural "%d items selected (%s)"
+msgstr[0] "已选中 %d 个项目（%s）"
+
+#: ../src/lxtaz-files.c:906
+msgid "No results"
+msgstr "没有结果"
+
+#: ../src/lxtaz-files.c:906
+msgid "Folder is empty"
+msgstr "文件夹为空"
+
+#: ../src/lxtaz-files.c:1507
+msgid "Could not open the file"
+msgstr "无法打开文件"
+
+#: ../src/lxtaz-files.c:1543
+msgid "Could not run the program"
+msgstr "无法运行程序"
+
+#: ../src/lxtaz-files.c:1554
+#, c-format
+msgid "Run “%s” or display its content?"
+msgstr "要运行“%s”还是显示其内容？"
+
+#: ../src/lxtaz-files.c:1556
+msgid "This text file is executable."
+msgstr "此文本文件可执行。"
+
+#: ../src/lxtaz-files.c:1557
+msgid "_Display"
+msgstr "显示(_D)"
+
+#: ../src/lxtaz-files.c:1558
+msgid "_Run"
+msgstr "运行(_R)"
+
+#: ../src/lxtaz-files.c:1670
+msgid "Could not open a terminal"
+msgstr "无法打开终端"
+
+#: ../src/lxtaz-files.c:1730
+#, c-format
+msgid "A folder named “%s” already exists"
+msgstr "名为“%s”的文件夹已存在"
+
+#: ../src/lxtaz-files.c:1731
+#, c-format
+msgid "A file named “%s” already exists"
+msgstr "名为“%s”的文件已存在"
+
+#: ../src/lxtaz-files.c:1732
+#, c-format
+msgid "in %s"
+msgstr "位于 %s"
+
+#: ../src/lxtaz-files.c:1733
+msgid "Apply to _all"
+msgstr "应用于全部(_A)"
+
+#: ../src/lxtaz-files.c:1737 ../src/lxtaz-files.c:1793
+msgid "_Skip"
+msgstr "跳过(_S)"
+
+#: ../src/lxtaz-files.c:1738
+msgid "_Keep Both"
+msgstr "两者都保留(_K)"
+
+#: ../src/lxtaz-files.c:1739
+msgid "_Merge"
+msgstr "合并(_M)"
+
+#: ../src/lxtaz-files.c:1739
+msgid "_Replace"
+msgstr "替换(_R)"
+
+#: ../src/lxtaz-files.c:1783
+#, c-format
+msgid "Wrong password for “%s”"
+msgstr "“%s”的密码错误"
+
+#: ../src/lxtaz-files.c:1783
+#, c-format
+msgid "“%s” is protected by a password"
+msgstr "“%s”受密码保护"
+
+#: ../src/lxtaz-files.c:1786
+msgid "Enter the password to extract it."
+msgstr "请输入密码以解压。"
+
+#: ../src/lxtaz-files.c:1793
+msgid "E_xtract"
+msgstr "解压(_X)"
+
+#: ../src/lxtaz-files.c:2081
+msgid "Cannot extract this file"
+msgstr "无法解压此文件"
+
+#: ../src/lxtaz-files.c:2114 ../src/lxtaz-files.c:2349
+msgid "The operation failed"
+msgstr "操作失败"
+
+#: ../src/lxtaz-files.c:2241
+msgid "Cannot copy a folder into itself"
+msgstr "不能将文件夹复制到自身内部"
+
+#: ../src/lxtaz-files.c:2253
+msgid "Cannot move a folder into itself"
+msgstr "不能将文件夹移动到自身内部"
+
+#: ../src/lxtaz-files.c:2304
+msgid "Cancel"
+msgstr "取消"
+
+#: ../src/lxtaz-files.c:2346
+#, c-format
+msgid "%d error during the operation"
+msgid_plural "%d errors during the operation"
+msgstr[0] "操作中发生 %d 个错误"
+
+#: ../src/lxtaz-files.c:2356
+#, c-format
+msgid "%d item cannot be moved to the trash. Delete it permanently?"
+msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
+msgstr[0] "无法将 %d 个项目移至回收站。要永久删除吗？"
+
+#: ../src/lxtaz-files.c:2358 ../src/lxtaz-files.c:2407
+#: ../src/lxtaz-files.c:2451
+msgid "Deleted items cannot be recovered."
+msgstr "删除后无法恢复。"
+
+#: ../src/lxtaz-files.c:2358 ../src/lxtaz-files.c:2408
+msgid "_Delete"
+msgstr "删除(_D)"
+
+#: ../src/lxtaz-files.c:2404
+#, c-format
+msgid "Permanently delete “%s”?"
+msgstr "要永久删除“%s”吗？"
+
+#: ../src/lxtaz-files.c:2405
+#, c-format
+msgid "Permanently delete %d item?"
+msgid_plural "Permanently delete %d items?"
+msgstr[0] "要永久删除 %d 个项目吗？"
+
+#: ../src/lxtaz-files.c:2426
+msgid "Could not restore the item"
+msgstr "无法还原项目"
+
+#: ../src/lxtaz-files.c:2450
+msgid "Empty the trash?"
+msgstr "要清空回收站吗？"
+
+#: ../src/lxtaz-files.c:2451 ../src/lxtaz-files.c:3388
+#: ../src/lxtaz-files.c:4622
+msgid "_Empty Trash"
+msgstr "清空回收站(_E)"
+
+#: ../src/lxtaz-files.c:2638
+msgid "Please enter a valid name."
+msgstr "请输入有效名称。"
+
+#: ../src/lxtaz-files.c:2640
+msgid "Names cannot contain “/”."
+msgstr "名称不能包含“/”。"
+
+#: ../src/lxtaz-files.c:2646
+#, c-format
+msgid "“%s” already exists."
+msgstr "“%s”已存在。"
+
+#: ../src/lxtaz-files.c:2738
+msgid "Folder name"
+msgstr "文件夹名称"
+
+#: ../src/lxtaz-files.c:2739
+msgid "File name"
+msgstr "文件名"
+
+#: ../src/lxtaz-files.c:2739
+msgid "Rename"
+msgstr "重命名"
+
+#: ../src/lxtaz-files.c:2746
+msgid "C_reate"
+msgstr "创建(_C)"
+
+#: ../src/lxtaz-files.c:2746
+msgid "_Rename"
+msgstr "重命名(_R)"
+
+#: ../src/lxtaz-files.c:2790
+msgid "New Folder"
+msgstr "新建文件夹"
+
+#: ../src/lxtaz-files.c:2790
+msgid "New File"
+msgstr "新建文件"
+
+#: ../src/lxtaz-files.c:2869
+#, c-format
+msgid "%s, %d item inside"
+msgid_plural "%s, %d items inside"
+msgstr[0] "%s，包含 %d 个项目"
+
+#: ../src/lxtaz-files.c:2928
+msgid "Could not change the permissions"
+msgstr "无法更改权限"
+
+#: ../src/lxtaz-files.c:2944
+msgid "Executable"
+msgstr "可执行"
+
+#: ../src/lxtaz-files.c:2947
+msgid "Allow running it as a program"
+msgstr "允许将其作为程序运行"
+
+#: ../src/lxtaz-files.c:2969
+msgid "Properties"
+msgstr "属性"
+
+#: ../src/lxtaz-files.c:3019 ../src/lxtaz-files.c:4389
+msgid "Type"
+msgstr "类型"
+
+#: ../src/lxtaz-files.c:3022 ../src/lxtaz-files.c:3025
+#: ../src/lxtaz-files.c:3048 ../src/lxtaz-files.c:4388
+msgid "Size"
+msgstr "大小"
+
+#: ../src/lxtaz-files.c:3025 ../src/lxtaz-files.c:3048
+msgid "Computing…"
+msgstr "正在计算…"
+
+#: ../src/lxtaz-files.c:3028
+msgid "Link to"
+msgstr "链接至"
+
+#: ../src/lxtaz-files.c:3029
+msgid "Location"
+msgstr "位置"
+
+#: ../src/lxtaz-files.c:3030
+msgid "Original location"
+msgstr "原始位置"
+
+#: ../src/lxtaz-files.c:3032 ../src/lxtaz-files.c:4390
+msgid "Modified"
+msgstr "修改时间"
+
+#: ../src/lxtaz-files.c:3033
+msgid "Permissions"
+msgstr "权限"
+
+#: ../src/lxtaz-files.c:3135
+msgid "Could not open as root"
+msgstr "无法以 root 身份打开"
+
+#: ../src/lxtaz-files.c:3222
+msgid "Could not take a screenshot"
+msgstr "无法截取屏幕"
+
+#: ../src/lxtaz-files.c:3308
+msgid "_Restore"
+msgstr "还原(_R)"
+
+#: ../src/lxtaz-files.c:3310
+msgid "_Delete Permanently"
+msgstr "永久删除(_D)"
+
+#: ../src/lxtaz-files.c:3312 ../src/lxtaz-files.c:3357
+#: ../src/lxtaz-files.c:3408
+msgid "_Properties"
+msgstr "属性(_P)"
+
+#: ../src/lxtaz-files.c:3317
+msgid "_Open"
+msgstr "打开(_O)"
+
+#: ../src/lxtaz-files.c:3319
+msgid "Open in New _Window"
+msgstr "在新窗口打开(_W)"
+
+#: ../src/lxtaz-files.c:3321
+msgid "Open _With"
+msgstr "打开方式(_W)"
+
+#: ../src/lxtaz-files.c:3341
+msgid "Other _Application…"
+msgstr "其他应用程序(_A)…"
+
+#: ../src/lxtaz-files.c:3346
+msgid "E_xtract Here"
+msgstr "解压到此处(_X)"
+
+#: ../src/lxtaz-files.c:3348
+msgid "Cu_t"
+msgstr "剪切(_T)"
+
+#: ../src/lxtaz-files.c:3349
+msgid "_Copy"
+msgstr "复制(_C)"
+
+#: ../src/lxtaz-files.c:3351
+msgid "_Paste Into Folder"
+msgstr "粘贴到文件夹(_P)"
+
+#: ../src/lxtaz-files.c:3354
+msgid "Rena_me…"
+msgstr "重命名(_M)…"
+
+#: ../src/lxtaz-files.c:3355
+msgid "Move to T_rash"
+msgstr "移至回收站(_R)"
+
+#: ../src/lxtaz-files.c:3365 ../src/lxtaz-files.c:3392
+#: ../src/lxtaz-files.c:4282
+msgid "New _Folder…"
+msgstr "新建文件夹(_F)…"
+
+#: ../src/lxtaz-files.c:3367 ../src/lxtaz-files.c:3394
+#: ../src/lxtaz-files.c:4283
+msgid "New _Empty File…"
+msgstr "新建空文件(_E)…"
+
+#: ../src/lxtaz-files.c:3368 ../src/lxtaz-files.c:3395
+msgid "_Paste"
+msgstr "粘贴(_P)"
+
+#: ../src/lxtaz-files.c:3369 ../src/lxtaz-files.c:3397
+msgid "Select _All"
+msgstr "全选(_A)"
+
+#: ../src/lxtaz-files.c:3371 ../src/lxtaz-files.c:3405
+#: ../src/lxtaz-files.c:4285
+msgid "Open _Terminal Here"
+msgstr "在此处打开终端(_T)"
+
+#: ../src/lxtaz-files.c:3376
+msgid "Add a _Desktop"
+msgstr "添加一个桌面(_D)"
+
+#: ../src/lxtaz-files.c:3378
+msgid "_Remove a Desktop"
+msgstr "移除一个桌面(_R)"
+
+#: ../src/lxtaz-files.c:3381
+msgid "Desktop _Background…"
+msgstr "桌面背景(_B)…"
+
+#: ../src/lxtaz-files.c:3383
+msgid "Take a _Screenshot…"
+msgstr "截屏(_S)…"
+
+#: ../src/lxtaz-files.c:3398 ../src/lxtaz-files.c:4292
+msgid "Show _Hidden Files"
+msgstr "显示隐藏文件(_H)"
+
+#: ../src/lxtaz-files.c:3407 ../src/lxtaz-files.c:4287
+msgid "Open as _Root"
+msgstr "以 root 身份打开(_R)"
+
+#: ../src/lxtaz-files.c:4243
+msgid "Simple and fast file manager for SliTaz"
+msgstr "SliTaz 的轻巧快速文件管理器"
+
+#: ../src/lxtaz-files.c:4267
+msgid "Zoom Out"
+msgstr "缩小"
+
+#: ../src/lxtaz-files.c:4271
+msgid "Zoom In"
+msgstr "放大"
+
+#: ../src/lxtaz-files.c:4284
+msgid "New _Window"
+msgstr "新建窗口(_W)"
+
+#: ../src/lxtaz-files.c:4297
+msgid "Sort by _Name"
+msgstr "按名称排序(_N)"
+
+#: ../src/lxtaz-files.c:4298
+msgid "Sort by _Size"
+msgstr "按大小排序(_S)"
+
+#: ../src/lxtaz-files.c:4299
+msgid "Sort by _Date"
+msgstr "按日期排序(_D)"
+
+#: ../src/lxtaz-files.c:4300
+msgid "Sort by _Type"
+msgstr "按类型排序(_T)"
+
+#: ../src/lxtaz-files.c:4301
+msgid "_Reversed Order"
+msgstr "反向排序(_R)"
+
+#: ../src/lxtaz-files.c:4306
+msgid "_About LXTaz Files"
+msgstr "关于 LXTaz 文件管理器(_A)"
+
+#: ../src/lxtaz-files.c:4387
+msgid "Name"
+msgstr "名称"
+
+#: ../src/lxtaz-files.c:4504
+msgid "Back"
+msgstr "后退"
+
+#: ../src/lxtaz-files.c:4505
+msgid "Forward"
+msgstr "前进"
+
+#: ../src/lxtaz-files.c:4537
+msgid "Grid or list (Ctrl+1, Ctrl+2)"
+msgstr "网格或列表（Ctrl+1、Ctrl+2）"
+
+#: ../src/lxtaz-files.c:4543
+msgid "Search (Ctrl+F)"
+msgstr "搜索（Ctrl+F）"
+
+#: ../src/lxtaz-files.c:4552
+msgid "Root"
+msgstr "管理员模式"
+
+#: ../src/lxtaz-files.c:5233
+msgid "Desktop"
+msgstr "桌面"
+
+#: ../src/lxtaz-files.c:5353
+msgid "Could not open the preferences"
+msgstr "无法打开首选项"
+
+#: ../src/lxtaz-files.c:5491
+msgid "Show the desktop icons and the wallpaper"
+msgstr "显示桌面图标和壁纸"

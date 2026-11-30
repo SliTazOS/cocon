@@ -1,10 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=System Monitor
+Name[zh_CN]=系统监视器
 Name[fr]=Moniteur système
 Name[ko]=시스템 모니터
 Name[tr]=Sistem Gözlemi
 Comment=See processor, memory, network and disk activity, end a process
+Comment[zh_CN]=查看处理器、内存、网络和磁盘活动，并结束进程
 Comment[fr]=Voir l'activité du processeur, de la mémoire, du réseau et des disques, arrêter un processus
 Comment[ko]=프로세서, 메모리, 네트워크, 디스크 사용량을 보고 프로세스를 멈춥니다
 Comment[tr]=İşlemci, bellek, ağ ve disk etkinliğini görün, işlemi sonlandırır
@@ -12,6 +14,7 @@ Exec=lxtaz-mon
 Icon=lxtaz-mon
 Categories=System;Monitor;
 Keywords=task;process;cpu;memory;network;top;
+Keywords[zh_CN]=任务;进程;处理器;内存;网络;系统监视器;任务管理器;
 Keywords[fr]=tâche;processus;cpu;mémoire;réseau;
 Keywords[ko]=작업;프로세스;cpu;메모리;네트워크;시스템 모니터;작업 관리자;
 Keywords[tr]=görev;işlem;işlemci;bellek;ağ;sonlandır;

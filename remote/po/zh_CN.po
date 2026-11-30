@@ -1,0 +1,135 @@
+# Simplified Chinese translation for lxtaz-remote.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the lxtaz package.
+# Current gettext source coverage is synchronized; runtime review remains separate.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lxtaz 167\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Done."
+msgstr "已完成。"
+
+msgid "Failed, exit code"
+msgstr "失败，退出码"
+
+msgid "Press Enter to close."
+msgstr "按 Enter 关闭。"
+
+msgid "Could not start the command"
+msgstr "无法启动命令"
+
+msgid "Could not open a terminal"
+msgstr "无法打开终端"
+
+msgid "No server"
+msgstr "尚未填写服务器"
+
+msgid "Type the name or the address of the server."
+msgstr "请输入服务器名称或地址。"
+
+msgid "_Cancel"
+msgstr "取消(_C)"
+
+msgid "_Select"
+msgstr "选择(_S)"
+
+msgid "Folder to Send"
+msgstr "要发送的文件夹"
+
+msgid "Files to Send"
+msgstr "要发送的文件"
+
+msgid "No remote path"
+msgstr "未填写远程路径"
+
+msgid "Type the path of the file or folder to download."
+msgstr "请输入要下载的文件或文件夹路径。"
+
+msgid "Download To"
+msgstr "下载到"
+
+msgid "SSH Key"
+msgstr "SSH 密钥"
+
+msgid "Remote Connection"
+msgstr "远程连接"
+
+msgid "Terminal and file copy over SSH"
+msgstr "通过 SSH 连接终端并传输文件"
+
+msgid "No saved server"
+msgstr "没有已保存的服务器"
+
+msgid "New server"
+msgstr "新建服务器"
+
+msgid "Forget this server"
+msgstr "忘记此服务器"
+
+msgid "Server"
+msgstr "服务器"
+
+msgid "_Host"
+msgstr "主机(_H)"
+
+msgid "name or address"
+msgstr "名称或地址"
+
+msgid "_User"
+msgstr "用户(_U)"
+
+msgid "_Port"
+msgstr "端口(_P)"
+
+msgid "SSH _key"
+msgstr "SSH 密钥(_K)"
+
+msgid "optional, default keys otherwise"
+msgstr "可选；留空时使用默认密钥"
+
+msgid "Choose a key"
+msgstr "选择密钥"
+
+msgid "_Options"
+msgstr "选项(_O)"
+
+msgid "extra ssh and scp options"
+msgstr "附加的 ssh 和 scp 选项"
+
+msgid "The password is asked in the terminal and never saved."
+msgstr "密码会在终端中询问，且不会保存。"
+
+msgid "Open _Terminal"
+msgstr "打开终端(_T)"
+
+msgid "Copy Files"
+msgstr "复制文件"
+
+msgid "_Remote path"
+msgstr "远程路径(_R)"
+
+msgid "empty = home folder"
+msgstr "留空表示主目录"
+
+msgid "Where files are sent to, or the file or folder to download."
+msgstr "文件发送到的位置，或要下载的文件/文件夹。"
+
+msgid "_Download…"
+msgstr "下载(_D)…"
+
+msgid "Send Fo_lder…"
+msgstr "发送文件夹(_L)…"
+
+msgid "_Send Files…"
+msgstr "发送文件(_S)…"
