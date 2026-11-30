@@ -1695,7 +1695,8 @@ static void page_login(void) {
 
 /* Autostart entries of the LXTaz session, one switch each. Off: a user
  * copy with Hidden=true (spec: it hides the system entry). On: that copy
- * is removed when it only served to hide a system entry. The desktop's
+ * is removed when it only served to hide a system entry, or says
+ * Hidden=false over a system entry shipped off. The desktop's
  * own parts are not listed: the dock has its own switch. */
 
 static const char *core_entries[] = {
@@ -1715,8 +1716,13 @@ static void on_auto(GObject *o, GParamSpec *ps, gpointer u) {
     char *sys = g_build_filename("/etc/xdg/autostart", base, NULL);
     gboolean on = gtk_switch_get_active(GTK_SWITCH(o));
     GKeyFile *kf = kf_open(user, sys);
-    if (on && g_file_test(sys, G_FILE_TEST_EXISTS)
-        && kf_bool(kf, "Desktop Entry", "Hidden", FALSE)) {
+    /* a system entry shipped off (Hidden=true, as pli) needs a user
+     * copy with Hidden=false to be on */
+    GKeyFile *skf = kf_open(sys, NULL);
+    gboolean sys_on = g_file_test(sys, G_FILE_TEST_EXISTS)
+                      && !kf_bool(skf, "Desktop Entry", "Hidden", FALSE);
+    g_key_file_free(skf);
+    if (on && sys_on && kf_bool(kf, "Desktop Entry", "Hidden", FALSE)) {
         g_unlink(user);                          /* back to the system entry */
     } else {
         g_key_file_set_boolean(kf, "Desktop Entry", "Hidden", !on);
