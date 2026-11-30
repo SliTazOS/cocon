@@ -1,0 +1,9 @@
+#!/bin/sh
+# Name: Pixelate
+# Name[fr]: Pixelliser
+# Ask: Size of the squares, in pixels
+# Ask[fr]: Taille des carrés, en pixels
+# Default: 12
+#
+# Select a face, a name or a password first: only the selection is hidden.
+exec lxtaz-image --convert "pixelate:${3:-12}" "$1" "$2"

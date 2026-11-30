@@ -1,0 +1,10 @@
+#!/bin/sh
+# Name: Resize
+# Name[fr]: Redimensionner
+# Ask: New width in pixels, or a percentage like 50%
+# Ask[fr]: Nouvelle largeur en pixels, ou un pourcentage comme 50%
+# Default: 50%
+#
+# The height follows. With a selection, the image becomes the selection
+# resized.
+exec lxtaz-image --convert "resize:${3:-50%}" "$1" "$2"

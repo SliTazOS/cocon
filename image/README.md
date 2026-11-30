@@ -1,7 +1,7 @@
 # lxtaz-image
 
 Light **image viewer and editor** for the LXTaz desktop: view, rotate,
-flip, crop, pencil, color picker and save; plugins to come. Part
+flip, crop, pencil, color picker, plugins and save. Part
 of the [lxtaz](../README.md) monorepo. GTK3; tested under Xorg, not yet
 under Wayland. Replaces gpicsview.
 
@@ -17,6 +17,7 @@ image/                   <- this tool (package + binary: lxtaz-image)
 ├── po/                  <- translations (gettext .po -> .mo): fr, tr, ko
 ├── data/
 │   ├── lxtaz-image.desktop  <- menu entry (Graphics), MIME types
+│   ├── plugins/             <- the plugins shipped (shell scripts)
 │   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/lxtaz-image.{svg,png}
 └── CHANGELOG.md
 ```
@@ -38,6 +39,7 @@ lxtaz-image a.png b.png       # these images only
 lxtaz-image ~/Images          # the images of a folder, by name
 lxtaz-image -f photo.jpg      # start in fullscreen
 lxtaz-image -s ~/Images       # start the slideshow
+lxtaz-image --convert resize:50% in.jpg out.jpg   # no window, see Plugins
 ```
 
 | Key, mouse | Action |
@@ -67,6 +69,7 @@ lxtaz-image -s ~/Images       # start the slideshow
 | Ctrl+N | save the selection as a new image |
 | Ctrl+C | copy the selection, else the image |
 | Ctrl+Z | undo |
+| Plugins (edit bar, menu) | run a plugin on the selection, else on the image |
 | Escape | drop the selection |
 | Ctrl+S | save over the file |
 | Ctrl+Shift+S | save under another name |
@@ -98,21 +101,22 @@ Rotate and flip work from the keyboard at any time. The **edit mode**
 (E, or the palette button of the header bar) shows an edit bar under
 the header bar, built on first use: a plain viewer never pays for it.
 From left to right: the three tools, the pencil color and width,
-rotate and flip, Crop and New Image, a line of information, undo and
-save. The middle button moves a zoomed image whatever the tool, and a
+rotate and flip, Crop, New Image and Plugins, undo and
+save (the size of the selection and the color picked show in the
+header bar). The middle button moves a zoomed image whatever the tool, and a
 double click no longer goes fullscreen.
 
 The tools work with the left button:
 
 - **Selection** (M): drag a rectangle, the rest of the image dims and
-  the bar shows its size. Crop, or Enter, keeps it only. New Image, or
+  the header bar shows its size. Crop, or Enter, keeps it only. New Image, or
   Ctrl+N, saves it as a file of its own (`name-part.png` proposed) and
   adds it to the list after the image; the image and the selection
   stay, to take several parts in a row. Ctrl+C copies it.
 - **Pencil** (D): draws round lines in the color and width of the bar
   (1 to 200 image pixels, `[` and `]`). No layers, no text.
 - **Color picker** (I): a click, or a drag, takes the color under the
-  pointer for the pencil, shows its `#rrggbb` in the bar and copies
+  pointer for the pencil, shows its `#rrggbb` in the header bar and copies
   that text to the clipboard.
 
 Undo (Ctrl+Z) goes back one edit, a whole pencil stroke counting as
@@ -133,6 +137,61 @@ Limits: saving a JPEG encodes it again and drops its EXIF data (the
 orientation is already applied to the pixels). An animated GIF keeps
 the frame shown once edited. Each undo step is a full copy of the
 image: a 24 megapixel photo keeps one step only. No redo.
+
+## Plugins
+
+A plugin is an executable in `~/.config/lxtaz/image/plugins/` or
+`/usr/share/lxtaz-image/plugins/` (a user file of the same name hides
+ours), any language. It is called with two paths, and the answer to its
+question when it asks one:
+
+```sh
+#!/bin/sh
+# Name: Pixelate
+# Name[fr]: Pixelliser            (optional, the language of the session)
+# Ask: Size of the squares, in pixels   (optional: asked before the run, Ask[fr] too)
+# Default: 12                     (optional: the answer proposed)
+# Key: <Ctrl><Alt>p               (optional)
+exec lxtaz-image --convert "pixelate:${3:-12}" "$1" "$2"
+```
+
+A value stops at two spaces, room for a comment as above. Without a
+`Name` the file name is used.
+
+- `$1` is a PNG to read: the **selection** when there is one, else the
+  whole image. `$2` is the PNG to write. `$3` is the answer.
+- A result of the size of the selection goes back in its place (the
+  selection stays, to run another plugin on it); any other result
+  becomes the image. One undo step either way, nothing is saved.
+- No `$2` written: the first line printed is shown in a message, for a
+  plugin that only measures or reports.
+- A non-zero exit changes nothing and shows what the plugin wrote on
+  stderr.
+- Environment: `LXTAZ_IMAGE_FILE` (the file of the image),
+  `LXTAZ_IMAGE_SELECTION` (`x y width height`, empty without one). The
+  working folder is the image's.
+- The window waits while a plugin runs; after half a second a message
+  offers to cancel it.
+
+*Plugins* is in the edit bar and in the menu: the plugins by name (an
+ellipsis when they ask something), *Open the Plugins Folder* (created
+on demand) and *Reload the Plugins* (after adding one).
+
+Plugins shipped: Grayscale, Invert Colors, Pixelate (select a face, a
+name or a password first), Resize (a width in pixels or a percentage).
+They need nothing installed: they call `lxtaz-image --convert`, a mode
+without window (no display needed) that scripts can use too:
+
+```sh
+lxtaz-image --convert gray in.jpg out.png
+lxtaz-image --convert invert in.png out.png
+lxtaz-image --convert pixelate:12 in.png out.png
+lxtaz-image --convert resize:800 photo.jpg small.jpg    # width in pixels
+lxtaz-image --convert resize:50% photo.jpg small.jpg
+```
+
+With ImageMagick installed a plugin is one line, for example
+`convert "$1" -blur 0x6 "$2"`.
 
 ## How it works
 
@@ -160,7 +219,7 @@ new size and each save.
 2. **Rotate, flip, crop, save** (done): edit mode, selection, PNG and
    JPEG, unsaved changes asked.
 3. **Selection as a new image, color picker, pencil, undo** (done).
-4. Plugins: executables called with `in.png out.png`, the result is
-   loaded back.
+4. **Plugins** (done): executables called with `in.png out.png`, four
+   shipped, `--convert` mode for them and for scripts.
 5. Release: wok receipt, default image viewer in slitaz-configs,
    gpicsview out of the flavors.

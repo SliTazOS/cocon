@@ -44,4 +44,19 @@
   the old image itself, no copy. The `*` follows the undo.
 - The header bar button of the edit mode is now a palette, the pencil
   icon is the pencil tool. Revert moved to the menu.
+- Milestone 4, plugins: executables in `~/.config/lxtaz/image/plugins/`
+  or `/usr/share/lxtaz-image/plugins/`, called with `IN.png OUT.png`
+  and the answer to an optional question (`Name`, `Name[fr]`, `Ask`,
+  `Default`, `Key` header comments). They get the selection when there
+  is one: a result of the same size goes back in its place, any other
+  becomes the image, one undo step. Errors show stderr, a slow plugin
+  can be cancelled, the window waits meanwhile. Plugins menu in the
+  edit bar and the main menu, with the folder and a reload.
+- `lxtaz-image --convert OP IN OUT` (gray, invert, pixelate:SIZE,
+  resize:WIDTH or PERCENT%): no window, no display, so the four plugins
+  shipped (Grayscale, Invert Colors, Pixelate, Resize) need nothing
+  installed, and scripts can use it.
+- The size of the selection and the color picked moved from the edit
+  bar to the header bar, the width field is narrower: the bar fits a
+  900 pixel window in French with the Plugins button.
 - French translation; tr and ko left to their translators.

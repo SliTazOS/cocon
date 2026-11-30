@@ -14,9 +14,10 @@ DATADIR ?= $(PREFIX)/share
 
 GETTEXT_PACKAGE ?= lxtaz-image
 LOCALEDIR ?= $(PREFIX)/share/locale
+PKGDATADIR ?= $(DATADIR)/lxtaz-image
 VERSION ?= dev
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
-           -DVERSION=\"$(VERSION)\"
+           -DVERSION=\"$(VERSION)\" -DPKGDATADIR=\"$(PKGDATADIR)\"
 
 all: lxtaz-image
 
@@ -28,6 +29,8 @@ clean:
 
 install: lxtaz-image
 	install -Dm755 lxtaz-image $(DESTDIR)$(BINDIR)/lxtaz-image
+	install -d $(DESTDIR)$(PKGDATADIR)/plugins
+	install -m755 ../data/plugins/* $(DESTDIR)$(PKGDATADIR)/plugins/
 	install -Dm644 ../data/lxtaz-image.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-image.desktop
 	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-image.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-image.svg
 	for s in 22 24 32 48; do \

@@ -9,6 +9,7 @@
  *   lxtaz-image [FILE|FOLDER...]   show the images
  *   lxtaz-image -f FILE            start in fullscreen
  *   lxtaz-image -s FOLDER          start the slideshow
+ *   lxtaz-image --convert OP IN OUT   no window: write IN changed to OUT
  *
  * Keys: Right/Space/PageDown next, Left/BackSpace/PageUp previous (the
  * arrows move a zoomed image instead), Home/End first/last, + - zoom,
@@ -28,6 +29,12 @@
  * the type follows the name (PNG, JPEG at quality 90, what gdk-pixbuf
  * writes). Edits work on the cairo surface itself.
  *
+ * Plugins: executables of ~/.config/lxtaz/image/plugins and
+ * /usr/share/lxtaz-image/plugins, called with IN.png OUT.png on the
+ * selection or the image (header comments Name, Ask, Default, Key: see
+ * the README). Ours call `lxtaz-image --convert OP IN OUT` (gray,
+ * invert, pixelate:SIZE, resize:WIDTH), which runs without a window.
+ *
  * How: one image in memory at a time, as a cairo surface (4 bytes per
  * pixel, the gdk-pixbuf copy is freed once converted). Only the visible
  * part is scaled, into a buffer of the size on screen, and that buffer is
@@ -42,9 +49,11 @@
  */
 #include <gtk/gtk.h>
 #include <glib/gi18n.h>
+#include <glib/gstdio.h>
 #include <locale.h>
 #include <malloc.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -53,6 +62,10 @@
 #endif
 #ifndef LOCALEDIR
 #define LOCALEDIR "/usr/share/locale"
+#endif
+
+#ifndef PKGDATADIR
+#define PKGDATADIR "/usr/share/lxtaz-image"
 #endif
 
 #define APP_ID      "org.slitaz.lxtaz.image"
@@ -75,7 +88,7 @@
 
 static GtkApplication *app;
 static GtkWidget *win, *hbar, *vbox, *area, *btn_prev, *btn_next;
-static GtkWidget *toolbar, *lbl_sel;    /* edit mode, built on first use */
+static GtkWidget *toolbar;       /* edit mode, built on first use */
 static GMenuModel *menu_model;
 
 static GPtrArray *list;          /* image paths */
@@ -128,6 +141,14 @@ static GtkWidget *btn_color, *spin_width;
 static gboolean settings_dirty;
 
 static void undo_clear(void);
+
+typedef struct {
+    gchar *path, *name;          /* the executable, its name in the menu */
+    gchar *ask, *def;            /* a question before the run, its default answer */
+    gchar *key;                  /* accelerator */
+} Plugin;
+static GPtrArray *plugins;
+static GMenu *plugins_menu;      /* filled by plugins_scan() */
 
 static void show_index(int i);
 static void slideshow_set(gboolean on);
@@ -411,12 +432,6 @@ static gboolean on_title_idle(gpointer data) {
     for (guint i = 0; i < G_N_ELEMENTS(en); i++)
         g_simple_action_set_enabled(G_SIMPLE_ACTION(
             g_action_map_lookup_action(G_ACTION_MAP(win), en[i].name)), en[i].on);
-    if (lbl_sel) {
-        gchar *s = sel_on ? g_strdup_printf("%d × %d", sel_w, sel_h) :
-                   tool == TOOL_PICKER ? g_strdup(pick_hex) : NULL;
-        gtk_label_set_text(GTK_LABEL(lbl_sel), s ? s : "");
-        g_free(s);
-    }
     if (!has) {
         gtk_header_bar_set_title(GTK_HEADER_BAR(hbar), _("LXTaz Image"));
         gtk_header_bar_set_subtitle(GTK_HEADER_BAR(hbar), NULL);
@@ -430,6 +445,15 @@ static gboolean on_title_idle(gpointer data) {
                               img_w, img_h, (int)round(cur_zoom() * 100));
     else
         sub = g_strdup_printf("%d / %u", cur + 1, list->len);
+    /* edit mode: the selection size, else the color just picked */
+    gchar *more = sel_on ? g_strdup_printf(_("selection %d × %d"), sel_w, sel_h) :
+                  editing && tool == TOOL_PICKER ? g_strdup(pick_hex) : NULL;
+    if (more && img) {
+        gchar *t = g_strconcat(sub, "  ·  ", more, NULL);
+        g_free(sub);
+        sub = t;
+    }
+    g_free(more);
     gchar *title = g_strconcat(modified ? "*" : "", name, NULL);
     gtk_header_bar_set_title(GTK_HEADER_BAR(hbar), title);
     gtk_header_bar_set_subtitle(GTK_HEADER_BAR(hbar), sub);
@@ -1180,7 +1204,7 @@ static GtkWidget *tool_button(const char *icon, const char *label, const char *t
 }
 
 /* The edit bar, built the first time the edit mode is used:
- * tools, color, width | rotate, flip | crop, new image, info ... undo, save */
+ * tools, color, width | rotate, flip | crop, new image, plugins ... undo, save */
 static void build_toolbar(void) {
     static const struct { const char *icon, *label, *tip, *action; } items[] = {
         { "edit-select-all-symbolic", NULL, N_("Selection: drag over the image (M)"),
@@ -1220,14 +1244,20 @@ static void build_toolbar(void) {
             gtk_spin_button_set_value(GTK_SPIN_BUTTON(spin_width), pen_width);
             gtk_widget_set_tooltip_text(spin_width, _("Pencil width, in pixels ([ and ])"));
             gtk_widget_set_can_focus(spin_width, FALSE);    /* the keys stay ours */
+            gtk_entry_set_width_chars(GTK_ENTRY(spin_width), 3);
+            gtk_entry_set_max_width_chars(GTK_ENTRY(spin_width), 3);
             g_signal_connect(spin_width, "value-changed", G_CALLBACK(on_width_changed), NULL);
             gtk_box_pack_start(b, spin_width, FALSE, FALSE, 0);
         }
         gtk_box_pack_start(b, gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 4);
     }
-    lbl_sel = gtk_label_new(NULL);
-    gtk_style_context_add_class(gtk_widget_get_style_context(lbl_sel), "dim-label");
-    gtk_box_pack_start(b, lbl_sel, FALSE, FALSE, 6);
+    GtkWidget *pm = gtk_menu_button_new();
+    gtk_button_set_label(GTK_BUTTON(pm), _("Plugins"));
+    gtk_button_set_relief(GTK_BUTTON(pm), GTK_RELIEF_NONE);
+    gtk_widget_set_can_focus(pm, FALSE);
+    gtk_widget_set_tooltip_text(pm, _("Run a plugin on the selection, else on the image"));
+    gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(pm), G_MENU_MODEL(plugins_menu));
+    gtk_box_pack_start(b, pm, FALSE, FALSE, 0);
     gtk_box_pack_end(b, tool_button("document-save-symbolic", NULL,
         _("Save (Ctrl+S)"), "win.save"), FALSE, FALSE, 0);
     gtk_box_pack_end(b, tool_button("edit-undo-symbolic", NULL,
@@ -1288,6 +1318,323 @@ static void draw_selection(cairo_t *cr) {
     cairo_set_source_rgb(cr, 0, 0, 0);
     cairo_stroke(cr);
     cairo_restore(cr);
+}
+
+/* ---------- plugins: executables called with IN.png OUT.png ---------- */
+
+static void plugin_free(gpointer data) {
+    Plugin *p = data;
+    g_free(p->path); g_free(p->name); g_free(p->ask); g_free(p->def); g_free(p->key);
+    g_free(p);
+}
+
+/* Value of a "# Key: value" header line, NULL when the line is not one.
+ * The value stops at two spaces, room for a comment. */
+static gchar *header_value(const char *line, const char *key) {
+    if (line[0] != '#') return NULL;
+    const char *p = line + 1;
+    while (*p == ' ') p++;
+    gsize n = strlen(key);
+    if (strncmp(p, key, n) || p[n] != ':') return NULL;
+    gchar *v = g_strdup(p + n + 1);
+    char *end = strstr(v, "  ");
+    if (end) *end = 0;
+    g_strstrip(v);
+    if (*v) return v;
+    g_free(v);
+    return NULL;
+}
+
+/* Take the header `key` of a line into *dst; "Key[fr]" (the language of
+ * the session) wins over "Key". */
+static void header_take(const char *line, const char *key, gboolean l10n,
+                        gchar **dst, gboolean *local) {
+    gchar *v = NULL;
+    if (l10n) {
+        const char *lang = g_get_language_names()[0];
+        gchar *lk = g_strdup_printf("%s[%.2s]", key, lang);
+        v = header_value(line, lk);
+        g_free(lk);
+        if (v) *local = TRUE;
+    }
+    if (!v && !(l10n && *local && *dst)) v = header_value(line, key);
+    if (!v) return;
+    g_free(*dst);
+    *dst = v;
+}
+
+static Plugin *plugin_read(const char *path) {
+    FILE *f = fopen(path, "r");
+    if (!f) return NULL;
+    Plugin *p = g_new0(Plugin, 1);
+    p->path = g_strdup(path);
+    gboolean lname = FALSE, lask = FALSE, no = FALSE;
+    char line[512];
+    for (int i = 0; i < 30 && fgets(line, sizeof line, f); i++) {
+        if (!g_utf8_validate(line, -1, NULL)) break;    /* a binary: its name will do */
+        header_take(line, "Name", TRUE, &p->name, &lname);
+        header_take(line, "Ask", TRUE, &p->ask, &lask);
+        header_take(line, "Default", FALSE, &p->def, &no);
+        header_take(line, "Key", FALSE, &p->key, &no);
+    }
+    fclose(f);
+    if (!p->name) p->name = g_path_get_basename(path);
+    return p;
+}
+
+static gchar *plugins_user_dir(void) {
+    return g_build_filename(g_get_user_config_dir(), "lxtaz", "image", "plugins", NULL);
+}
+
+static int cmp_plugins(gconstpointer a, gconstpointer b) {
+    return g_utf8_collate((*(Plugin **)a)->name, (*(Plugin **)b)->name);
+}
+
+/* Read the plugin folders (a user file hides ours of the same name) and
+ * fill the Plugins menu, live in the main menu and the edit bar. */
+static void plugins_scan(void) {
+    if (plugins)                /* keys of the plugins that may be gone */
+        for (guint i = 0; i < plugins->len; i++) {
+            const char *none[] = { NULL };
+            gchar *d = g_action_print_detailed_name("win.plugin", g_variant_new_string(
+                ((Plugin *)g_ptr_array_index(plugins, i))->path));
+            gtk_application_set_accels_for_action(app, d, none);
+            g_free(d);
+        }
+    g_clear_pointer(&plugins, g_ptr_array_unref);
+    plugins = g_ptr_array_new_with_free_func(plugin_free);
+    GHashTable *seen = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    gchar *dirs[] = { plugins_user_dir(), g_strdup(PKGDATADIR "/plugins") };
+    for (int k = 0; k < 2; k++) {
+        GDir *d = g_dir_open(dirs[k], 0, NULL);
+        const char *n;
+        while (d && (n = g_dir_read_name(d))) {
+            gchar *path = g_build_filename(dirs[k], n, NULL);
+            Plugin *p = NULL;
+            if (n[0] != '.' && !g_hash_table_contains(seen, n) &&
+                !g_file_test(path, G_FILE_TEST_IS_DIR) &&
+                g_file_test(path, G_FILE_TEST_IS_EXECUTABLE))
+                p = plugin_read(path);
+            if (p) {
+                g_hash_table_add(seen, g_strdup(n));
+                g_ptr_array_add(plugins, p);
+            }
+            g_free(path);
+        }
+        if (d) g_dir_close(d);
+        g_free(dirs[k]);
+    }
+    g_hash_table_unref(seen);
+    g_ptr_array_sort(plugins, cmp_plugins);
+
+    g_menu_remove_all(plugins_menu);
+    GMenu *s = g_menu_new();
+    for (guint i = 0; i < plugins->len; i++) {
+        Plugin *p = g_ptr_array_index(plugins, i);
+        gchar *label = g_strconcat(p->name, p->ask ? "…" : "", NULL);
+        GMenuItem *it = g_menu_item_new(label, NULL);
+        g_menu_item_set_action_and_target(it, "win.plugin", "s", p->path);
+        g_menu_append_item(s, it);
+        g_object_unref(it);
+        g_free(label);
+        if (p->key) {
+            const char *keys[] = { p->key, NULL };
+            gchar *d = g_action_print_detailed_name("win.plugin",
+                                                    g_variant_new_string(p->path));
+            gtk_application_set_accels_for_action(app, d, keys);
+            g_free(d);
+        }
+    }
+    g_menu_append_section(plugins_menu, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    s = g_menu_new();
+    g_menu_append(s, _("Open the Plugins _Folder"), "win.plugins-folder");
+    g_menu_append(s, _("_Reload the Plugins"), "win.plugins-reload");
+    g_menu_append_section(plugins_menu, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+    if (dbg()) g_printerr("lxtaz-image: %u plugins\n", plugins->len);
+}
+
+static void plugins_folder(void) {
+    gchar *dir = plugins_user_dir();
+    g_mkdir_with_parents(dir, 0755);
+    gchar *uri = g_filename_to_uri(dir, NULL, NULL);
+    GError *e = NULL;
+    if (!g_app_info_launch_default_for_uri(uri, NULL, &e))
+        error_dialog(_("The plugins folder cannot be opened."), e ? e->message : dir);
+    g_clear_error(&e);
+    g_free(uri);
+    g_free(dir);
+}
+
+/* The question of a plugin; NULL when cancelled */
+static gchar *plugin_ask(Plugin *p) {
+    GtkWidget *d = gtk_dialog_new_with_buttons(p->name, GTK_WINDOW(win),
+        GTK_DIALOG_MODAL | GTK_DIALOG_USE_HEADER_BAR, _("_Cancel"), GTK_RESPONSE_CANCEL,
+        _("_Apply"), GTK_RESPONSE_ACCEPT, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+    GtkWidget *box = gtk_dialog_get_content_area(GTK_DIALOG(d));
+    gtk_container_set_border_width(GTK_CONTAINER(box), 12);
+    gtk_box_set_spacing(GTK_BOX(box), 8);
+    GtkWidget *l = gtk_label_new(p->ask);
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    GtkWidget *entry = gtk_entry_new();
+    gtk_entry_set_text(GTK_ENTRY(entry), p->def ? p->def : "");
+    gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
+    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), entry, FALSE, FALSE, 0);
+    gtk_widget_show_all(box);
+    gchar *answer = NULL;
+    if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT)
+        answer = g_strdup(gtk_entry_get_text(GTK_ENTRY(entry)));
+    gtk_widget_destroy(d);
+    return answer;
+}
+
+typedef struct {
+    GMainLoop *loop;
+    GSubprocess *proc;
+    GtkWidget *dlg;
+    const char *name;
+    gchar *out, *err;
+} PluginRun;
+
+static void on_plugin_done(GObject *src, GAsyncResult *res, gpointer data) {
+    PluginRun *r = data;
+    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(src), res, &r->out, &r->err, NULL);
+    g_main_loop_quit(r->loop);
+}
+
+static void on_plugin_cancel(GtkDialog *d, int response, gpointer data) {
+    (void)d; (void)response;
+    g_subprocess_force_exit(((PluginRun *)data)->proc);
+}
+
+/* Still running after half a second: say so, with a way to stop it */
+static gboolean on_plugin_slow(gpointer data) {
+    PluginRun *r = data;
+    r->dlg = gtk_message_dialog_new(GTK_WINDOW(win), GTK_DIALOG_MODAL,
+        GTK_MESSAGE_INFO, GTK_BUTTONS_CANCEL, _("Running “%s”…"), r->name);
+    g_signal_connect(r->dlg, "response", G_CALLBACK(on_plugin_cancel), r);
+    gtk_widget_show(r->dlg);
+    return G_SOURCE_REMOVE;
+}
+
+/* Run a plugin on the selection, else on the image: PLUGIN IN.png OUT.png
+ * [ANSWER]. An OUT of the size of the selection goes back in its place,
+ * any other OUT becomes the image; one undo step either way. No OUT:
+ * the first line it printed is shown. */
+static void plugin_run(Plugin *p) {
+    if (!img || !list || cur < 0) return;
+    gchar *answer = p->ask ? plugin_ask(p) : NULL;
+    if (p->ask && !answer) return;
+    gboolean part = sel_on;
+    int rx = part ? sel_x : 0, ry = part ? sel_y : 0;
+    int rw = part ? sel_w : img_w, rh = part ? sel_h : img_h;
+    GError *e = NULL;
+    gchar *tmp = g_dir_make_tmp("lxtaz-image-XXXXXX", &e);
+    gchar *in = tmp ? g_build_filename(tmp, "in.png", NULL) : NULL;
+    gchar *out = tmp ? g_build_filename(tmp, "out.png", NULL) : NULL;
+    GdkPixbuf *pb = tmp ? pixbuf_from_rect(TRUE, rx, ry, rw, rh) : NULL;
+    PluginRun r = { NULL, NULL, NULL, p->name, NULL, NULL };
+    /* light compression: the file lives a moment */
+    if (pb && gdk_pixbuf_save(pb, in, "png", &e, "compression", "1", NULL)) {
+        GSubprocessLauncher *l = g_subprocess_launcher_new(
+            G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
+        const char *file = g_ptr_array_index(list, cur);
+        gchar *dir = g_path_get_dirname(file);
+        gchar *sel = part ? g_strdup_printf("%d %d %d %d", rx, ry, rw, rh) : g_strdup("");
+        g_subprocess_launcher_set_cwd(l, dir);
+        g_subprocess_launcher_setenv(l, "LXTAZ_IMAGE_FILE", file, TRUE);
+        g_subprocess_launcher_setenv(l, "LXTAZ_IMAGE_SELECTION", sel, TRUE);
+        r.proc = g_subprocess_launcher_spawn(l, &e, p->path, in, out, answer, NULL);
+        g_free(sel);
+        g_free(dir);
+        g_object_unref(l);
+    }
+    g_clear_object(&pb);
+    if (!r.proc) {
+        error_dialog(_("The plugin cannot be started."), e ? e->message : NULL);
+    } else {
+        /* the window sleeps meanwhile: every event goes to nothing */
+        GtkWidget *inv = gtk_invisible_new();
+        gtk_widget_show(inv);
+        gtk_grab_add(inv);
+        guint slow = g_timeout_add(500, on_plugin_slow, &r);
+        r.loop = g_main_loop_new(NULL, FALSE);
+        g_subprocess_communicate_utf8_async(r.proc, NULL, NULL, on_plugin_done, &r);
+        g_main_loop_run(r.loop);
+        g_main_loop_unref(r.loop);
+        if (!r.dlg) g_source_remove(slow);
+        else gtk_widget_destroy(r.dlg);
+        gtk_grab_remove(inv);
+        gtk_widget_destroy(inv);
+
+        gboolean ok = g_subprocess_get_if_exited(r.proc) &&
+                      g_subprocess_get_exit_status(r.proc) == 0;
+        if (dbg()) g_printerr("lxtaz-image: plugin %s on %dx%d: %s\n", p->path, rw, rh,
+                              ok ? "ok" : "FAILED");
+        GdkPixbuf *res = ok && g_file_test(out, G_FILE_TEST_EXISTS) ?
+                         gdk_pixbuf_new_from_file(out, &e) : NULL;
+        cairo_surface_t *s = res ? surface_from_pixbuf(res) : NULL;
+        if (s && cairo_surface_status(s) != CAIRO_STATUS_SUCCESS)
+            g_clear_pointer(&s, cairo_surface_destroy);
+        if (!ok) {
+            gchar *what = g_strdup_printf(_("“%s” failed."), p->name);
+            error_dialog(what, r.err && *r.err ? g_strstrip(r.err) : NULL);
+            g_free(what);
+        } else if (res && !s) {
+            error_dialog(_("Not enough memory for this image."), NULL);
+        } else if (e) {
+            error_dialog(_("The result of the plugin cannot be read."), e->message);
+        } else if (s && part && gdk_pixbuf_get_width(res) == rw &&
+                   gdk_pixbuf_get_height(res) == rh) {
+            if (undo_keep()) {          /* back in its place, selection kept */
+                cairo_t *cr = cairo_create(img);
+                cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+                cairo_set_source_surface(cr, s, rx, ry);
+                cairo_rectangle(cr, rx, ry, rw, rh);
+                cairo_fill(cr);
+                cairo_destroy(cr);
+                edited(NULL);
+                sel_on = TRUE;
+            }
+            cairo_surface_destroy(s);
+        } else if (s) {
+            fit = TRUE;
+            scroll_x = scroll_y = 0;
+            edited(s);
+        } else if (r.out && *g_strstrip(r.out)) {   /* nothing made: what it says */
+            char *nl = strchr(r.out, '\n');
+            if (nl) *nl = 0;
+            GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(win), GTK_DIALOG_MODAL,
+                GTK_MESSAGE_INFO, GTK_BUTTONS_CLOSE, "%s", r.out);
+            gtk_dialog_run(GTK_DIALOG(d));
+            gtk_widget_destroy(d);
+        }
+        g_clear_object(&res);
+        g_object_unref(r.proc);
+    }
+    g_clear_error(&e);
+    g_free(r.out);
+    g_free(r.err);
+    if (in) g_unlink(in);
+    if (out) g_unlink(out);
+    if (tmp) g_rmdir(tmp);
+    g_free(in);
+    g_free(out);
+    g_free(tmp);
+    g_free(answer);
+}
+
+static void plugin_run_path(const char *path) {
+    for (guint i = 0; plugins && i < plugins->len; i++) {
+        Plugin *p = g_ptr_array_index(plugins, i);
+        if (!strcmp(p->path, path)) {
+            plugin_run(p);
+            return;
+        }
+    }
 }
 
 /* ---------- mouse, keys, drop ---------- */
@@ -1571,6 +1918,13 @@ ACTION(a_revert, revert())
 ACTION(a_undo, undo_last())
 ACTION(a_new, save_selection())
 ACTION(a_copy, copy_image())
+ACTION(a_plugins_folder, plugins_folder())
+ACTION(a_plugins_reload, plugins_scan())
+
+static void a_plugin(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a; (void)d;
+    plugin_run_path(g_variant_get_string(v, NULL));
+}
 
 static void a_tool(GSimpleAction *a, GVariant *v, gpointer d) {
     (void)a; (void)d;
@@ -1696,6 +2050,9 @@ static const GActionEntry win_actions[] = {
     { "new", a_new, NULL, NULL, NULL, { 0 } },
     { "copy", a_copy, NULL, NULL, NULL, { 0 } },
     { "tool", NULL, "s", "'select'", a_tool, { 0 } },
+    { "plugin", a_plugin, "s", NULL, NULL, { 0 } },
+    { "plugins-folder", a_plugins_folder, NULL, NULL, NULL, { 0 } },
+    { "plugins-reload", a_plugins_reload, NULL, NULL, NULL, { 0 } },
     { "shortcuts", a_shortcuts, NULL, NULL, NULL, { 0 } },
     { "about", a_about, NULL, NULL, NULL, { 0 } },
 };
@@ -1723,6 +2080,7 @@ static GMenuModel *build_menu(void) {
         { N_("Sa_ve"), "win.save" },
         { N_("Save _As…"), "win.save-as" },
         { N_("_Revert"), "win.revert" },
+        { NULL, "plugins" },
         { NULL, NULL },
         { N_("Move to the _Trash"), "win.trash" },
         { NULL, NULL },
@@ -1734,6 +2092,8 @@ static GMenuModel *build_menu(void) {
     for (guint i = 0; i < G_N_ELEMENTS(items); i++) {
         if (items[i].label) {
             g_menu_append(s, _(items[i].label), items[i].action);
+        } else if (items[i].action && !strcmp(items[i].action, "plugins")) {
+            g_menu_append_submenu(s, _("_Plugins"), G_MENU_MODEL(plugins_menu));
         } else if (items[i].action) {   /* the delay submenu */
             GMenu *sub = g_menu_new();
             for (guint k = 0; k < G_N_ELEMENTS(delays); k++) {
@@ -1775,7 +2135,7 @@ static gboolean on_delete(GtkWidget *w, GdkEvent *e, gpointer data) {
 
 static void on_destroy(GtkWidget *w, gpointer data) {
     (void)w; (void)data;
-    toolbar = lbl_sel = btn_color = spin_width = NULL;
+    toolbar = btn_color = spin_width = NULL;
     if (settings_dirty) save_settings();        /* pencil color and width */
     guint *timers[] = { &hide_timer, &slide_timer, &title_idle };
     for (guint i = 0; i < G_N_ELEMENTS(timers); i++) {
@@ -1839,6 +2199,8 @@ static void build_window(void) {
     GtkWidget *menu_btn = gtk_menu_button_new();
     gtk_button_set_image(GTK_BUTTON(menu_btn),
         gtk_image_new_from_icon_name("open-menu-symbolic", GTK_ICON_SIZE_BUTTON));
+    plugins_menu = g_menu_new();
+    plugins_scan();
     menu_model = build_menu();
     gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(menu_btn), menu_model);
     gtk_widget_set_focus_on_click(menu_btn, FALSE);
@@ -1911,11 +2273,73 @@ static void on_open(GApplication *a, GFile **files, int n, const char *hint,
     opt_slide = FALSE;
 }
 
+/* lxtaz-image --convert OP IN OUT: the few operations our plugins need,
+ * without ImageMagick; no window, no display. OP is gray, invert,
+ * pixelate:SIZE, resize:WIDTH or resize:PERCENT%. */
+static int convert_cli(const char *op, const char *in, const char *out) {
+    GError *e = NULL;
+    GdkPixbuf *pb = gdk_pixbuf_new_from_file(in, &e), *res = NULL;
+    if (!pb) {
+        g_printerr("lxtaz-image: %s\n", e->message);
+        return 1;
+    }
+    GdkPixbuf *up = gdk_pixbuf_apply_embedded_orientation(pb);
+    if (up) { g_object_unref(pb); pb = up; }
+    int w = gdk_pixbuf_get_width(pb), h = gdk_pixbuf_get_height(pb);
+    const char *arg = strchr(op, ':');
+    arg = arg ? arg + 1 : "";
+    if (!strcmp(op, "gray")) {
+        res = gdk_pixbuf_copy(pb);
+        if (res) gdk_pixbuf_saturate_and_pixelate(pb, res, 0, FALSE);
+    } else if (!strcmp(op, "invert")) {
+        res = gdk_pixbuf_copy(pb);
+        int n = res ? gdk_pixbuf_get_n_channels(res) : 0;
+        for (int y = 0; res && y < h; y++) {
+            guchar *p = gdk_pixbuf_get_pixels(res) + (gsize)y * gdk_pixbuf_get_rowstride(res);
+            for (int x = 0; x < w; x++, p += n) {
+                p[0] = 255 - p[0]; p[1] = 255 - p[1]; p[2] = 255 - p[2];
+            }
+        }
+    } else if (g_str_has_prefix(op, "pixelate")) {
+        int n = CLAMP(atoi(arg), 2, 1000);
+        GdkPixbuf *small = gdk_pixbuf_scale_simple(pb, MAX(1, w / n), MAX(1, h / n),
+                                                   GDK_INTERP_BILINEAR);
+        if (small) res = gdk_pixbuf_scale_simple(small, w, h, GDK_INTERP_NEAREST);
+        g_clear_object(&small);
+    } else if (g_str_has_prefix(op, "resize")) {
+        char *end = NULL;
+        double v = g_ascii_strtod(arg, &end);
+        int nw = (int)round(end && *end == '%' ? w * v / 100 : v);
+        int nh = MAX(1, (int)round((double)h * nw / w));
+        if (nw < 1 || nw > MAX_SIDE || nh > MAX_SIDE) {
+            g_printerr("lxtaz-image: resize: a width from 1 to %d pixels, or a percentage\n",
+                       MAX_SIDE);
+            return 2;
+        }
+        res = gdk_pixbuf_scale_simple(pb, nw, nh, GDK_INTERP_BILINEAR);
+    } else {
+        g_printerr("Usage: lxtaz-image --convert OP IN OUT\n"
+                   "OP: gray, invert, pixelate:SIZE, resize:WIDTH, resize:PERCENT%%\n");
+        return 2;
+    }
+    g_object_unref(pb);
+    gchar *type = writer_for(out);
+    gboolean ok = FALSE;
+    if (!res) g_printerr("lxtaz-image: not enough memory\n");
+    else if (!type) g_printerr("lxtaz-image: %s: this file type cannot be written\n", out);
+    else if (!strcmp(type, "jpeg")) ok = gdk_pixbuf_save(res, out, type, &e, "quality", "90", NULL);
+    else ok = gdk_pixbuf_save(res, out, type, &e, NULL);
+    if (e) g_printerr("lxtaz-image: %s\n", e->message);
+    return ok ? 0 : 1;
+}
+
 int main(int argc, char **argv) {
     setlocale(LC_ALL, "");
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
     textdomain(GETTEXT_PACKAGE);
+    if (argc > 1 && (!strcmp(argv[1], "--convert") || !strcmp(argv[1], "-c")))
+        return argc == 5 ? convert_cli(argv[2], argv[3], argv[4]) : convert_cli("", "", "");
     g_setenv("NO_AT_BRIDGE", "1", TRUE);
     g_set_prgname("lxtaz-image");
     g_set_application_name(_("LXTaz Image"));
@@ -1930,6 +2354,9 @@ int main(int argc, char **argv) {
         G_OPTION_ARG_NONE, _("Start in fullscreen"), NULL);
     g_application_add_main_option(G_APPLICATION(app), "slideshow", 's', 0,
         G_OPTION_ARG_NONE, _("Start the slideshow"), NULL);
+    g_application_add_main_option(G_APPLICATION(app), "convert", 'c', 0,
+        G_OPTION_ARG_STRING, _("No window: write IN changed to OUT (gray, invert, pixelate:SIZE, resize:WIDTH)"),
+        "OP IN OUT");
     g_signal_connect(app, "handle-local-options", G_CALLBACK(on_local_options), NULL);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
     g_signal_connect(app, "open", G_CALLBACK(on_open), NULL);
