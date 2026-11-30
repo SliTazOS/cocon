@@ -147,7 +147,7 @@ EOT
 # name on an upgraded system. Only our own names are rewritten (lxtaz-*
 # commands and ids, LXTaz in *ShowIn= and keybinds, our directories), a
 # user path that happens to hold "lxtaz" is not touched.
-OLD='lxtaz-\|LXTaz\|share/lxtaz\|xdg/lxtaz\|config/lxtaz'
+OLD='lxtaz-\|LXTaz\|share/lxtaz\|xdg/lxtaz\|config/lxtaz\|etc/lxtaz\|-session=lxtaz$'
 
 rename_in() {
 	[ -f "$1" ] || return
@@ -157,7 +157,8 @@ rename_in() {
 	t=$(mktemp) || return
 	# cat back: same inode, owner and mode (root fixes files of a home)
 	sed 's/lxtaz-/cocon-/g; s/LXTaz/Cocon/g; s|share/lxtaz|share/cocon|g
-		s|xdg/lxtaz|xdg/cocon|g; s|config/lxtaz|config/cocon|g' "$1" > "$t" &&
+		s|xdg/lxtaz|xdg/cocon|g; s|config/lxtaz|config/cocon|g
+		s|etc/lxtaz|etc/cocon|g; s|-session=lxtaz$|-session=cocon|' "$1" > "$t" &&
 		cat "$t" > "$1"
 	rm -f "$t"
 }
