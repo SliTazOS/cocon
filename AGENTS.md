@@ -63,8 +63,8 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   line (e.g. `grep -E "ph-test|..."` on the same line) → shell suicide +
   output-less timeout. Use the bracket trick (`grep -E "ph-tes[t]"`) or kill
   by PID.
-- No `xwininfo/xprop/xdotool`, no PIL. GUI checks = EWMH probing or
-  local pixel stats (§5) — never Read a PNG into the session.
+- No `xwininfo/xprop/xdotool`, no PIL. GUI checks = EWMH probing, local
+  pixel stats, or Read a small cropped PNG of your own window (§5).
 - Session D-Bus is FINE (see §6 — an old note claiming otherwise was an
   agent-shell artifact). If your shell lacks `DBUS_SESSION_BUS_ADDRESS`,
   export it from the live value (check `dbus-send --session … ListNames`).
@@ -248,10 +248,10 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 
 ## 5. Screenshots / visual debug
 
-- **NEVER send images to the provider** (2 session-killing image-limit
-  crashes, Sep 15 evening). Take screenshots if needed but analyze them
-  LOCALLY and report NUMBERS only (avg color / distinct-color counts per
-  region, computed with a tiny gdk-pixbuf tool). Never Read a PNG.
+- **Images in the session: small and few.** Reading screenshots is how
+  an agent checks its own GUI work, do it. But 2 sessions died on the
+  image limit (Sep 15): crop to the region that matters (`convert -crop`),
+  keep it under ~800 px, a handful per session, never a full 4K capture.
 - Text-only window probing (no screenshots at all): `/tmp/xlist.c` (Xlib:
   EWMH client list with geometry + FULL/HID/ABV flags), `/tmp/xgeom.c`
   (frame geometry of a window by name substring — client coords from

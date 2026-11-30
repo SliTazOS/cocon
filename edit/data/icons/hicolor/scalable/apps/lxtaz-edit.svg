@@ -1,23 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Lxtaz Edit: a white page with text lines, the code ones colored,
-       and a SliTaz orange pencil across it, on the dark tile shared with
-       the lxtaz tools. Readable at 20-24 px. -->
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
-  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
-        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
-  <path d="M14 10 H40 L50 20 V54 H14 Z" fill="#ffffff"/>
-  <path d="M40 10 V20 H50" fill="#d5d8de"/>
-  <g stroke-width="3.4" stroke-linecap="round">
-    <path d="M20 22 H34" stroke="#3a3e46"/>
-    <path d="M20 30 H28" stroke="#4a8fd8"/>
-    <path d="M32 30 H42" stroke="#3a3e46"/>
-    <path d="M24 38 H36" stroke="#5aa55a"/>
-    <path d="M20 46 H30" stroke="#3a3e46"/>
+  <!-- LXTaz Edit: flat white page with text lines, the code ones
+       colored, and a SliTaz orange pencil across it, no tile. A light
+       edge keeps the page visible on light themes. Readable at 20-24 px. -->
+  <path d="M10 4H42L54 16V60H10Z" fill="#ffffff" stroke="#c8ccd3"
+        stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M42 4V16H54" fill="#d5d8de"/>
+  <g stroke-width="3.6" stroke-linecap="round">
+    <path d="M17 17H33" stroke="#3a3e46"/>
+    <path d="M17 26H26" stroke="#4a8fd8"/>
+    <path d="M30 26H43" stroke="#3a3e46"/>
+    <path d="M22 35H36" stroke="#5aa55a"/>
+    <path d="M17 44H29" stroke="#3a3e46"/>
+    <path d="M17 52H24" stroke="#3a3e46"/>
   </g>
-  <g transform="rotate(45 44 40)">
-    <rect x="40" y="22" width="8" height="26" rx="1.5" fill="#f09609"/>
-    <rect x="40" y="22" width="8" height="5" rx="1.5" fill="#c8c8c8"/>
-    <path d="M40 48 L44 56 L48 48 Z" fill="#f3d3a0"/>
-    <path d="M42.6 53.2 L44 56 L45.4 53.2 Z" fill="#22252b"/>
+  <g transform="rotate(45 46 42)">
+    <rect x="41.5" y="22" width="9" height="28" rx="1" fill="#f09609"/>
+    <rect x="41.5" y="22" width="9" height="5.5" rx="1" fill="#c8c8c8"/>
+    <path d="M41.5 50 L46 59 L50.5 50 Z" fill="#f3d3a0"/>
+    <path d="M44.4 55.8 L46 59 L47.6 55.8 Z" fill="#22252b"/>
   </g>
 </svg>
