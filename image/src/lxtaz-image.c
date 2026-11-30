@@ -1639,8 +1639,25 @@ static void plugin_run_path(const char *path) {
 
 /* ---------- mouse, keys, drop ---------- */
 
+/* Right click: the menu of the header bar; in fullscreen the header
+ * buttons are out of reach, so their actions come first */
 static void popup_menu(GdkEvent *ev) {
-    GtkWidget *m = gtk_menu_new_from_model(menu_model);
+    GMenu *top = g_menu_new();
+    if (is_fullscreen) {
+        GMenu *s = g_menu_new();
+        g_menu_append(s, _("_Previous Image"), "win.prev");
+        g_menu_append(s, _("_Next Image"), "win.next");
+        g_menu_append(s, _("Leave _Fullscreen"), "win.fullscreen");
+        g_menu_append_section(top, NULL, G_MENU_MODEL(s));
+        g_object_unref(s);
+    }
+    for (int i = 0; i < g_menu_model_get_n_items(menu_model); i++) {
+        GMenuItem *it = g_menu_item_new_from_model(menu_model, i);
+        g_menu_append_item(top, it);        /* section by section */
+        g_object_unref(it);
+    }
+    GtkWidget *m = gtk_menu_new_from_model(G_MENU_MODEL(top));
+    g_object_unref(top);
     gtk_menu_attach_to_widget(GTK_MENU(m), win, NULL);
     g_signal_connect(m, "selection-done", G_CALLBACK(gtk_widget_destroy), NULL);
     gtk_menu_popup_at_pointer(GTK_MENU(m), ev);
@@ -1965,64 +1982,88 @@ static void a_about(GSimpleAction *a, GVariant *p, gpointer d) {
         "authors", authors, NULL);
 }
 
-/* GTK's shortcuts window, built here (no .ui file) */
+/* Keyboard shortcuts: two columns of groups, one grid a column so the
+ * keys and the texts line up, keys drawn as key caps (GtkShortcutsWindow
+ * packs rows with several keys badly) */
 static void a_shortcuts(GSimpleAction *a, GVariant *p, gpointer d) {
     (void)a; (void)p; (void)d;
-    static const struct { const char *accel, *title; } keys[] = {
-        { NULL, N_("Images") },
-        { "Right space Page_Down", N_("Next image") },
-        { "Left BackSpace Page_Up", N_("Previous image") },
-        { "Home", N_("First image") },
-        { "End", N_("Last image") },
-        { "Delete", N_("Move to the trash") },
-        { "<Primary>o", N_("Open images") },
-        { NULL, N_("Zoom") },
-        { "plus", N_("Zoom in") },
-        { "minus", N_("Zoom out") },
-        { "0", N_("Best fit") },
-        { "1", N_("Normal size") },
-        { "Left Right Up Down", N_("Move a zoomed image") },
-        { NULL, N_("Edit") },
-        { "e", N_("Edit mode: drag to select") },
-        { "r", N_("Rotate right") },
-        { "<Shift>r", N_("Rotate left") },
-        { "h", N_("Flip horizontally") },
-        { "v", N_("Flip vertically") },
-        { "m", N_("Selection tool") },
-        { "d", N_("Pencil") },
-        { "i", N_("Color picker") },
-        { "bracketleft bracketright", N_("Pencil width") },
-        { "Return", N_("Crop to the selection") },
-        { "<Primary>n", N_("Selection as a new image") },
-        { "<Primary>c", N_("Copy the selection or the image") },
-        { "<Primary>z", N_("Undo") },
-        { "<Primary>s", N_("Save") },
-        { "<Primary><Shift>s", N_("Save as") },
-        { NULL, N_("Window") },
-        { "f F11", N_("Fullscreen") },
-        { "s F5", N_("Slideshow") },
-        { "Escape", N_("Leave the fullscreen or the slideshow") },
-        { "F1", N_("Keyboard shortcuts") },
-        { "q <Primary>q", N_("Quit") },
+    static const struct { const char *keys[4], *title; } rows[] = {
+        { { NULL }, N_("Images") },
+        { { "→", N_("Space"), N_("Page Down") }, N_("Next image") },
+        { { "←", N_("Backspace"), N_("Page Up") }, N_("Previous image") },
+        { { N_("Home"), N_("End") }, N_("First and last image") },
+        { { N_("Ctrl+wheel") }, N_("Previous and next image") },
+        { { NULL }, N_("Zoom") },
+        { { "+", "−", N_("Wheel") }, N_("Zoom in and out") },
+        { { "0" }, N_("Best fit") },
+        { { "1" }, N_("Normal size") },
+        { { "←", "→", "↑", "↓" }, N_("Move a zoomed image") },
+        { { NULL }, N_("View") },
+        { { "F", "F11" }, N_("Fullscreen") },
+        { { "S", "F5" }, N_("Slideshow") },
+        { { N_("Esc") }, N_("Leave the fullscreen or the slideshow") },
+        { { "F1" }, N_("Keyboard shortcuts") },
+        { { "Q", "Ctrl+Q" }, N_("Quit") },
+        { { NULL }, NULL },                 /* second column */
+        { { NULL }, N_("Edit") },
+        { { "E" }, N_("Edit mode") },
+        { { "M" }, N_("Selection tool") },
+        { { "D" }, N_("Pencil") },
+        { { "I" }, N_("Color picker") },
+        { { "[", "]" }, N_("Pencil width") },
+        { { "R", N_("Shift+R") }, N_("Rotate right and left") },
+        { { "H", "V" }, N_("Flip horizontally and vertically") },
+        { { N_("Enter") }, N_("Crop to the selection") },
+        { { "Ctrl+Z" }, N_("Undo") },
+        { { NULL }, N_("File") },
+        { { "Ctrl+O" }, N_("Open images") },
+        { { "Ctrl+S" }, N_("Save") },
+        { { N_("Ctrl+Shift+S") }, N_("Save as") },
+        { { "Ctrl+N" }, N_("Selection as a new image") },
+        { { "Ctrl+C" }, N_("Copy the selection or the image") },
+        { { N_("Delete") }, N_("Move to the trash") },
     };
-    GtkWidget *sw = g_object_new(GTK_TYPE_SHORTCUTS_WINDOW, "modal", TRUE,
-                                 "transient-for", win, NULL);
-    GtkWidget *sec = g_object_new(GTK_TYPE_SHORTCUTS_SECTION,
-                                  "section-name", "main", "visible", TRUE, NULL);
-    GtkWidget *grp = NULL;
-    for (guint i = 0; i < G_N_ELEMENTS(keys); i++) {
-        if (!keys[i].accel) {
-            grp = g_object_new(GTK_TYPE_SHORTCUTS_GROUP, "title", _(keys[i].title),
-                               "visible", TRUE, NULL);
-            gtk_container_add(GTK_CONTAINER(sec), grp);
+    GtkWidget *dlg = g_object_new(GTK_TYPE_DIALOG, "use-header-bar", 1,
+        "modal", TRUE, "transient-for", win, "resizable", FALSE,
+        "title", _("Keyboard Shortcuts"), NULL);
+    GtkWidget *cols = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 36);
+    gtk_container_set_border_width(GTK_CONTAINER(cols), 18);
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dlg))), cols);
+    GtkWidget *grid = NULL;
+    int row = 0;
+    for (guint i = 0; i < G_N_ELEMENTS(rows); i++) {
+        if (!grid || !rows[i].title) {
+            grid = gtk_grid_new();
+            gtk_grid_set_row_spacing(GTK_GRID(grid), 5);
+            gtk_grid_set_column_spacing(GTK_GRID(grid), 14);
+            gtk_widget_set_valign(grid, GTK_ALIGN_START);
+            gtk_container_add(GTK_CONTAINER(cols), grid);
+            row = 0;
+            if (!rows[i].title) continue;
+        }
+        GtkWidget *l = gtk_label_new(_(rows[i].title));
+        gtk_label_set_xalign(GTK_LABEL(l), 0);
+        if (!rows[i].keys[0]) {             /* a group title */
+            PangoAttrList *al = pango_attr_list_new();
+            pango_attr_list_insert(al, pango_attr_weight_new(PANGO_WEIGHT_BOLD));
+            gtk_label_set_attributes(GTK_LABEL(l), al);
+            pango_attr_list_unref(al);
+            gtk_widget_set_margin_top(l, row ? 12 : 0);
+            gtk_widget_set_margin_bottom(l, 2);
+            gtk_grid_attach(GTK_GRID(grid), l, 0, row++, 2, 1);
             continue;
         }
-        gtk_container_add(GTK_CONTAINER(grp), g_object_new(GTK_TYPE_SHORTCUTS_SHORTCUT,
-            "accelerator", keys[i].accel, "title", _(keys[i].title),
-            "visible", TRUE, NULL));
+        GtkWidget *caps = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+        for (int k = 0; k < 4 && rows[i].keys[k]; k++) {
+            GtkWidget *c = gtk_label_new(_(rows[i].keys[k]));
+            gtk_style_context_add_class(gtk_widget_get_style_context(c), "lxtaz-key");
+            gtk_container_add(GTK_CONTAINER(caps), c);
+        }
+        gtk_grid_attach(GTK_GRID(grid), caps, 0, row, 1, 1);
+        gtk_grid_attach(GTK_GRID(grid), l, 1, row++, 1, 1);
     }
-    gtk_container_add(GTK_CONTAINER(sw), sec);
-    gtk_widget_show(sw);
+    g_signal_connect(dlg, "response", G_CALLBACK(gtk_widget_destroy), NULL);
+    gtk_widget_show_all(dlg);
 }
 
 static const GActionEntry win_actions[] = {
@@ -2060,27 +2101,18 @@ static const GActionEntry win_actions[] = {
 /* One menu for the header bar button and the right click */
 static GMenuModel *build_menu(void) {
     static const struct { const char *label, *action; } items[] = {
-        { N_("_Open…"), "win.open" },
-        { NULL, NULL },
-        { N_("_Previous Image"), "win.prev" },
-        { N_("_Next Image"), "win.next" },
-        { NULL, NULL },
+        /* only what has no button in the header or the edit bar */
         { N_("Zoom _In"), "win.zoom-in" },
         { N_("Zoom O_ut"), "win.zoom-out" },
         { N_("_Best Fit"), "win.zoom-fit" },
         { N_("Normal Si_ze"), "win.zoom-one" },
         { NULL, NULL },
-        { N_("_Fullscreen"), "win.fullscreen" },
         { N_("_Slideshow"), "win.slideshow" },
         { NULL, "delay" },
         { NULL, NULL },
-        { N_("_Edit Mode"), "win.edit" },
-        { N_("_Undo"), "win.undo" },
         { N_("_Copy"), "win.copy" },
-        { N_("Sa_ve"), "win.save" },
         { N_("Save _As…"), "win.save-as" },
         { N_("_Revert"), "win.revert" },
-        { NULL, "plugins" },
         { NULL, NULL },
         { N_("Move to the _Trash"), "win.trash" },
         { NULL, NULL },
@@ -2092,8 +2124,6 @@ static GMenuModel *build_menu(void) {
     for (guint i = 0; i < G_N_ELEMENTS(items); i++) {
         if (items[i].label) {
             g_menu_append(s, _(items[i].label), items[i].action);
-        } else if (items[i].action && !strcmp(items[i].action, "plugins")) {
-            g_menu_append_submenu(s, _("_Plugins"), G_MENU_MODEL(plugins_menu));
         } else if (items[i].action) {   /* the delay submenu */
             GMenu *sub = g_menu_new();
             for (guint k = 0; k < G_N_ELEMENTS(delays); k++) {
@@ -2152,7 +2182,10 @@ static void build_window(void) {
     gtk_css_provider_load_from_data(css,
         "#lxtaz-image .editbar { padding: 2px 4px; }\n"
         "#lxtaz-image .editbar button:checked { background-image: none;"
-        " background-color: alpha(currentColor, 0.22); }\n",
+        " background-color: alpha(currentColor, 0.22); }\n"
+        ".lxtaz-key { padding: 1px 7px; min-width: 10px; border-radius: 4px;"
+        " border: 1px solid alpha(currentColor, 0.35);"
+        " background-color: alpha(currentColor, 0.08); }\n",
         -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);

@@ -1,9 +1,9 @@
 # CHANGELOG — lxtaz-image
 
-## Unreleased (2026-11-29)
+## First release (2026-11-30)
 
 - Milestone 1, the viewer (user request: an image viewer in the LXTaz
-  style, gpicsview does not fit the desktop). Opens files and folders,
+  style, gpicview does not fit the desktop). Opens files and folders,
   walks the images of the folder of a single file (sorted by name,
   numbers in order), header bar with open, previous, next, fullscreen
   and the menu; the same menu on right click.
@@ -60,3 +60,7 @@
   bar to the header bar, the width field is narrower: the bar fits a
   900 pixel window in French with the Plugins button.
 - French translation; tr and ko left to their translators.
+- Polish before the release: icon in the LXTaz colors (orange frame),
+  menu without what already has a button (right click in fullscreen
+  adds previous, next and leave), keyboard shortcuts window redone in
+  two aligned columns.

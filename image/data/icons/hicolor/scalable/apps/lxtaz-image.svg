@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Lxtaz Image: a white framed picture, SliTaz orange sun over two
-       hills, on the dark tile shared with the lxtaz tools. Readable at
+  <!-- Lxtaz Image: a SliTaz orange frame, orange sun over two dark
+       hills on white, on the dark tile shared with the lxtaz tools. Readable at
        22-24 px. -->
   <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
   <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
         fill="none" stroke="#3a3e46" stroke-width="1.6"/>
-  <rect x="11" y="14" width="42" height="36" rx="4" fill="#ffffff"/>
-  <rect x="15" y="18" width="34" height="28" rx="1.5" fill="#4a8fd8"/>
-  <circle cx="40" cy="26" r="4.5" fill="#f09609"/>
-  <path d="M15 46 V38 L25 28 L37 40 L42 35 L49 42 V44.5 Q49 46 47.5 46 Z"
-        fill="#5aa55a"/>
+  <rect x="11" y="14" width="42" height="36" rx="5" fill="#f09609"/>
+  <rect x="15.5" y="18.5" width="33" height="27" rx="2" fill="#ffffff"/>
+  <circle cx="40" cy="26.5" r="4" fill="#f09609"/>
+  <path d="M15.5 45.5 V38 L25 28.5 L36.5 40 L41.5 35 L48.5 42 V43.5
+           Q48.5 45.5 46.5 45.5 Z" fill="#3a3e46"/>
 </svg>

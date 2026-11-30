@@ -3,7 +3,7 @@
 Light **image viewer and editor** for the LXTaz desktop: view, rotate,
 flip, crop, pencil, color picker, plugins and save. Part
 of the [lxtaz](../README.md) monorepo. GTK3; tested under Xorg, not yet
-under Wayland. Replaces gpicsview.
+under Wayland. Replaces gpicview.
 
 It shows what gdk-pixbuf can load on the system: PNG, JPEG, GIF (played
 when animated), SVG, BMP, TIFF, ICO, XPM, PNM, TGA... Nothing else to
@@ -55,7 +55,7 @@ lxtaz-image --convert resize:50% in.jpg out.jpg   # no window, see Plugins
 | S, F5 | slideshow |
 | Escape | leave the slideshow and the fullscreen |
 | Delete | move the image to the trash |
-| right click | the menu (the way to everything in fullscreen) |
+| right click | the menu; in fullscreen also previous, next and leave |
 | Ctrl + mouse wheel, mouse back / forward buttons | previous / next image |
 | Ctrl+O | open images |
 | R / Shift+R | rotate right / left |
@@ -69,7 +69,7 @@ lxtaz-image --convert resize:50% in.jpg out.jpg   # no window, see Plugins
 | Ctrl+N | save the selection as a new image |
 | Ctrl+C | copy the selection, else the image |
 | Ctrl+Z | undo |
-| Plugins (edit bar, menu) | run a plugin on the selection, else on the image |
+| Plugins (edit bar) | run a plugin on the selection, else on the image |
 | Escape | drop the selection |
 | Ctrl+S | save over the file |
 | Ctrl+Shift+S | save under another name |
@@ -173,7 +173,7 @@ A value stops at two spaces, room for a comment as above. Without a
 - The window waits while a plugin runs; after half a second a message
   offers to cancel it.
 
-*Plugins* is in the edit bar and in the menu: the plugins by name (an
+*Plugins* is in the edit bar: the plugins by name (an
 ellipsis when they ask something), *Open the Plugins Folder* (created
 on demand) and *Reload the Plugins* (after adding one).
 
@@ -222,4 +222,4 @@ new size and each save.
 4. **Plugins** (done): executables called with `in.png out.png`, four
    shipped, `--convert` mode for them and for scripts.
 5. Release: wok receipt, default image viewer in slitaz-configs,
-   gpicsview out of the flavors.
+   gpicview out of the flavors.
