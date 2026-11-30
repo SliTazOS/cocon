@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: lxtaz-ctrl 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 14:14+0100\n"
-"PO-Revision-Date: 2026-11-26 14:37+0300\n"
+"PO-Revision-Date: 2026-11-30 12:08+0300\n"
 "Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -187,7 +187,7 @@ msgstr "Gözlem"
 
 #: ../src/lxtaz-ctrl.c:2198
 msgid "Lock Screen"
-msgstr ""
+msgstr "Ekranı kilitle"
 
 #: ../src/lxtaz-ctrl.c:2213
 msgid "Log Out"

@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: lxtaz-logout 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 17:09+0100\n"
-"PO-Revision-Date: 2026-11-05 08:56+0300\n"
+"PO-Revision-Date: 2026-11-30 12:02+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Poedit 3.7\n"
+"X-Generator: Poedit 3.10\n"
 
 #: ../src/lxtaz-logout.c:275
 msgid "SliTaz Logout"
@@ -59,11 +59,11 @@ msgstr "SliTaz'dan Çık - Lütfen işlem seçin:"
 
 #: ../src/lxtaz-logout.c:407
 msgid "Lock screen"
-msgstr ""
+msgstr "Ekranı kilitle"
 
 #: ../src/lxtaz-logout.c:411
 msgid "Suspend"
-msgstr ""
+msgstr "Askıya al"
 
 #: ../src/lxtaz-logout.c:414
 msgid "Close X session"
@@ -86,6 +86,12 @@ msgid ""
 "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
 "  --dry-run runs the dialogs but never executes the action (tests)."
 msgstr ""
+"Kullanım: lxtaz-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
+" seçenek yoksa oturum kapatma kutusunu gösterir.\n"
+" lock ekranı bir kerede kilitler (lxtaz-lock).\n"
+" suspend askıya alma işlemleri, lxtaz-prefs aksini söylemediği sürece ilk önce kilitlenir.\n"
+" --force 5 saniyelik onayı atlar (lxtaz-ctrl tarafından kullanılır).\n"
+" --dry-run diyalogları çalıştırır ancak eylemi asla yürütmez (test eder)."
 
 #~ msgid ""
 #~ "Usage: lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"

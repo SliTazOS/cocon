@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: lxtaz-image\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 00:17+0100\n"
-"PO-Revision-Date: 2026-11-29 22:50+0100\n"
+"PO-Revision-Date: 2026-11-30 13:44+0300\n"
 "Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -16,436 +16,437 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 
 #: ../src/lxtaz-image.c:367 ../src/lxtaz-image.c:793 ../src/lxtaz-image.c:970
 #: ../src/lxtaz-image.c:1587
 msgid "Not enough memory for this image."
-msgstr ""
+msgstr "Bu resim için yeterli hafıza yok."
 
 #: ../src/lxtaz-image.c:369
 msgid "This file cannot be opened."
-msgstr ""
+msgstr "Bu dosya açılamıyor."
 
 #: ../src/lxtaz-image.c:436 ../src/lxtaz-image.c:1961 ../src/lxtaz-image.c:2345
 msgid "LXTaz Image"
-msgstr ""
+msgstr "LXTaz Resim"
 
 #. edit mode: the selection size, else the color just picked
 #: ../src/lxtaz-image.c:449
 #, c-format
 msgid "selection %d × %d"
-msgstr ""
+msgstr "seçim %d × %d"
 
 #: ../src/lxtaz-image.c:573
 msgid "Open an image or drop one here"
-msgstr ""
+msgstr "Bir resim açın veya buraya bırakın"
 
 #: ../src/lxtaz-image.c:717
 msgid "This image cannot be moved to the trash."
-msgstr ""
+msgstr "Bu resim çöp kutusuna taşınamaz."
 
 #: ../src/lxtaz-image.c:958
 msgid "This file type cannot be written."
-msgstr ""
+msgstr "Bu dosya türü yazılamıyor."
 
 #: ../src/lxtaz-image.c:959
 msgid "Use a name ending in .png or .jpg."
-msgstr ""
+msgstr ".png veya .jpg ile biten bir ad kullanın."
 
 #: ../src/lxtaz-image.c:981
 msgid "The image cannot be saved."
-msgstr ""
+msgstr "Resim kaydedilemiyor."
 
 #: ../src/lxtaz-image.c:1008 ../src/lxtaz-image.c:1091
 msgid "_Save"
-msgstr ""
+msgstr "_Kaydet"
 
 #: ../src/lxtaz-image.c:1008 ../src/lxtaz-image.c:1091
 #: ../src/lxtaz-image.c:1473 ../src/lxtaz-image.c:1809
 msgid "_Cancel"
-msgstr ""
+msgstr "_İptal"
 
 #: ../src/lxtaz-image.c:1040
 msgid "Save the image as"
-msgstr ""
+msgstr "Resmi farklı kaydet"
 
 #: ../src/lxtaz-image.c:1052
 msgid "Save the selection as a new image"
-msgstr ""
+msgstr "Seçimi yeni bir resim olarak kaydet"
 
 #: ../src/lxtaz-image.c:1087
 #, c-format
 msgid "Save the changes to “%s”?"
-msgstr ""
+msgstr "Değişiklikler “%s” dosyasına kaydedilsin mi?"
 
 #: ../src/lxtaz-image.c:1089
 msgid "They are lost if you do not save them."
-msgstr ""
+msgstr "Eğer onları kaydetmezseniz kaybolurlar."
 
 #: ../src/lxtaz-image.c:1090
 msgid "_Discard"
-msgstr ""
+msgstr "_Boşver"
 
 #: ../src/lxtaz-image.c:1210
 msgid "Selection: drag over the image (M)"
-msgstr ""
+msgstr "Seçim: resmin üzerine sürükleyin (M)"
 
 #: ../src/lxtaz-image.c:1212
 msgid "Pencil (D)"
-msgstr ""
+msgstr "Kurşun Kalem (D)"
 
 #: ../src/lxtaz-image.c:1213
 msgid "Color picker (I)"
-msgstr ""
+msgstr "Renk seçici (I)"
 
 #. color and width go here
 #: ../src/lxtaz-image.c:1215
 msgid "Rotate left (Shift+R)"
-msgstr ""
+msgstr "Sola döndür (Shift+R)"
 
 #: ../src/lxtaz-image.c:1217
 msgid "Rotate right (R)"
-msgstr ""
+msgstr "Sağa döndür (R)"
 
 #: ../src/lxtaz-image.c:1219
 msgid "Flip horizontally (H)"
-msgstr ""
+msgstr "Yatay olarak çevir (H)"
 
 #: ../src/lxtaz-image.c:1221
 msgid "Flip vertically (V)"
-msgstr ""
+msgstr "Dikey olarak çevir (V)"
 
 #: ../src/lxtaz-image.c:1223
 msgid "Crop"
-msgstr ""
+msgstr "Kırp"
 
 #: ../src/lxtaz-image.c:1223
 msgid "Keep the selection only (Enter)"
-msgstr ""
+msgstr "Yalnızca seçimi tut (Enter)"
 
 #: ../src/lxtaz-image.c:1224
 msgid "New Image"
-msgstr ""
+msgstr "Yeni Resim"
 
 #: ../src/lxtaz-image.c:1224
 msgid "Save the selection as a new image (Ctrl+N)"
-msgstr ""
+msgstr "Seçimi yeni bir resim olarak kaydet (Ctrl+N)"
 
 #: ../src/lxtaz-image.c:1239
 msgid "Pencil color"
-msgstr ""
+msgstr "Kalem rengi"
 
 #: ../src/lxtaz-image.c:1245
 msgid "Pencil width, in pixels ([ and ])"
-msgstr ""
+msgstr "Kalem genişliği, piksel olarak ([ ve ])"
 
 #: ../src/lxtaz-image.c:1255
 msgid "Plugins"
-msgstr ""
+msgstr "Eklentiler"
 
 #: ../src/lxtaz-image.c:1258
 msgid "Run a plugin on the selection, else on the image"
-msgstr ""
+msgstr "Seçimde yada görüntüde bir eklenti çalıştırın"
 
 #: ../src/lxtaz-image.c:1262
 msgid "Save (Ctrl+S)"
-msgstr ""
+msgstr "Kaydet (Ctrl+S)"
 
 #: ../src/lxtaz-image.c:1264
 msgid "Undo (Ctrl+Z)"
-msgstr ""
+msgstr "Geri al (Ctrl+Z)"
 
 #: ../src/lxtaz-image.c:1451
 msgid "Open the Plugins _Folder"
-msgstr ""
+msgstr "Eklentiler _Dizinini aç"
 
 #: ../src/lxtaz-image.c:1452
 msgid "_Reload the Plugins"
-msgstr ""
+msgstr "_Eklentileri Yeniden Yükle"
 
 #: ../src/lxtaz-image.c:1464
 msgid "The plugins folder cannot be opened."
-msgstr ""
+msgstr "Eklentiler klasörü açılamıyor."
 
 #: ../src/lxtaz-image.c:1474
 msgid "_Apply"
-msgstr ""
+msgstr "_Uygula"
 
 #: ../src/lxtaz-image.c:1517
 #, c-format
 msgid "Running “%s”…"
-msgstr ""
+msgstr "“%s” çalıştırılıyor…"
 
 #: ../src/lxtaz-image.c:1557
 msgid "The plugin cannot be started."
-msgstr ""
+msgstr "Eklenti başlatılamıyor."
 
 #: ../src/lxtaz-image.c:1583
 #, c-format
 msgid "“%s” failed."
-msgstr ""
+msgstr "“%s” başarısız."
 
 #: ../src/lxtaz-image.c:1589
 msgid "The result of the plugin cannot be read."
-msgstr ""
+msgstr "Eklentinin sonucu okunamıyor."
 
 #: ../src/lxtaz-image.c:1808 ../src/lxtaz-image.c:1978
 msgid "Open images"
-msgstr ""
+msgstr "Resimleri aç"
 
 #: ../src/lxtaz-image.c:1809
 msgid "_Open"
-msgstr ""
+msgstr "_Aç"
 
 #: ../src/lxtaz-image.c:1813 ../src/lxtaz-image.c:1972
 msgid "Images"
-msgstr ""
+msgstr "Resimler"
 
 #: ../src/lxtaz-image.c:1817
 msgid "All files"
-msgstr ""
+msgstr "Tüm dosyalar"
 
 #: ../src/lxtaz-image.c:1963
 msgid "Light image viewer and editor for SliTaz"
-msgstr ""
+msgstr "SliTaz için hafif resim görüntüleyici ve düzenleyici"
 
 #: ../src/lxtaz-image.c:1973 ../src/lxtaz-image.c:2195
 msgid "Next image"
-msgstr ""
+msgstr "Sonraki resim"
 
 #: ../src/lxtaz-image.c:1974 ../src/lxtaz-image.c:2194
 msgid "Previous image"
-msgstr ""
+msgstr "Önceki resim"
 
 #: ../src/lxtaz-image.c:1975
 msgid "First image"
-msgstr ""
+msgstr "İlk resim"
 
 #: ../src/lxtaz-image.c:1976
 msgid "Last image"
-msgstr ""
+msgstr "Son resim"
 
 #: ../src/lxtaz-image.c:1977
 msgid "Move to the trash"
-msgstr ""
+msgstr "Çöp kutusuna taşı"
 
 #: ../src/lxtaz-image.c:1979
 msgid "Zoom"
-msgstr ""
+msgstr "Yakınlaştır"
 
 #: ../src/lxtaz-image.c:1980
 msgid "Zoom in"
-msgstr ""
+msgstr "Yakınlaştır"
 
 #: ../src/lxtaz-image.c:1981
 msgid "Zoom out"
-msgstr ""
+msgstr "Uzaklaştır"
 
 #: ../src/lxtaz-image.c:1982
 msgid "Best fit"
-msgstr ""
+msgstr "En uygun"
 
 #: ../src/lxtaz-image.c:1983
 msgid "Normal size"
-msgstr ""
+msgstr "Normal boyut"
 
 #: ../src/lxtaz-image.c:1984
 msgid "Move a zoomed image"
-msgstr ""
+msgstr "Yakınlaştırılmış bir resmi taşı"
 
 #: ../src/lxtaz-image.c:1985
 msgid "Edit"
-msgstr ""
+msgstr "Düzenle"
 
 #: ../src/lxtaz-image.c:1986
 msgid "Edit mode: drag to select"
-msgstr ""
+msgstr "Düzenleme modu: seçmek için sürükleyin"
 
 #: ../src/lxtaz-image.c:1987
 msgid "Rotate right"
-msgstr ""
+msgstr "Sağa döndür"
 
 #: ../src/lxtaz-image.c:1988
 msgid "Rotate left"
-msgstr ""
+msgstr "Sola döndür"
 
 #: ../src/lxtaz-image.c:1989
 msgid "Flip horizontally"
-msgstr ""
+msgstr "Yatay olarak çevir"
 
 #: ../src/lxtaz-image.c:1990
 msgid "Flip vertically"
-msgstr ""
+msgstr "Dikey olarak çevir"
 
 #: ../src/lxtaz-image.c:1991
 msgid "Selection tool"
-msgstr ""
+msgstr "Seçim aracı"
 
 #: ../src/lxtaz-image.c:1992
 msgid "Pencil"
-msgstr ""
+msgstr "Kalem"
 
 #: ../src/lxtaz-image.c:1993
 msgid "Color picker"
-msgstr ""
+msgstr "Renk seçici"
 
 #: ../src/lxtaz-image.c:1994
 msgid "Pencil width"
-msgstr ""
+msgstr "Kalem genişliği"
 
 #: ../src/lxtaz-image.c:1995
 msgid "Crop to the selection"
-msgstr ""
+msgstr "Seçimi kırp"
 
 #: ../src/lxtaz-image.c:1996
 msgid "Selection as a new image"
-msgstr ""
+msgstr "Seçim yeni bir resim olarak"
 
 #: ../src/lxtaz-image.c:1997
 msgid "Copy the selection or the image"
-msgstr ""
+msgstr "Seçimi veya resmi kopyalay"
 
 #: ../src/lxtaz-image.c:1998
 msgid "Undo"
-msgstr ""
+msgstr "Geri al"
 
 #: ../src/lxtaz-image.c:1999
 msgid "Save"
-msgstr ""
+msgstr "Kaydet"
 
 #: ../src/lxtaz-image.c:2000
 msgid "Save as"
-msgstr ""
+msgstr "Farklı kaydet"
 
 #: ../src/lxtaz-image.c:2001
 msgid "Window"
-msgstr ""
+msgstr "Pencere"
 
 #: ../src/lxtaz-image.c:2002 ../src/lxtaz-image.c:2209
 msgid "Fullscreen"
-msgstr ""
+msgstr "Tam ekran"
 
 #: ../src/lxtaz-image.c:2003
 msgid "Slideshow"
-msgstr ""
+msgstr "Slayt gösterisi"
 
 #: ../src/lxtaz-image.c:2004
 msgid "Leave the fullscreen or the slideshow"
-msgstr ""
+msgstr "Tam ekrandan veya slayt gösterisinden çık"
 
 #: ../src/lxtaz-image.c:2005
 msgid "Keyboard shortcuts"
-msgstr ""
+msgstr "Klavye kısayolları"
 
 #: ../src/lxtaz-image.c:2006
 msgid "Quit"
-msgstr ""
+msgstr "Çık"
 
 #: ../src/lxtaz-image.c:2063
 msgid "_Open…"
-msgstr ""
+msgstr "_Aç…"
 
 #: ../src/lxtaz-image.c:2065
 msgid "_Previous Image"
-msgstr ""
+msgstr "_Önceki Resim"
 
 #: ../src/lxtaz-image.c:2066
 msgid "_Next Image"
-msgstr ""
+msgstr "_Sonraki Resim"
 
 #: ../src/lxtaz-image.c:2068
 msgid "Zoom _In"
-msgstr ""
+msgstr "Yakınlaştır"
 
 #: ../src/lxtaz-image.c:2069
 msgid "Zoom O_ut"
-msgstr ""
+msgstr "_Uzaklaştır"
 
 #: ../src/lxtaz-image.c:2070
 msgid "_Best Fit"
-msgstr ""
+msgstr "_En Uygun"
 
 #: ../src/lxtaz-image.c:2071
 msgid "Normal Si_ze"
-msgstr ""
+msgstr "Normal boyut"
 
 #: ../src/lxtaz-image.c:2073
 msgid "_Fullscreen"
-msgstr ""
+msgstr "_Tam ekran"
 
 #: ../src/lxtaz-image.c:2074
 msgid "_Slideshow"
-msgstr ""
+msgstr "_Slayt gösterisi"
 
 #: ../src/lxtaz-image.c:2077
 msgid "_Edit Mode"
-msgstr ""
+msgstr "_Düzenleme Modu"
 
 #: ../src/lxtaz-image.c:2078
 msgid "_Undo"
-msgstr ""
+msgstr "_Geri al"
 
 #: ../src/lxtaz-image.c:2079
 msgid "_Copy"
-msgstr ""
+msgstr "_Kopyala"
 
 #: ../src/lxtaz-image.c:2080
 msgid "Sa_ve"
-msgstr ""
+msgstr "_Kaydet"
 
 #: ../src/lxtaz-image.c:2081
 msgid "Save _As…"
-msgstr ""
+msgstr "_Farklı Kaydet…"
 
 #: ../src/lxtaz-image.c:2082
 msgid "_Revert"
-msgstr ""
+msgstr "_Geri döndür"
 
 #: ../src/lxtaz-image.c:2085
 msgid "Move to the _Trash"
-msgstr ""
+msgstr "_Çöp'e Taşı"
 
 #: ../src/lxtaz-image.c:2087
 msgid "_Keyboard Shortcuts"
-msgstr ""
+msgstr "Tu_ş kısayolları"
 
 #: ../src/lxtaz-image.c:2088
 msgid "_About LXTaz Image"
-msgstr ""
+msgstr "_LXTaz Resim Hakkında"
 
 #: ../src/lxtaz-image.c:2096
 msgid "_Plugins"
-msgstr ""
+msgstr "_Eklentiler"
 
 #: ../src/lxtaz-image.c:2100
 #, c-format
 msgid "%d second"
-msgid_plural "%d seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr "%d saniye"
 
 #: ../src/lxtaz-image.c:2107
 msgid "Slideshow _Delay"
-msgstr ""
+msgstr "Slayt _Gecikmesi"
 
 #: ../src/lxtaz-image.c:2191
 msgid "Open"
-msgstr ""
+msgstr "Aç"
 
 #: ../src/lxtaz-image.c:2213
 msgid "Edit mode (E)"
-msgstr ""
+msgstr "Düzenleme modu (E)"
 
 #: ../src/lxtaz-image.c:2354
 msgid "Start in fullscreen"
-msgstr ""
+msgstr "Tam ekranda başlat"
 
 #: ../src/lxtaz-image.c:2356
 msgid "Start the slideshow"
-msgstr ""
+msgstr "Slayt gösterisini başlat"
 
 #: ../src/lxtaz-image.c:2358
 msgid ""
 "No window: write IN changed to OUT (gray, invert, pixelate:SIZE, resize:"
 "WIDTH)"
 msgstr ""
+"Pencere yok: IN yaz, OUT olarak değiştirildi (gray, invert, pixelate:BOYUT, "
+"resize:GENİŞLİK)"

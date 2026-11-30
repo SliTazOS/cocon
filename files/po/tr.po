@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 21:05+0100\n"
 "PO-Revision-Date: \n"
-"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
+"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: \n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
@@ -163,20 +163,20 @@ msgstr "_Değiştir"
 #: ../src/lxtaz-files.c:1783
 #, c-format
 msgid "Wrong password for “%s”"
-msgstr ""
+msgstr "“%s” için yanlış şifre"
 
 #: ../src/lxtaz-files.c:1783
 #, c-format
 msgid "“%s” is protected by a password"
-msgstr ""
+msgstr "“%s” bir şifreyle korunuyor"
 
 #: ../src/lxtaz-files.c:1786
 msgid "Enter the password to extract it."
-msgstr ""
+msgstr "Çıkarmak için şifreyi girin."
 
 #: ../src/lxtaz-files.c:1793
 msgid "E_xtract"
-msgstr ""
+msgstr "Ç_ıkar"
 
 #: ../src/lxtaz-files.c:2081
 msgid "Cannot extract this file"

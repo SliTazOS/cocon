@@ -8,7 +8,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-28 01:20+0100\n"
 "PO-Revision-Date: 2026-11-28 01:20+0100\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
@@ -17,118 +17,118 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "Done."
-msgstr ""
+msgstr "Tamam."
 
 msgid "Failed, exit code"
-msgstr ""
+msgstr "Başarısız oldu, çıkış kodu"
 
 msgid "Press Enter to close."
-msgstr ""
+msgstr "Kapatmak için Enter'a basın."
 
 msgid "Could not start the command"
-msgstr ""
+msgstr "Komut başlatılamadı"
 
 msgid "Could not open a terminal"
-msgstr ""
+msgstr "Uçbirim açılamadı"
 
 msgid "No server"
-msgstr ""
+msgstr "Sunucu yok"
 
 msgid "Type the name or the address of the server."
-msgstr ""
+msgstr "Sunucunun adını veya adresini yazın."
 
 msgid "_Cancel"
-msgstr ""
+msgstr "_İptal"
 
 msgid "_Select"
-msgstr ""
+msgstr "_Seç"
 
 msgid "Folder to Send"
-msgstr ""
+msgstr "Gönderilecek Dizin"
 
 msgid "Files to Send"
-msgstr ""
+msgstr "Gönderilecek Dosyalar"
 
 msgid "No remote path"
-msgstr ""
+msgstr "Uzak yol yok"
 
 msgid "Type the path of the file or folder to download."
-msgstr ""
+msgstr "İndirilecek dosya veya klasörün yolunu yazın."
 
 msgid "Download To"
-msgstr ""
+msgstr "İndir"
 
 msgid "SSH Key"
-msgstr ""
+msgstr "SSH Anahtarı"
 
 msgid "Remote Connection"
-msgstr ""
+msgstr "Uzak Bağlantı"
 
 msgid "Terminal and file copy over SSH"
-msgstr ""
+msgstr "SSH üzerinden terminal ve dosya kopyalama"
 
 msgid "No saved server"
-msgstr ""
+msgstr "Kayıtlı sunucu yok"
 
 msgid "New server"
-msgstr ""
+msgstr "Yeni sunucu"
 
 msgid "Forget this server"
-msgstr ""
+msgstr "Bu sunucuyu unut"
 
 msgid "Server"
-msgstr ""
+msgstr "Sunucu"
 
 msgid "_Host"
-msgstr ""
+msgstr "_Ana makina"
 
 msgid "name or address"
-msgstr ""
+msgstr "isim veya adres"
 
 msgid "_User"
-msgstr ""
+msgstr "_Kullanıcı"
 
 msgid "_Port"
-msgstr ""
+msgstr "_Port"
 
 msgid "SSH _key"
-msgstr ""
+msgstr "SSH_anahtarı"
 
 msgid "optional, default keys otherwise"
-msgstr ""
+msgstr "isteğe bağlı, aksi takdirde varsayılan tuşlar"
 
 msgid "Choose a key"
-msgstr ""
+msgstr "Bir anahtar seçin"
 
 msgid "_Options"
-msgstr ""
+msgstr "_Seçenekler"
 
 msgid "extra ssh and scp options"
-msgstr ""
+msgstr "ekstra ssh ve scp seçenekleri"
 
 msgid "The password is asked in the terminal and never saved."
-msgstr ""
+msgstr "Şifre terminalde sorulur ve asla kaydedilmez."
 
 msgid "Open _Terminal"
-msgstr ""
+msgstr "_Uçbirimi aç"
 
 msgid "Copy Files"
-msgstr ""
+msgstr "Dosyaları Kopyala"
 
 msgid "_Remote path"
-msgstr ""
+msgstr "_Uzak yol"
 
 msgid "empty = home folder"
-msgstr ""
+msgstr "boş = ana dizin"
 
 msgid "Where files are sent to, or the file or folder to download."
-msgstr ""
+msgstr "Dosyaların gönderildiği yer veya indirilecek dosya veya dizin."
 
 msgid "_Download…"
-msgstr ""
+msgstr "_İndir…"
 
 msgid "Send Fo_lder…"
-msgstr ""
+msgstr "Dizini Gönder..."
 
 msgid "_Send Files…"
-msgstr ""
+msgstr "_Dosyaları Gönder…"
