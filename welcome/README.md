@@ -1,4 +1,4 @@
-# lxtaz-welcome
+# cocon-welcome
 
 First-login **welcome window** for the SliTaz desktop: a few big buttons
 pointing new users at the right tools, and where to find help on the web.
@@ -26,12 +26,12 @@ https://doc.slitaz.org/.
 ## Usage
 
 ```
-lxtaz-welcome              show the window (menu entry)
-lxtaz-welcome --autostart  XDG autostart: does nothing once "Show at
-                           startup" is unticked (~/.config/lxtaz/welcome-hide)
+cocon-welcome              show the window (menu entry)
+cocon-welcome --autostart  XDG autostart: does nothing once "Show at
+                           startup" is unticked (~/.config/cocon/welcome-hide)
 ```
 
-Debug: `LXTAZ_WELCOME_DEBUG=1` prints release, live, browser, the local
+Debug: `COCON_WELCOME_DEBUG=1` prints release, live, browser, the local
 handbook found and skipped buttons on stderr.
 
 ## Build
@@ -42,5 +42,5 @@ make -C src install DESTDIR=... PREFIX=/usr
 make -C po install DESTDIR=... PREFIX=/usr
 ```
 
-Installs the binary, the menu entry, `/etc/xdg/autostart/lxtaz-welcome.desktop`
+Installs the binary, the menu entry, `/etc/xdg/autostart/cocon-welcome.desktop`
 and the icons. Runtime deps: gtk+3 only.

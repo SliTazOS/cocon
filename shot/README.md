@@ -1,8 +1,8 @@
-# lxtaz-shot
+# cocon-shot
 
 Small **screenshot** tool for SliTaz LXDE/Openbox: whole screen, active
 window or a mouse-picked area, then a preview window to save, copy or
-open the image. Part of the [lxtaz](../README.md) monorepo. GTK3 only,
+open the image. Part of the [cocon](../README.md) monorepo. GTK3 only,
 works on any X11 desktop.
 
 Replaces the `Alt+Print` → `mtpaint -s` keybind (a whole paint program
@@ -10,14 +10,14 @@ for one grab). `scrot` and `import` stay usable but have no area picker,
 no preview and no clipboard.
 
 ```
-shot/                    <- this tool (package + binary: lxtaz-shot)
+shot/                    <- this tool (package + binary: cocon-shot)
 ├── src/
-│   ├── lxtaz-shot.c     <- the whole program (C, ~800 lines, gtk+3 only)
+│   ├── cocon-shot.c     <- the whole program (C, ~800 lines, gtk+3 only)
 │   └── Makefile
 ├── po/                  <- translations (gettext .po -> .mo), fr.po
 ├── data/
-│   ├── lxtaz-shot.desktop    <- menu entry (Accessories + Graphics)
-│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/lxtaz-shot.{svg,png}
+│   ├── cocon-shot.desktop    <- menu entry (Accessories + Graphics)
+│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/cocon-shot.{svg,png}
 └── CHANGELOG.md
 ```
 
@@ -34,14 +34,14 @@ Runtime deps: `gtk+3` — already present on SliTaz LXDE.
 ## Use
 
 ```sh
-lxtaz-shot                  # options window: delay + Screen / Window / Area buttons
-lxtaz-shot -f               # whole screen -> preview
-lxtaz-shot -w               # active window (with its frame) -> preview
-lxtaz-shot -a               # drag a rectangle; Escape or right click cancels
-lxtaz-shot -a -d 5          # wait 5 s first
-lxtaz-shot -o shot.png      # whole screen to a file, no preview (.png/.jpg)
-lxtaz-shot -w -c            # active window to the clipboard, no preview
-lxtaz-shot --help
+cocon-shot                  # options window: delay + Screen / Window / Area buttons
+cocon-shot -f               # whole screen -> preview
+cocon-shot -w               # active window (with its frame) -> preview
+cocon-shot -a               # drag a rectangle; Escape or right click cancels
+cocon-shot -a -d 5          # wait 5 s first
+cocon-shot -o shot.png      # whole screen to a file, no preview (.png/.jpg)
+cocon-shot -w -c            # active window to the clipboard, no preview
+cocon-shot --help
 ```
 
 Preview window: **Save** (Enter) writes `~/Images/Screenshot-YYYY-MM-DD-HHMMSS.png`
@@ -57,9 +57,9 @@ Suggested Openbox keybinds (`rc.xml`):
 
 | Key | Command |
 |-----|---------|
-| `Print` | `lxtaz-shot -f` |
-| `Alt+Print` | `lxtaz-shot -w` |
-| `Shift+Print` | `lxtaz-shot -a` |
+| `Print` | `cocon-shot -f` |
+| `Alt+Print` | `cocon-shot -w` |
+| `Shift+Print` | `cocon-shot -a` |
 
 ## How it works
 
@@ -74,13 +74,13 @@ Suggested Openbox keybinds (`rc.xml`):
   still holds the Print key grab) and draws a dimmed rubber band.
 - Our own dialogs hide 300 ms before the grab so they never show up in it.
 - Clipboard: X selections die with their owner. Unless a clipboard manager
-  takes the image, `lxtaz-shot` stays alive, hidden, until another app owns
+  takes the image, `cocon-shot` stays alive, hidden, until another app owns
   the clipboard, then exits.
 
 Not supported: Wayland (would need xdg-desktop-portal), mouse cursor in the
 shot (XFixes), annotation (use **Open with...**).
 
-Debug: `LXTAZ_SHOT_DEBUG=1` logs the screen size, the window geometry and
+Debug: `COCON_SHOT_DEBUG=1` logs the screen size, the window geometry and
 the clipboard state to stderr.
 
 ## License

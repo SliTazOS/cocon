@@ -1,6 +1,8 @@
-# CHANGELOG — lxtaz-edit
+# CHANGELOG — cocon-edit
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-edit becomes cocon-edit (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 
 - ☰ menu without duplicates, 10 entries: Wrap Lines, Line Numbers and
   Outline are in Preferences (outline also on F9), Markdown View in the

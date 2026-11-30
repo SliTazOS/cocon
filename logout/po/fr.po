@@ -1,11 +1,11 @@
-# French translation of lxtaz-logout.
+# French translation of cocon-logout.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-logout package.
+# This file is distributed under the same license as the cocon-logout package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-logout 1.0\n"
+"Project-Id-Version: cocon-logout 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 17:09+0100\n"
 "PO-Revision-Date: 2026-09-22 01:40+0200\n"
@@ -17,23 +17,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-logout.c:275
+#: ../src/cocon-logout.c:275
 msgid "SliTaz Logout"
 msgstr "Déconnexion SliTaz"
 
-#: ../src/lxtaz-logout.c:331
+#: ../src/cocon-logout.c:331
 msgid "Closing the X session..."
 msgstr "Fermeture de la session X..."
 
-#: ../src/lxtaz-logout.c:332
+#: ../src/cocon-logout.c:332
 msgid "Rebooting the system..."
 msgstr "Redémarrage du système..."
 
-#: ../src/lxtaz-logout.c:333
+#: ../src/cocon-logout.c:333
 msgid "Shutting down the system..."
 msgstr "Extinction du système..."
 
-#: ../src/lxtaz-logout.c:338
+#: ../src/cocon-logout.c:338
 #, c-format
 msgid ""
 "%s\n"
@@ -44,50 +44,50 @@ msgstr ""
 "\n"
 "L'action choisie sera exécutée automatiquement dans %d secondes."
 
-#: ../src/lxtaz-logout.c:375 ../src/lxtaz-logout.c:423
+#: ../src/cocon-logout.c:375 ../src/cocon-logout.c:423
 msgid "Cancel"
 msgstr "Annuler"
 
-#: ../src/lxtaz-logout.c:377
+#: ../src/cocon-logout.c:377
 msgid "OK"
 msgstr "OK"
 
-#: ../src/lxtaz-logout.c:401
+#: ../src/cocon-logout.c:401
 msgid "SliTaz Logout - Please choose an action:"
 msgstr "Déconnexion SliTaz - Choisissez une action :"
 
-#: ../src/lxtaz-logout.c:407
+#: ../src/cocon-logout.c:407
 msgid "Lock screen"
 msgstr "Verrouiller l'écran"
 
-#: ../src/lxtaz-logout.c:411
+#: ../src/cocon-logout.c:411
 msgid "Suspend"
 msgstr "Mettre en veille"
 
-#: ../src/lxtaz-logout.c:414
+#: ../src/cocon-logout.c:414
 msgid "Close X session"
 msgstr "Fermer la session X"
 
-#: ../src/lxtaz-logout.c:417
+#: ../src/cocon-logout.c:417
 msgid "Reboot system"
 msgstr "Redémarrer le système"
 
-#: ../src/lxtaz-logout.c:420
+#: ../src/cocon-logout.c:420
 msgid "Shutdown system"
 msgstr "Éteindre le système"
 
-#: ../src/lxtaz-logout.c:439
+#: ../src/cocon-logout.c:439
 msgid ""
-"Usage: lxtaz-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
+"Usage: cocon-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
 "  no argument shows the logout dialog.\n"
-"  lock locks the screen at once (lxtaz-lock).\n"
-"  suspend suspends, locked first unless lxtaz-prefs says not to.\n"
-"  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
+"  lock locks the screen at once (cocon-lock).\n"
+"  suspend suspends, locked first unless cocon-prefs says not to.\n"
+"  --force skips the 5 s confirmation (used by cocon-ctrl).\n"
 "  --dry-run runs the dialogs but never executes the action (tests)."
 msgstr ""
-"Usage : lxtaz-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
+"Usage : cocon-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
 "  sans argument affiche le dialogue de déconnexion.\n"
-"  lock verrouille l'écran tout de suite (lxtaz-lock).\n"
-"  suspend met en veille, verrouillé d'abord sauf réglage contraire dans lxtaz-prefs.\n"
-"  --force saute la confirmation de 5 s (utilisé par lxtaz-ctrl).\n"
+"  lock verrouille l'écran tout de suite (cocon-lock).\n"
+"  suspend met en veille, verrouillé d'abord sauf réglage contraire dans cocon-prefs.\n"
+"  --force saute la confirmation de 5 s (utilisé par cocon-ctrl).\n"
 "  --dry-run joue les dialogues mais n'exécute jamais l'action (tests)."

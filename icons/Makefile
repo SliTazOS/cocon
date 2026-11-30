@@ -1,4 +1,4 @@
-# Makefile for lxtaz-icons (see README.md).
+# Makefile for cocon-icons (see README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 

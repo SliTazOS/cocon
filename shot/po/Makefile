@@ -1,8 +1,8 @@
-# po/Makefile — build/install lxtaz-shot translations (.po -> .mo).
+# po/Makefile — build/install cocon-shot translations (.po -> .mo).
 #
 #   make              build every lang in LINGUAS
 #   make install      install .mo files (honors DESTDIR + PREFIX)
-#   make update-pot   regenerate lxtaz-shot.pot from POTFILES.in (maintainer)
+#   make update-pot   regenerate cocon-shot.pot from POTFILES.in (maintainer)
 #   make check        validate .po files (format strings, headers)
 #   make clean        drop built .mo files (never the .po sources)
 #
@@ -11,7 +11,7 @@
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
 
-DOMAIN    := lxtaz-shot
+DOMAIN    := cocon-shot
 # LINGUAS holds bare ISO-639 codes (whitespace separated, no comments).
 LINGUAS   := $(shell cat LINGUAS)
 MO_FILES  := $(LINGUAS:%=%.mo)

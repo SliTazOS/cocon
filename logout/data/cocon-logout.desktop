@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Log Out
+Name[zh_CN]=注销
+Name[fr]=Déconnexion
+Name[ko]=로그아웃
+Name[tr]=Çıkış
+Comment=Log out of the X session, reboot or shut down the system
+Comment[zh_CN]=注销 X 会话、重启或关闭系统
+Comment[fr]=Fermer la session X, redémarrer ou éteindre le système
+Comment[ko]=X 세션을 닫거나 시스템을 다시 시작하거나 끕니다
+Comment[tr]=X oturumundan çıkış yapın, sistemi yeniden başlatın veya kapatın
+Exec=cocon-logout
+Icon=cocon-logout
+Categories=System;

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Cocon Desktop Preferences
+Name[zh_CN]=Cocon 桌面首选项
+Name[fr]=Préférences du bureau Cocon
+Name[ko]=Cocon 데스크톱 설정
+Comment=Appearance, panel, dock, default applications, mouse and keyboard, windows, startup, login
+Comment[zh_CN]=外观、面板、Dock、默认应用、鼠标和键盘、窗口、启动项及登录设置
+Name[tr]=Cocon Masaüstü Tercihleri
+Comment[fr]=Apparence, panel, dock, applications par défaut, souris et clavier, fenêtres, démarrage, connexion
+Comment[ko]=모양, 패널, 독, 기본 프로그램, 마우스와 키보드, 창, 시작 프로그램, 로그인
+Keywords=settings;preferences;wallpaper;background;theme;dark;light;panel;dock;favorites;applications;browser;terminal;mouse;keyboard;touchpad;windows;desktops;startup;autostart;login;autologin;
+Keywords[zh_CN]=设置;首选项;壁纸;背景;主题;深色;浅色;面板;Dock;收藏夹;应用程序;浏览器;终端;鼠标;键盘;触摸板;窗口;桌面;启动;自动启动;登录;自动登录;
+Keywords[fr]=réglages;paramètres;préférences;fond d'écran;thème;sombre;clair;panel;dock;favoris;applications;navigateur;terminal;souris;clavier;pavé tactile;fenêtres;bureaux;démarrage;connexion;
+Keywords[ko]=설정;환경설정;배경;테마;어두운;밝은;패널;독;즐겨찾기;프로그램;브라우저;터미널;마우스;키보드;터치패드;창;데스크톱;시작;로그인;
+Keywords[tr]=ayarlar;tercihler;duvar kağıdı;tema;koyu;açık;panel;dok;sık kullanılanlar;uygulamalar;tarayıcı;uçbirim;fare;klavye;dokunmatik yüzey;pencereler;masaüstleri;başlangıç;oturum açma;
+Exec=cocon-prefs
+Icon=cocon-prefs
+Categories=Settings;DesktopSettings;GTK;
+OnlyShowIn=Cocon;

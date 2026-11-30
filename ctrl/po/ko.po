@@ -1,11 +1,11 @@
-# Korean translations for lxtaz-ctrl package.
-# Copyright (C) 2026 THE lxtaz-ctrl'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the lxtaz-ctrl package.
+# Korean translations for cocon-ctrl package.
+# Copyright (C) 2026 THE cocon-ctrl'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-ctrl package.
 # Otrona <otrona@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-ctrl\n"
+"Project-Id-Version: cocon-ctrl\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 14:14+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
@@ -17,185 +17,185 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-ctrl.c:999
+#: ../src/cocon-ctrl.c:999
 #, c-format
 msgid "%d%% left, the system shuts down now."
 msgstr "%d%% 남음, 지금 시스템을 끕니다."
 
-#: ../src/lxtaz-ctrl.c:1000
+#: ../src/cocon-ctrl.c:1000
 #, c-format
 msgid "%d%% left, plug in the charger."
 msgstr "%d%% 남음, 충전기를 연결하세요."
 
-#: ../src/lxtaz-ctrl.c:1002
+#: ../src/cocon-ctrl.c:1002
 msgid "Battery critically low"
 msgstr "배터리가 거의 없음"
 
-#: ../src/lxtaz-ctrl.c:1002
+#: ../src/cocon-ctrl.c:1002
 msgid "Battery low"
 msgstr "배터리 부족"
 
-#: ../src/lxtaz-ctrl.c:1450
+#: ../src/cocon-ctrl.c:1450
 msgid "Easier on the eyes"
 msgstr "눈이 편안함"
 
-#: ../src/lxtaz-ctrl.c:1450
+#: ../src/cocon-ctrl.c:1450
 msgid "Bright and clear"
 msgstr "밝고 선명함"
 
-#: ../src/lxtaz-ctrl.c:1504
+#: ../src/cocon-ctrl.c:1504
 #, c-format
 msgid "%s · %d%%"
 msgstr "%s · %d%%"
 
-#: ../src/lxtaz-ctrl.c:1507 ../src/lxtaz-ctrl.c:1567 ../src/lxtaz-ctrl.c:1576
-#: ../src/lxtaz-ctrl.c:1703
+#: ../src/cocon-ctrl.c:1507 ../src/cocon-ctrl.c:1567 ../src/cocon-ctrl.c:1576
+#: ../src/cocon-ctrl.c:1703
 msgid "On"
 msgstr "켜짐"
 
-#: ../src/lxtaz-ctrl.c:1507 ../src/lxtaz-ctrl.c:1567 ../src/lxtaz-ctrl.c:1576
-#: ../src/lxtaz-ctrl.c:1703
+#: ../src/cocon-ctrl.c:1507 ../src/cocon-ctrl.c:1567 ../src/cocon-ctrl.c:1576
+#: ../src/cocon-ctrl.c:1703
 msgid "Off"
 msgstr "꺼짐"
 
-#: ../src/lxtaz-ctrl.c:1517
+#: ../src/cocon-ctrl.c:1517
 msgid "Offline"
 msgstr "오프라인"
 
-#: ../src/lxtaz-ctrl.c:1527
+#: ../src/cocon-ctrl.c:1527
 #, c-format
 msgid "Wired · %d Gb/s"
 msgstr "유선 · %d Gb/s"
 
-#: ../src/lxtaz-ctrl.c:1528
+#: ../src/cocon-ctrl.c:1528
 #, c-format
 msgid "Wired · %d Mb/s"
 msgstr "유선 · %d Mb/s"
 
-#: ../src/lxtaz-ctrl.c:1529
+#: ../src/cocon-ctrl.c:1529
 msgid "Wired"
 msgstr "유선"
 
-#: ../src/lxtaz-ctrl.c:1543
+#: ../src/cocon-ctrl.c:1543
 #, c-format
 msgid "%.1f / %.1f GB"
 msgstr "%.1f / %.1f GB"
 
-#: ../src/lxtaz-ctrl.c:1586
+#: ../src/cocon-ctrl.c:1586
 msgid "No sound device"
 msgstr "소리 장치 없음"
 
-#: ../src/lxtaz-ctrl.c:1590
+#: ../src/cocon-ctrl.c:1590
 msgid "Muted"
 msgstr "음소거"
 
-#: ../src/lxtaz-ctrl.c:1591 ../src/lxtaz-ctrl.c:1606 ../src/lxtaz-ctrl.c:1748
-#: ../src/lxtaz-ctrl.c:1810
+#: ../src/cocon-ctrl.c:1591 ../src/cocon-ctrl.c:1606 ../src/cocon-ctrl.c:1748
+#: ../src/cocon-ctrl.c:1810
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
-#: ../src/lxtaz-ctrl.c:1618
+#: ../src/cocon-ctrl.c:1618
 msgid "Charging"
 msgstr "충전 중"
 
-#: ../src/lxtaz-ctrl.c:1619
+#: ../src/cocon-ctrl.c:1619
 msgid "Discharging"
 msgstr "방전 중"
 
-#: ../src/lxtaz-ctrl.c:1620
+#: ../src/cocon-ctrl.c:1620
 msgid "Full"
 msgstr "완전 충전"
 
-#: ../src/lxtaz-ctrl.c:1620
+#: ../src/cocon-ctrl.c:1620
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: ../src/lxtaz-ctrl.c:1622
+#: ../src/cocon-ctrl.c:1622
 #, c-format
 msgid "%d%% · %s"
 msgstr "%d%% · %s"
 
-#: ../src/lxtaz-ctrl.c:2067
+#: ../src/cocon-ctrl.c:2067
 msgid "Networks…"
 msgstr "네트워크…"
 
-#: ../src/lxtaz-ctrl.c:2072
+#: ../src/cocon-ctrl.c:2072
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/lxtaz-ctrl.c:2080
+#: ../src/cocon-ctrl.c:2080
 msgid "Devices…"
 msgstr "장치…"
 
-#: ../src/lxtaz-ctrl.c:2085
+#: ../src/cocon-ctrl.c:2085
 msgid "Bluetooth"
 msgstr "블루투스"
 
-#: ../src/lxtaz-ctrl.c:2093
+#: ../src/cocon-ctrl.c:2093
 msgid "Dark mode"
 msgstr "어두운 모드"
 
-#: ../src/lxtaz-ctrl.c:2099
+#: ../src/cocon-ctrl.c:2099
 msgid "Theme not installed"
 msgstr "테마가 설치되지 않음"
 
-#: ../src/lxtaz-ctrl.c:2114
+#: ../src/cocon-ctrl.c:2114
 msgid "Open mixer (right-click: mute)"
 msgstr "믹서 열기 (오른쪽 클릭: 음소거)"
 
-#: ../src/lxtaz-ctrl.c:2119
+#: ../src/cocon-ctrl.c:2119
 msgid "Sound"
 msgstr "소리"
 
-#: ../src/lxtaz-ctrl.c:2126
+#: ../src/cocon-ctrl.c:2126
 msgid "Mixer control driven by the slider"
 msgstr "슬라이더로 조절하는 믹서 항목"
 
-#: ../src/lxtaz-ctrl.c:2139
+#: ../src/cocon-ctrl.c:2139
 msgid "Brightness"
 msgstr "밝기"
 
-#: ../src/lxtaz-ctrl.c:2149
+#: ../src/cocon-ctrl.c:2149
 msgid "Battery"
 msgstr "배터리"
 
-#: ../src/lxtaz-ctrl.c:2151
+#: ../src/cocon-ctrl.c:2151
 msgid "Network"
 msgstr "네트워크"
 
-#: ../src/lxtaz-ctrl.c:2152
+#: ../src/cocon-ctrl.c:2152
 msgid "Memory"
 msgstr "메모리"
 
-#: ../src/lxtaz-ctrl.c:2170
+#: ../src/cocon-ctrl.c:2170
 msgid "Desktop Preferences"
 msgstr "데스크톱 설정"
 
-#: ../src/lxtaz-ctrl.c:2175
+#: ../src/cocon-ctrl.c:2175
 msgid "Packages"
 msgstr "패키지"
 
-#: ../src/lxtaz-ctrl.c:2176
+#: ../src/cocon-ctrl.c:2176
 msgid "System"
 msgstr "시스템"
 
-#: ../src/lxtaz-ctrl.c:2177
+#: ../src/cocon-ctrl.c:2177
 msgid "Monitor"
 msgstr "시스템 모니터"
 
-#: ../src/lxtaz-ctrl.c:2198
+#: ../src/cocon-ctrl.c:2198
 msgid "Lock Screen"
 msgstr ""
 
-#: ../src/lxtaz-ctrl.c:2213
+#: ../src/cocon-ctrl.c:2213
 msgid "Log Out"
 msgstr "로그아웃"
 
-#: ../src/lxtaz-ctrl.c:2214
+#: ../src/cocon-ctrl.c:2214
 msgid "Restart"
 msgstr "다시 시작"
 
-#: ../src/lxtaz-ctrl.c:2215
+#: ../src/cocon-ctrl.c:2215
 msgid "Shut Down"
 msgstr "끄기"

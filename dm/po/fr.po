@@ -1,11 +1,11 @@
-# French translation of lxtaz-dm.
+# French translation of cocon-dm.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-dm package.
+# This file is distributed under the same license as the cocon-dm package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-dm 1.0\n"
+"Project-Id-Version: cocon-dm 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-10-20 20:54+0200\n"
 "PO-Revision-Date: 2026-10-20 20:54+0200\n"
@@ -17,38 +17,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-dm.c:298
+#: ../src/cocon-dm.c:298
 msgid "Enter a user name"
 msgstr "Entrez un nom d’utilisateur"
 
-#: ../src/lxtaz-dm.c:304 ../src/lxtaz-dm.c:324
+#: ../src/cocon-dm.c:304 ../src/cocon-dm.c:324
 msgid "Wrong password"
 msgstr "Mot de passe incorrect"
 
-#: ../src/lxtaz-dm.c:314
+#: ../src/cocon-dm.c:314
 msgid "Checking…"
 msgstr "Vérification…"
 
-#: ../src/lxtaz-dm.c:388
+#: ../src/cocon-dm.c:388
 msgid "Session"
 msgstr "Session"
 
-#: ../src/lxtaz-dm.c:508
+#: ../src/cocon-dm.c:508
 msgid "User"
 msgstr "Utilisateur"
 
-#: ../src/lxtaz-dm.c:517
+#: ../src/cocon-dm.c:517
 msgid "Password"
 msgstr "Mot de passe"
 
-#: ../src/lxtaz-dm.c:521
+#: ../src/cocon-dm.c:521
 msgid "Log in"
 msgstr "Se connecter"
 
-#: ../src/lxtaz-dm.c:540
+#: ../src/cocon-dm.c:540
 msgid "Shut down"
 msgstr "Éteindre"
 
-#: ../src/lxtaz-dm.c:542
+#: ../src/cocon-dm.c:542
 msgid "Restart"
 msgstr "Redémarrer"

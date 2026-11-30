@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Screen Lock
+Name[fr]=Verrouillage de l'écran
+Comment=Turn the screen off and lock the session when idle
+Comment[fr]=Éteint l'écran et verrouille la session après une période d'inactivité
+Icon=cocon-lock
+Exec=cocon-lock-watch
+OnlyShowIn=Cocon;
+NoDisplay=true

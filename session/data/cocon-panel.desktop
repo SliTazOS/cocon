@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Cocon Panel
+Name[zh_CN]=Cocon 面板
+Name[fr]=Panneau Cocon
+Name[ko]=Cocon 패널
+Name[tr]=Cocon Paneli
+Comment=Top bar of the Cocon desktop
+Comment[zh_CN]=Cocon 桌面的顶部面板
+Comment[fr]=Barre du haut du bureau Cocon
+Comment[ko]=Cocon 데스크톱의 위쪽 막대
+Comment[tr]=Cocon masaüstünün üst çubuğu
+Exec=cocon-panel
+TryExec=cocon-panel
+NoDisplay=true
+OnlyShowIn=Cocon;

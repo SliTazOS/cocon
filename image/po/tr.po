@@ -1,11 +1,11 @@
-# Turkish translation of lxtaz-image.
+# Turkish translation of cocon-image.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-image package.
+# This file is distributed under the same license as the cocon-image package.
 # Mehmet Akif <madandam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-image\n"
+"Project-Id-Version: cocon-image\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 14:02+0100\n"
 "PO-Revision-Date: 2026-11-30 13:44+0300\n"
@@ -18,464 +18,464 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/lxtaz-image.c:367 ../src/lxtaz-image.c:793 ../src/lxtaz-image.c:970
-#: ../src/lxtaz-image.c:1587
+#: ../src/cocon-image.c:367 ../src/cocon-image.c:793 ../src/cocon-image.c:970
+#: ../src/cocon-image.c:1587
 msgid "Not enough memory for this image."
 msgstr "Bu resim için yeterli hafıza yok."
 
-#: ../src/lxtaz-image.c:369
+#: ../src/cocon-image.c:369
 msgid "This file cannot be opened."
 msgstr "Bu dosya açılamıyor."
 
-#: ../src/lxtaz-image.c:436 ../src/lxtaz-image.c:1978 ../src/lxtaz-image.c:2378
-msgid "LXTaz Image"
-msgstr "LXTaz Resim"
+#: ../src/cocon-image.c:436 ../src/cocon-image.c:1978 ../src/cocon-image.c:2378
+msgid "Cocon Image"
+msgstr "Cocon Resim"
 
 #. edit mode: the selection size, else the color just picked
-#: ../src/lxtaz-image.c:449
+#: ../src/cocon-image.c:449
 #, c-format
 msgid "selection %d × %d"
 msgstr "seçim %d × %d"
 
-#: ../src/lxtaz-image.c:573
+#: ../src/cocon-image.c:573
 msgid "Open an image or drop one here"
 msgstr "Bir resim açın veya buraya bırakın"
 
-#: ../src/lxtaz-image.c:717
+#: ../src/cocon-image.c:717
 msgid "This image cannot be moved to the trash."
 msgstr "Bu resim çöp kutusuna taşınamaz."
 
-#: ../src/lxtaz-image.c:958
+#: ../src/cocon-image.c:958
 msgid "This file type cannot be written."
 msgstr "Bu dosya türü yazılamıyor."
 
-#: ../src/lxtaz-image.c:959
+#: ../src/cocon-image.c:959
 msgid "Use a name ending in .png or .jpg."
 msgstr ".png veya .jpg ile biten bir ad kullanın."
 
-#: ../src/lxtaz-image.c:981
+#: ../src/cocon-image.c:981
 msgid "The image cannot be saved."
 msgstr "Resim kaydedilemiyor."
 
-#: ../src/lxtaz-image.c:1008 ../src/lxtaz-image.c:1091
+#: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
 msgid "_Save"
 msgstr "_Kaydet"
 
-#: ../src/lxtaz-image.c:1008 ../src/lxtaz-image.c:1091
-#: ../src/lxtaz-image.c:1473 ../src/lxtaz-image.c:1826
+#: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
+#: ../src/cocon-image.c:1473 ../src/cocon-image.c:1826
 msgid "_Cancel"
 msgstr "_İptal"
 
-#: ../src/lxtaz-image.c:1040
+#: ../src/cocon-image.c:1040
 msgid "Save the image as"
 msgstr "Resmi farklı kaydet"
 
-#: ../src/lxtaz-image.c:1052
+#: ../src/cocon-image.c:1052
 msgid "Save the selection as a new image"
 msgstr "Seçimi yeni bir resim olarak kaydet"
 
-#: ../src/lxtaz-image.c:1087
+#: ../src/cocon-image.c:1087
 #, c-format
 msgid "Save the changes to “%s”?"
 msgstr "Değişiklikler “%s” dosyasına kaydedilsin mi?"
 
-#: ../src/lxtaz-image.c:1089
+#: ../src/cocon-image.c:1089
 msgid "They are lost if you do not save them."
 msgstr "Eğer onları kaydetmezseniz kaybolurlar."
 
-#: ../src/lxtaz-image.c:1090
+#: ../src/cocon-image.c:1090
 msgid "_Discard"
 msgstr "_Boşver"
 
-#: ../src/lxtaz-image.c:1210
+#: ../src/cocon-image.c:1210
 msgid "Selection: drag over the image (M)"
 msgstr "Seçim: resmin üzerine sürükleyin (M)"
 
-#: ../src/lxtaz-image.c:1212
+#: ../src/cocon-image.c:1212
 msgid "Pencil (D)"
 msgstr "Kurşun Kalem (D)"
 
-#: ../src/lxtaz-image.c:1213
+#: ../src/cocon-image.c:1213
 msgid "Color picker (I)"
 msgstr "Renk seçici (I)"
 
 #. color and width go here
-#: ../src/lxtaz-image.c:1215
+#: ../src/cocon-image.c:1215
 msgid "Rotate left (Shift+R)"
 msgstr "Sola döndür (Shift+R)"
 
-#: ../src/lxtaz-image.c:1217
+#: ../src/cocon-image.c:1217
 msgid "Rotate right (R)"
 msgstr "Sağa döndür (R)"
 
-#: ../src/lxtaz-image.c:1219
+#: ../src/cocon-image.c:1219
 msgid "Flip horizontally (H)"
 msgstr "Yatay olarak çevir (H)"
 
-#: ../src/lxtaz-image.c:1221
+#: ../src/cocon-image.c:1221
 msgid "Flip vertically (V)"
 msgstr "Dikey olarak çevir (V)"
 
-#: ../src/lxtaz-image.c:1223
+#: ../src/cocon-image.c:1223
 msgid "Crop"
 msgstr "Kırp"
 
-#: ../src/lxtaz-image.c:1223
+#: ../src/cocon-image.c:1223
 msgid "Keep the selection only (Enter)"
 msgstr "Yalnızca seçimi tut (Enter)"
 
-#: ../src/lxtaz-image.c:1224
+#: ../src/cocon-image.c:1224
 msgid "New Image"
 msgstr "Yeni Resim"
 
-#: ../src/lxtaz-image.c:1224
+#: ../src/cocon-image.c:1224
 msgid "Save the selection as a new image (Ctrl+N)"
 msgstr "Seçimi yeni bir resim olarak kaydet (Ctrl+N)"
 
-#: ../src/lxtaz-image.c:1239
+#: ../src/cocon-image.c:1239
 msgid "Pencil color"
 msgstr "Kalem rengi"
 
-#: ../src/lxtaz-image.c:1245
+#: ../src/cocon-image.c:1245
 msgid "Pencil width, in pixels ([ and ])"
 msgstr "Kalem genişliği, piksel olarak ([ ve ])"
 
-#: ../src/lxtaz-image.c:1255
+#: ../src/cocon-image.c:1255
 msgid "Plugins"
 msgstr "Eklentiler"
 
-#: ../src/lxtaz-image.c:1258
+#: ../src/cocon-image.c:1258
 msgid "Run a plugin on the selection, else on the image"
 msgstr "Seçimde yada görüntüde bir eklenti çalıştırın"
 
-#: ../src/lxtaz-image.c:1262
+#: ../src/cocon-image.c:1262
 msgid "Save (Ctrl+S)"
 msgstr "Kaydet (Ctrl+S)"
 
-#: ../src/lxtaz-image.c:1264
+#: ../src/cocon-image.c:1264
 msgid "Undo (Ctrl+Z)"
 msgstr "Geri al (Ctrl+Z)"
 
-#: ../src/lxtaz-image.c:1451
+#: ../src/cocon-image.c:1451
 msgid "Open the Plugins _Folder"
 msgstr "Eklentiler _Dizinini aç"
 
-#: ../src/lxtaz-image.c:1452
+#: ../src/cocon-image.c:1452
 msgid "_Reload the Plugins"
 msgstr "_Eklentileri Yeniden Yükle"
 
-#: ../src/lxtaz-image.c:1464
+#: ../src/cocon-image.c:1464
 msgid "The plugins folder cannot be opened."
 msgstr "Eklentiler klasörü açılamıyor."
 
-#: ../src/lxtaz-image.c:1474
+#: ../src/cocon-image.c:1474
 msgid "_Apply"
 msgstr "_Uygula"
 
-#: ../src/lxtaz-image.c:1517
+#: ../src/cocon-image.c:1517
 #, c-format
 msgid "Running “%s”…"
 msgstr "“%s” çalıştırılıyor…"
 
-#: ../src/lxtaz-image.c:1557
+#: ../src/cocon-image.c:1557
 msgid "The plugin cannot be started."
 msgstr "Eklenti başlatılamıyor."
 
-#: ../src/lxtaz-image.c:1583
+#: ../src/cocon-image.c:1583
 #, c-format
 msgid "“%s” failed."
 msgstr "“%s” başarısız."
 
-#: ../src/lxtaz-image.c:1589
+#: ../src/cocon-image.c:1589
 msgid "The result of the plugin cannot be read."
 msgstr "Eklentinin sonucu okunamıyor."
 
-#: ../src/lxtaz-image.c:1648
+#: ../src/cocon-image.c:1648
 msgid "_Previous Image"
 msgstr "_Önceki Resim"
 
-#: ../src/lxtaz-image.c:1649
+#: ../src/cocon-image.c:1649
 msgid "_Next Image"
 msgstr "_Sonraki Resim"
 
-#: ../src/lxtaz-image.c:1650
+#: ../src/cocon-image.c:1650
 msgid "Leave _Fullscreen"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1825 ../src/lxtaz-image.c:2019
+#: ../src/cocon-image.c:1825 ../src/cocon-image.c:2019
 msgid "Open images"
 msgstr "Resimleri aç"
 
-#: ../src/lxtaz-image.c:1826
+#: ../src/cocon-image.c:1826
 msgid "_Open"
 msgstr "_Aç"
 
-#: ../src/lxtaz-image.c:1830 ../src/lxtaz-image.c:1991
+#: ../src/cocon-image.c:1830 ../src/cocon-image.c:1991
 msgid "Images"
 msgstr "Resimler"
 
-#: ../src/lxtaz-image.c:1834
+#: ../src/cocon-image.c:1834
 msgid "All files"
 msgstr "Tüm dosyalar"
 
-#: ../src/lxtaz-image.c:1980
+#: ../src/cocon-image.c:1980
 msgid "Light image viewer and editor for SliTaz"
 msgstr "SliTaz için hafif resim görüntüleyici ve düzenleyici"
 
-#: ../src/lxtaz-image.c:1992
+#: ../src/cocon-image.c:1992
 msgid "Space"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1992
+#: ../src/cocon-image.c:1992
 msgid "Page Down"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1992 ../src/lxtaz-image.c:2228
+#: ../src/cocon-image.c:1992 ../src/cocon-image.c:2228
 msgid "Next image"
 msgstr "Sonraki resim"
 
-#: ../src/lxtaz-image.c:1993
+#: ../src/cocon-image.c:1993
 msgid "Backspace"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1993
+#: ../src/cocon-image.c:1993
 msgid "Page Up"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1993 ../src/lxtaz-image.c:2227
+#: ../src/cocon-image.c:1993 ../src/cocon-image.c:2227
 msgid "Previous image"
 msgstr "Önceki resim"
 
-#: ../src/lxtaz-image.c:1994
+#: ../src/cocon-image.c:1994
 msgid "Home"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1994
+#: ../src/cocon-image.c:1994
 msgid "End"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1994
+#: ../src/cocon-image.c:1994
 msgid "First and last image"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1995
+#: ../src/cocon-image.c:1995
 msgid "Ctrl+wheel"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1995
+#: ../src/cocon-image.c:1995
 msgid "Previous and next image"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1996
+#: ../src/cocon-image.c:1996
 msgid "Zoom"
 msgstr "Yakınlaştır"
 
-#: ../src/lxtaz-image.c:1997
+#: ../src/cocon-image.c:1997
 msgid "Wheel"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1997
+#: ../src/cocon-image.c:1997
 msgid "Zoom in and out"
 msgstr ""
 
-#: ../src/lxtaz-image.c:1998
+#: ../src/cocon-image.c:1998
 msgid "Best fit"
 msgstr "En uygun"
 
-#: ../src/lxtaz-image.c:1999
+#: ../src/cocon-image.c:1999
 msgid "Normal size"
 msgstr "Normal boyut"
 
-#: ../src/lxtaz-image.c:2000
+#: ../src/cocon-image.c:2000
 msgid "Move a zoomed image"
 msgstr "Yakınlaştırılmış bir resmi taşı"
 
-#: ../src/lxtaz-image.c:2001
+#: ../src/cocon-image.c:2001
 msgid "View"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2002 ../src/lxtaz-image.c:2242
+#: ../src/cocon-image.c:2002 ../src/cocon-image.c:2242
 msgid "Fullscreen"
 msgstr "Tam ekran"
 
-#: ../src/lxtaz-image.c:2003
+#: ../src/cocon-image.c:2003
 msgid "Slideshow"
 msgstr "Slayt gösterisi"
 
-#: ../src/lxtaz-image.c:2004
+#: ../src/cocon-image.c:2004
 msgid "Esc"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2004
+#: ../src/cocon-image.c:2004
 msgid "Leave the fullscreen or the slideshow"
 msgstr "Tam ekrandan veya slayt gösterisinden çık"
 
-#: ../src/lxtaz-image.c:2005
+#: ../src/cocon-image.c:2005
 msgid "Keyboard shortcuts"
 msgstr "Klavye kısayolları"
 
-#: ../src/lxtaz-image.c:2006
+#: ../src/cocon-image.c:2006
 msgid "Quit"
 msgstr "Çık"
 
 #. second column
-#: ../src/lxtaz-image.c:2008
+#: ../src/cocon-image.c:2008
 msgid "Edit"
 msgstr "Düzenle"
 
-#: ../src/lxtaz-image.c:2009
+#: ../src/cocon-image.c:2009
 msgid "Edit mode"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2010
+#: ../src/cocon-image.c:2010
 msgid "Selection tool"
 msgstr "Seçim aracı"
 
-#: ../src/lxtaz-image.c:2011
+#: ../src/cocon-image.c:2011
 msgid "Pencil"
 msgstr "Kalem"
 
-#: ../src/lxtaz-image.c:2012
+#: ../src/cocon-image.c:2012
 msgid "Color picker"
 msgstr "Renk seçici"
 
-#: ../src/lxtaz-image.c:2013
+#: ../src/cocon-image.c:2013
 msgid "Pencil width"
 msgstr "Kalem genişliği"
 
-#: ../src/lxtaz-image.c:2014
+#: ../src/cocon-image.c:2014
 msgid "Shift+R"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2014
+#: ../src/cocon-image.c:2014
 msgid "Rotate right and left"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2015
+#: ../src/cocon-image.c:2015
 msgid "Flip horizontally and vertically"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2016
+#: ../src/cocon-image.c:2016
 msgid "Enter"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2016
+#: ../src/cocon-image.c:2016
 msgid "Crop to the selection"
 msgstr "Seçimi kırp"
 
-#: ../src/lxtaz-image.c:2017
+#: ../src/cocon-image.c:2017
 msgid "Undo"
 msgstr "Geri al"
 
-#: ../src/lxtaz-image.c:2018
+#: ../src/cocon-image.c:2018
 msgid "File"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2020
+#: ../src/cocon-image.c:2020
 msgid "Save"
 msgstr "Kaydet"
 
-#: ../src/lxtaz-image.c:2021
+#: ../src/cocon-image.c:2021
 msgid "Ctrl+Shift+S"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2021
+#: ../src/cocon-image.c:2021
 msgid "Save as"
 msgstr "Farklı kaydet"
 
-#: ../src/lxtaz-image.c:2022
+#: ../src/cocon-image.c:2022
 msgid "Selection as a new image"
 msgstr "Seçim yeni bir resim olarak"
 
-#: ../src/lxtaz-image.c:2023
+#: ../src/cocon-image.c:2023
 msgid "Copy the selection or the image"
 msgstr "Seçimi veya resmi kopyalay"
 
-#: ../src/lxtaz-image.c:2024
+#: ../src/cocon-image.c:2024
 msgid "Delete"
 msgstr ""
 
-#: ../src/lxtaz-image.c:2024
+#: ../src/cocon-image.c:2024
 msgid "Move to the trash"
 msgstr "Çöp kutusuna taşı"
 
-#: ../src/lxtaz-image.c:2028
+#: ../src/cocon-image.c:2028
 msgid "Keyboard Shortcuts"
 msgstr ""
 
 #. only what has no button in the header or the edit bar
-#: ../src/lxtaz-image.c:2105
+#: ../src/cocon-image.c:2105
 msgid "Zoom _In"
 msgstr "Yakınlaştır"
 
-#: ../src/lxtaz-image.c:2106
+#: ../src/cocon-image.c:2106
 msgid "Zoom O_ut"
 msgstr "_Uzaklaştır"
 
-#: ../src/lxtaz-image.c:2107
+#: ../src/cocon-image.c:2107
 msgid "_Best Fit"
 msgstr "_En Uygun"
 
-#: ../src/lxtaz-image.c:2108
+#: ../src/cocon-image.c:2108
 msgid "Normal Si_ze"
 msgstr "Normal boyut"
 
-#: ../src/lxtaz-image.c:2110
+#: ../src/cocon-image.c:2110
 msgid "_Slideshow"
 msgstr "_Slayt gösterisi"
 
-#: ../src/lxtaz-image.c:2113
+#: ../src/cocon-image.c:2113
 msgid "_Copy"
 msgstr "_Kopyala"
 
-#: ../src/lxtaz-image.c:2114
+#: ../src/cocon-image.c:2114
 msgid "Save _As…"
 msgstr "_Farklı Kaydet…"
 
-#: ../src/lxtaz-image.c:2115
+#: ../src/cocon-image.c:2115
 msgid "_Revert"
 msgstr "_Geri döndür"
 
-#: ../src/lxtaz-image.c:2117
+#: ../src/cocon-image.c:2117
 msgid "Move to the _Trash"
 msgstr "_Çöp'e Taşı"
 
-#: ../src/lxtaz-image.c:2119
+#: ../src/cocon-image.c:2119
 msgid "_Keyboard Shortcuts"
 msgstr "Tu_ş kısayolları"
 
-#: ../src/lxtaz-image.c:2120
-msgid "_About LXTaz Image"
-msgstr "_LXTaz Resim Hakkında"
+#: ../src/cocon-image.c:2120
+msgid "_About Cocon Image"
+msgstr "_Cocon Resim Hakkında"
 
-#: ../src/lxtaz-image.c:2130
+#: ../src/cocon-image.c:2130
 #, fuzzy, c-format
 msgid "%d second"
 msgid_plural "%d seconds"
 msgstr[0] "%d saniye"
 msgstr[1] "%d saniye"
 
-#: ../src/lxtaz-image.c:2137
+#: ../src/cocon-image.c:2137
 msgid "Slideshow _Delay"
 msgstr "Slayt _Gecikmesi"
 
-#: ../src/lxtaz-image.c:2224
+#: ../src/cocon-image.c:2224
 msgid "Open"
 msgstr "Aç"
 
-#: ../src/lxtaz-image.c:2246
+#: ../src/cocon-image.c:2246
 msgid "Edit mode (E)"
 msgstr "Düzenleme modu (E)"
 
-#: ../src/lxtaz-image.c:2387
+#: ../src/cocon-image.c:2387
 msgid "Start in fullscreen"
 msgstr "Tam ekranda başlat"
 
-#: ../src/lxtaz-image.c:2389
+#: ../src/cocon-image.c:2389
 msgid "Start the slideshow"
 msgstr "Slayt gösterisini başlat"
 
-#: ../src/lxtaz-image.c:2391
+#: ../src/cocon-image.c:2391
 msgid ""
 "No window: write IN changed to OUT (gray, invert, pixelate:SIZE, resize:"
 "WIDTH)"

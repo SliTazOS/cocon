@@ -1,4 +1,4 @@
-# Makefile for lxtaz-ctrl (see ../README.md).
+# Makefile for cocon-ctrl (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -14,22 +14,22 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-ctrl
+GETTEXT_PACKAGE ?= cocon-ctrl
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
-all: lxtaz-ctrl
+all: cocon-ctrl
 
-lxtaz-ctrl: lxtaz-ctrl.c
+cocon-ctrl: cocon-ctrl.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-ctrl
+	rm -f cocon-ctrl
 
-install: lxtaz-ctrl
-	install -Dm755 lxtaz-ctrl $(DESTDIR)$(BINDIR)/lxtaz-ctrl
-	install -Dm644 ../data/lxtaz-ctrl.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-ctrl.desktop
-	install -Dm755 ../stuff/lxtaz-ctrl-helper $(DESTDIR)$(PREFIX)/libexec/lxtaz-ctrl-helper
-	install -Dm644 ../data/lxtaz-ctrl-daemon.desktop $(DESTDIR)/etc/xdg/autostart/lxtaz-ctrl-daemon.desktop
+install: cocon-ctrl
+	install -Dm755 cocon-ctrl $(DESTDIR)$(BINDIR)/cocon-ctrl
+	install -Dm644 ../data/cocon-ctrl.desktop $(DESTDIR)$(DATADIR)/applications/cocon-ctrl.desktop
+	install -Dm755 ../stuff/cocon-ctrl-helper $(DESTDIR)$(PREFIX)/libexec/cocon-ctrl-helper
+	install -Dm644 ../data/cocon-ctrl-daemon.desktop $(DESTDIR)/etc/xdg/autostart/cocon-ctrl-daemon.desktop
 
 .PHONY: all clean install

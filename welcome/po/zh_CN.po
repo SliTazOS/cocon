@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-welcome.
+# Simplified Chinese translation for cocon-welcome.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -17,111 +17,111 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-welcome.c:60
+#: ../src/cocon-welcome.c:60
 msgid "Install software"
 msgstr "安装软件"
 
-#: ../src/lxtaz-welcome.c:61
+#: ../src/cocon-welcome.c:61
 msgid "Browse and add thousands of packages"
 msgstr "浏览并安装数千种软件包"
 
-#: ../src/lxtaz-welcome.c:63
+#: ../src/cocon-welcome.c:63
 msgid "Settings"
 msgstr "设置"
 
-#: ../src/lxtaz-welcome.c:64
+#: ../src/cocon-welcome.c:64
 msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
 msgstr "网络、用户、语言、硬件等……按 Ctrl+Super 打开快捷设置"
 
-#: ../src/lxtaz-welcome.c:66
+#: ../src/cocon-welcome.c:66
 msgid "Install SliTaz"
 msgstr "安装 SliTaz"
 
-#: ../src/lxtaz-welcome.c:67
+#: ../src/cocon-welcome.c:67
 msgid "Copy this live system to a disk or a USB key"
 msgstr "将此 Live 系统安装到硬盘或 USB 盘"
 
-#: ../src/lxtaz-welcome.c:69
+#: ../src/cocon-welcome.c:69
 msgid "Terminal"
 msgstr "终端"
 
-#: ../src/lxtaz-welcome.c:70
+#: ../src/cocon-welcome.c:70
 msgid "The command line, su for admin tasks"
 msgstr "命令行；执行管理任务时使用 su"
 
-#: ../src/lxtaz-welcome.c:72
+#: ../src/cocon-welcome.c:72
 msgid "Report a problem"
 msgstr "报告问题"
 
-#: ../src/lxtaz-welcome.c:73
+#: ../src/cocon-welcome.c:73
 msgid "Something broken? Tell us in two clicks"
 msgstr "遇到问题？只需两步即可反馈"
 
-#: ../src/lxtaz-welcome.c:75
+#: ../src/cocon-welcome.c:75
 msgid "Manage files"
 msgstr "管理文件"
 
-#: ../src/lxtaz-welcome.c:76
+#: ../src/cocon-welcome.c:76
 msgid "Browse and open files"
 msgstr "浏览并打开文件"
 
-#: ../src/lxtaz-welcome.c:81
+#: ../src/cocon-welcome.c:81
 msgid "Forum"
 msgstr "论坛"
 
-#: ../src/lxtaz-welcome.c:82
+#: ../src/cocon-welcome.c:82
 msgid "Ask questions, help each other"
 msgstr "提问并互相帮助"
 
-#: ../src/lxtaz-welcome.c:84
+#: ../src/cocon-welcome.c:84
 msgid "Documentation"
 msgstr "文档"
 
-#: ../src/lxtaz-welcome.c:85
+#: ../src/cocon-welcome.c:85
 msgid "Handbook, guides and how-tos"
 msgstr "手册、指南和操作教程"
 
-#: ../src/lxtaz-welcome.c:321
+#: ../src/cocon-welcome.c:321
 msgid "Welcome to SliTaz"
 msgstr "欢迎使用 SliTaz"
 
-#: ../src/lxtaz-welcome.c:339
+#: ../src/cocon-welcome.c:339
 #, c-format
 msgid "Welcome to SliTaz %s"
 msgstr "欢迎使用 SliTaz %s"
 
-#: ../src/lxtaz-welcome.c:345
+#: ../src/cocon-welcome.c:345
 msgid "Small, fast and yours. Here is where to start."
 msgstr "小巧、快速，属于你的系统。从这里开始。"
 
 #. Tools, only for what this flavor ships.
-#: ../src/lxtaz-welcome.c:365
+#: ../src/cocon-welcome.c:365
 msgid "Get started"
 msgstr "开始使用"
 
 #. Help on the web. Release notes only for a numbered release.
-#: ../src/lxtaz-welcome.c:381
+#: ../src/cocon-welcome.c:381
 msgid "Help and community"
 msgstr "帮助与社区"
 
-#: ../src/lxtaz-welcome.c:395
+#: ../src/cocon-welcome.c:395
 msgid "Release notes"
 msgstr "发行说明"
 
-#: ../src/lxtaz-welcome.c:396
+#: ../src/cocon-welcome.c:396
 msgid "What is new in this release"
 msgstr "此版本的新内容"
 
-#: ../src/lxtaz-welcome.c:402
+#: ../src/cocon-welcome.c:402
 msgid "Show at startup"
 msgstr "启动时显示"
 
-#: ../src/lxtaz-welcome.c:409
+#: ../src/cocon-welcome.c:409
 msgid "Close"
 msgstr "关闭"
 
-#: ../src/lxtaz-welcome.c:428
+#: ../src/cocon-welcome.c:428
 msgid ""
-"Usage: lxtaz-welcome [--autostart]\n"
+"Usage: cocon-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."
-msgstr "用法：lxtaz-welcome [--autostart]\n  如果取消勾选“启动时显示”，--autostart 将不显示窗口。"
+msgstr "用法：cocon-welcome [--autostart]\n  如果取消勾选“启动时显示”，--autostart 将不显示窗口。"

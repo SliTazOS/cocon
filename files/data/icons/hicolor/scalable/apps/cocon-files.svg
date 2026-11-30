@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Cocon Files: flat SliTaz orange folder, no tile, small corner
+       radius. Back flap darker, a sheet showing, open front. Readable
+       at 22 px on dark and light themes. -->
+  <path d="M4 12a2 2 0 0 1 2-2h17.2a2 2 0 0 1 1.5.7l4.6 5.3H58a2 2 0 0 1 2 2
+           V52a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#b86d04"/>
+  <rect x="10" y="19" width="44" height="12" rx="1" fill="#e6e8ed"/>
+  <path d="M4 26a2 2 0 0 1 2-2h52a2 2 0 0 1 2 2V52a2 2 0 0 1-2 2H6
+           a2 2 0 0 1-2-2z" fill="#f09609"/>
+  <rect x="24" y="36" width="16" height="4" rx="2" fill="#22252b" opacity="0.35"/>
+</svg>

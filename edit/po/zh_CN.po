@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-edit.
+# Simplified Chinese translation for cocon-edit.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -23,8 +23,8 @@ msgstr "只读"
 msgid "New file"
 msgstr "新建文件"
 
-msgid "LXTaz Edit"
-msgstr "LXTaz 文本编辑器"
+msgid "Cocon Edit"
+msgstr "Cocon 文本编辑器"
 
 #, c-format
 msgid "Ln %d, Col %d"
@@ -86,8 +86,8 @@ msgstr "文件不存在：%s"
 msgid "The viewer is for Markdown files"
 msgstr "预览器仅支持 Markdown 文件"
 
-msgid "Could not start lxtaz-su"
-msgstr "无法启动 lxtaz-su"
+msgid "Could not start cocon-su"
+msgstr "无法启动 cocon-su"
 
 msgid "You cannot change this file, it is opened read only."
 msgstr "此文件以只读方式打开，无法修改。"

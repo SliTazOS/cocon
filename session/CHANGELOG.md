@@ -1,6 +1,13 @@
-# CHANGELOG — lxtaz (session)
+# CHANGELOG — cocon (session)
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: `cocon-session`, `cocon-setup`, `Cocon.desktop`,
+  `XDG_CURRENT_DESKTOP=Cocon`. `cocon-setup --migrate` (run at login by
+  `cocon-session`, and as root by the package) renames what an LXTaz
+  system left: `~/.config/lxtaz`, caches, autostart copies, the names in
+  mimeapps.list, openbox `rc.xml`, applications.conf, lxpanel and pcmanfm
+  configs; as root `/etc/lxtaz/dm.conf`, `/etc/xdg/lxtaz`, the dm state
+  and `LOGIN_MANAGER` in `/etc/rcS.conf`.
 - lxtaz-setup adds Super+L (lxtaz-lock) to a user Openbox `rc.xml`
   that has no W-l key, like the other keybinds of slitaz-configs.
 - `lxtaz-session` loads `/etc/profile.d/*.sh` before the session starts,

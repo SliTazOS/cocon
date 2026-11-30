@@ -1,8 +1,8 @@
-# po/Makefile — build/install lxtaz-dock translations (.po -> .mo).
+# po/Makefile — build/install cocon-dock translations (.po -> .mo).
 #
 #   make              build every lang in LINGUAS
 #   make install      install .mo files (honors DESTDIR + PREFIX)
-#   make update-pot   regenerate lxtaz-dock.pot from POTFILES.in (maintainer)
+#   make update-pot   regenerate cocon-dock.pot from POTFILES.in (maintainer)
 #   make check        validate .po files (format strings, headers)
 #   make clean        drop built .mo files (never the .po sources)
 #
@@ -13,7 +13,7 @@
 # AI assistant: OpenCode
 # Reviewer: Claude (Anthropic)
 
-DOMAIN    := lxtaz-dock
+DOMAIN    := cocon-dock
 # LINGUAS holds bare ISO-639 codes (whitespace separated, no comments).
 LINGUAS   := $(shell cat LINGUAS)
 MO_FILES  := $(LINGUAS:%=%.mo)

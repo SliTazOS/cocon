@@ -1,7 +1,9 @@
-# lxtaz-prefs — CHANGELOG
+# cocon-prefs — CHANGELOG
 
 ## Unreleased (2026-11-29)
 
+- LXTaz is now **Cocon**: lxtaz-prefs becomes cocon-prefs (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Screen and lock page (X11, when lxtaz-lock is installed): screen off
   delay, session lock delay, lock before suspend, Lock now
   (`lock.conf`, applied at once by lxtaz-lock-watch). Super+L in the

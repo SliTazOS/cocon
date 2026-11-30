@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Text Editor
+Name[zh_CN]=文本编辑器
+Name[fr]=Éditeur de texte
+GenericName=Text Editor
+GenericName[zh_CN]=文本编辑器
+GenericName[fr]=Éditeur de texte
+Comment=Edit text and code, read Markdown, follow files changed by agents
+Comment[zh_CN]=编辑文本和代码、阅读 Markdown，并跟踪代理修改的文件
+Comment[fr]=Éditer du texte et du code, lire du Markdown, suivre les fichiers modifiés par des agents
+Exec=cocon-edit %F
+Icon=cocon-edit
+Terminal=false
+StartupNotify=true
+Categories=Utility;TextEditor;
+Keywords=text;editor;code;markdown;receipt;notes;
+Keywords[zh_CN]=文本;编辑器;代码;Markdown;收据;笔记;
+Keywords[fr]=texte;éditeur;code;markdown;receipt;notes;
+MimeType=text/plain;text/markdown;text/x-markdown;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-makefile;application/x-shellscript;text/x-shellscript;text/x-python;text/x-log;text/x-readme;application/json;application/xml;text/xml;text/css;text/html;application/javascript;application/x-desktop;text/x-patch;text/x-diff;

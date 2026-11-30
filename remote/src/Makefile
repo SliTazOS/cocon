@@ -1,4 +1,4 @@
-# Makefile for lxtaz-remote (see ../README.md).
+# Makefile for cocon-remote (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -12,24 +12,24 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-remote
+GETTEXT_PACKAGE ?= cocon-remote
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
-all: lxtaz-remote
+all: cocon-remote
 
-lxtaz-remote: lxtaz-remote.c
+cocon-remote: cocon-remote.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-remote
+	rm -f cocon-remote
 
-install: lxtaz-remote
-	install -Dm755 lxtaz-remote $(DESTDIR)$(BINDIR)/lxtaz-remote
-	install -Dm644 ../data/lxtaz-remote.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-remote.desktop
-	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-remote.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-remote.svg
+install: cocon-remote
+	install -Dm755 cocon-remote $(DESTDIR)$(BINDIR)/cocon-remote
+	install -Dm644 ../data/cocon-remote.desktop $(DESTDIR)$(DATADIR)/applications/cocon-remote.desktop
+	install -Dm644 ../data/icons/hicolor/scalable/apps/cocon-remote.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/cocon-remote.svg
 	for s in 22 24 32 48; do \
-		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-remote.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-remote.png; \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-remote.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-remote.png; \
 	done
 
 .PHONY: all clean install

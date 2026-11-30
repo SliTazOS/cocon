@@ -1,4 +1,4 @@
-# Makefile for lxtaz-edit (see ../README.md).
+# Makefile for cocon-edit (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -12,35 +12,35 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-edit
+GETTEXT_PACKAGE ?= cocon-edit
 LOCALEDIR ?= $(PREFIX)/share/locale
-PKGDATADIR ?= $(DATADIR)/lxtaz-edit
-HELPDIR ?= $(DATADIR)/doc/lxtaz-edit
+PKGDATADIR ?= $(DATADIR)/cocon-edit
+HELPDIR ?= $(DATADIR)/doc/cocon-edit
 VERSION ?= dev
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
            -DPKGDATADIR=\"$(PKGDATADIR)\" -DHELPDIR=\"$(HELPDIR)\" \
            -DVERSION=\"$(VERSION)\"
 
-all: lxtaz-edit
+all: cocon-edit
 
-lxtaz-edit: lxtaz-edit.c
+cocon-edit: cocon-edit.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-edit
+	rm -f cocon-edit
 
-install: lxtaz-edit
-	install -Dm755 lxtaz-edit $(DESTDIR)$(BINDIR)/lxtaz-edit
+install: cocon-edit
+	install -Dm755 cocon-edit $(DESTDIR)$(BINDIR)/cocon-edit
 	install -d $(DESTDIR)$(PKGDATADIR)/syntax
 	install -m644 ../data/syntax/*.nanorc $(DESTDIR)$(PKGDATADIR)/syntax/
 	install -d $(DESTDIR)$(PKGDATADIR)/tools
 	install -m755 ../data/tools/* $(DESTDIR)$(PKGDATADIR)/tools/
 	install -d $(DESTDIR)$(HELPDIR)
 	install -m644 ../data/help/*.md $(DESTDIR)$(HELPDIR)/
-	install -Dm644 ../data/lxtaz-edit.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-edit.desktop
-	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-edit.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-edit.svg
+	install -Dm644 ../data/cocon-edit.desktop $(DESTDIR)$(DATADIR)/applications/cocon-edit.desktop
+	install -Dm644 ../data/icons/hicolor/scalable/apps/cocon-edit.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/cocon-edit.svg
 	for s in 22 24 32 48; do \
-		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-edit.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-edit.png; \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-edit.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-edit.png; \
 	done
 
 .PHONY: all clean install

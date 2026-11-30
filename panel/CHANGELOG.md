@@ -1,7 +1,9 @@
-# lxtaz-panel — CHANGELOG
+# cocon-panel — CHANGELOG
 
 ## Unreleased (2026-11-20)
 
+- LXTaz is now **Cocon**: lxtaz-panel becomes cocon-panel (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Spec agreed with pankso (README.md): three fixed zones, panel on top
   and dock at the bottom, one panel per monitor, window list in the panel,
   notifications in v1, X11 first with a Wayland (tisse) backend in mind.

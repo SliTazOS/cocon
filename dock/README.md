@@ -1,35 +1,35 @@
-# lxtaz-dock
+# cocon-dock
 
 Bottom **dock launcher** for SliTaz LXDE/Openbox: a centered bar with big
 favorite icons (default 48px). Shown when no window is open on the current
 desktop, hidden otherwise, revealed by touching the bottom edge with the
-pointer. Third tool of the [lxtaz](../README.md) monorepo
+pointer. Third tool of the [cocon](../README.md) monorepo
 ("Modern tools from SliTaz for LXDE").
 
 ```
-dock/                    <- this tool (package + binary: lxtaz-dock)
+dock/                    <- this tool (package + binary: cocon-dock)
 ├── src/
-│   ├── lxtaz-dock.c     <- the whole program (C, ~1150 lines, 0 exotic deps)
+│   ├── cocon-dock.c     <- the whole program (C, ~1150 lines, 0 exotic deps)
 │   └── Makefile
 ├── po/                  <- translations (gettext .po -> .mo, see Translate)
 │   ├── LINGUAS, POTFILES.in, Makefile
 │   └── fr.po            <- French translation
 ├── data/
-│   ├── lxtaz-dock-daemon.desktop   <- XDG autostart (LXDE/Openbox at login)
+│   ├── cocon-dock-daemon.desktop   <- XDG autostart (LXDE/Openbox at login)
 │   └── icons/hicolor/...           <- project icon (SVG + PNG fallbacks)
 └── stuff/               <- (empty for now)
 ```
 
 Icon: three SliTaz-orange tiles over a bottom bar on a dark background.
 
-## Favorites (shared with lxtaz-dash)
+## Favorites (shared with cocon-dash)
 
-One desktop-id per line in `~/.config/lxtaz/favorites`
+One desktop-id per line in `~/.config/cocon/favorites`
 (`#` comments and blank lines ignored):
 
 ```
 midori.desktop
-lxtaz-files.desktop
+cocon-files.desktop
 ```
 
 Both tools watch the file (`GFileMonitor`) and reload live. No user file
@@ -37,23 +37,23 @@ yet, the first one found:
 
 | File | Belongs to | Updated by |
 |------|------------|------------|
-| `~/.config/lxtaz/favorites` | the user | the dock, the dash, lxtaz-prefs |
-| `/etc/xdg/lxtaz/favorites` | a flavor, a custom ISO, the admin | nobody: no package ships it |
-| `/usr/share/lxtaz/favorites` | lxtaz-dock (`data/favorites`) | each package update |
+| `~/.config/cocon/favorites` | the user | the dock, the dash, cocon-prefs |
+| `/etc/xdg/cocon/favorites` | a flavor, a custom ISO, the admin | nobody: no package ships it |
+| `/usr/share/cocon/favorites` | cocon-dock (`data/favorites`) | each package update |
 
-The package list holds tazterm, lxtaz-files, firefox-official, toile,
+The package list holds tazterm, cocon-files, firefox-official, toile,
 tazhelper, filature-report: an app not installed is not shown, so each
 flavor shows its own browser without a file of its own. None of the
-three: the same built-in list. Until lxtaz-dock 117 the package shipped
+three: the same built-in list. Until cocon-dock 117 the package shipped
 the `/etc/xdg` file and an update replaced the flavor copy (the browser
 left the dock); its post_install removes such a leftover copy, by md5.
 
 Three ways to manage them:
 
-1. **lxtaz-dash**: right-click a tile → add/remove; `Favorites` sidebar entry.
+1. **cocon-dash**: right-click a tile → add/remove; `Favorites` sidebar entry.
 2. **Dock**: right-click an icon → remove; drag a `.desktop` file (file manager)
    or a dash tile onto the bar → add.
-3. **lxtaz-prefs, page Dock** (`lxtaz-dock --prefs`, right-click Preferences):
+3. **cocon-prefs, page Dock** (`cocon-dock --prefs`, right-click Preferences):
    on/off switch, icon size, favorites with up/down/remove and a searchable
    list to add.
 
@@ -66,21 +66,21 @@ cd src && make
 cd ../po && make   # .po -> .mo (msgfmt --check validates format strings)
 ```
 
-Runtime deps: `gtk+3`, X11, `lxtaz-prefs` (settings).
+Runtime deps: `gtk+3`, X11, `cocon-prefs` (settings).
 
 ## Use
 
 ```sh
-./src/lxtaz-dock                # toggle (single-instance)
-./src/lxtaz-dock --show         # force show (no autohide)
-./src/lxtaz-dock --hide         # hide
-./src/lxtaz-dock --daemon       # background + autohide (default via autostart)
-./src/lxtaz-dock --prefs        # runs lxtaz-prefs dock
-./src/lxtaz-dock --size 48      # one-shot icon size (overrides dock.conf)
-./src/lxtaz-dock --quit         # quit the instance
+./src/cocon-dock                # toggle (single-instance)
+./src/cocon-dock --show         # force show (no autohide)
+./src/cocon-dock --hide         # hide
+./src/cocon-dock --daemon       # background + autohide (default via autostart)
+./src/cocon-dock --prefs        # runs cocon-prefs dock
+./src/cocon-dock --size 48      # one-shot icon size (overrides dock.conf)
+./src/cocon-dock --quit         # quit the instance
 ```
 
-Icon size: `--size N` > `LXTAZ_DOCK_SIZE` (tests) > `~/.config/lxtaz/dock.conf`
+Icon size: `--size N` > `COCON_DOCK_SIZE` (tests) > `~/.config/cocon/dock.conf`
 (`[dock] size=`) > 48. Clamped to 32–96.
 
 On/off: `[dock] enabled=false` in `dock.conf` (the preferences switch).
@@ -98,19 +98,19 @@ skip-taskbar windows don't count) + `XQueryPointer` for the bottom 4 px.
 ## Debug
 
 ```sh
-LXTAZ_DOCK_DEBUG=1 ./src/lxtaz-dock --quit   # apps + favorites + EWMH state
-LC_ALL=C LXTAZ_DOCK_DEBUG=1 ./src/lxtaz-dock --quit   # forced English UI
+COCON_DOCK_DEBUG=1 ./src/cocon-dock --quit   # apps + favorites + EWMH state
+LC_ALL=C COCON_DOCK_DEBUG=1 ./src/cocon-dock --quit   # forced English UI
 ```
 
 ## Translate
 
 Source strings are **English**. GUI strings go through gettext (`_()`
-via `<glib/gi18n.h>`, domain `lxtaz-dock`); `.desktop` files carry inline
+via `<glib/gi18n.h>`, domain `cocon-dock`); `.desktop` files carry inline
 `[fr]`-style translations.
 
 ```sh
 cd po
-make update-pot   # regenerate lxtaz-dock.pot from POTFILES.in (after editing src)
+make update-pot   # regenerate cocon-dock.pot from POTFILES.in (after editing src)
 make check        # msgfmt --check: validates every .po (7 messages for fr)
 make install      # install .mo to /usr/share/locale (honors DESTDIR + PREFIX)
 ```

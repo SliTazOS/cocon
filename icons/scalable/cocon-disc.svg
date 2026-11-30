@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- CD/DVD tile: a white disc around a SliTaz orange centre.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <circle cx="32" cy="32" r="21" fill="#ffffff"/>
+  <circle cx="32" cy="32" r="8" fill="#f09609"/>
+  <circle cx="32" cy="32" r="3" fill="#22252b"/>
+</svg>

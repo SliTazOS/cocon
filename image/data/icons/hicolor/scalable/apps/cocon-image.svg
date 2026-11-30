@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Cocon Image: flat SliTaz orange frame, orange sun over two dark
+       hills on white, no tile, small corner radius. Readable at 22-24 px
+       on dark and light themes. -->
+  <rect x="4" y="8" width="56" height="48" rx="3" fill="#f09609"/>
+  <rect x="10" y="14" width="44" height="36" rx="1" fill="#ffffff"/>
+  <circle cx="43" cy="24.5" r="5.3" fill="#f09609"/>
+  <path d="M10 50V40L22.7 26.7L38 42L44.7 35.3L54 44.7V49Q54 50 53 50Z"
+        fill="#3a3e46"/>
+</svg>

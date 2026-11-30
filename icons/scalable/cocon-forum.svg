@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Forum tile: a white speech bubble answered by a SliTaz orange one.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <path d="M12 14 H38 A4 4 0 0 1 42 18 V32 A4 4 0 0 1 38 36 H22 L14 43 V36 H12
+           A4 4 0 0 1 8 32 V18 A4 4 0 0 1 12 14 Z" fill="#ffffff"/>
+  <path d="M30 30 H52 A4 4 0 0 1 56 34 V46 A4 4 0 0 1 52 50 H50 V56 L43 50 H30
+           A4 4 0 0 1 26 46 V34 A4 4 0 0 1 30 30 Z" fill="#f09609"
+        stroke="#22252b" stroke-width="3"/>
+</svg>

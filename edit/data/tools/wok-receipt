@@ -5,7 +5,7 @@
 #
 # A receipt skeleton at the cursor. PACKAGE is the folder name of the
 # file (wok/PACKAGE/receipt), MAINTAINER the hg user email.
-pkg=$(basename "$(dirname "${LXTAZ_EDIT_FILE:-/wok/new-package/receipt}")")
+pkg=$(basename "$(dirname "${COCON_EDIT_FILE:-/wok/new-package/receipt}")")
 mail=$(hg config ui.username 2>/dev/null | sed -n 's/.*<\(.*\)>.*/\1/p')
 cat <<EOT
 # SliTaz package receipt.

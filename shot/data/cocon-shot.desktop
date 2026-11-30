@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Take a Screenshot
+Name[zh_CN]=截屏
+Name[fr]=Faire une capture d'écran
+Name[ko]=스크린샷 찍기
+Name[tr]=Ekran Görüntüsü Çek
+Comment=Take a screenshot of the screen, a window or an area
+Comment[zh_CN]=截取整个屏幕、窗口或选定区域
+Comment[fr]=Capturer l'écran, une fenêtre ou une zone
+Comment[ko]=화면, 창 또는 영역을 찍습니다
+Comment[tr]=Ekranın, pencerenin veya alanın ekran görüntüsünü alın
+Exec=cocon-shot
+Icon=cocon-shot
+Categories=Utility;Graphics;
+Keywords=screenshot;capture;print;
+Keywords[zh_CN]=屏幕截图;截屏;捕获;打印;
+Keywords[fr]=capture;écran;impression;
+Keywords[ko]=스크린샷;화면;캡처;화면 갈무리;
+Keywords[tr]=ekran görüntüsü;yakala;yazdır;

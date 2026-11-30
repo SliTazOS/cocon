@@ -1,11 +1,11 @@
-# Korean translations for lxtaz-dm package.
-# Copyright (C) 2026 THE lxtaz-dm'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the lxtaz-dm package.
+# Korean translations for cocon-dm package.
+# Copyright (C) 2026 THE cocon-dm'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-dm package.
 # Otrona <otrona@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-dm\n"
+"Project-Id-Version: cocon-dm\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-23 10:41+0900\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
@@ -17,38 +17,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-dm.c:304
+#: ../src/cocon-dm.c:304
 msgid "Enter a user name"
 msgstr "사용자 이름을 입력하세요"
 
-#: ../src/lxtaz-dm.c:310 ../src/lxtaz-dm.c:330
+#: ../src/cocon-dm.c:310 ../src/cocon-dm.c:330
 msgid "Wrong password"
 msgstr "비밀번호가 틀렸습니다"
 
-#: ../src/lxtaz-dm.c:320
+#: ../src/cocon-dm.c:320
 msgid "Checking…"
 msgstr "확인 중…"
 
-#: ../src/lxtaz-dm.c:394
+#: ../src/cocon-dm.c:394
 msgid "Session"
 msgstr "세션"
 
-#: ../src/lxtaz-dm.c:514
+#: ../src/cocon-dm.c:514
 msgid "User"
 msgstr "사용자"
 
-#: ../src/lxtaz-dm.c:523
+#: ../src/cocon-dm.c:523
 msgid "Password"
 msgstr "비밀번호"
 
-#: ../src/lxtaz-dm.c:527
+#: ../src/cocon-dm.c:527
 msgid "Log in"
 msgstr "로그인"
 
-#: ../src/lxtaz-dm.c:546
+#: ../src/cocon-dm.c:546
 msgid "Shut down"
 msgstr "끄기"
 
-#: ../src/lxtaz-dm.c:548
+#: ../src/cocon-dm.c:548
 msgid "Restart"
 msgstr "다시 시작"

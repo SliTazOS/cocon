@@ -1,8 +1,8 @@
-# lxtaz-logout
+# cocon-logout
 
 Central **logout / reboot / shutdown** tool for SliTaz LXDE/Openbox.
 Small GTK3 dialog + direct action verbs. Third tool of the
-[lxtaz](../README.md) monorepo ("Modern tools from SliTaz for LXDE").
+[cocon](../README.md) monorepo ("Modern tools from SliTaz for LXDE").
 
 Replaces two legacy tools (kept untouched until this one is validated):
 
@@ -14,15 +14,15 @@ Replaces two legacy tools (kept untouched until this one is validated):
   That is the "bug": a dead backend, not a code typo.
 
 ```
-logout/                  <- this tool (package + binary: lxtaz-logout)
+logout/                  <- this tool (package + binary: cocon-logout)
 ├── src/
-│   ├── lxtaz-logout.c   <- the whole program (C, ~300 lines, gtk+3 only)
+│   ├── cocon-logout.c   <- the whole program (C, ~300 lines, gtk+3 only)
 │   └── Makefile
 ├── po/                  <- translations (gettext .po -> .mo)
 │   ├── LINGUAS, POTFILES.in, Makefile
 │   └── fr.po            <- French translation
 ├── data/
-│   └── lxtaz-logout.desktop  <- single menu entry (System)
+│   └── cocon-logout.desktop  <- single menu entry (System)
 └── CHANGELOG.md         <- change log
 ```
 
@@ -40,14 +40,14 @@ Runtime deps: `gtk+3` — already present on SliTaz LXDE.
 ## Use
 
 ```sh
-./src/lxtaz-logout                  # action dialog (menu entry)
-./src/lxtaz-logout lock             # lock the screen now (lxtaz-lock), no confirm
-./src/lxtaz-logout suspend          # suspend, locked first, no confirm
-./src/lxtaz-logout exit             # direct action + 5 s confirm
-./src/lxtaz-logout reboot --force   # direct action, no confirm (lxtaz-ctrl)
-./src/lxtaz-logout halt --force
-./src/lxtaz-logout exit --dry-run   # full dialogs, action NOT executed (tests)
-./src/lxtaz-logout --help
+./src/cocon-logout                  # action dialog (menu entry)
+./src/cocon-logout lock             # lock the screen now (cocon-lock), no confirm
+./src/cocon-logout suspend          # suspend, locked first, no confirm
+./src/cocon-logout exit             # direct action + 5 s confirm
+./src/cocon-logout reboot --force   # direct action, no confirm (cocon-ctrl)
+./src/cocon-logout halt --force
+./src/cocon-logout exit --dry-run   # full dialogs, action NOT executed (tests)
+./src/cocon-logout --help
 ```
 
 Aliases: `logout` = `exit`, `shutdown`/`poweroff` = `halt`.
@@ -59,12 +59,12 @@ Backends (identical to `tazbox logout`):
 | Action | Command |
 |--------|---------|
 | exit | LXDE: `kill $_LXSESSION_PID` + `openbox --exit`; openbox: `openbox --exit`; compiz: `killall compiz`; else `jwm -exit`, fallback `openbox --exit` |
-| lock | `exec lxtaz-lock` (button hidden when lxtaz-lock is not installed) |
-| suspend | `lxtaz-lock doas -n /usr/libexec/lxtaz-ctrl-helper suspend` (without `lxtaz-lock` when `[lock] suspend=false` in lock.conf); button shown only when `doas -n … can-suspend` passes |
+| lock | `exec cocon-lock` (button hidden when cocon-lock is not installed) |
+| suspend | `cocon-lock doas -n /usr/libexec/cocon-ctrl-helper suspend` (without `cocon-lock` when `[lock] suspend=false` in lock.conf); button shown only when `doas -n … can-suspend` passes |
 | reboot | `reboot \|\| reboot -f` |
 | halt | `poweroff \|\| poweroff -f` |
 
-Debug: `LXTAZ_LOGOUT_DEBUG=1` logs the chosen backend to stderr.
+Debug: `COCON_LOGOUT_DEBUG=1` logs the chosen backend to stderr.
 `LC_ALL=C` forces the English source strings.
 
 ## Testing rule (live shared desktop)
@@ -78,17 +78,17 @@ plus a sanitized env (`env -u _LXSESSION_PID -u XDG_CURRENT_DESKTOP`).
 ## Migration plan (after validation)
 
 1. `slitaz-logout.desktop` (`slitaz-tools`): `Exec=tazbox logout` →
-   `Exec=lxtaz-logout` — or ship `data/lxtaz-logout.desktop` and drop
+   `Exec=cocon-logout` — or ship `data/cocon-logout.desktop` and drop
    the old file.
-2. `lxtaz-ctrl`: `tazbox logout %s` → `lxtaz-logout %s --force`
+2. `cocon-ctrl`: `tazbox logout %s` → `cocon-logout %s --force`
    (one line in `on_session_clicked`, frees the yad dependency chain
    and the 2 bottom panel buttons for admin/preferences tools).
 3. `lxde` meta-package: stop installing `lxde-logout` +
    `lxde-logout.desktop` (dead ConsoleKit/HAL dialog).
-4. `tazbox`: keep `logout)` as a deprecated shim calling `lxtaz-logout`
+4. `tazbox`: keep `logout)` as a deprecated shim calling `cocon-logout`
    when present (one release), then remove.
 5. `waterline` (`sed s/lxsession-logout/tazbox logout/`): point at
-   `lxtaz-logout`.
+   `cocon-logout`.
 
 ## License
 

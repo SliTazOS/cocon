@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-prefs.
+# Simplified Chinese translation for cocon-prefs.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -17,563 +17,563 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-prefs.c:362
+#: ../src/cocon-prefs.c:362
 msgid "Dark mode (in use)"
 msgstr "深色模式（当前使用）"
 
-#: ../src/lxtaz-prefs.c:362
+#: ../src/cocon-prefs.c:362
 msgid "Light mode (in use)"
 msgstr "浅色模式（当前使用）"
 
-#: ../src/lxtaz-prefs.c:363
+#: ../src/cocon-prefs.c:363
 msgid "Dark mode"
 msgstr "深色模式"
 
-#: ../src/lxtaz-prefs.c:363
+#: ../src/cocon-prefs.c:363
 msgid "Light mode"
 msgstr "浅色模式"
 
-#: ../src/lxtaz-prefs.c:408
+#: ../src/cocon-prefs.c:408
 msgid "Choose a wallpaper"
 msgstr "选择壁纸"
 
-#: ../src/lxtaz-prefs.c:410
+#: ../src/cocon-prefs.c:410
 msgid "Images"
 msgstr "图片"
 
-#: ../src/lxtaz-prefs.c:416
+#: ../src/cocon-prefs.c:416
 msgid "Image"
 msgstr "图像"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Fill"
 msgstr "填充"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Fit"
 msgstr "适应"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Center"
 msgstr "居中"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Tile"
 msgstr "平铺"
 
-#: ../src/lxtaz-prefs.c:419
+#: ../src/cocon-prefs.c:419
 msgid "Stretch"
 msgstr "拉伸"
 
-#: ../src/lxtaz-prefs.c:419
+#: ../src/cocon-prefs.c:419
 msgid "Color only"
 msgstr "纯色"
 
-#: ../src/lxtaz-prefs.c:422
+#: ../src/cocon-prefs.c:422
 msgid "Placement"
 msgstr "位置"
 
-#: ../src/lxtaz-prefs.c:424
+#: ../src/cocon-prefs.c:424
 msgid "Background color"
 msgstr "背景颜色"
 
-#: ../src/lxtaz-prefs.c:424
+#: ../src/cocon-prefs.c:424
 msgid "Around the image, or alone"
 msgstr "图像周围或纯色背景"
 
-#: ../src/lxtaz-prefs.c:436
+#: ../src/cocon-prefs.c:436
 msgid "Appearance"
 msgstr "外观"
 
-#: ../src/lxtaz-prefs.c:439
+#: ../src/cocon-prefs.c:439
 msgid "Style"
 msgstr "样式"
 
-#: ../src/lxtaz-prefs.c:442
+#: ../src/cocon-prefs.c:442
 msgid "Light"
 msgstr "浅色"
 
-#: ../src/lxtaz-prefs.c:443
+#: ../src/cocon-prefs.c:443
 msgid "Dark"
 msgstr "深色"
 
-#: ../src/lxtaz-prefs.c:451
+#: ../src/cocon-prefs.c:451
 msgid "Mode"
 msgstr "模式"
 
-#: ../src/lxtaz-prefs.c:451
+#: ../src/cocon-prefs.c:451
 msgid "Windows, icons, panel and terminals"
 msgstr "窗口、图标、面板和终端"
 
-#: ../src/lxtaz-prefs.c:453
+#: ../src/cocon-prefs.c:453
 msgid "Theme, icons and font"
 msgstr "主题、图标和字体"
 
-#: ../src/lxtaz-prefs.c:453
+#: ../src/cocon-prefs.c:453
 msgid "Every GTK theme setting"
 msgstr "所有 GTK 主题设置"
 
-#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1432
+#: ../src/cocon-prefs.c:454 ../src/cocon-prefs.c:1432
 msgid "More options…"
 msgstr "更多选项…"
 
-#: ../src/lxtaz-prefs.c:491 ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:1851
+#: ../src/cocon-prefs.c:491 ../src/cocon-prefs.c:492 ../src/cocon-prefs.c:1851
 msgid "Panel"
 msgstr "面板"
 
-#: ../src/lxtaz-prefs.c:493
+#: ../src/cocon-prefs.c:493
 msgid "Height"
 msgstr "高度"
 
-#: ../src/lxtaz-prefs.c:493 ../src/lxtaz-prefs.c:798
+#: ../src/cocon-prefs.c:493 ../src/cocon-prefs.c:798
 msgid "In pixels"
 msgstr "像素"
 
-#: ../src/lxtaz-prefs.c:494
+#: ../src/cocon-prefs.c:494
 msgid "Clock"
 msgstr "时钟"
 
-#: ../src/lxtaz-prefs.c:495
+#: ../src/cocon-prefs.c:495
 msgid "Date"
 msgstr "日期"
 
-#: ../src/lxtaz-prefs.c:495
+#: ../src/cocon-prefs.c:495
 msgid "Short date before the time"
 msgstr "时间前显示简短日期"
 
-#: ../src/lxtaz-prefs.c:496
+#: ../src/cocon-prefs.c:496
 msgid "Seconds"
 msgstr "秒"
 
-#: ../src/lxtaz-prefs.c:497
+#: ../src/cocon-prefs.c:497
 msgid "Week numbers"
 msgstr "周数"
 
-#: ../src/lxtaz-prefs.c:497
+#: ../src/cocon-prefs.c:497
 msgid "In the calendar"
 msgstr "在日历中"
 
-#: ../src/lxtaz-prefs.c:498
+#: ../src/cocon-prefs.c:498
 msgid "On the right"
 msgstr "靠右"
 
-#: ../src/lxtaz-prefs.c:498
+#: ../src/cocon-prefs.c:498
 msgid "Off: at the center of the panel"
 msgstr "关闭：在面板中央显示"
 
-#: ../src/lxtaz-prefs.c:500 ../src/lxtaz-prefs.c:1407 ../src/lxtaz-prefs.c:1408
+#: ../src/cocon-prefs.c:500 ../src/cocon-prefs.c:1407 ../src/cocon-prefs.c:1408
 msgid "Windows"
 msgstr "窗口"
 
-#: ../src/lxtaz-prefs.c:501
+#: ../src/cocon-prefs.c:501
 msgid "Window titles"
 msgstr "窗口标题"
 
-#: ../src/lxtaz-prefs.c:501
+#: ../src/cocon-prefs.c:501
 msgid "Off: icons only"
 msgstr "关闭：仅显示图标"
 
-#: ../src/lxtaz-prefs.c:502
+#: ../src/cocon-prefs.c:502
 msgid "Windows of every desktop"
 msgstr "显示所有桌面的窗口"
 
-#: ../src/lxtaz-prefs.c:503
+#: ../src/cocon-prefs.c:503
 msgid "Notifications"
 msgstr "通知"
 
-#: ../src/lxtaz-prefs.c:504
+#: ../src/cocon-prefs.c:504
 msgid "Show notifications"
 msgstr "显示通知"
 
-#: ../src/lxtaz-prefs.c:505
+#: ../src/cocon-prefs.c:505
 msgid "Off: another notification daemon can be used"
 msgstr "关闭：可使用其他通知服务"
 
-#: ../src/lxtaz-prefs.c:506
+#: ../src/cocon-prefs.c:506
 msgid "Duration"
 msgstr "时长"
 
-#: ../src/lxtaz-prefs.c:506
+#: ../src/cocon-prefs.c:506
 msgid "Seconds on screen, unless the app sets it"
 msgstr "屏幕上显示的秒数，应用另有设置时除外"
 
-#: ../src/lxtaz-prefs.c:708
+#: ../src/cocon-prefs.c:708
 msgid "Add an application"
 msgstr "添加应用程序"
 
-#: ../src/lxtaz-prefs.c:713
+#: ../src/cocon-prefs.c:713
 msgid "Search applications…"
 msgstr "搜索应用程序…"
 
-#: ../src/lxtaz-prefs.c:756
+#: ../src/cocon-prefs.c:756
 msgid "Move up"
 msgstr "上移"
 
-#: ../src/lxtaz-prefs.c:758
+#: ../src/cocon-prefs.c:758
 msgid "Move down"
 msgstr "下移"
 
-#: ../src/lxtaz-prefs.c:765
+#: ../src/cocon-prefs.c:765
 msgid "Remove from the dock"
 msgstr "从 Dock 移除"
 
-#: ../src/lxtaz-prefs.c:769
+#: ../src/cocon-prefs.c:769
 msgid "No favorite yet: add one below"
 msgstr "还没有收藏项：请在下方添加"
 
-#: ../src/lxtaz-prefs.c:781
+#: ../src/cocon-prefs.c:781
 msgid "Add to the dock"
 msgstr "添加到 Dock"
 
-#: ../src/lxtaz-prefs.c:797
+#: ../src/cocon-prefs.c:797
 msgid "Show the dock"
 msgstr "显示 Dock"
 
-#: ../src/lxtaz-prefs.c:797
+#: ../src/cocon-prefs.c:797
 msgid "At the bottom, hidden when a window covers it"
 msgstr "位于底部，被窗口遮挡时自动隐藏"
 
-#: ../src/lxtaz-prefs.c:798
+#: ../src/cocon-prefs.c:798
 msgid "Icon size"
 msgstr "图标大小"
 
-#: ../src/lxtaz-prefs.c:800
+#: ../src/cocon-prefs.c:800
 msgid "Favorites"
 msgstr "收藏夹"
 
-#: ../src/lxtaz-prefs.c:801
+#: ../src/cocon-prefs.c:801
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "与 Dash 共用：同一列表也会显示在其收藏夹中"
 
-#: ../src/lxtaz-prefs.c:828
+#: ../src/cocon-prefs.c:828
 msgid "Web browser"
 msgstr "网页浏览器"
 
-#: ../src/lxtaz-prefs.c:829
+#: ../src/cocon-prefs.c:829
 msgid "Terminal"
 msgstr "终端"
 
-#: ../src/lxtaz-prefs.c:830
+#: ../src/cocon-prefs.c:830
 msgid "Text editor"
 msgstr "文本编辑器"
 
-#: ../src/lxtaz-prefs.c:947 ../src/lxtaz-prefs.c:1854
+#: ../src/cocon-prefs.c:947 ../src/cocon-prefs.c:1854
 msgid "Applications"
 msgstr "应用程序"
 
-#: ../src/lxtaz-prefs.c:948
+#: ../src/cocon-prefs.c:948
 msgid "Default applications"
 msgstr "默认应用程序"
 
-#: ../src/lxtaz-prefs.c:1153
+#: ../src/cocon-prefs.c:1153
 msgid "Mouse and keyboard"
 msgstr "鼠标和键盘"
 
-#: ../src/lxtaz-prefs.c:1155
+#: ../src/cocon-prefs.c:1155
 msgid "Mouse"
 msgstr "鼠标"
 
-#: ../src/lxtaz-prefs.c:1156 ../src/lxtaz-prefs.c:1180
+#: ../src/cocon-prefs.c:1156 ../src/cocon-prefs.c:1180
 msgid "Slow"
 msgstr "慢"
 
-#: ../src/lxtaz-prefs.c:1156 ../src/lxtaz-prefs.c:1180
+#: ../src/cocon-prefs.c:1156 ../src/cocon-prefs.c:1180
 msgid "Fast"
 msgstr "快"
 
-#: ../src/lxtaz-prefs.c:1158
+#: ../src/cocon-prefs.c:1158
 msgid "Pointer speed"
 msgstr "指针速度"
 
-#: ../src/lxtaz-prefs.c:1162
+#: ../src/cocon-prefs.c:1162
 msgid "Left-handed"
 msgstr "左手习惯"
 
-#: ../src/lxtaz-prefs.c:1162
+#: ../src/cocon-prefs.c:1162
 msgid "Swap the left and right buttons"
 msgstr "交换左右键"
 
-#: ../src/lxtaz-prefs.c:1165
+#: ../src/cocon-prefs.c:1165
 msgid "Touchpad"
 msgstr "触摸板"
 
-#: ../src/lxtaz-prefs.c:1169
+#: ../src/cocon-prefs.c:1169
 msgid "Tap to click"
 msgstr "轻触以单击"
 
-#: ../src/lxtaz-prefs.c:1173
+#: ../src/cocon-prefs.c:1173
 msgid "Natural scrolling"
 msgstr "自然滚动"
 
-#: ../src/lxtaz-prefs.c:1173
+#: ../src/cocon-prefs.c:1173
 msgid "Content follows the fingers"
 msgstr "内容跟随手指滚动"
 
-#: ../src/lxtaz-prefs.c:1176
+#: ../src/cocon-prefs.c:1176
 msgid "Keyboard"
 msgstr "键盘"
 
-#: ../src/lxtaz-prefs.c:1177
+#: ../src/cocon-prefs.c:1177
 msgid "Short"
 msgstr "短"
 
-#: ../src/lxtaz-prefs.c:1177
+#: ../src/cocon-prefs.c:1177
 msgid "Long"
 msgstr "长"
 
-#: ../src/lxtaz-prefs.c:1179
+#: ../src/cocon-prefs.c:1179
 msgid "Repeat delay"
 msgstr "重复延迟"
 
-#: ../src/lxtaz-prefs.c:1179
+#: ../src/cocon-prefs.c:1179
 msgid "Before a held key repeats"
 msgstr "按住按键后开始重复前的延迟"
 
-#: ../src/lxtaz-prefs.c:1182
+#: ../src/cocon-prefs.c:1182
 msgid "Repeat speed"
 msgstr "重复速度"
 
-#: ../src/lxtaz-prefs.c:1183
+#: ../src/cocon-prefs.c:1183
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "键盘布局属于系统设置，请查看 trame。"
 
-#: ../src/lxtaz-prefs.c:1342
+#: ../src/cocon-prefs.c:1342
 msgid "Applications (Dash)"
 msgstr "应用程序菜单（Dash）"
 
-#: ../src/lxtaz-prefs.c:1343 ../src/lxtaz-prefs.c:1853
+#: ../src/cocon-prefs.c:1343 ../src/cocon-prefs.c:1853
 msgid "Quick settings"
 msgstr "快捷设置"
 
-#: ../src/lxtaz-prefs.c:1344
+#: ../src/cocon-prefs.c:1344
 msgid "Switch between windows"
 msgstr "切换窗口"
 
-#: ../src/lxtaz-prefs.c:1345
+#: ../src/cocon-prefs.c:1345
 msgid "Close the window"
 msgstr "关闭窗口"
 
-#: ../src/lxtaz-prefs.c:1346
+#: ../src/cocon-prefs.c:1346
 msgid "Show the desktop"
 msgstr "显示桌面"
 
-#: ../src/lxtaz-prefs.c:1347
+#: ../src/cocon-prefs.c:1347
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "屏幕截图（按 Alt 截取窗口，按 Shift 选择区域）"
 
-#: ../src/lxtaz-prefs.c:1348
+#: ../src/cocon-prefs.c:1348
 msgid "Go to desktop 1 to 4"
 msgstr "切换到桌面 1 至 4"
 
-#: ../src/lxtaz-prefs.c:1349
+#: ../src/cocon-prefs.c:1349
 msgid "Previous or next desktop"
 msgstr "上一个或下一个桌面"
 
-#: ../src/lxtaz-prefs.c:1350
+#: ../src/cocon-prefs.c:1350
 msgid "On the desktop: previous or next desktop"
 msgstr "在桌面上：切换到上一个或下一个桌面"
 
-#: ../src/lxtaz-prefs.c:1351
+#: ../src/cocon-prefs.c:1351
 msgid "On a window: previous or next desktop"
 msgstr "在窗口上：将窗口移至上一个或下一个桌面"
 
-#: ../src/lxtaz-prefs.c:1354
+#: ../src/cocon-prefs.c:1354
 msgid "Wheel"
 msgstr "滚轮"
 
-#: ../src/lxtaz-prefs.c:1383
+#: ../src/cocon-prefs.c:1383
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: ../src/lxtaz-prefs.c:1385
+#: ../src/cocon-prefs.c:1385
 msgid "Most used"
 msgstr "最常用"
 
 #. the one thing a new user cannot guess
-#: ../src/lxtaz-prefs.c:1391
+#: ../src/cocon-prefs.c:1391
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Super 键带有 Windows 标志，位于 Ctrl 和 Alt 之间。"
 
-#: ../src/lxtaz-prefs.c:1399
+#: ../src/cocon-prefs.c:1399
 msgid "More help"
 msgstr "更多帮助"
 
-#: ../src/lxtaz-prefs.c:1400 ../src/lxtaz-prefs.c:1858
+#: ../src/cocon-prefs.c:1400 ../src/cocon-prefs.c:1858
 msgid "Welcome to SliTaz"
 msgstr "欢迎使用 SliTaz"
 
-#: ../src/lxtaz-prefs.c:1400
+#: ../src/cocon-prefs.c:1400
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "入门指南、手册、论坛和问题反馈"
 
-#: ../src/lxtaz-prefs.c:1401
+#: ../src/cocon-prefs.c:1401
 msgid "Open"
 msgstr "打开"
 
-#: ../src/lxtaz-prefs.c:1414
+#: ../src/cocon-prefs.c:1414
 msgid "Rounded corners"
 msgstr "圆角"
 
-#: ../src/lxtaz-prefs.c:1414
+#: ../src/cocon-prefs.c:1414
 msgid "Maximized windows keep square corners"
 msgstr "最大化窗口仍使用直角"
 
-#: ../src/lxtaz-prefs.c:1420
+#: ../src/cocon-prefs.c:1420
 msgid "Focus follows the mouse"
 msgstr "焦点跟随鼠标"
 
-#: ../src/lxtaz-prefs.c:1421
+#: ../src/cocon-prefs.c:1421
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "指针进入窗口时，该窗口获得键盘焦点"
 
-#: ../src/lxtaz-prefs.c:1422
+#: ../src/cocon-prefs.c:1422
 msgid "Desktops"
 msgstr "桌面"
 
-#: ../src/lxtaz-prefs.c:1428
+#: ../src/cocon-prefs.c:1428
 msgid "Number of desktops"
 msgstr "桌面数量"
 
-#: ../src/lxtaz-prefs.c:1428
+#: ../src/cocon-prefs.c:1428
 msgid "Shown as buttons in the panel"
 msgstr "以按钮形式显示在面板上"
 
-#: ../src/lxtaz-prefs.c:1430
+#: ../src/cocon-prefs.c:1430
 msgid "More"
 msgstr "更多"
 
-#: ../src/lxtaz-prefs.c:1431
+#: ../src/cocon-prefs.c:1431
 msgid "Openbox settings"
 msgstr "Openbox 设置"
 
-#: ../src/lxtaz-prefs.c:1431
+#: ../src/cocon-prefs.c:1431
 msgid "Window themes, title bar, margins…"
 msgstr "窗口主题、标题栏、边距…"
 
-#: ../src/lxtaz-prefs.c:1544
+#: ../src/cocon-prefs.c:1544
 msgid "Saved"
 msgstr "已保存"
 
-#: ../src/lxtaz-prefs.c:1544
+#: ../src/cocon-prefs.c:1544
 msgid "Not saved"
 msgstr "未保存"
 
-#: ../src/lxtaz-prefs.c:1625
+#: ../src/cocon-prefs.c:1625
 msgid "Login"
 msgstr "登录"
 
-#: ../src/lxtaz-prefs.c:1626
+#: ../src/cocon-prefs.c:1626
 msgid "Automatic login"
 msgstr "自动登录"
 
-#: ../src/lxtaz-prefs.c:1628
+#: ../src/cocon-prefs.c:1628
 msgid "Nobody"
 msgstr "不自动登录"
 
-#: ../src/lxtaz-prefs.c:1636
+#: ../src/cocon-prefs.c:1636
 msgid "User"
 msgstr "用户"
 
-#: ../src/lxtaz-prefs.c:1636
+#: ../src/cocon-prefs.c:1636
 msgid "Logged in without a password, once per boot"
 msgstr "每次启动时无需密码登录一次"
 
-#: ../src/lxtaz-prefs.c:1637
+#: ../src/cocon-prefs.c:1637
 msgid "Last session used"
 msgstr "上次使用的会话"
 
-#: ../src/lxtaz-prefs.c:1638
+#: ../src/cocon-prefs.c:1638
 msgid "Session"
 msgstr "会话"
 
-#: ../src/lxtaz-prefs.c:1638
-msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
-msgstr "登录后启动的桌面：LXTaz、LXDE、Openbox…"
+#: ../src/cocon-prefs.c:1638
+msgid "The desktop it opens: Cocon, LXDE, Openbox…"
+msgstr "登录后启动的桌面：Cocon、LXDE、Openbox…"
 
-#: ../src/lxtaz-prefs.c:1642
+#: ../src/cocon-prefs.c:1642
 msgid "Save"
 msgstr "保存"
 
-#: ../src/lxtaz-prefs.c:1647
+#: ../src/cocon-prefs.c:1647
 msgid "Needs the administrator password"
 msgstr "需要管理员密码"
 
-#: ../src/lxtaz-prefs.c:1656
+#: ../src/cocon-prefs.c:1656
 msgid ""
-"The login manager is not lxtaz-dm: these settings apply once "
-"LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
-msgstr "当前登录管理器不是 lxtaz-dm。只有在 /etc/rcS.conf 中将 LOGIN_MANAGER=\"lxtaz-dm\" 后，这些设置才会生效。"
+"The login manager is not cocon-dm: these settings apply once "
+"LOGIN_MANAGER=\"cocon-dm\" is set in /etc/rcS.conf."
+msgstr "当前登录管理器不是 cocon-dm。只有在 /etc/rcS.conf 中将 LOGIN_MANAGER=\"cocon-dm\" 后，这些设置才会生效。"
 
-#: ../src/lxtaz-prefs.c:1797
+#: ../src/cocon-prefs.c:1797
 msgid "Remove from startup"
 msgstr "从启动项中移除"
 
-#: ../src/lxtaz-prefs.c:1810
+#: ../src/cocon-prefs.c:1810
 msgid "Nothing to start besides the desktop itself"
 msgstr "除桌面本身外没有其他启动项"
 
-#: ../src/lxtaz-prefs.c:1822
+#: ../src/cocon-prefs.c:1822
 msgid "Start with the session"
 msgstr "随会话启动"
 
-#: ../src/lxtaz-prefs.c:1833
+#: ../src/cocon-prefs.c:1833
 msgid "Startup"
 msgstr "启动项"
 
-#: ../src/lxtaz-prefs.c:1834
+#: ../src/cocon-prefs.c:1834
 msgid "Started with the session"
 msgstr "随会话启动"
 
-#: ../src/lxtaz-prefs.c:1850
+#: ../src/cocon-prefs.c:1850
 msgid "Files and desktop"
 msgstr "文件和桌面"
 
-#: ../src/lxtaz-prefs.c:1855
+#: ../src/cocon-prefs.c:1855
 msgid "System Monitor"
 msgstr "系统监视器"
 
-#: ../src/lxtaz-prefs.c:1856
+#: ../src/cocon-prefs.c:1856
 msgid "Media Player"
 msgstr "媒体播放器"
 
-#: ../src/lxtaz-prefs.c:1857
+#: ../src/cocon-prefs.c:1857
 msgid "Screenshot"
 msgstr "屏幕截图"
 
-#: ../src/lxtaz-prefs.c:2002
+#: ../src/cocon-prefs.c:2002
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] "%s，%d 个进程"
 
-#: ../src/lxtaz-prefs.c:2011
-msgid "No LXTaz tool is running"
-msgstr "没有正在运行的 LXTaz 工具"
+#: ../src/cocon-prefs.c:2011
+msgid "No Cocon tool is running"
+msgstr "没有正在运行的 Cocon 工具"
 
-#: ../src/lxtaz-prefs.c:2014
+#: ../src/cocon-prefs.c:2014
 msgid "Total"
 msgstr "总计"
 
-#: ../src/lxtaz-prefs.c:2031
+#: ../src/cocon-prefs.c:2031
 #, c-format
 msgid "%s, %.1f %% of the RAM"
 msgstr "%s，占内存 %.1f%%"
 
-#: ../src/lxtaz-prefs.c:2057
+#: ../src/cocon-prefs.c:2057
 msgid "Memory"
 msgstr "内存"
 
-#: ../src/lxtaz-prefs.c:2059
-msgid "LXTaz desktop"
-msgstr "LXTaz 桌面"
+#: ../src/cocon-prefs.c:2059
+msgid "Cocon desktop"
+msgstr "Cocon 桌面"
 
-#: ../src/lxtaz-prefs.c:2060
+#: ../src/cocon-prefs.c:2060
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
-"what the LXTaz desktop really uses. What you do not need can be turned off "
+"what the Cocon desktop really uses. What you do not need can be turned off "
 "in Startup."
-msgstr "多个程序共享的内存会在程序间分摊，因此此处总量反映 LXTaz 桌面的实际占用。你可以在“启动”中关闭不需要的项目。"
+msgstr "多个程序共享的内存会在程序间分摊，因此此处总量反映 Cocon 桌面的实际占用。你可以在“启动”中关闭不需要的项目。"
 
-#: ../src/lxtaz-prefs.c:2089
-msgid "LXTaz Desktop Preferences"
-msgstr "LXTaz 桌面首选项"
+#: ../src/cocon-prefs.c:2089
+msgid "Cocon Desktop Preferences"
+msgstr "Cocon 桌面首选项"

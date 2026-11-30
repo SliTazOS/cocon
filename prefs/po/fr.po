@@ -1,11 +1,11 @@
-# French translation for lxtaz-prefs.
+# French translation for cocon-prefs.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-prefs package.
+# This file is distributed under the same license as the cocon-prefs package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-prefs 1.0\n"
+"Project-Id-Version: cocon-prefs 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 17:09+0100\n"
 "PO-Revision-Date: 2026-11-21\n"
@@ -17,211 +17,211 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-prefs.c:362
+#: ../src/cocon-prefs.c:362
 msgid "Dark mode (in use)"
 msgstr "Mode sombre (en cours)"
 
-#: ../src/lxtaz-prefs.c:362
+#: ../src/cocon-prefs.c:362
 msgid "Light mode (in use)"
 msgstr "Mode clair (en cours)"
 
-#: ../src/lxtaz-prefs.c:363
+#: ../src/cocon-prefs.c:363
 msgid "Dark mode"
 msgstr "Mode sombre"
 
-#: ../src/lxtaz-prefs.c:363
+#: ../src/cocon-prefs.c:363
 msgid "Light mode"
 msgstr "Mode clair"
 
-#: ../src/lxtaz-prefs.c:408
+#: ../src/cocon-prefs.c:408
 msgid "Choose a wallpaper"
 msgstr "Choisir un fond d'écran"
 
-#: ../src/lxtaz-prefs.c:410
+#: ../src/cocon-prefs.c:410
 msgid "Images"
 msgstr "Images"
 
-#: ../src/lxtaz-prefs.c:416
+#: ../src/cocon-prefs.c:416
 msgid "Image"
 msgstr "Image"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Fill"
 msgstr "Remplir"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Fit"
 msgstr "Ajuster"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Center"
 msgstr "Centrer"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Tile"
 msgstr "Mosaïque"
 
-#: ../src/lxtaz-prefs.c:419
+#: ../src/cocon-prefs.c:419
 msgid "Stretch"
 msgstr "Étirer"
 
-#: ../src/lxtaz-prefs.c:419
+#: ../src/cocon-prefs.c:419
 msgid "Color only"
 msgstr "Couleur seule"
 
-#: ../src/lxtaz-prefs.c:422
+#: ../src/cocon-prefs.c:422
 msgid "Placement"
 msgstr "Disposition"
 
-#: ../src/lxtaz-prefs.c:424
+#: ../src/cocon-prefs.c:424
 msgid "Background color"
 msgstr "Couleur de fond"
 
-#: ../src/lxtaz-prefs.c:424
+#: ../src/cocon-prefs.c:424
 msgid "Around the image, or alone"
 msgstr "Autour de l'image, ou seule"
 
-#: ../src/lxtaz-prefs.c:436
+#: ../src/cocon-prefs.c:436
 msgid "Appearance"
 msgstr "Apparence"
 
-#: ../src/lxtaz-prefs.c:439
+#: ../src/cocon-prefs.c:439
 msgid "Style"
 msgstr "Style"
 
-#: ../src/lxtaz-prefs.c:442
+#: ../src/cocon-prefs.c:442
 msgid "Light"
 msgstr "Clair"
 
-#: ../src/lxtaz-prefs.c:443
+#: ../src/cocon-prefs.c:443
 msgid "Dark"
 msgstr "Sombre"
 
-#: ../src/lxtaz-prefs.c:451
+#: ../src/cocon-prefs.c:451
 msgid "Mode"
 msgstr "Mode"
 
-#: ../src/lxtaz-prefs.c:451
+#: ../src/cocon-prefs.c:451
 msgid "Windows, icons, panel and terminals"
 msgstr "Fenêtres, icônes, panel et terminaux"
 
-#: ../src/lxtaz-prefs.c:453
+#: ../src/cocon-prefs.c:453
 msgid "Theme, icons and font"
 msgstr "Thème, icônes et police"
 
-#: ../src/lxtaz-prefs.c:453
+#: ../src/cocon-prefs.c:453
 msgid "Every GTK theme setting"
 msgstr "Tous les réglages du thème GTK"
 
-#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1457
+#: ../src/cocon-prefs.c:454 ../src/cocon-prefs.c:1457
 msgid "More options…"
 msgstr "Plus d'options…"
 
-#: ../src/lxtaz-prefs.c:491 ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:1876
+#: ../src/cocon-prefs.c:491 ../src/cocon-prefs.c:492 ../src/cocon-prefs.c:1876
 msgid "Panel"
 msgstr "Panel"
 
-#: ../src/lxtaz-prefs.c:493
+#: ../src/cocon-prefs.c:493
 msgid "Height"
 msgstr "Hauteur"
 
-#: ../src/lxtaz-prefs.c:493 ../src/lxtaz-prefs.c:822
+#: ../src/cocon-prefs.c:493 ../src/cocon-prefs.c:822
 msgid "In pixels"
 msgstr "En pixels"
 
-#: ../src/lxtaz-prefs.c:494
+#: ../src/cocon-prefs.c:494
 msgid "Clock"
 msgstr "Horloge"
 
-#: ../src/lxtaz-prefs.c:495
+#: ../src/cocon-prefs.c:495
 msgid "Date"
 msgstr "Date"
 
-#: ../src/lxtaz-prefs.c:495
+#: ../src/cocon-prefs.c:495
 msgid "Short date before the time"
 msgstr "Date courte avant l'heure"
 
-#: ../src/lxtaz-prefs.c:496
+#: ../src/cocon-prefs.c:496
 msgid "Seconds"
 msgstr "Secondes"
 
-#: ../src/lxtaz-prefs.c:497
+#: ../src/cocon-prefs.c:497
 msgid "Week numbers"
 msgstr "Numéros de semaine"
 
-#: ../src/lxtaz-prefs.c:497
+#: ../src/cocon-prefs.c:497
 msgid "In the calendar"
 msgstr "Dans le calendrier"
 
-#: ../src/lxtaz-prefs.c:498
+#: ../src/cocon-prefs.c:498
 msgid "On the right"
 msgstr "À droite"
 
-#: ../src/lxtaz-prefs.c:498
+#: ../src/cocon-prefs.c:498
 msgid "Off: at the center of the panel"
 msgstr "Désactivé : au centre du panel"
 
-#: ../src/lxtaz-prefs.c:500 ../src/lxtaz-prefs.c:1432 ../src/lxtaz-prefs.c:1433
+#: ../src/cocon-prefs.c:500 ../src/cocon-prefs.c:1432 ../src/cocon-prefs.c:1433
 msgid "Windows"
 msgstr "Fenêtres"
 
-#: ../src/lxtaz-prefs.c:501
+#: ../src/cocon-prefs.c:501
 msgid "Window titles"
 msgstr "Titres des fenêtres"
 
-#: ../src/lxtaz-prefs.c:501
+#: ../src/cocon-prefs.c:501
 msgid "Off: icons only"
 msgstr "Désactivé : icônes seules"
 
-#: ../src/lxtaz-prefs.c:502
+#: ../src/cocon-prefs.c:502
 msgid "Windows of every desktop"
 msgstr "Fenêtres de tous les bureaux"
 
-#: ../src/lxtaz-prefs.c:503
+#: ../src/cocon-prefs.c:503
 msgid "Notifications"
 msgstr "Notifications"
 
-#: ../src/lxtaz-prefs.c:504
+#: ../src/cocon-prefs.c:504
 msgid "Show notifications"
 msgstr "Afficher les notifications"
 
-#: ../src/lxtaz-prefs.c:505
+#: ../src/cocon-prefs.c:505
 msgid "Off: another notification daemon can be used"
 msgstr "Désactivé : un autre démon de notifications peut servir"
 
-#: ../src/lxtaz-prefs.c:506
+#: ../src/cocon-prefs.c:506
 msgid "Duration"
 msgstr "Durée"
 
-#: ../src/lxtaz-prefs.c:506
+#: ../src/cocon-prefs.c:506
 msgid "Seconds on screen, unless the app sets it"
 msgstr "Secondes à l'écran, sauf si l'application la fixe"
 
-#: ../src/lxtaz-prefs.c:520
+#: ../src/cocon-prefs.c:520
 msgid "Screen and lock"
 msgstr "Écran et verrouillage"
 
-#: ../src/lxtaz-prefs.c:521
+#: ../src/cocon-prefs.c:521
 msgid "Screen"
 msgstr "Écran"
 
-#: ../src/lxtaz-prefs.c:522
+#: ../src/cocon-prefs.c:522
 msgid "Turn the screen off after"
 msgstr "Éteindre l'écran après"
 
-#: ../src/lxtaz-prefs.c:522
+#: ../src/cocon-prefs.c:522
 msgid "Minutes without input, 0 = never"
 msgstr "Minutes sans activité, 0 = jamais"
 
-#: ../src/lxtaz-prefs.c:524 ../src/lxtaz-prefs.c:1663
+#: ../src/cocon-prefs.c:524 ../src/cocon-prefs.c:1663
 msgid "Session"
 msgstr "Session"
 
-#: ../src/lxtaz-prefs.c:525
+#: ../src/cocon-prefs.c:525
 msgid "Lock the session after"
 msgstr "Verrouiller la session après"
 
-#: ../src/lxtaz-prefs.c:526
+#: ../src/cocon-prefs.c:526
 msgid ""
 "Minutes without input, 0 = never. Your windows stay open, your password "
 "unlocks"
@@ -229,427 +229,427 @@ msgstr ""
 "Minutes sans activité, 0 = jamais. Vos fenêtres restent ouvertes, votre "
 "mot de passe déverrouille"
 
-#: ../src/lxtaz-prefs.c:528
+#: ../src/cocon-prefs.c:528
 msgid "Lock before suspend"
 msgstr "Verrouiller avant la mise en veille"
 
-#: ../src/lxtaz-prefs.c:528
+#: ../src/cocon-prefs.c:528
 msgid "From the logout dialog"
 msgstr "Depuis le dialogue de déconnexion"
 
-#: ../src/lxtaz-prefs.c:530
+#: ../src/cocon-prefs.c:530
 msgid "Lock now"
 msgstr "Verrouiller maintenant"
 
-#: ../src/lxtaz-prefs.c:530
+#: ../src/cocon-prefs.c:530
 msgid "Also with Super+L"
 msgstr "Aussi avec Super+L"
 
-#: ../src/lxtaz-prefs.c:531
+#: ../src/cocon-prefs.c:531
 msgid "Lock"
 msgstr "Verrouiller"
 
-#: ../src/lxtaz-prefs.c:732
+#: ../src/cocon-prefs.c:732
 msgid "Add an application"
 msgstr "Ajouter une application"
 
-#: ../src/lxtaz-prefs.c:737
+#: ../src/cocon-prefs.c:737
 msgid "Search applications…"
 msgstr "Rechercher une application…"
 
-#: ../src/lxtaz-prefs.c:780
+#: ../src/cocon-prefs.c:780
 msgid "Move up"
 msgstr "Monter"
 
-#: ../src/lxtaz-prefs.c:782
+#: ../src/cocon-prefs.c:782
 msgid "Move down"
 msgstr "Descendre"
 
-#: ../src/lxtaz-prefs.c:789
+#: ../src/cocon-prefs.c:789
 msgid "Remove from the dock"
 msgstr "Retirer du dock"
 
-#: ../src/lxtaz-prefs.c:793
+#: ../src/cocon-prefs.c:793
 msgid "No favorite yet: add one below"
 msgstr "Aucun favori : ajoutez-en un ci-dessous"
 
-#: ../src/lxtaz-prefs.c:805
+#: ../src/cocon-prefs.c:805
 msgid "Add to the dock"
 msgstr "Ajouter au dock"
 
-#: ../src/lxtaz-prefs.c:816 ../src/lxtaz-prefs.c:817 ../src/lxtaz-prefs.c:1877
+#: ../src/cocon-prefs.c:816 ../src/cocon-prefs.c:817 ../src/cocon-prefs.c:1877
 msgid "Dock"
 msgstr "Dock"
 
-#: ../src/lxtaz-prefs.c:821
+#: ../src/cocon-prefs.c:821
 msgid "Show the dock"
 msgstr "Afficher le dock"
 
-#: ../src/lxtaz-prefs.c:821
+#: ../src/cocon-prefs.c:821
 msgid "At the bottom, hidden when a window covers it"
 msgstr "En bas, masqué quand une fenêtre le recouvre"
 
-#: ../src/lxtaz-prefs.c:822
+#: ../src/cocon-prefs.c:822
 msgid "Icon size"
 msgstr "Taille des icônes"
 
-#: ../src/lxtaz-prefs.c:824
+#: ../src/cocon-prefs.c:824
 msgid "Favorites"
 msgstr "Favoris"
 
-#: ../src/lxtaz-prefs.c:825
+#: ../src/cocon-prefs.c:825
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "Partagés avec le Dash : la même liste s'affiche dans ses Favoris"
 
-#: ../src/lxtaz-prefs.c:852
+#: ../src/cocon-prefs.c:852
 msgid "Web browser"
 msgstr "Navigateur web"
 
-#: ../src/lxtaz-prefs.c:853
+#: ../src/cocon-prefs.c:853
 msgid "Terminal"
 msgstr "Terminal"
 
-#: ../src/lxtaz-prefs.c:854
+#: ../src/cocon-prefs.c:854
 msgid "Text editor"
 msgstr "Éditeur de texte"
 
-#: ../src/lxtaz-prefs.c:971 ../src/lxtaz-prefs.c:1879
+#: ../src/cocon-prefs.c:971 ../src/cocon-prefs.c:1879
 msgid "Applications"
 msgstr "Applications"
 
-#: ../src/lxtaz-prefs.c:972
+#: ../src/cocon-prefs.c:972
 msgid "Default applications"
 msgstr "Applications par défaut"
 
-#: ../src/lxtaz-prefs.c:1177
+#: ../src/cocon-prefs.c:1177
 msgid "Mouse and keyboard"
 msgstr "Souris et clavier"
 
-#: ../src/lxtaz-prefs.c:1179
+#: ../src/cocon-prefs.c:1179
 msgid "Mouse"
 msgstr "Souris"
 
-#: ../src/lxtaz-prefs.c:1180 ../src/lxtaz-prefs.c:1204
+#: ../src/cocon-prefs.c:1180 ../src/cocon-prefs.c:1204
 msgid "Slow"
 msgstr "Lent"
 
-#: ../src/lxtaz-prefs.c:1180 ../src/lxtaz-prefs.c:1204
+#: ../src/cocon-prefs.c:1180 ../src/cocon-prefs.c:1204
 msgid "Fast"
 msgstr "Rapide"
 
-#: ../src/lxtaz-prefs.c:1182
+#: ../src/cocon-prefs.c:1182
 msgid "Pointer speed"
 msgstr "Vitesse du pointeur"
 
-#: ../src/lxtaz-prefs.c:1186
+#: ../src/cocon-prefs.c:1186
 msgid "Left-handed"
 msgstr "Gaucher"
 
-#: ../src/lxtaz-prefs.c:1186
+#: ../src/cocon-prefs.c:1186
 msgid "Swap the left and right buttons"
 msgstr "Inverse les boutons gauche et droit"
 
-#: ../src/lxtaz-prefs.c:1189
+#: ../src/cocon-prefs.c:1189
 msgid "Touchpad"
 msgstr "Pavé tactile"
 
-#: ../src/lxtaz-prefs.c:1193
+#: ../src/cocon-prefs.c:1193
 msgid "Tap to click"
 msgstr "Toucher pour cliquer"
 
-#: ../src/lxtaz-prefs.c:1197
+#: ../src/cocon-prefs.c:1197
 msgid "Natural scrolling"
 msgstr "Défilement naturel"
 
-#: ../src/lxtaz-prefs.c:1197
+#: ../src/cocon-prefs.c:1197
 msgid "Content follows the fingers"
 msgstr "Le contenu suit les doigts"
 
-#: ../src/lxtaz-prefs.c:1200
+#: ../src/cocon-prefs.c:1200
 msgid "Keyboard"
 msgstr "Clavier"
 
-#: ../src/lxtaz-prefs.c:1201
+#: ../src/cocon-prefs.c:1201
 msgid "Short"
 msgstr "Court"
 
-#: ../src/lxtaz-prefs.c:1201
+#: ../src/cocon-prefs.c:1201
 msgid "Long"
 msgstr "Long"
 
-#: ../src/lxtaz-prefs.c:1203
+#: ../src/cocon-prefs.c:1203
 msgid "Repeat delay"
 msgstr "Délai de répétition"
 
-#: ../src/lxtaz-prefs.c:1203
+#: ../src/cocon-prefs.c:1203
 msgid "Before a held key repeats"
 msgstr "Avant qu'une touche maintenue se répète"
 
-#: ../src/lxtaz-prefs.c:1206
+#: ../src/cocon-prefs.c:1206
 msgid "Repeat speed"
 msgstr "Vitesse de répétition"
 
-#: ../src/lxtaz-prefs.c:1207
+#: ../src/cocon-prefs.c:1207
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "La disposition du clavier est un réglage système : voir trame."
 
-#: ../src/lxtaz-prefs.c:1366
+#: ../src/cocon-prefs.c:1366
 msgid "Applications (Dash)"
 msgstr "Applications (Dash)"
 
-#: ../src/lxtaz-prefs.c:1367 ../src/lxtaz-prefs.c:1878
+#: ../src/cocon-prefs.c:1367 ../src/cocon-prefs.c:1878
 msgid "Quick settings"
 msgstr "Réglages rapides"
 
-#: ../src/lxtaz-prefs.c:1368
+#: ../src/cocon-prefs.c:1368
 msgid "Switch between windows"
 msgstr "Passer d'une fenêtre à l'autre"
 
-#: ../src/lxtaz-prefs.c:1369
+#: ../src/cocon-prefs.c:1369
 msgid "Close the window"
 msgstr "Fermer la fenêtre"
 
-#: ../src/lxtaz-prefs.c:1370
+#: ../src/cocon-prefs.c:1370
 msgid "Show the desktop"
 msgstr "Afficher le bureau"
 
-#: ../src/lxtaz-prefs.c:1371
+#: ../src/cocon-prefs.c:1371
 msgid "Lock the screen"
 msgstr "Verrouiller l'écran"
 
-#: ../src/lxtaz-prefs.c:1372
+#: ../src/cocon-prefs.c:1372
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "Capture d'écran (avec Alt : la fenêtre, Maj : une zone)"
 
-#: ../src/lxtaz-prefs.c:1373
+#: ../src/cocon-prefs.c:1373
 msgid "Go to desktop 1 to 4"
 msgstr "Aller au bureau 1 à 4"
 
-#: ../src/lxtaz-prefs.c:1374
+#: ../src/cocon-prefs.c:1374
 msgid "Previous or next desktop"
 msgstr "Bureau précédent ou suivant"
 
-#: ../src/lxtaz-prefs.c:1375
+#: ../src/cocon-prefs.c:1375
 msgid "On the desktop: previous or next desktop"
 msgstr "Sur le bureau : bureau précédent ou suivant"
 
-#: ../src/lxtaz-prefs.c:1376
+#: ../src/cocon-prefs.c:1376
 msgid "On a window: previous or next desktop"
 msgstr "Sur une fenêtre : bureau précédent ou suivant"
 
 #. key names that differ on French keyboards (Maj, Impr. écran…)
-#: ../src/lxtaz-prefs.c:1379
+#: ../src/cocon-prefs.c:1379
 msgid "Shift"
 msgstr "Maj"
 
-#: ../src/lxtaz-prefs.c:1379
+#: ../src/cocon-prefs.c:1379
 msgid "Print"
 msgstr "Impr. écran"
 
-#: ../src/lxtaz-prefs.c:1379
+#: ../src/cocon-prefs.c:1379
 msgid "Wheel"
 msgstr "Molette"
 
-#: ../src/lxtaz-prefs.c:1408
+#: ../src/cocon-prefs.c:1408
 msgid "Shortcuts"
 msgstr "Raccourcis"
 
-#: ../src/lxtaz-prefs.c:1410
+#: ../src/cocon-prefs.c:1410
 msgid "Most used"
 msgstr "Les plus utilisés"
 
 #. the one thing a new user cannot guess
-#: ../src/lxtaz-prefs.c:1416
+#: ../src/cocon-prefs.c:1416
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Super est la touche avec le logo Windows, entre Ctrl et Alt."
 
-#: ../src/lxtaz-prefs.c:1424
+#: ../src/cocon-prefs.c:1424
 msgid "More help"
 msgstr "Plus d'aide"
 
-#: ../src/lxtaz-prefs.c:1425 ../src/lxtaz-prefs.c:1883
+#: ../src/cocon-prefs.c:1425 ../src/cocon-prefs.c:1883
 msgid "Welcome to SliTaz"
 msgstr "Bienvenue sur SliTaz"
 
-#: ../src/lxtaz-prefs.c:1425
+#: ../src/cocon-prefs.c:1425
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "Par où commencer, manuel, forum, signaler un problème"
 
-#: ../src/lxtaz-prefs.c:1426
+#: ../src/cocon-prefs.c:1426
 msgid "Open"
 msgstr "Ouvrir"
 
-#: ../src/lxtaz-prefs.c:1439
+#: ../src/cocon-prefs.c:1439
 msgid "Rounded corners"
 msgstr "Coins arrondis"
 
-#: ../src/lxtaz-prefs.c:1439
+#: ../src/cocon-prefs.c:1439
 msgid "Maximized windows keep square corners"
 msgstr "Les fenêtres maximisées gardent des coins carrés"
 
-#: ../src/lxtaz-prefs.c:1445
+#: ../src/cocon-prefs.c:1445
 msgid "Focus follows the mouse"
 msgstr "Le focus suit la souris"
 
-#: ../src/lxtaz-prefs.c:1446
+#: ../src/cocon-prefs.c:1446
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "Une fenêtre reçoit le clavier dès que le pointeur y entre"
 
-#: ../src/lxtaz-prefs.c:1447
+#: ../src/cocon-prefs.c:1447
 msgid "Desktops"
 msgstr "Bureaux"
 
-#: ../src/lxtaz-prefs.c:1453
+#: ../src/cocon-prefs.c:1453
 msgid "Number of desktops"
 msgstr "Nombre de bureaux"
 
-#: ../src/lxtaz-prefs.c:1453
+#: ../src/cocon-prefs.c:1453
 msgid "Shown as buttons in the panel"
 msgstr "Affichés comme boutons dans le panel"
 
-#: ../src/lxtaz-prefs.c:1455
+#: ../src/cocon-prefs.c:1455
 msgid "More"
 msgstr "Plus"
 
-#: ../src/lxtaz-prefs.c:1456
+#: ../src/cocon-prefs.c:1456
 msgid "Openbox settings"
 msgstr "Réglages d'Openbox"
 
-#: ../src/lxtaz-prefs.c:1456
+#: ../src/cocon-prefs.c:1456
 msgid "Window themes, title bar, margins…"
 msgstr "Thèmes de fenêtres, barre de titre, marges…"
 
-#: ../src/lxtaz-prefs.c:1569
+#: ../src/cocon-prefs.c:1569
 msgid "Saved"
 msgstr "Enregistré"
 
-#: ../src/lxtaz-prefs.c:1569
+#: ../src/cocon-prefs.c:1569
 msgid "Not saved"
 msgstr "Non enregistré"
 
-#: ../src/lxtaz-prefs.c:1650
+#: ../src/cocon-prefs.c:1650
 msgid "Login"
 msgstr "Connexion"
 
-#: ../src/lxtaz-prefs.c:1651
+#: ../src/cocon-prefs.c:1651
 msgid "Automatic login"
 msgstr "Connexion automatique"
 
-#: ../src/lxtaz-prefs.c:1653
+#: ../src/cocon-prefs.c:1653
 msgid "Nobody"
 msgstr "Personne"
 
-#: ../src/lxtaz-prefs.c:1661
+#: ../src/cocon-prefs.c:1661
 msgid "User"
 msgstr "Utilisateur"
 
-#: ../src/lxtaz-prefs.c:1661
+#: ../src/cocon-prefs.c:1661
 msgid "Logged in without a password, once per boot"
 msgstr "Connecté sans mot de passe, une fois par démarrage"
 
-#: ../src/lxtaz-prefs.c:1662
+#: ../src/cocon-prefs.c:1662
 msgid "Last session used"
 msgstr "Dernière session utilisée"
 
-#: ../src/lxtaz-prefs.c:1663
-msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
-msgstr "Le bureau qu'elle ouvre : LXTaz, LXDE, Openbox…"
+#: ../src/cocon-prefs.c:1663
+msgid "The desktop it opens: Cocon, LXDE, Openbox…"
+msgstr "Le bureau qu'elle ouvre : Cocon, LXDE, Openbox…"
 
-#: ../src/lxtaz-prefs.c:1667
+#: ../src/cocon-prefs.c:1667
 msgid "Save"
 msgstr "Enregistrer"
 
-#: ../src/lxtaz-prefs.c:1672
+#: ../src/cocon-prefs.c:1672
 msgid "Needs the administrator password"
 msgstr "Demande le mot de passe administrateur"
 
-#: ../src/lxtaz-prefs.c:1681
+#: ../src/cocon-prefs.c:1681
 msgid ""
-"The login manager is not lxtaz-dm: these settings apply once "
-"LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
+"The login manager is not cocon-dm: these settings apply once "
+"LOGIN_MANAGER=\"cocon-dm\" is set in /etc/rcS.conf."
 msgstr ""
-"Le gestionnaire de connexion n'est pas lxtaz-dm : ces réglages s'appliquent "
-"une fois LOGIN_MANAGER=\"lxtaz-dm\" posé dans /etc/rcS.conf."
+"Le gestionnaire de connexion n'est pas cocon-dm : ces réglages s'appliquent "
+"une fois LOGIN_MANAGER=\"cocon-dm\" posé dans /etc/rcS.conf."
 
-#: ../src/lxtaz-prefs.c:1822
+#: ../src/cocon-prefs.c:1822
 msgid "Remove from startup"
 msgstr "Retirer du démarrage"
 
-#: ../src/lxtaz-prefs.c:1835
+#: ../src/cocon-prefs.c:1835
 msgid "Nothing to start besides the desktop itself"
 msgstr "Rien d'autre à lancer que le bureau lui-même"
 
-#: ../src/lxtaz-prefs.c:1847
+#: ../src/cocon-prefs.c:1847
 msgid "Start with the session"
 msgstr "Lancer avec la session"
 
-#: ../src/lxtaz-prefs.c:1858
+#: ../src/cocon-prefs.c:1858
 msgid "Startup"
 msgstr "Démarrage"
 
-#: ../src/lxtaz-prefs.c:1859
+#: ../src/cocon-prefs.c:1859
 msgid "Started with the session"
 msgstr "Lancés avec la session"
 
-#: ../src/lxtaz-prefs.c:1875
+#: ../src/cocon-prefs.c:1875
 msgid "Files and desktop"
 msgstr "Fichiers et bureau"
 
-#: ../src/lxtaz-prefs.c:1880
+#: ../src/cocon-prefs.c:1880
 msgid "System Monitor"
 msgstr "Moniteur système"
 
-#: ../src/lxtaz-prefs.c:1881
+#: ../src/cocon-prefs.c:1881
 msgid "Media Player"
 msgstr "Lecteur multimédia"
 
-#: ../src/lxtaz-prefs.c:1882
+#: ../src/cocon-prefs.c:1882
 msgid "Screenshot"
 msgstr "Capture d'écran"
 
-#: ../src/lxtaz-prefs.c:1993
+#: ../src/cocon-prefs.c:1993
 #, c-format
 msgid "%.1f MiB"
 msgstr "%.1f Mio"
 
-#: ../src/lxtaz-prefs.c:2027
+#: ../src/cocon-prefs.c:2027
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] "%s, %d processus"
 msgstr[1] "%s, %d processus"
 
-#: ../src/lxtaz-prefs.c:2036
-msgid "No LXTaz tool is running"
-msgstr "Aucun outil LXTaz ne tourne"
+#: ../src/cocon-prefs.c:2036
+msgid "No Cocon tool is running"
+msgstr "Aucun outil Cocon ne tourne"
 
-#: ../src/lxtaz-prefs.c:2039
+#: ../src/cocon-prefs.c:2039
 msgid "Total"
 msgstr "Total"
 
-#: ../src/lxtaz-prefs.c:2056
+#: ../src/cocon-prefs.c:2056
 #, c-format
 msgid "%s, %.1f %% of the RAM"
 msgstr "%s, %.1f %% de la RAM"
 
-#: ../src/lxtaz-prefs.c:2082
+#: ../src/cocon-prefs.c:2082
 msgid "Memory"
 msgstr "Mémoire"
 
-#: ../src/lxtaz-prefs.c:2084
-msgid "LXTaz desktop"
-msgstr "Bureau LXTaz"
+#: ../src/cocon-prefs.c:2084
+msgid "Cocon desktop"
+msgstr "Bureau Cocon"
 
-#: ../src/lxtaz-prefs.c:2085
+#: ../src/cocon-prefs.c:2085
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
-"what the LXTaz desktop really uses. What you do not need can be turned off "
+"what the Cocon desktop really uses. What you do not need can be turned off "
 "in Startup."
 msgstr ""
 "La mémoire partagée par plusieurs programmes est répartie entre eux, le "
-"total est donc ce que le bureau LXTaz utilise vraiment. Ce dont vous n'avez "
+"total est donc ce que le bureau Cocon utilise vraiment. Ce dont vous n'avez "
 "pas besoin peut être coupé dans Démarrage."
 
-#: ../src/lxtaz-prefs.c:2114
-msgid "LXTaz Desktop Preferences"
-msgstr "Préférences du bureau LXTaz"
+#: ../src/cocon-prefs.c:2114
+msgid "Cocon Desktop Preferences"
+msgstr "Préférences du bureau Cocon"

@@ -1,11 +1,11 @@
-# Turkish translation of lxtaz-welcome.
+# Turkish translation of cocon-welcome.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-ctrl package.
+# This file is distributed under the same license as the cocon-ctrl package.
 # Mehmet Akif <madanadam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-welcome1.0\n"
+"Project-Id-Version: cocon-welcome1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-05 08:57+0300\n"
 "PO-Revision-Date: 2026-11-26 14:38+0300\n"
@@ -18,105 +18,105 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/lxtaz-welcome.c:52
+#: ../src/cocon-welcome.c:52
 msgid "Install software"
 msgstr "Uygulama yükle"
 
-#: ../src/lxtaz-welcome.c:53
+#: ../src/cocon-welcome.c:53
 msgid "Browse and add thousands of packages"
 msgstr "Binlerce paketi inceleyin ve yükleyin"
 
-#: ../src/lxtaz-welcome.c:55
+#: ../src/cocon-welcome.c:55
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: ../src/lxtaz-welcome.c:56
+#: ../src/cocon-welcome.c:56
 msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
 msgstr "Ağ, kullanıcılar, dil, donanım... Hızlı ayarlar: Ctrl+Super"
 
-#: ../src/lxtaz-welcome.c:58
+#: ../src/cocon-welcome.c:58
 msgid "Install SliTaz"
 msgstr "SliTaz kur"
 
-#: ../src/lxtaz-welcome.c:59
+#: ../src/cocon-welcome.c:59
 msgid "Copy this live system to a disk or a USB key"
 msgstr "Çalışan sistemi diske veya USB aygıta kur"
 
-#: ../src/lxtaz-welcome.c:61
+#: ../src/cocon-welcome.c:61
 msgid "Terminal"
 msgstr "Uçbirim"
 
-#: ../src/lxtaz-welcome.c:62
+#: ../src/cocon-welcome.c:62
 msgid "The command line, su for admin tasks"
 msgstr "Komut satırı, yönetici görevleri için su ile kullanın"
 
-#: ../src/lxtaz-welcome.c:64
+#: ../src/cocon-welcome.c:64
 msgid "Report a problem"
 msgstr "Sorun bildir"
 
-#: ../src/lxtaz-welcome.c:65
+#: ../src/cocon-welcome.c:65
 msgid "Something broken? Tell us in two clicks"
 msgstr "Birşeyler bozuk mu? İki tıkla bize bildirin"
 
-#: ../src/lxtaz-welcome.c:70
+#: ../src/cocon-welcome.c:70
 msgid "Forum"
 msgstr "Forum"
 
-#: ../src/lxtaz-welcome.c:71
+#: ../src/cocon-welcome.c:71
 msgid "Ask questions, help each other"
 msgstr "Sorularınızı sorun, birbirinize yardım edin"
 
-#: ../src/lxtaz-welcome.c:73
+#: ../src/cocon-welcome.c:73
 msgid "Documentation"
 msgstr "Belgelendirme"
 
-#: ../src/lxtaz-welcome.c:74
+#: ../src/cocon-welcome.c:74
 msgid "Handbook, guides and how-tos"
 msgstr "El kitabı, rehber ve nasıl-yapılır belgeleri"
 
-#: ../src/lxtaz-welcome.c:256
+#: ../src/cocon-welcome.c:256
 msgid "Welcome to SliTaz"
 msgstr "SliTaz hoşgeldiniz"
 
-#: ../src/lxtaz-welcome.c:274
+#: ../src/cocon-welcome.c:274
 #, c-format
 msgid "Welcome to SliTaz %s"
 msgstr "SliTaz %s hoşgeldiniz"
 
-#: ../src/lxtaz-welcome.c:280
+#: ../src/cocon-welcome.c:280
 msgid "Small, fast and yours. Here is where to start."
 msgstr "Küçük, hızlı ve sizin. Başlanacak yer burası."
 
 #. Tools, only for what this flavor ships.
-#: ../src/lxtaz-welcome.c:288
+#: ../src/cocon-welcome.c:288
 msgid "Get started"
 msgstr "Başlangıç"
 
 #. Help on the web. Release notes only for a numbered release.
-#: ../src/lxtaz-welcome.c:304
+#: ../src/cocon-welcome.c:304
 msgid "Help and community"
 msgstr "Yardım ve topluluk"
 
-#: ../src/lxtaz-welcome.c:312
+#: ../src/cocon-welcome.c:312
 msgid "Release notes"
 msgstr "Sürüm notları"
 
-#: ../src/lxtaz-welcome.c:313
+#: ../src/cocon-welcome.c:313
 msgid "What is new in this release"
 msgstr "Bu sürümde neler yeni"
 
-#: ../src/lxtaz-welcome.c:319
+#: ../src/cocon-welcome.c:319
 msgid "Show at startup"
 msgstr "Başlangıçta göster"
 
-#: ../src/lxtaz-welcome.c:326
+#: ../src/cocon-welcome.c:326
 msgid "Close"
 msgstr "Kapat"
 
-#: ../src/lxtaz-welcome.c:341
+#: ../src/cocon-welcome.c:341
 msgid ""
-"Usage: lxtaz-welcome [--autostart]\n"
+"Usage: cocon-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."
 msgstr ""
-"Usage : lxtaz-welcome [--autostart]\n"
+"Usage : cocon-welcome [--autostart]\n"
 "  --autostart \"Başlangıçta göster\" seçilmemişse birşey göstermez."

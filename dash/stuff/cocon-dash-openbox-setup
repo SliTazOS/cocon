@@ -1,0 +1,48 @@
+#!/bin/sh
+#
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# Author: Christophe Lincoln <pankso@slitaz.org>
+# AI assistant: OpenCode
+# Reviewer: Claude (Anthropic)
+#
+# cocon-dash-openbox-setup — install the Super -> cocon-dash keybind in Openbox.
+# Usage: cocon-dash-openbox-setup [--system]
+#   default: ~/.config/openbox/rc.xml   |   --system: /etc/xdg/openbox/rc.xml
+# Idempotent: does nothing if a Super_L keybind to cocon-dash already exists.
+RC="$HOME/.config/openbox/rc.xml"
+[ "$1" = "--system" ] && RC="/etc/xdg/openbox/rc.xml"
+
+if [ ! -f "$RC" ]; then
+	echo "cocon-dash-openbox-setup: $RC not found, nothing to do." >&2
+	exit 1
+fi
+if grep -q 'cocon-dash --toggle' "$RC"; then
+	echo "cocon-dash-openbox-setup: keybind already present in $RC."
+	exit 0
+fi
+# Work on the real file: a symlinked rc.xml (dotfiles) must not be
+# truncated while awk reads it through the backup.
+RC=$(readlink -f "$RC") || exit 1
+cp -p "$RC" "$RC.bak-cocon-dash" || exit 1
+# Insert before the </keyboard> closing tag
+awk '
+/<\/keyboard>/ && !done {
+	print "    <keybind key=\"Super_L\">"
+	print "      <action name=\"Execute\">"
+	print "        <command>cocon-dash --toggle</command>"
+	print "      </action>"
+	print "    </keybind>"
+	print "    <keybind key=\"Super_R\">"
+	print "      <action name=\"Execute\">"
+	print "        <command>cocon-dash --toggle</command>"
+	print "      </action>"
+	print "    </keybind>"
+	done=1
+}
+{ print }
+' "$RC.bak-cocon-dash" > "$RC.tmp-cocon-dash" || exit 1
+# Only touch rc.xml once awk succeeded (cat keeps its inode and mode)
+cat "$RC.tmp-cocon-dash" > "$RC" && rm -f "$RC.tmp-cocon-dash" || exit 1
+echo "cocon-dash-openbox-setup: Super keybind installed in $RC (backup: $RC.bak-cocon-dash)."
+echo "Reload Openbox: openbox --reconfigure"
+openbox --reconfigure 2>/dev/null

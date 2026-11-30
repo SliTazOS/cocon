@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-dock.
+# Simplified Chinese translation for cocon-dock.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-dock.c:399
+#: ../src/cocon-dock.c:399
 msgid "Preferences"
 msgstr "首选项"
 
-#: ../src/lxtaz-dock.c:403
+#: ../src/cocon-dock.c:403
 #, c-format
 msgid "Remove '%s' from favorites"
 msgstr "将“%s”从收藏夹中移除"

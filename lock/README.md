@@ -1,12 +1,12 @@
-# lxtaz-lock
+# cocon-lock
 
 Lock the X session: a black screen and a password field, nothing else.
 The session stays open with its windows; type your password and find
 everything as it was. Logout closes every window, a lock does not.
 
 ```sh
-lxtaz-lock                        # lock until the password is typed
-lxtaz-lock trame power suspend    # lock, then suspend
+cocon-lock                        # lock until the password is typed
+cocon-lock trame power suspend    # lock, then suspend
 ```
 
 Exit status: 0 when unlocked, 1 when the screen could not be locked
@@ -24,7 +24,7 @@ without input; any key or mouse move brings it back (the key counts).
 ## How it works
 
 - **Setuid root, for one thing**: SliTaz has no PAM and `/etc/shadow`
-  is `root:root 0640`. As root, lxtaz-lock reads the hash of the user
+  is `root:root 0640`. As root, cocon-lock reads the hash of the user
   who started it (`getuid()`, never a name from the command line),
   sets `oom_score_adj` to -1000 so the OOM killer cannot unlock the
   screen, then drops root for good (`setgroups`, `setgid`, `setuid`,
@@ -59,7 +59,7 @@ Like every X screen locker (slock, i3lock, xscreensaver):
 
 ## Test build
 
-`make test` builds `lxtaz-lock-test`: password `test`, no shadow, no
+`make test` builds `cocon-lock-test`: password `test`, no shadow, no
 setuid, never installed. Run it on your own Xvfb (`Xvfb :N`), never on
 the user's `:0`.
 
@@ -80,17 +80,17 @@ runs as root in cook).
 
 ## Triggers
 
-- **Super+L**: Openbox keybind of slitaz-configs; `lxtaz-setup` adds it
+- **Super+L**: Openbox keybind of slitaz-configs; `cocon-setup` adds it
   to a user `rc.xml` copy that has none.
-- **lxtaz-logout**: "Lock screen" button (shown only when lxtaz-lock is
-  installed) and `lxtaz-logout lock`.
+- **cocon-logout**: "Lock screen" button (shown only when cocon-lock is
+  installed) and `cocon-logout lock`.
 
-## Idle: lxtaz-lock-watch
+## Idle: cocon-lock-watch
 
-A small session watcher, started in the LXTaz session by
-`/etc/xdg/autostart/lxtaz-lock-watch.desktop`. Not setuid: it only runs
-lxtaz-lock. It reads `~/.config/lxtaz/lock.conf`, else
-`/etc/xdg/lxtaz/lock.conf` (a flavor's defaults, never packaged), else
+A small session watcher, started in the Cocon session by
+`/etc/xdg/autostart/cocon-lock-watch.desktop`. Not setuid: it only runs
+cocon-lock. It reads `~/.config/cocon/lock.conf`, else
+`/etc/xdg/cocon/lock.conf` (a flavor's defaults, never packaged), else
 its built-in defaults:
 
 ```ini
@@ -104,21 +104,21 @@ idle=10    # minutes without input before the session locks, 0 = never
 - The screen off delay goes to DPMS (standby = suspend = off), the lock
   delay to the X screen saver timer (the defaults turn the screen off and
   lock together), whose own `ScreenSaverNotify`
-  event starts lxtaz-lock: no polling, no xautolock. Without an idle
+  event starts cocon-lock: no polling, no xautolock. Without an idle
   lock the timer is off, so X never blanks the screen by itself.
-- The file is followed with inotify: a change from lxtaz-prefs or a
+- The file is followed with inotify: a change from cocon-prefs or a
   text editor applies at once.
-- One watcher per display (`_LXTAZ_LOCK_WATCH` X selection); a second
+- One watcher per display (`_COCON_LOCK_WATCH` X selection); a second
   one exits quietly.
-- Videos: lxtaz-player resets the X screen saver every 30 s while a
+- Videos: cocon-player resets the X screen saver every 30 s while a
   video plays, so the screen neither turns off nor locks. Other players
   must do the same (mpv does, a browser may not).
-- `LXTAZ_LOCK_DEBUG=1 lxtaz-lock-watch` prints what it applies and sees.
+- `COCON_LOCK_DEBUG=1 cocon-lock-watch` prints what it applies and sees.
 
 ## Settings and suspend
 
-- **lxtaz-prefs**, "Screen and lock" page: the two delays, "Lock
+- **cocon-prefs**, "Screen and lock" page: the two delays, "Lock
   before suspend" (`[lock] suspend`, default true), Lock now.
-- **lxtaz-logout**, Suspend: `lxtaz-lock doas -n
-  /usr/libexec/lxtaz-ctrl-helper suspend`, the lock is in place before
+- **cocon-logout**, Suspend: `cocon-lock doas -n
+  /usr/libexec/cocon-ctrl-helper suspend`, the lock is in place before
   the machine sleeps and waits on resume.

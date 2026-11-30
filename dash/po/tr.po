@@ -1,11 +1,11 @@
-# Turkish translation of lxtaz-dash.
+# Turkish translation of cocon-dash.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-ctrl package.
+# This file is distributed under the same license as the cocon-ctrl package.
 # Mehmet Akif <madanadam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-dash 1.0\n"
+"Project-Id-Version: cocon-dash 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-05 08:52+0300\n"
 "PO-Revision-Date: 2026-11-05 08:53+0300\n"
@@ -18,51 +18,51 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.7\n"
 
-#: ../src/lxtaz-dash.c:69
+#: ../src/cocon-dash.c:69
 msgid "All"
 msgstr "Tümü"
 
-#: ../src/lxtaz-dash.c:70
+#: ../src/cocon-dash.c:70
 msgid "Favorites"
 msgstr "Favoriler"
 
-#: ../src/lxtaz-dash.c:71
+#: ../src/cocon-dash.c:71
 msgid "Multimedia"
 msgstr "Çokluortam"
 
-#: ../src/lxtaz-dash.c:72
+#: ../src/cocon-dash.c:72
 msgid "Internet"
 msgstr "İnternet"
 
-#: ../src/lxtaz-dash.c:73
+#: ../src/cocon-dash.c:73
 msgid "Office"
 msgstr "Ofis"
 
-#: ../src/lxtaz-dash.c:74
+#: ../src/cocon-dash.c:74
 msgid "Graphics"
 msgstr "Grafik"
 
-#: ../src/lxtaz-dash.c:75
+#: ../src/cocon-dash.c:75
 msgid "Games"
 msgstr "Oyun"
 
-#: ../src/lxtaz-dash.c:76
+#: ../src/cocon-dash.c:76
 msgid "Accessories"
 msgstr "Araçlar"
 
-#: ../src/lxtaz-dash.c:77
+#: ../src/cocon-dash.c:77
 msgid "System"
 msgstr "Sistem"
 
-#: ../src/lxtaz-dash.c:78
+#: ../src/cocon-dash.c:78
 msgid "Preferences"
 msgstr "Ayarlar"
 
-#: ../src/lxtaz-dash.c:79
+#: ../src/cocon-dash.c:79
 msgid "Development"
 msgstr "Geliştirme"
 
-#: ../src/lxtaz-dash.c:315
+#: ../src/cocon-dash.c:315
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -71,38 +71,38 @@ msgstr ""
 "'%s' çalıştırılamadı :\n"
 "%s"
 
-#: ../src/lxtaz-dash.c:421
+#: ../src/cocon-dash.c:421
 msgid "Remove from favorites"
 msgstr "Favorilerden çıkar"
 
-#: ../src/lxtaz-dash.c:421
+#: ../src/cocon-dash.c:421
 msgid "Add to favorites"
 msgstr "Favorilere ekle"
 
-#: ../src/lxtaz-dash.c:537
+#: ../src/cocon-dash.c:537
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "%d uygulama"
 msgstr[1] "%d uygulama"
 
-#: ../src/lxtaz-dash.c:545
+#: ../src/cocon-dash.c:545
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "\"%s\" paketlerde ara…"
 
-#: ../src/lxtaz-dash.c:898
+#: ../src/cocon-dash.c:898
 msgid "Type to search for an application…"
 msgstr "Bir uygulamayı bulmak için yazın…"
 
-#: ../src/lxtaz-dash.c:906
+#: ../src/cocon-dash.c:906
 msgid "Packages"
 msgstr "Paketler"
 
-#: ../src/lxtaz-dash.c:914
+#: ../src/cocon-dash.c:914
 msgid "Log out, restart or shut down"
 msgstr "Çık, başlat veya kapat"
 
-#: ../src/lxtaz-dash.c:993
+#: ../src/cocon-dash.c:993
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
 msgstr "Süper: aç/kapa   •   Esc: kapa   •   Enter: ilk sonucu çalıştır"

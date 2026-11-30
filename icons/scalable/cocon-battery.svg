@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Battery tile: a white battery charged in SliTaz orange, on the dark
+       tile shared with spk, cocon-dash, cocon-ctrl and trame. Flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="11" y="20" width="37" height="24" rx="5"
+        fill="none" stroke="#ffffff" stroke-width="4"/>
+  <rect x="49" y="27" width="5" height="10" rx="2" fill="#ffffff"/>
+  <rect x="16.5" y="25.5" width="21" height="13" rx="2" fill="#f09609"/>
+</svg>

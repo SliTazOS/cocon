@@ -1,4 +1,4 @@
-# Makefile for lxtaz-player (see ../README.md).
+# Makefile for cocon-player (see ../README.md).
 #
 # FFmpeg comes from ffmpeg-lite (decode-only, private libdir): its .pc
 # files live in FFMPEG_PC and carry the rpath, so a full ffmpeg-dev
@@ -21,24 +21,24 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-player
+GETTEXT_PACKAGE ?= cocon-player
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
-all: lxtaz-player
+all: cocon-player
 
-lxtaz-player: lxtaz-player.c
+cocon-player: cocon-player.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-player
+	rm -f cocon-player
 
-install: lxtaz-player
-	install -Dm755 lxtaz-player $(DESTDIR)$(BINDIR)/lxtaz-player
-	install -Dm644 ../data/lxtaz-player.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-player.desktop
-	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-player.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-player.svg
+install: cocon-player
+	install -Dm755 cocon-player $(DESTDIR)$(BINDIR)/cocon-player
+	install -Dm644 ../data/cocon-player.desktop $(DESTDIR)$(DATADIR)/applications/cocon-player.desktop
+	install -Dm644 ../data/icons/hicolor/scalable/apps/cocon-player.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/cocon-player.svg
 	for s in 22 24 32 48; do \
-		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-player.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-player.png; \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-player.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-player.png; \
 	done
 
 .PHONY: all clean install

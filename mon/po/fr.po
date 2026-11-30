@@ -1,11 +1,11 @@
-# French translation of lxtaz-mon.
+# French translation of cocon-mon.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-mon package.
+# This file is distributed under the same license as the cocon-mon package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-mon 1.0\n"
+"Project-Id-Version: cocon-mon 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-10-31 07:00+0100\n"
 "PO-Revision-Date: 2026-10-31 07:00+0100\n"

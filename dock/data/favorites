@@ -1,12 +1,12 @@
-# Package default favorites for lxtaz-dock and lxtaz-dash: one desktop-id
+# Package default favorites for cocon-dock and cocon-dash: one desktop-id
 # per line, top = leftmost. Apps not installed are not shown: both
 # browsers are listed, each flavor has one.
 #
-# Read order: ~/.config/lxtaz/favorites (the user, written on the first
-# change), then /etc/xdg/lxtaz/favorites (a flavor, a custom ISO or the
+# Read order: ~/.config/cocon/favorites (the user, written on the first
+# change), then /etc/xdg/cocon/favorites (a flavor, a custom ISO or the
 # admin: no package ships it, updates never touch it), then this file.
 tazterm.desktop
-lxtaz-files.desktop
+cocon-files.desktop
 firefox-official.desktop
 toile.desktop
 tazhelper.desktop

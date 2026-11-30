@@ -1,10 +1,10 @@
-# Korean translation of lxtaz-edit.
+# Korean translation of cocon-edit.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-edit package.
+# This file is distributed under the same license as the cocon-edit package.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-edit 1.0\n"
+"Project-Id-Version: cocon-edit 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 21:15+0100\n"
 "PO-Revision-Date: 2026-11-28 18:07+0100\n"
@@ -16,478 +16,478 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-edit.c:440 ../src/lxtaz-edit.c:2980 ../src/lxtaz-edit.c:5227
-#: ../src/lxtaz-edit.c:5356 ../src/lxtaz-edit.c:5397
+#: ../src/cocon-edit.c:440 ../src/cocon-edit.c:2980 ../src/cocon-edit.c:5227
+#: ../src/cocon-edit.c:5356 ../src/cocon-edit.c:5397
 msgid "Read only"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:442
+#: ../src/cocon-edit.c:442
 msgid "New file"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:446 ../src/lxtaz-edit.c:5777
-msgid "LXTaz Edit"
+#: ../src/cocon-edit.c:446 ../src/cocon-edit.c:5777
+msgid "Cocon Edit"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:468
+#: ../src/cocon-edit.c:468
 #, c-format
 msgid "Ln %d, Col %d"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:474
+#: ../src/cocon-edit.c:474
 #, c-format
 msgid "Spaces: %d"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:474
+#: ../src/cocon-edit.c:474
 #, c-format
 msgid "Tab width: %d"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:480
+#: ../src/cocon-edit.c:480
 msgid "OVR"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:480
+#: ../src/cocon-edit.c:480
 msgid "INS"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:531
+#: ../src/cocon-edit.c:531
 msgid "No recent file"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:733
+#: ../src/cocon-edit.c:733
 msgid "Invalid pattern"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:765
+#: ../src/cocon-edit.c:765
 msgid "No match"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:786
+#: ../src/cocon-edit.c:786
 #, c-format
 msgid "%d of %u"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:787
+#: ../src/cocon-edit.c:787
 #, c-format
 msgid "%u match"
 msgid_plural "%u matches"
 msgstr[0] ""
 
-#: ../src/lxtaz-edit.c:939
+#: ../src/cocon-edit.c:939
 #, c-format
 msgid "%d replaced"
 msgid_plural "%d replaced"
 msgstr[0] ""
 
-#: ../src/lxtaz-edit.c:1607
+#: ../src/cocon-edit.c:1607
 msgid "No comment syntax for this file"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:2246
+#: ../src/cocon-edit.c:2246
 msgid "Code copied"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:2287
+#: ../src/cocon-edit.c:2287
 msgid "Copy"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:2291
+#: ../src/cocon-edit.c:2291
 msgid "Copy the code"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:2947
+#: ../src/cocon-edit.c:2947
 #, c-format
 msgid "No such file: %s"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3197
+#: ../src/cocon-edit.c:3197
 msgid "The viewer is for Markdown files"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3374
-msgid "Could not start lxtaz-su"
+#: ../src/cocon-edit.c:3374
+msgid "Could not start cocon-su"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3386
+#: ../src/cocon-edit.c:3386
 msgid "You cannot change this file, it is opened read only."
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3391 ../src/lxtaz-edit.c:5741
+#: ../src/cocon-edit.c:3391 ../src/cocon-edit.c:5741
 msgid "Edit as _Root"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3427
+#: ../src/cocon-edit.c:3427
 #, c-format
 msgid "Untitled %d"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3428 ../src/lxtaz-edit.c:3557
+#: ../src/cocon-edit.c:3428 ../src/cocon-edit.c:3557
 msgid "Untitled"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3442
+#: ../src/cocon-edit.c:3442
 msgid "This is not a text file."
 msgstr ""
 
 #. a char ISO-8859-1 lacks: UTF-8 now
-#: ../src/lxtaz-edit.c:3519
+#: ../src/cocon-edit.c:3519
 msgid "Saved as UTF-8: the text does not fit in ISO-8859-1"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3534
+#: ../src/cocon-edit.c:3534
 #, c-format
 msgid "Could not save %s"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3549 ../src/lxtaz-edit.c:3900 ../src/lxtaz-edit.c:4277
+#: ../src/cocon-edit.c:3549 ../src/cocon-edit.c:3900 ../src/cocon-edit.c:4277
 msgid "_Cancel"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3550 ../src/lxtaz-edit.c:3901 ../src/lxtaz-edit.c:5862
+#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:3901 ../src/cocon-edit.c:5862
 msgid "_Save"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3550 ../src/lxtaz-edit.c:4278 ../src/lxtaz-edit.c:5838
+#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:4278 ../src/cocon-edit.c:5838
 msgid "_Open"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3574 ../src/lxtaz-edit.c:3584
+#: ../src/cocon-edit.c:3574 ../src/cocon-edit.c:3584
 msgid "Saved"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3575
+#: ../src/cocon-edit.c:3575
 msgid "Save As"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3753
+#: ../src/cocon-edit.c:3753
 msgid "This file was deleted or moved. Save to keep it."
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3754
+#: ../src/cocon-edit.c:3754
 msgid "This file changed on disk, and your changes are not saved."
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3759
+#: ../src/cocon-edit.c:3759
 msgid "_Reload"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3760
+#: ../src/cocon-edit.c:3760
 msgid "_Keep Mine"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3817
+#: ../src/cocon-edit.c:3817
 msgid "Reloaded: the file changed on disk"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3895
+#: ../src/cocon-edit.c:3895
 #, c-format
 msgid "Save the changes to “%s” before closing?"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3897
+#: ../src/cocon-edit.c:3897
 msgid "Your changes are lost if you do not save them."
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3899
+#: ../src/cocon-edit.c:3899
 msgid "Close _without Saving"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3971 ../src/lxtaz-edit.c:3985
+#: ../src/cocon-edit.c:3971 ../src/cocon-edit.c:3985
 #, c-format
 msgid "Could not open %s"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:3972
+#: ../src/cocon-edit.c:3972
 msgid "This is a folder."
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4078
+#: ../src/cocon-edit.c:4078
 msgid "_Redo"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4082
+#: ../src/cocon-edit.c:4082
 msgid "_Undo"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4202
+#: ../src/cocon-edit.c:4202
 msgid "Close"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4276
+#: ../src/cocon-edit.c:4276
 msgid "Open"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4382 ../src/lxtaz-edit.c:4403 ../src/lxtaz-edit.c:4482
-#: ../src/lxtaz-edit.c:5908
+#: ../src/cocon-edit.c:4382 ../src/cocon-edit.c:4403 ../src/cocon-edit.c:4482
+#: ../src/cocon-edit.c:5908
 msgid "Plain Text"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4461
+#: ../src/cocon-edit.c:4461
 msgid "Filter"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4509
+#: ../src/cocon-edit.c:4509
 msgid "_Edit"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4509 ../src/lxtaz-edit.c:5858
+#: ../src/cocon-edit.c:4509 ../src/cocon-edit.c:5858
 msgid "_View"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4660
+#: ../src/cocon-edit.c:4660
 msgid "Preferences"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4670
+#: ../src/cocon-edit.c:4670
 msgid "_Font"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4679
+#: ../src/cocon-edit.c:4679
 msgid "_Tab width"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4691
+#: ../src/cocon-edit.c:4691
 msgid "Insert _spaces for Tab"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4692
+#: ../src/cocon-edit.c:4692
 msgid "_Wrap lines"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4693
+#: ../src/cocon-edit.c:4693
 msgid "Line _numbers"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4694
+#: ../src/cocon-edit.c:4694
 msgid "Open Markdown files in the _view"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4695
+#: ../src/cocon-edit.c:4695
 msgid "Markdown _outline"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4696
+#: ../src/cocon-edit.c:4696
 msgid "_Reopen the last files when started without any"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4747
+#: ../src/cocon-edit.c:4747
 msgid "The help is not installed"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4757
+#: ../src/cocon-edit.c:4757
 msgid "Light text and code editor with a Markdown viewer"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4759
+#: ../src/cocon-edit.c:4759
 msgid "translator-credits"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4906
+#: ../src/cocon-edit.c:4906
 msgid "_Check"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4907
+#: ../src/cocon-edit.c:4907
 msgid "_Format"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4924
+#: ../src/cocon-edit.c:4924
 msgid "Output _Panel"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4925
+#: ../src/cocon-edit.c:4925
 msgid "Open the Tools _Folder"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:4926
+#: ../src/cocon-edit.c:4926
 msgid "_Reload the Tools"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5184
+#: ../src/cocon-edit.c:5184
 #, c-format
 msgid "%s: stopped after %d s"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5185
+#: ../src/cocon-edit.c:5185
 #, c-format
 msgid "%s: stopped"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5187
+#: ../src/cocon-edit.c:5187
 #, c-format
 msgid "%s: exit status %d"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5191
+#: ../src/cocon-edit.c:5191
 msgid "Check: no problems found"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5194
+#: ../src/cocon-edit.c:5194
 #, c-format
 msgid "Check: %s"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5207
+#: ../src/cocon-edit.c:5207
 msgid "Formatted"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5209
+#: ../src/cocon-edit.c:5209
 msgid "Format: nothing to change"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5215
+#: ../src/cocon-edit.c:5215
 #, c-format
 msgid "Format: %s"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5233 ../src/lxtaz-edit.c:5256
+#: ../src/cocon-edit.c:5233 ../src/cocon-edit.c:5256
 msgid "Nothing to change"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5317
+#: ../src/cocon-edit.c:5317
 #, c-format
 msgid "Running %s…"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5335
+#: ../src/cocon-edit.c:5335
 msgid "An action is already running"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5349
+#: ../src/cocon-edit.c:5349
 #, c-format
 msgid "%s is not for this syntax"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5356
+#: ../src/cocon-edit.c:5356
 msgid "Switch to the source to edit (Ctrl+E)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5394
+#: ../src/cocon-edit.c:5394
 msgid "No checker for this syntax"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5394
+#: ../src/cocon-edit.c:5394
 msgid "No formatter for this syntax"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5462
+#: ../src/cocon-edit.c:5462
 #, c-format
 msgid "%u tools"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5493
+#: ../src/cocon-edit.c:5493
 msgid "_Stop"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5498
+#: ../src/cocon-edit.c:5498
 msgid "Close the panel (Escape)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5677
+#: ../src/cocon-edit.c:5677
 msgid "Find"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5686
+#: ../src/cocon-edit.c:5686
 msgid "Previous match (Shift+Enter)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5688
+#: ../src/cocon-edit.c:5688
 msgid "Next match (Enter)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5691
+#: ../src/cocon-edit.c:5691
 msgid "_Match case"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5694
+#: ../src/cocon-edit.c:5694
 msgid "Re_gular expression"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5705
+#: ../src/cocon-edit.c:5705
 msgid "Close (Escape)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5711
+#: ../src/cocon-edit.c:5711
 msgid "Replace with"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5716
+#: ../src/cocon-edit.c:5716
 msgid "_Replace"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5719
+#: ../src/cocon-edit.c:5719
 msgid "Replace _All"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5740
+#: ../src/cocon-edit.c:5740
 msgid "Save _As…"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5745
+#: ../src/cocon-edit.c:5745
 msgid "_Find…"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5746
+#: ../src/cocon-edit.c:5746
 msgid "Find and Re_place…"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5747
+#: ../src/cocon-edit.c:5747
 msgid "_Go to Line…"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5751
+#: ../src/cocon-edit.c:5751
 msgid "Toggle _Comment"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5753
+#: ../src/cocon-edit.c:5753
 msgid "_Tools"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5757
+#: ../src/cocon-edit.c:5757
 msgid "_Preferences…"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5761
+#: ../src/cocon-edit.c:5761
 msgid "_Help"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5762
+#: ../src/cocon-edit.c:5762
 msgid "_About"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5839
+#: ../src/cocon-edit.c:5839
 msgid "Open a file (Ctrl+O)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5843
+#: ../src/cocon-edit.c:5843
 msgid "Recent files"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5850
+#: ../src/cocon-edit.c:5850
 msgid "New tab (Ctrl+N)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5859
+#: ../src/cocon-edit.c:5859
 msgid "Markdown view or source (Ctrl+E)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5863
+#: ../src/cocon-edit.c:5863
 msgid "Save (Ctrl+S)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5897
+#: ../src/cocon-edit.c:5897
 msgid "Go to line (Ctrl+L)"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5906
+#: ../src/cocon-edit.c:5906
 msgid "Syntax highlighting"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5916
+#: ../src/cocon-edit.c:5916
 msgid "_Line"
 msgstr ""
 
-#: ../src/lxtaz-edit.c:5919
+#: ../src/cocon-edit.c:5919
 msgid "line:col"
 msgstr ""

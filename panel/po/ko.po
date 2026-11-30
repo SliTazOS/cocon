@@ -1,13 +1,13 @@
-# Korean translations for lxtaz-panel package.
-# Copyright (C) 2026 THE lxtaz-panel'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the lxtaz-panel package.
+# Korean translations for cocon-panel package.
+# Copyright (C) 2026 THE cocon-panel'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-panel package.
 # Otrona <otrona@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-panel\n"
+"Project-Id-Version: cocon-panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"POT-Creation-Date: 2026-11-25 11:17+0900\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,62 +17,70 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-panel.c:481
+#: ../src/cocon-panel.c:481
 msgid "Restore"
 msgstr "되돌리기"
 
-#: ../src/lxtaz-panel.c:481
+#: ../src/cocon-panel.c:481
 msgid "Minimize"
 msgstr "최소화"
 
-#: ../src/lxtaz-panel.c:483
+#: ../src/cocon-panel.c:483
 msgid "Unmaximize"
 msgstr "최대화 해제"
 
-#: ../src/lxtaz-panel.c:483
+#: ../src/cocon-panel.c:483
 msgid "Maximize"
 msgstr "최대화"
 
-#: ../src/lxtaz-panel.c:486
+#: ../src/cocon-panel.c:486
 msgid "Move to desktop"
 msgstr "다른 데스크톱으로 옮기기"
 
-#: ../src/lxtaz-panel.c:489 ../src/lxtaz-panel.c:588
+#: ../src/cocon-panel.c:489 ../src/cocon-panel.c:588
 #, c-format
 msgid "Desktop %lu"
 msgstr "데스크톱 %lu"
 
-#: ../src/lxtaz-panel.c:499
+#: ../src/cocon-panel.c:499
 msgid "Close"
 msgstr "닫기"
 
-#: ../src/lxtaz-panel.c:1371
+#. TRANSLATORS: strftime() date shown before the time in the
+#. panel clock. Keep the % codes, order them for your language:
+#. %a weekday, %-d day, %b month name, %-m month number.
+#: ../src/cocon-panel.c:750
+#, no-c-format
+msgid "%a %-d %b"
+msgstr "%-m월 %-d일 (%a)"
+
+#: ../src/cocon-panel.c:1375
 msgid "Notifications"
 msgstr "알림"
 
-#: ../src/lxtaz-panel.c:1374
+#: ../src/cocon-panel.c:1378
 msgid "Clear"
 msgstr "지우기"
 
-#: ../src/lxtaz-panel.c:1395
+#: ../src/cocon-panel.c:1399
 msgid "No notifications"
 msgstr "알림 없음"
 
-#: ../src/lxtaz-panel.c:1406
+#: ../src/cocon-panel.c:1410
 msgid "Do Not Disturb"
 msgstr "방해 금지"
 
-#: ../src/lxtaz-panel.c:1697
+#: ../src/cocon-panel.c:1701
 msgid "Today"
 msgstr "오늘"
 
 #. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
-#: ../src/lxtaz-panel.c:2291
+#: ../src/cocon-panel.c:2295
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
-#: ../src/lxtaz-panel.c:2413
+#: ../src/cocon-panel.c:2417
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
@@ -80,65 +88,65 @@ msgstr ""
 "클릭: 빠른 설정\n"
 "스크롤: 음량   가운데 클릭: 음소거"
 
-#: ../src/lxtaz-panel.c:2430
+#: ../src/cocon-panel.c:2434
 msgid "Offline"
 msgstr "오프라인"
 
-#: ../src/lxtaz-panel.c:2430
+#: ../src/cocon-panel.c:2434
 msgid "No network connection"
 msgstr "네트워크 연결 없음"
 
-#: ../src/lxtaz-panel.c:2435
+#: ../src/cocon-panel.c:2439
 #, c-format
 msgid "Signal %d%%"
 msgstr "신호 %d%%"
 
-#: ../src/lxtaz-panel.c:2437
+#: ../src/cocon-panel.c:2441
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/lxtaz-panel.c:2441
+#: ../src/cocon-panel.c:2445
 msgid "Wired"
 msgstr "유선"
 
-#: ../src/lxtaz-panel.c:2446
+#: ../src/cocon-panel.c:2450
 msgid "Bluetooth"
 msgstr "블루투스"
 
-#: ../src/lxtaz-panel.c:2446
+#: ../src/cocon-panel.c:2450
 msgid "On"
 msgstr "켜짐"
 
-#: ../src/lxtaz-panel.c:2449
+#: ../src/cocon-panel.c:2453
 #, c-format
 msgid "Volume %d%%"
 msgstr "음량 %d%%"
 
-#: ../src/lxtaz-panel.c:2450
+#: ../src/cocon-panel.c:2454
 msgid "Sound muted"
 msgstr "소리 꺼짐"
 
-#: ../src/lxtaz-panel.c:2455
+#: ../src/cocon-panel.c:2459
 #, c-format
 msgid "Battery %d%%"
 msgstr "배터리 %d%%"
 
-#: ../src/lxtaz-panel.c:2456
+#: ../src/cocon-panel.c:2460
 msgid "Charging"
 msgstr "충전 중"
 
-#: ../src/lxtaz-panel.c:2457
+#: ../src/cocon-panel.c:2461
 msgid "Full"
 msgstr "완전 충전"
 
-#: ../src/lxtaz-panel.c:2457
+#: ../src/cocon-panel.c:2461
 msgid "On battery"
 msgstr "배터리 사용 중"
 
-#: ../src/lxtaz-panel.c:2761
+#: ../src/cocon-panel.c:2765
 msgid "Panel Preferences"
 msgstr "패널 설정"
 
-#: ../src/lxtaz-panel.c:2819
+#: ../src/cocon-panel.c:2823
 msgid "Applications"
 msgstr "프로그램"

@@ -7,4 +7,4 @@
 #
 # The height follows. With a selection, the image becomes the selection
 # resized.
-exec lxtaz-image --convert "resize:${3:-50%}" "$1" "$2"
+exec cocon-image --convert "resize:${3:-50%}" "$1" "$2"

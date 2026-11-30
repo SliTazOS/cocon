@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Built-in screen tile: a white laptop, its screen in SliTaz orange.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="14" y="15" width="36" height="25" rx="3.5" fill="none"
+        stroke="#ffffff" stroke-width="4"/>
+  <rect x="19.5" y="20.5" width="25" height="14" rx="1.5" fill="#f09609"/>
+  <path d="M8 44 H56 L53 50 H11 Z" fill="#ffffff" stroke="#ffffff"
+        stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

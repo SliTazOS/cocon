@@ -1,11 +1,11 @@
-# Korean translations for lxtaz-lock package.
+# Korean translations for cocon-lock package.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-lock package.
+# This file is distributed under the same license as the cocon-lock package.
 # Automatically generated, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-lock\n"
+"Project-Id-Version: cocon-lock\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 12:45+0100\n"
 "PO-Revision-Date: 2026-11-29 12:45+0100\n"
@@ -17,59 +17,59 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-lock.c:245
+#: ../src/cocon-lock.c:245
 msgid "Password"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:264
+#: ../src/cocon-lock.c:264
 msgid "Checking..."
 msgstr ""
 
-#: ../src/lxtaz-lock.c:266
+#: ../src/cocon-lock.c:266
 #, c-format
 msgid "Wrong password, wait %d s"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:270
+#: ../src/cocon-lock.c:270
 msgid "Wrong password"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:273
+#: ../src/cocon-lock.c:273
 msgid "Caps Lock is on"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:348
+#: ../src/cocon-lock.c:348
 msgid "cannot grab the keyboard: already locked, or a menu is open"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:349
+#: ../src/cocon-lock.c:349
 msgid "cannot grab the pointer: already locked, or a menu is open"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:360
+#: ../src/cocon-lock.c:360
 msgid "cannot open display"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:377
+#: ../src/cocon-lock.c:377
 msgid "cannot load a font"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:569
+#: ../src/cocon-lock.c:569
 #, c-format
 msgid ""
-"Usage: lxtaz-lock [COMMAND [ARG...]]\n"
+"Usage: cocon-lock [COMMAND [ARG...]]\n"
 "Lock the X session until the user's password is typed.\n"
 "COMMAND runs once the screen is locked.\n"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:576
+#: ../src/cocon-lock.c:576
 msgid "no passwd entry for this user"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:578
-msgid "cannot read the password hash: is lxtaz-lock setuid root?"
+#: ../src/cocon-lock.c:578
+msgid "cannot read the password hash: is cocon-lock setuid root?"
 msgstr ""
 
-#: ../src/lxtaz-lock.c:580
+#: ../src/cocon-lock.c:580
 msgid "this account has no usable password, not locking"
 msgstr ""

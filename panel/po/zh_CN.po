@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-panel.
+# Simplified Chinese translation for cocon-panel.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -17,124 +17,124 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-panel.c:481
+#: ../src/cocon-panel.c:481
 msgid "Restore"
 msgstr "还原"
 
-#: ../src/lxtaz-panel.c:481
+#: ../src/cocon-panel.c:481
 msgid "Minimize"
 msgstr "最小化"
 
-#: ../src/lxtaz-panel.c:483
+#: ../src/cocon-panel.c:483
 msgid "Unmaximize"
 msgstr "取消最大化"
 
-#: ../src/lxtaz-panel.c:483
+#: ../src/cocon-panel.c:483
 msgid "Maximize"
 msgstr "最大化"
 
-#: ../src/lxtaz-panel.c:486
+#: ../src/cocon-panel.c:486
 msgid "Move to desktop"
 msgstr "移至桌面"
 
-#: ../src/lxtaz-panel.c:489 ../src/lxtaz-panel.c:588
+#: ../src/cocon-panel.c:489 ../src/cocon-panel.c:588
 #, c-format
 msgid "Desktop %lu"
 msgstr "桌面 %lu"
 
-#: ../src/lxtaz-panel.c:499
+#: ../src/cocon-panel.c:499
 msgid "Close"
 msgstr "关闭"
 
 #. TRANSLATORS: strftime() date shown before the time in the
 #. panel clock. Keep the % codes, order them for your language:
 #. %a weekday, %-d day, %b month name, %-m month number.
-#: ../src/lxtaz-panel.c:750
+#: ../src/cocon-panel.c:750
 #, no-c-format
 msgid "%a %-d %b"
 msgstr "%-m月%-d日 %a"
 
-#: ../src/lxtaz-panel.c:1375
+#: ../src/cocon-panel.c:1375
 msgid "Notifications"
 msgstr "通知"
 
-#: ../src/lxtaz-panel.c:1378
+#: ../src/cocon-panel.c:1378
 msgid "Clear"
 msgstr "清除"
 
-#: ../src/lxtaz-panel.c:1399
+#: ../src/cocon-panel.c:1399
 msgid "No notifications"
 msgstr "没有通知"
 
-#: ../src/lxtaz-panel.c:1410
+#: ../src/cocon-panel.c:1410
 msgid "Do Not Disturb"
 msgstr "勿扰模式"
 
-#: ../src/lxtaz-panel.c:1701
+#: ../src/cocon-panel.c:1701
 msgid "Today"
 msgstr "今天"
 
-#: ../src/lxtaz-panel.c:2417
+#: ../src/cocon-panel.c:2417
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
 msgstr "单击：快捷设置\n滚动：调节音量　中键：静音"
 
-#: ../src/lxtaz-panel.c:2434
+#: ../src/cocon-panel.c:2434
 msgid "Offline"
 msgstr "离线"
 
-#: ../src/lxtaz-panel.c:2434
+#: ../src/cocon-panel.c:2434
 msgid "No network connection"
 msgstr "没有网络连接"
 
-#: ../src/lxtaz-panel.c:2439
+#: ../src/cocon-panel.c:2439
 #, c-format
 msgid "Signal %d%%"
 msgstr "信号 %d%%"
 
-#: ../src/lxtaz-panel.c:2445
+#: ../src/cocon-panel.c:2445
 msgid "Wired"
 msgstr "有线网络"
 
-#: ../src/lxtaz-panel.c:2450
+#: ../src/cocon-panel.c:2450
 msgid "Bluetooth"
 msgstr "蓝牙"
 
-#: ../src/lxtaz-panel.c:2450
+#: ../src/cocon-panel.c:2450
 msgid "On"
 msgstr "开启"
 
-#: ../src/lxtaz-panel.c:2453
+#: ../src/cocon-panel.c:2453
 #, c-format
 msgid "Volume %d%%"
 msgstr "音量 %d%%"
 
-#: ../src/lxtaz-panel.c:2454
+#: ../src/cocon-panel.c:2454
 msgid "Sound muted"
 msgstr "声音已静音"
 
-#: ../src/lxtaz-panel.c:2459
+#: ../src/cocon-panel.c:2459
 #, c-format
 msgid "Battery %d%%"
 msgstr "电量 %d%%"
 
-#: ../src/lxtaz-panel.c:2460
+#: ../src/cocon-panel.c:2460
 msgid "Charging"
 msgstr "正在充电"
 
-#: ../src/lxtaz-panel.c:2461
+#: ../src/cocon-panel.c:2461
 msgid "Full"
 msgstr "已充满"
 
-#: ../src/lxtaz-panel.c:2461
+#: ../src/cocon-panel.c:2461
 msgid "On battery"
 msgstr "使用电池供电"
 
-#: ../src/lxtaz-panel.c:2765
+#: ../src/cocon-panel.c:2765
 msgid "Panel Preferences"
 msgstr "面板首选项"
 
-#: ../src/lxtaz-panel.c:2823
+#: ../src/cocon-panel.c:2823
 msgid "Applications"
 msgstr "应用程序"

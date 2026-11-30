@@ -1,4 +1,4 @@
-# Makefile for lxtaz-su (see ../README.md).
+# Makefile for cocon-su (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -12,19 +12,19 @@ LIBS    := $(shell pkg-config --libs gtk+-3.0) -lutil
 PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 
-GETTEXT_PACKAGE ?= lxtaz-su
+GETTEXT_PACKAGE ?= cocon-su
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
-all: lxtaz-su
+all: cocon-su
 
-lxtaz-su: lxtaz-su.c
+cocon-su: cocon-su.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-su
+	rm -f cocon-su
 
-install: lxtaz-su
-	install -Dm755 lxtaz-su $(DESTDIR)$(BINDIR)/lxtaz-su
+install: cocon-su
+	install -Dm755 cocon-su $(DESTDIR)$(BINDIR)/cocon-su
 
 .PHONY: all clean install

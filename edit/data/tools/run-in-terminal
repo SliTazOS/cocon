@@ -6,9 +6,9 @@
 #
 # The selection, or the whole script, runs in a new terminal window, in
 # the folder of the file. The window stays open at the end.
-t=$(mktemp /tmp/lxtaz-edit-run.XXXXXX) || exit 1
+t=$(mktemp /tmp/cocon-edit-run.XXXXXX) || exit 1
 cat > "$t"
-[ -n "$LXTAZ_EDIT_FILE" ] && cd "$(dirname "$LXTAZ_EDIT_FILE")"
+[ -n "$COCON_EDIT_FILE" ] && cd "$(dirname "$COCON_EDIT_FILE")"
 run='sh "$1"; rm -f "$1"'
 if command -v tazterm >/dev/null; then
 	setsid tazterm -H -e sh -c "$run" sh "$t" </dev/null >/dev/null 2>&1 &

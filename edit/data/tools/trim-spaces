@@ -3,6 +3,6 @@
 # Input: selection
 # Output: replace
 #
-# lxtaz-edit action (see the README): the selection, or the whole
+# cocon-edit action (see the README): the selection, or the whole
 # document, on stdin; the result replaces it.
 sed 's/[[:blank:]]*$//'

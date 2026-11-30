@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Cocon Dash, flat (panel): the grid alone, no tile. Symbolic: plain
+       parts take the text color, class="warning" the accent the panel
+       passes as its warning color. Fills only (GTK recolors fill). -->
+  <rect x="5" y="5" width="25" height="25" rx="6" class="warning" fill="#f09609"/>
+  <rect x="34" y="5" width="25" height="25" rx="6" fill="#bebebe"/>
+  <rect x="5" y="34" width="25" height="25" rx="6" fill="#bebebe"/>
+  <rect x="34" y="34" width="25" height="25" rx="6" class="warning" fill="#f09609"/>
+</svg>

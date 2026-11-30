@@ -1,22 +1,22 @@
-# lxtaz-panel
+# cocon-panel
 
-Top **panel** of the LXTaz desktop: replaces `lxpanel -p slitaz` in the
-LXTaz session (the classic LXDE session keeps lxpanel). No plugins, no
+Top **panel** of the Cocon desktop: replaces `lxpanel -p slitaz` in the
+Cocon session (the classic LXDE session keeps lxpanel). No plugins, no
 config dialog: three fixed zones, a short text config, and every click
-opens an existing LXTaz tool. The panel **shows state**, the tools act.
+opens an existing Cocon tool. The panel **shows state**, the tools act.
 
 > Status: **v1** (2026-11-21): panel per monitor with strut,
 > dash button, desktop dots, window list, centered clock, calendar popup,
 > status block (network, Bluetooth, sound, battery), notifications with
 > history and Do Not Disturb, XEmbed tray, StatusNotifierItem tray
-> (2026-11-25). Package `lxtaz-panel`, started
-> by the LXTaz session in place of lxpanel.
+> (2026-11-25). Package `cocon-panel`, started
+> by the Cocon session in place of lxpanel.
 > Decisions below were agreed with pankso on 2026-11-20.
 
 ```
-panel/                   <- this tool (package + binary: lxtaz-panel)
+panel/                   <- this tool (package + binary: cocon-panel)
 ├── src/
-│   ├── lxtaz-panel.c    <- the whole program (C, 0 exotic deps)
+│   ├── cocon-panel.c    <- the whole program (C, 0 exotic deps)
 │   └── Makefile
 ├── po/                  <- translations (LINGUAS, POTFILES.in, Makefile, fr.po)
 ├── README.md            <- this file (spec + usage)
@@ -28,11 +28,11 @@ panel/                   <- this tool (package + binary: lxtaz-panel)
 ```sh
 cd src && make
 cd ../po && make            # .po -> .mo
-# under the LXTaz session it replaces a running lxpanel by itself:
-./src/lxtaz-panel &
-./src/lxtaz-panel --reload  # re-read panel.conf (also automatic)
-./src/lxtaz-panel --quit
-LXTAZ_PANEL_DEBUG=1 ./src/lxtaz-panel   # trace window list syncs
+# under the Cocon session it replaces a running lxpanel by itself:
+./src/cocon-panel &
+./src/cocon-panel --reload  # re-read panel.conf (also automatic)
+./src/cocon-panel --quit
+COCON_PANEL_DEBUG=1 ./src/cocon-panel   # trace window list syncs
 ```
 
 ```
@@ -62,7 +62,7 @@ never push the clock.
 
 ### Start
 
-- **SliTaz button**: runs `lxtaz-dash` (toggle). Replaces the left launchbar.
+- **SliTaz button**: runs `cocon-dash` (toggle). Replaces the left launchbar.
 - **Desktops**: one dot per desktop, current one filled, click to switch,
   scroll anywhere on the start zone to switch. Hidden when there is only
   one desktop.
@@ -103,7 +103,7 @@ never push the clock.
     `SecondaryActivate`, right the `com.canonical.dbusmenu` menu (fetched
     at each click, nothing kept in sync), wheel `Scroll`. Another watcher
     already on the bus keeps it: the panel waits in the queue.
-- **Status block**, one button, click opens `lxtaz-ctrl` anchored under it:
+- **Status block**, one button, click opens `cocon-ctrl` anchored under it:
   - **Network**: icon follows the interface that carries the default route
     (`/proc/net/route`), so the eth ↔ wlan switch is always right.
     Wi-Fi shows signal bars (4 levels, `/proc/net/wireless`), wired a plug,
@@ -111,11 +111,11 @@ never push the clock.
     IPv4.
   - **Sound**: volume icon (muted / low / mid / high). Scroll = ±5 %,
     middle click = mute, a small level bubble shows the change. Same
-    backend as lxtaz-ctrl (pactl, else amixer on the ctrl.conf control).
-  - **Battery**: lxtaz-icons battery glyph + percent, charging bolt, hidden
-    without `BAT*`. Alerts and the 3 % halt stay in the lxtaz-ctrl daemon.
+    backend as cocon-ctrl (pactl, else amixer on the ctrl.conf control).
+  - **Battery**: cocon-icons battery glyph + percent, charging bolt, hidden
+    without `BAT*`. Alerts and the 3 % halt stay in the cocon-ctrl daemon.
   - **Bluetooth**: shown only when powered.
-- Removes the right launchbar and the lxtaz-ctrl launchbar button.
+- Removes the right launchbar and the cocon-ctrl launchbar button.
 
 ## Notifications
 
@@ -128,13 +128,13 @@ Implements the freedesktop Notifications spec 1.2 on the session bus
   `NotificationClosed`, `ActionInvoked`.
 - Popups top-right under the panel on the primary monitor, 3 visible max
   (older ones go to history), app icon + summary + body + action buttons.
-  No icon or an unknown one: `lxtaz-notification` (lxtaz-icons), else
+  No icon or an unknown one: `cocon-notification` (cocon-icons), else
   the theme `dialog-information`, else none (never GTK "image missing").
 - Popups and the calendar window have rounded corners (X Shape, no
-  compositor), radius from the Openbox `cornerRadius` (lxtaz-prefs
+  compositor), radius from the Openbox `cornerRadius` (cocon-prefs
   Windows switch), square when it is 0.
 - Timeout: the app's value, else 5 s; `urgency=critical` stays until
-  dismissed (lxtaz-ctrl battery alerts rely on it). Hover pauses the timeout.
+  dismissed (cocon-ctrl battery alerts rely on it). Hover pauses the timeout.
 - `replaces_id` updates a popup in place (volume, battery).
 - History in memory only (last 20), not saved across sessions.
 - If the name is already owned (mate-notification-daemon started first),
@@ -142,7 +142,7 @@ Implements the freedesktop Notifications spec 1.2 on the session bus
 
 ## Config
 
-`~/.config/lxtaz/panel.conf`, else `/etc/xdg/lxtaz/panel.conf`, reloaded
+`~/.config/cocon/panel.conf`, else `/etc/xdg/cocon/panel.conf`, reloaded
 live (`GFileMonitor`), GKeyFile format like the other tools (comments on
 their own line: GKeyFile has no trailing comments). Defaults:
 
@@ -178,12 +178,12 @@ has no standalone month names, GLib then falls back to its own catalogs
 of the week comes from the locale (`first_weekday`); glibc 2.20's `fr_CH`
 lacks it, so it starts on Sunday there (locale data bug, not the panel's).
 
-Colors follow the GTK theme (dark/light via lxtaz-ctrl) plus the SliTaz
+Colors follow the GTK theme (dark/light via cocon-ctrl) plus the SliTaz
 accent, like the other tools.
 
 ## Not in the panel (on purpose)
 
-CPU/memory graphs (lxtaz-mon), app menu (lxtaz-dash), launchers (dock),
+CPU/memory graphs (cocon-mon), app menu (cocon-dash), launchers (dock),
 weather, plugins, several panels, a config dialog.
 
 ## Later (v2)
@@ -195,7 +195,7 @@ weather, plugins, several panels, a config dialog.
 
 ## Technique
 
-- C + GTK3, one file `src/lxtaz-panel.c`, target ≈ 2000 lines, deps
+- C + GTK3, one file `src/cocon-panel.c`, target ≈ 2000 lines, deps
   gtk+3/glib/X11 + alsa-lib (mixer events, in core), gio for D-Bus.
 - X11: `_NET_WM_WINDOW_TYPE_DOCK`, `_NET_WM_STRUT_PARTIAL` so maximized
   windows stop under it; window list and desktops driven by `PropertyNotify`
@@ -205,12 +205,12 @@ weather, plugins, several panels, a config dialog.
   for the session and `pactl info` + `list sinks` on each sink event, the
   changes through `pactl` (PulseAudio keeps its own mute: unmuting the card
   mixer does not reach it); without it, ALSA mixer events.
-- Single instance (`GApplication`, id `org.slitaz.lxtaz.panel`),
+- Single instance (`GApplication`, id `org.slitaz.cocon.panel`),
   `--quit`, `--reload`.
-- Session: the autostart entry `lxtaz-panel.desktop` (package `lxtaz`,
-  `OnlyShowIn=LXTaz`) runs `lxtaz-panel`; it ran `lxpanel -p slitaz`
-  before. In the LXTaz session the panel stops a running lxpanel
-  (`lxpanelctl exit`), so an open session switches with `lxtaz-panel &`
+- Session: the autostart entry `cocon-panel.desktop` (package `cocon`,
+  `OnlyShowIn=Cocon`) runs `cocon-panel`; it ran `lxpanel -p slitaz`
+  before. In the Cocon session the panel stops a running lxpanel
+  (`lxpanelctl exit`), so an open session switches with `cocon-panel &`
   without logging out; the LXDE session keeps its lxpanel. When another
   tray holds `_NET_SYSTEM_TRAY_S<n>`, the panel watches its manager
   window and takes the selection when it goes away.

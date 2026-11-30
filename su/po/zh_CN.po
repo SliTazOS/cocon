@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-su.
+# Simplified Chinese translation for cocon-su.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -17,42 +17,42 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-su.c:130 ../src/lxtaz-su.c:161
+#: ../src/cocon-su.c:130 ../src/cocon-su.c:161
 msgid "Administrator rights"
 msgstr "管理员权限"
 
-#: ../src/lxtaz-su.c:162
+#: ../src/cocon-su.c:162
 msgid "To run"
 msgstr "运行程序："
 
-#: ../src/lxtaz-su.c:175
+#: ../src/cocon-su.c:175
 #, c-format
 msgid "Type the password of <b>your account</b> (%s)."
 msgstr "请输入<b>你的账户</b>（%s）的密码。"
 
-#: ../src/lxtaz-su.c:178
+#: ../src/cocon-su.c:178
 msgid ""
 "Type the password of the <b>root</b> account (system administrator), not "
 "yours."
 msgstr "请输入<b>root</b>账户（系统管理员）的密码，而不是你的账户密码。"
 
-#: ../src/lxtaz-su.c:192
+#: ../src/cocon-su.c:192
 #, c-format
 msgid "Password of %s"
 msgstr "%s 的密码"
 
-#: ../src/lxtaz-su.c:196
+#: ../src/cocon-su.c:196
 msgid "Root password"
 msgstr "root 密码"
 
-#: ../src/lxtaz-su.c:206
+#: ../src/cocon-su.c:206
 msgid "_Cancel"
 msgstr "取消(_C)"
 
-#: ../src/lxtaz-su.c:208
+#: ../src/cocon-su.c:208
 msgid "_OK"
 msgstr "确定(_O)"
 
-#: ../src/lxtaz-su.c:455
+#: ../src/cocon-su.c:455
 msgid "Wrong password, try again."
 msgstr "密码错误，请重试。"

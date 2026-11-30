@@ -1,0 +1,355 @@
+#!/bin/sh
+#
+# cocon-setup - check that the Cocon desktop is set up, fix it with --fix.
+#
+# As a user: the window manager of ~/.config/slitaz/applications.conf
+# (slim and startx) and the autostart copies that override the system
+# entries. As root: /etc/rcS.conf login manager, cocon-dm default
+# session, the system and skel applications.conf.
+#
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# Author: Christophe Lincoln <pankso@slitaz.org>
+# AI assistant: Claude (Anthropic)
+#
+
+usage() {
+	cat <<EOT
+Usage: cocon-setup [--fix|--migrate]
+
+Check the Cocon desktop of the current user (and of the system when run
+as root), one line per item. --fix repairs what is wrong, --migrate
+only renames what an LXTaz system left (the old name of Cocon).
+EOT
+}
+
+fix=""
+only=""
+case "$1" in
+	--fix) fix=yes ;;
+	--migrate) fix=yes; only=migrate ;;		# cocon-session and post_install
+	--fix-openbox) fix=yes; only=openbox ;;	# cocon-session, at login
+	"") ;;
+	*) usage; exit 1 ;;
+esac
+
+errors=0
+
+ok()   { echo "ok    $1"; }
+note() { echo "note  $1"; }
+bad()  {
+	if [ "$fix" ]; then
+		echo "fix   $1"
+	else
+		echo "fail  $1"
+		errors=$((errors + 1))
+	fi
+}
+
+# WINDOW_MANAGER of an applications.conf file: cocon-session
+check_wm() {
+	file="$1"
+	if [ ! -f "$file" ]; then
+		if [ -f /etc/skel/.config/slitaz/applications.conf ]; then
+			bad "$file: missing"
+			[ "$fix" ] && mkdir -p "${file%/*}" &&
+				cp /etc/skel/.config/slitaz/applications.conf "$file"
+		else
+			note "$file: missing, nothing to copy it from"
+			return
+		fi
+	fi
+	[ -f "$file" ] || return
+	wm=$(sed -n 's/^WINDOW_MANAGER="*\([^"]*\)"*.*/\1/p' "$file" | head -n1)
+	if [ "$wm" = "cocon-session" ]; then
+		ok "$file: WINDOW_MANAGER=cocon-session"
+		return
+	fi
+	bad "$file: WINDOW_MANAGER=${wm:-(unset)} instead of cocon-session"
+	[ "$fix" ] || return
+	if [ "$wm" ]; then
+		sed -i 's/^WINDOW_MANAGER=.*/WINDOW_MANAGER="cocon-session"/' "$file"
+	else
+		printf '\n# Window manager.\nWINDOW_MANAGER="cocon-session"\n' >> "$file"
+	fi
+	# lxde-session when the cocon package is removed
+	grep -qF 'which $WINDOW_MANAGER' "$file" ||
+		echo 'which $WINDOW_MANAGER >/dev/null 2>&1 || WINDOW_MANAGER=lxde-session' \
+			>> "$file"
+}
+
+# Openbox keybinds of a user rc.xml. cocon-ctrl copies the system file
+# at the first theme switch, and the copy then misses new defaults: the
+# LXDE-only lxpanelctl keys (dead in Cocon, where lxpanel does not run)
+# become the session-aware ones of slitaz-configs 377, and Super+L
+# (cocon-lock) is added when no W-l key is there. Only these lines
+# change, the rest of the file is the user's.
+check_openbox() {
+	rc="${XDG_CONFIG_HOME:-$HOME/.config}/openbox/rc.xml"
+	[ -f "$rc" ] || return
+	if ! grep -q '<command>lxpanelctl \(run\|menu\)</command>' "$rc" &&
+		grep -q 'key="A-F2"' "$rc" && grep -q 'key="C-A-t"' "$rc" &&
+		grep -q 'key="W-l"' "$rc"; then
+		ok "$rc: keybinds"
+		return
+	fi
+	bad "$rc: old keybinds (Super+E, Alt+F2, Ctrl+Alt+T, Ctrl+Alt+Delete, Super+L)"
+	[ "$fix" ] || return
+
+	d=$(mktemp -d) || return
+	cat > "$d/fm" <<'EOT'
+        <command>sh -c 'case "$XDG_CURRENT_DESKTOP" in Cocon) exec cocon-files ;; *) exec pcmanfm ;; esac'</command>
+EOT
+	cat > "$d/f2" <<'EOT'
+    <keybind key="A-F2">
+      <action name="Execute">
+        <command>sh -c 'case "$XDG_CURRENT_DESKTOP" in Cocon) exec cocon-dash --show ;; *) exec lxpanelctl run ;; esac'</command>
+      </action>
+    </keybind>
+EOT
+	cat > "$d/ct" <<'EOT'
+    <keybind key="C-A-t">
+      <action name="Execute">
+        <startupnotify>
+          <enabled>true</enabled>
+          <name>Terminal</name>
+        </startupnotify>
+        <command>sh -c 'case "$XDG_CURRENT_DESKTOP" in Cocon) command -v tazterm &gt;/dev/null &amp;&amp; exec tazterm ;; esac; exec sakura'</command>
+      </action>
+    </keybind>
+EOT
+	cat > "$d/wl" <<'EOT'
+    <keybind key="W-l">
+      <action name="Execute">
+        <command>sh -c 'command -v cocon-lock &gt;/dev/null &amp;&amp; exec cocon-lock'</command>
+      </action>
+    </keybind>
+EOT
+	addf2=1; grep -q 'key="A-F2"' "$rc" && addf2=0
+	addct=1; grep -q 'key="C-A-t"' "$rc" && addct=0
+	addwl=1; grep -q 'key="W-l"' "$rc" && addwl=0
+	cp -a "$rc" "$rc.old"
+	awk -v d="$d" -v addf2=$addf2 -v addct=$addct -v addwl=$addwl '
+	function put(f,   l) { while ((getline l < f) > 0) print l; close(f) }
+	/<name>App Launcher<\/name>/ { sub(/App Launcher/, "File Manager") }
+	/<name>AppMenu<\/name>/ { sub(/AppMenu/, "Logout") }
+	/<command>lxpanelctl run<\/command>/ { put(d "/fm"); next }
+	/<command>lxpanelctl menu<\/command>/ {
+		sub(/lxpanelctl menu/, "cocon-logout") }
+	/<\/keyboard>/ { if (addf2) put(d "/f2"); if (addct) put(d "/ct")
+		if (addwl) put(d "/wl") }
+	{ print }' "$rc.old" > "$rc"
+	rm -rf "$d"
+	echo "      old file: $rc.old"
+	[ "$DISPLAY" ] && openbox --reconfigure 2>/dev/null
+}
+
+# Cocon was named LXTaz until the end of 2026: what is left of the old
+# name on an upgraded system. Only our own names are rewritten (lxtaz-*
+# commands and ids, LXTaz in *ShowIn= and keybinds, our directories), a
+# user path that happens to hold "lxtaz" is not touched.
+OLD='lxtaz-\|LXTaz\|share/lxtaz\|xdg/lxtaz\|config/lxtaz'
+
+rename_in() {
+	[ -f "$1" ] || return
+	grep -q "$OLD" "$1" || return
+	bad "$1: LXTaz names"
+	[ "$fix" ] || return
+	t=$(mktemp) || return
+	# cat back: same inode, owner and mode (root fixes files of a home)
+	sed 's/lxtaz-/cocon-/g; s/LXTaz/Cocon/g; s|share/lxtaz|share/cocon|g
+		s|xdg/lxtaz|xdg/cocon|g; s|config/lxtaz|config/cocon|g' "$1" > "$t" &&
+		cat "$t" > "$1"
+	rm -f "$t"
+}
+
+# Old path $1 moved to $2 when $2 is not there yet
+move_old() {
+	[ -e "$1" ] || [ -L "$1" ] || return
+	if [ -e "$2" ]; then
+		note "$1: old, $2 exists (kept both)"
+		return
+	fi
+	bad "$1: now $2"
+	[ "$fix" ] && mkdir -p "${2%/*}" && mv "$1" "$2"
+}
+
+migrate_user() {
+	c="${XDG_CONFIG_HOME:-$HOME/.config}"
+	move_old "$c/lxtaz" "$c/cocon"
+	for f in "$HOME"/.cache/lxtaz-*; do
+		move_old "$f" "$HOME/.cache/cocon-${f##*/lxtaz-}"
+	done
+	for f in "$c"/autostart/lxtaz-*.desktop; do
+		move_old "$f" "$c/autostart/cocon-${f##*/lxtaz-}"
+	done
+	# cocon-session links the Cocon profile to LXDE
+	if [ -L "$c/lxsession/LXTaz" ]; then
+		bad "$c/lxsession/LXTaz: old profile link"
+		[ "$fix" ] && rm -f "$c/lxsession/LXTaz"
+	fi
+	for f in "$c/cocon/favorites" "$c/cocon/files.conf" "$c/mimeapps.list" \
+		"$HOME/.local/share/applications/mimeapps.list" \
+		"$c/slitaz/applications.conf" "$c/openbox/rc.xml" \
+		"$c"/autostart/*.desktop "$c/lxsession/LXDE/desktop.conf" \
+		"$c"/lxpanel/*/panels/* "$c"/pcmanfm/main.* "$c"/pcmanfm/*/*.conf; do
+		rename_in "$f"
+	done
+}
+
+migrate_system() {
+	# The package ships a new /etc/cocon/dm.conf: the old one is the
+	# admin's (autologin, default session) and wins
+	if [ -f /etc/lxtaz/dm.conf ]; then
+		bad "/etc/lxtaz/dm.conf: now /etc/cocon/dm.conf"
+		if [ "$fix" ]; then
+			mkdir -p /etc/cocon
+			[ -f /etc/cocon/dm.conf ] &&
+				mv -f /etc/cocon/dm.conf /etc/cocon/dm.conf.new
+			mv /etc/lxtaz/dm.conf /etc/cocon/dm.conf
+			rmdir /etc/lxtaz 2>/dev/null
+		fi
+	fi
+	rename_in /etc/cocon/dm.conf
+	# Favorites of a flavor or of the admin
+	for f in /etc/xdg/lxtaz/*; do
+		move_old "$f" "/etc/xdg/cocon/${f##*/}"
+	done
+	[ "$fix" ] && rmdir /etc/xdg/lxtaz 2>/dev/null
+	rename_in /etc/xdg/cocon/favorites
+	# Last user and session of the login manager
+	move_old /var/lib/lxtaz-dm /var/lib/cocon-dm
+	rename_in /var/lib/cocon-dm/state
+	if [ -x /etc/init.d/cocon-dm ] &&
+		grep -q '^LOGIN_MANAGER="*lxtaz-dm' /etc/rcS.conf; then
+		bad "/etc/rcS.conf: LOGIN_MANAGER=lxtaz-dm, now cocon-dm"
+		[ "$fix" ] && sed -i \
+			's/^LOGIN_MANAGER=.*/LOGIN_MANAGER="cocon-dm"/' /etc/rcS.conf
+	fi
+	# slim and startx read WINDOW_MANAGER before any session runs: with
+	# lxtaz-session gone a user would land in LXDE and never be migrated
+	for f in /etc/slitaz/applications.conf /etc/skel/.config/slitaz/applications.conf \
+		/root/.config/slitaz/applications.conf \
+		/home/*/.config/slitaz/applications.conf; do
+		rename_in "$f"
+	done
+}
+
+migrate() {
+	[ "$(id -u)" = 0 ] && migrate_system
+	migrate_user
+}
+
+if [ "$only" = migrate ]; then
+	migrate
+	exit 0
+fi
+
+if [ "$only" = openbox ]; then
+	check_openbox
+	exit 0
+fi
+
+#
+# Left by LXTaz, the old name
+#
+
+migrate
+
+#
+# The cocon session itself
+#
+
+if command -v cocon-session >/dev/null; then
+	ok "cocon-session installed"
+else
+	note "cocon-session not found: install the cocon package"
+fi
+
+#
+# System (root)
+#
+
+if [ "$(id -u)" = 0 ]; then
+	# Login manager
+	if [ -x /etc/init.d/cocon-dm ]; then
+		lm=$(sed -n 's/^LOGIN_MANAGER="*\([^"]*\)"*.*/\1/p' /etc/rcS.conf)
+		if [ "$lm" = "cocon-dm" ]; then
+			ok "/etc/rcS.conf: LOGIN_MANAGER=cocon-dm"
+		else
+			bad "/etc/rcS.conf: LOGIN_MANAGER=${lm:-(empty)} instead of cocon-dm"
+			if [ "$fix" ]; then
+				[ -e "/etc/rcS.conf.${lm:-none}" ] ||
+					cp -a /etc/rcS.conf "/etc/rcS.conf.${lm:-none}"
+				sed -i 's/^LOGIN_MANAGER=.*/LOGIN_MANAGER="cocon-dm"/' \
+					/etc/rcS.conf
+				echo "      old file: /etc/rcS.conf.${lm:-none}, used at next boot"
+			fi
+		fi
+	else
+		note "cocon-dm not installed: login manager unchanged"
+	fi
+
+	# cocon-dm default session (dm.conf is kept on upgrades)
+	dm=/etc/cocon/dm.conf
+	if [ -f "$dm" ]; then
+		ds=$(sed -n 's/^default-session=//p' "$dm")
+		case "$ds" in
+			cocon) ok "$dm: default-session=cocon" ;;
+			""|lxde)
+				bad "$dm: default-session=${ds:-(empty)} instead of cocon"
+				[ "$fix" ] && sed -i \
+					's/^default-session=.*/default-session=cocon/' "$dm" ;;
+			*) note "$dm: default-session=$ds (kept, your choice)" ;;
+		esac
+	fi
+
+	# One lxsession config for LXDE and Cocon
+	if [ -e /etc/xdg/lxsession/Cocon ]; then
+		ok "/etc/xdg/lxsession/Cocon"
+	else
+		bad "/etc/xdg/lxsession/Cocon: missing"
+		[ "$fix" ] && ln -sfn LXDE /etc/xdg/lxsession/Cocon
+	fi
+
+	# Root reads the system file, new users get the skel copy
+	check_wm /etc/slitaz/applications.conf
+	[ -f /etc/skel/.config/slitaz/applications.conf ] &&
+		check_wm /etc/skel/.config/slitaz/applications.conf
+fi
+
+#
+# Current user
+#
+
+if [ "$(id -u)" != 0 ]; then
+	check_wm "$HOME/.config/slitaz/applications.conf"
+fi
+check_openbox
+
+# A user autostart entry replaces the system one of the same name. Copies
+# made before the Cocon session (no Cocon in *ShowIn=) break the session
+# split: moved aside to name.desktop.old, which lxsession ignores.
+auto="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+for name in cocon-files-desktop cocon-dock-daemon cocon-dash-daemon \
+	cocon-ctrl-daemon cocon-panel lxpanel pcmanfm; do
+	f="$auto/$name.desktop"
+	[ -f "$f" ] || continue
+	[ -f "/etc/xdg/autostart/$name.desktop" ] || continue
+	if grep -q '^[A-Za-z]*ShowIn=.*Cocon' "$f"; then
+		# cocon-panel replaced lxpanel in the session: a copy that still
+		# runs lxpanel is the user's choice, kept
+		if [ "$name" = cocon-panel ] && grep -q '^Exec=lxpanel' "$f"; then
+			note "$f: keeps lxpanel instead of cocon-panel (your choice)"
+		else
+			ok "$f (Cocon-aware copy)"
+		fi
+	else
+		bad "$f: old copy, overrides /etc/xdg/autostart/$name.desktop"
+		[ "$fix" ] && mv -f "$f" "$f.old"
+	fi
+done
+
+if [ "$errors" -gt 0 ]; then
+	echo "$errors item(s) to fix: cocon-setup --fix"
+	exit 1
+fi

@@ -1,8 +1,8 @@
-# lxtaz-image
+# cocon-image
 
-Light **image viewer and editor** for the LXTaz desktop: view, rotate,
+Light **image viewer and editor** for the Cocon desktop: view, rotate,
 flip, crop, pencil, color picker, plugins and save. Part
-of the [lxtaz](../README.md) monorepo. GTK3; tested under Xorg, not yet
+of the [cocon](../README.md) monorepo. GTK3; tested under Xorg, not yet
 under Wayland. Replaces gpicview.
 
 It shows what gdk-pixbuf can load on the system: PNG, JPEG, GIF (played
@@ -10,15 +10,15 @@ when animated), SVG, BMP, TIFF, ICO, XPM, PNM, TGA... Nothing else to
 install: the only runtime dependency is `gtk+3`.
 
 ```
-image/                   <- this tool (package + binary: lxtaz-image)
+image/                   <- this tool (package + binary: cocon-image)
 ├── src/
-│   ├── lxtaz-image.c    <- the whole program (C, gtk+3)
+│   ├── cocon-image.c    <- the whole program (C, gtk+3)
 │   └── Makefile
 ├── po/                  <- translations (gettext .po -> .mo): fr, tr, ko
 ├── data/
-│   ├── lxtaz-image.desktop  <- menu entry (Graphics), MIME types
+│   ├── cocon-image.desktop  <- menu entry (Graphics), MIME types
 │   ├── plugins/             <- the plugins shipped (shell scripts)
-│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/lxtaz-image.{svg,png}
+│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/cocon-image.{svg,png}
 └── CHANGELOG.md
 ```
 
@@ -33,13 +33,13 @@ cd ../po && make
 ## Use
 
 ```sh
-lxtaz-image                   # empty window: open or drop an image
-lxtaz-image photo.jpg         # this image, then the others of its folder
-lxtaz-image a.png b.png       # these images only
-lxtaz-image ~/Images          # the images of a folder, by name
-lxtaz-image -f photo.jpg      # start in fullscreen
-lxtaz-image -s ~/Images       # start the slideshow
-lxtaz-image --convert resize:50% in.jpg out.jpg   # no window, see Plugins
+cocon-image                   # empty window: open or drop an image
+cocon-image photo.jpg         # this image, then the others of its folder
+cocon-image a.png b.png       # these images only
+cocon-image ~/Images          # the images of a folder, by name
+cocon-image -f photo.jpg      # start in fullscreen
+cocon-image -s ~/Images       # start the slideshow
+cocon-image --convert resize:50% in.jpg out.jpg   # no window, see Plugins
 ```
 
 | Key, mouse | Action |
@@ -76,7 +76,7 @@ lxtaz-image --convert resize:50% in.jpg out.jpg   # no window, see Plugins
 | F1, Ctrl+? | keyboard shortcuts window |
 | Q, Ctrl+Q, Ctrl+W | quit |
 
-Window: a GTK header bar like the other LXTaz tools. Open, previous,
+Window: a GTK header bar like the other Cocon tools. Open, previous,
 next and fullscreen on the left; the name of the file with its place in
 the list, its size in pixels and the zoom; edit mode and the menu on
 the right.
@@ -88,10 +88,10 @@ sorted by name with numbers in order (`img2` before `img10`), hidden
 files left out.
 
 Slideshow: goes fullscreen, next image every 5 seconds (menu: 3, 5, 10
-or 30 s, kept in `~/.config/lxtaz/image.conf`, `[image] slideshow`; any
+or 30 s, kept in `~/.config/cocon/image.conf`, `[image] slideshow`; any
 number of seconds can be written there). Escape leaves it.
 
-The trash is the desktop one (LXTaz Files shows and restores it). There
+The trash is the desktop one (Cocon Files shows and restores it). There
 is no question asked: nothing is deleted. On a disk without a trash
 (`/tmp`, some USB keys) a message says so and the file stays.
 
@@ -140,8 +140,8 @@ image: a 24 megapixel photo keeps one step only. No redo.
 
 ## Plugins
 
-A plugin is an executable in `~/.config/lxtaz/image/plugins/` or
-`/usr/share/lxtaz-image/plugins/` (a user file of the same name hides
+A plugin is an executable in `~/.config/cocon/image/plugins/` or
+`/usr/share/cocon-image/plugins/` (a user file of the same name hides
 ours), any language. It is called with two paths, and the answer to its
 question when it asks one:
 
@@ -152,7 +152,7 @@ question when it asks one:
 # Ask: Size of the squares, in pixels   (optional: asked before the run, Ask[fr] too)
 # Default: 12                     (optional: the answer proposed)
 # Key: <Ctrl><Alt>p               (optional)
-exec lxtaz-image --convert "pixelate:${3:-12}" "$1" "$2"
+exec cocon-image --convert "pixelate:${3:-12}" "$1" "$2"
 ```
 
 A value stops at two spaces, room for a comment as above. Without a
@@ -167,8 +167,8 @@ A value stops at two spaces, room for a comment as above. Without a
   plugin that only measures or reports.
 - A non-zero exit changes nothing and shows what the plugin wrote on
   stderr.
-- Environment: `LXTAZ_IMAGE_FILE` (the file of the image),
-  `LXTAZ_IMAGE_SELECTION` (`x y width height`, empty without one). The
+- Environment: `COCON_IMAGE_FILE` (the file of the image),
+  `COCON_IMAGE_SELECTION` (`x y width height`, empty without one). The
   working folder is the image's.
 - The window waits while a plugin runs; after half a second a message
   offers to cancel it.
@@ -179,15 +179,15 @@ on demand) and *Reload the Plugins* (after adding one).
 
 Plugins shipped: Grayscale, Invert Colors, Pixelate (select a face, a
 name or a password first), Resize (a width in pixels or a percentage).
-They need nothing installed: they call `lxtaz-image --convert`, a mode
+They need nothing installed: they call `cocon-image --convert`, a mode
 without window (no display needed) that scripts can use too:
 
 ```sh
-lxtaz-image --convert gray in.jpg out.png
-lxtaz-image --convert invert in.png out.png
-lxtaz-image --convert pixelate:12 in.png out.png
-lxtaz-image --convert resize:800 photo.jpg small.jpg    # width in pixels
-lxtaz-image --convert resize:50% photo.jpg small.jpg
+cocon-image --convert gray in.jpg out.png
+cocon-image --convert invert in.png out.png
+cocon-image --convert pixelate:12 in.png out.png
+cocon-image --convert resize:800 photo.jpg small.jpg    # width in pixels
+cocon-image --convert resize:50% photo.jpg small.jpg
 ```
 
 With ImageMagick installed a plugin is one line, for example
@@ -209,7 +209,7 @@ A shrunk image is scaled fast first, then with the good filter 120 ms
 after the last zoom or move. Above 200 % the pixels are shown as they
 are.
 
-Debug: `LXTAZ_IMAGE_DEBUG=1` prints each file loaded with its size, the
+Debug: `COCON_IMAGE_DEBUG=1` prints each file loaded with its size, the
 zoom changes, the fullscreen and slideshow switches, each edit with the
 new size and each save.
 

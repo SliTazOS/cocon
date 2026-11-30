@@ -1,6 +1,8 @@
-# CHANGELOG — lxtaz-lock
+# CHANGELOG — cocon-lock
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-lock becomes cocon-lock (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Dual screen on a RandR 1.2/1.3 server (NVIDIA driver): the prompt
   goes on the primary output's CRTC instead of the middle of the whole
   X screen. RandR 1.5 monitors stay the first choice.

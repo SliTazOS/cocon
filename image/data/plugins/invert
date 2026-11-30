@@ -1,4 +1,4 @@
 #!/bin/sh
 # Name: Invert Colors
 # Name[fr]: Inverser les couleurs
-exec lxtaz-image --convert invert "$1" "$2"
+exec cocon-image --convert invert "$1" "$2"

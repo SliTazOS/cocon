@@ -1,25 +1,25 @@
-# AGENTS.md — lxtaz / SliTaz: notes for future sessions
+# AGENTS.md — cocon / SliTaz: notes for future sessions
 
 This file records everything learned (often the hard way) on this SliTaz
-machine + the lxtaz project. Read it before acting to avoid repeating the
+machine + the cocon project. Read it before acting to avoid repeating the
 same mistakes.
 
 History: the project started as single-directory **tazdash** (French docs).
-In September 2026 it was renamed to the **lxtaz** monorepo
-("Modern tools from SliTaz for LXDE"): `tazdash/` → `lxtaz/dash/`,
-binary/package `tazdash` → **`lxtaz-dash`**, env `TAZDASH_DEBUG` →
-`LXTAZ_DASH_DEBUG`, D-Bus id → `org.slitaz.lxtaz.dash`, docs switched to
+In September 2026 it was renamed to the **cocon** monorepo
+("Modern tools from SliTaz for LXDE"): `tazdash/` → `cocon/dash/`,
+binary/package `tazdash` → **`cocon-dash`**, env `TAZDASH_DEBUG` →
+`COCON_DASH_DEBUG`, D-Bus id → `org.slitaz.cocon.dash`, docs switched to
 English. Clean break, no compat aliases. Old paths/names may still appear in
 cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 
-## 0. Repo conventions (lxtaz monorepo)
+## 0. Repo conventions (cocon monorepo)
 
-- Layout: `lxtaz/<tool>/` (`src/`, `data/`, `stuff/`, `README.md`,
+- Layout: `cocon/<tool>/` (`src/`, `data/`, `stuff/`, `README.md`,
   plus `po/` once translated).
   Current tools: `dash/`, `ctrl/`. Root holds `README.md` + this file.
-- Package **and** binary share one name: `lxtaz-<tool>`
-  (binary, icon, `.desktop` `Icon=`, CSS root id `#lxtaz-<tool>`,
-  D-Bus `org.slitaz.lxtaz.<tool>`, debug env `LXTAZ_<TOOL>_DEBUG`).
+- Package **and** binary share one name: `cocon-<tool>`
+  (binary, icon, `.desktop` `Icon=`, CSS root id `#cocon-<tool>`,
+  D-Bus `org.slitaz.cocon.<tool>`, debug env `COCON_<TOOL>_DEBUG`).
 - Hard renames, no shims: when a name changes, move every reference
   (C source, Makefile, `.desktop` files, wok receipt, helper scripts, CSS,
   icon filename, debug env var).
@@ -43,14 +43,14 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   gains `gettext-tools`; `genpkg_rules` runs `make -C $src/po install
   DESTDIR=$fs PREFIX=/usr`.
 - No receipt in this repo: each tool's receipt lives in the SliTaz wok only
-  (`lxtaz-<tool>/receipt`, `VERSION` = lxtaz hg rev). Release = bump
+  (`cocon-<tool>/receipt`, `VERSION` = cocon hg rev). Release = bump
   `VERSION` there to the pushed rev, cook, commit, push.
 
 ## 1. The machine
 
 - SliTaz GNU/Linux, x86_64, graphical session **live-shared on `:0.0`**
   (Openbox + LXDE/lxpanel). The agent sees the same screen as the user:
-  any `lxtaz-dash --show` / test window **really covers their desktop**.
+  any `cocon-dash --show` / test window **really covers their desktop**.
   Always `--hide` / `--quit` after a visual test.
 - `tux` has `sudo NOPASSWD: ALL`. `/home/slitaz/*` is root-owned → `sudo`
   to write, `chown -R tux:users` if it must be hand-edited afterwards.
@@ -87,8 +87,8 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   `ls -lt` = install history (handy to list a session).
 - No `/var/log/tazpkg.log` here.
 - Receipt format v2 (`PACKAGE/VERSION/CATEGORY/SHORT_DESC/DEPENDS/
-  BUILD_DEPENDS/compile_rules/genpkg_rules`). Example: wok `lxtaz-dash/receipt`
-  (`VERSION` = lxtaz hg rev, `WGET_URL=".../lxtaz/archive/$VERSION.tar.gz"`),
+  BUILD_DEPENDS/compile_rules/genpkg_rules`). Example: wok `cocon-dash/receipt`
+  (`VERSION` = cocon hg rev, `WGET_URL=".../cocon/archive/$VERSION.tar.gz"`),
   `/home/slitaz/wok/imlib2/receipt`.
 - cook strips `GenericName=` from `/usr/share/applications/*.desktop`
   but leaves `GenericName[xx]=` (sdft), so desktop-file-validate fails:
@@ -111,7 +111,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   → targeted `make clean` before rebuild.
 - X11/freetype headers come in via `gtk+3-dev` deps.
 
-## 4. GTK3 + Openbox lessons (lxtaz-dash)
+## 4. GTK3 + Openbox lessons (cocon-dash)
 
 - `GtkFlowBox` **justifies every row to full width**, even with
   `homogeneous=FALSE` → stretched tiles when few items. For fixed tiles:
@@ -120,7 +120,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   allocation wedges the layout (map 800px → fullscreen race, proven via
   `cols 6 -> 5 -> 12` debug). Pattern: `sync_cols()` (measure only) +
   rebuild via `refilter()` or `show_sync()` in post-show idle/timeout.
-  `LXTAZ_DASH_DEBUG=1` logs `cols X -> Y` transitions.
+  `COCON_DASH_DEBUG=1` logs `cols X -> Y` transitions.
 - Headless GUI tests: `/tmp/clicker.c` (XTest: `clicker X Y [ms]`, needs
   `xorg-libXtst-dev`) + `xshot` + `ps` reads (e.g. clicking a Midori/Leafpad
   tile → process + hide verified). **Never `pkill -f` with the target name
@@ -136,7 +136,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   behavior, not a bug). Useful CSS: `entry image.left { margin-... }` to pad
   the magnifier (valid selector, parses cleanly).
 - Mismatched icons → normalize: keep-ratio scale + centering on a transparent
-  48×48 canvas (`icon_normalized()` in `lxtaz-dash.c`).
+  48×48 canvas (`icon_normalized()` in `cocon-dash.c`).
 - at-spi warning (see §6): `NO_AT_BRIDGE=1` early in `main()`.
 - gettext wiring (dash, reusable): `#include <glib/gi18n.h>` (gives `_()`,
   `N_()`, `ngettext()` bound to `GETTEXT_PACKAGE`), `-DGETTEXT_PACKAGE=…`
@@ -151,7 +151,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   `Education` = 0 apps → dropped. Detection keys are freedesktop spec values
   (`AudioVideo`, …), never translated — only the sidebar labels are.
 
-## 8. lxtaz-ctrl lessons (Sep 2026)
+## 8. cocon-ctrl lessons (Sep 2026)
 
 - Dropdown, not fullscreen: `NORMAL` + undecorated + `keep_above` + `stick()`,
   positioned each show from the primary monitor geometry
@@ -161,7 +161,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   `state & ControlMask` on Super press, fire on Super release (dash pattern
   + Control condition). Proven end-to-end: `/tmp/superkey.c` (XTest
   Control+Super) → daemon log `armed → toggle → show`
-  (`LXTAZ_CTRL_DEBUG=1` adds `lxtaz-ctrl-hk:` traces, kept permanently).
+  (`COCON_CTRL_DEBUG=1` adds `cocon-ctrl-hk:` traces, kept permanently).
   Plain-Super grab (dash) and Ctrl+Super grab coexist, no conflict.
   The hotkey needs a running `--daemon` (autostart only at login);
   a `--toggle` leftover primary can't grab. Launch env needs
@@ -174,12 +174,12 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   for gtkrc/settings.ini/desktop.conf/openbox/panel
   (panel: `tintcolor=#222222 ↔ #1c1e22`, `fontcolor=#cfcfcf ↔ #e6e8ed`,
   `background=1 ↔ 0`, two-space indent match). Sakura colors: known
-  values for both modes. Wallpaper: LXTaz Files only (files.conf), the
+  values for both modes. Wallpaper: Cocon Files only (files.conf), the
   one in use is saved per theme (`wallpaper-dark`, `wallpaper-mode-dark`,
   `background-dark`, same for `-light`) and restored on the way back,
   else the SliTaz default; pcmanfm configs are never touched.
   Test safely: `HOME=/tmp/stage` (copies of configs) +
-  `LXTAZ_CTRL_TEST_THEME=dark|light` + `--quit` (see `ctrl/README.md`).
+  `COCON_CTRL_TEST_THEME=dark|light` + `--quit` (see `ctrl/README.md`).
 - lxpanel surgery rules: `lxpanelctl restart` often no-ops (silently);
   kill by PID, POLL `pidof` until dead, then relaunch WITH profile
   (`setsid lxpanel -p slitaz ...` — system autostart is `Exec=lxpanel
@@ -198,7 +198,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   spawns a ghost duplicate bar pixel-overlapping the real one: clicks and
   screenshots silently hit the wrong instance (this single trap cost hours
   of phantom "ignored config" debugging). Backups go OUTSIDE `panels/`
-  (see `lxtaz-ctrl-panel-setup` `$BACKUP`). Same caution for any tool
+  (see `cocon-ctrl-panel-setup` `$BACKUP`). Same caution for any tool
   touching lxpanel configs.
 - lxpanel 0.10.1 `menu` plugin `item` entries (with icon) work fine
   (former supported panel trigger before the launchbar fix).
@@ -208,7 +208,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   model,
   light theme lacking gtk-3.0 (Adwaita fallback).
 
-## 9. lxtaz-dock lessons (Sep 2026)
+## 9. cocon-dock lessons (Sep 2026)
 
 - Overlay, not strut: `NORMAL` + undecorated + `keep_above` + `stick()` +
   `accept_focus(FALSE)` + `focus_on_map(FALSE)` (ctrl pattern). Openbox
@@ -230,9 +230,9 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   `/usr/bin` without rev 8 reproduced as "dock missing on added desktop":
   rebuild + `sudo make install` + daemon restart (kill by PID) fixed it,
   proven live via `/tmp/ewmh.c` (`setdesks`/`goto` + per-window desk dump).
-- Shared favorites: `~/.config/lxtaz/favorites` (1 desktop-id/line, `#`
+- Shared favorites: `~/.config/cocon/favorites` (1 desktop-id/line, `#`
   comments), `GFileMonitor` on file AND parent dir (creation case), defaults
-  in-memory until first write. Size: `--size` > `LXTAZ_DOCK_SIZE` >
+  in-memory until first write. Size: `--size` > `COCON_DOCK_SIZE` >
   `dock.conf [dock] size` > 64, clamp 32-96, `g_icon_size` global (never a
   `#define`), `GKeyFile`.
 - GUI tests with `&`: ALWAYS redirect the background GUI's stdout/stderr to
@@ -240,8 +240,8 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   (open pipe) and the timeout kills the group.
 - NEVER `--quit` a tool on this live session for a test: it kills the USER's
   resident daemon (Sep 17: dash Super daemon killed, Super dead until manual
-  `setsid /usr/bin/lxtaz-dash --daemon` restart). Harmless liveness check:
-  `dbus-send --session ... NameHasOwner string:org.slitaz.lxtaz.<tool>`
+  `setsid /usr/bin/cocon-dash --daemon` restart). Harmless liveness check:
+  `dbus-send --session ... NameHasOwner string:org.slitaz.cocon.<tool>`
   (no window touched). Restart recipe: same `setsid ... --daemon` with
   `DISPLAY=:0.0` + session `DBUS_SESSION_BUS_ADDRESS`, verify with `ps` +
   NameHasOwner.
@@ -274,7 +274,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
 - Other homemade tools in `/tmp` (recreate after reboot):
   - `/tmp/viewer.c` → display a file (SVG tested: librsvg present).
   - `/tmp/probe2.c`/`probe3.c` → LAZY/NOW dlopen + dump, loader diagnostics.
-- Logic debug without a GUI driver: `LXTAZ_DASH_DEBUG=1` → per-category
+- Logic debug without a GUI driver: `COCON_DASH_DEBUG=1` → per-category
   counts + test queries on stderr (reusable pattern).
 
 ## 6. Session D-Bus / at-spi (GTK warning) — corrected Sep 2026
@@ -292,16 +292,16 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   session bus because SliTaz ships only `at-spi2`/`at-spi2-atk` (libs) — no
   `at-spi2-core` (launcher/registry) on the mirror, no `orca` either. So the
   warning is unavoidable system-wide except via `NO_AT_BRIDGE=1`.
-- Per-app fix (already in lxtaz-dash `main()`): `NO_AT_BRIDGE=1` before GTK
+- Per-app fix (already in cocon-dash `main()`): `NO_AT_BRIDGE=1` before GTK
   init. System-wide fix: export it for every X session (see §7).
 
 ## 7. Useful paths
 
 - LXDE/Openbox user: `~/.config/openbox/rc.xml` (auto backup
-  `.bak-lxtaz-dash` by `stuff/lxtaz-dash-openbox-setup`), `/etc/xdg/autostart/`,
+  `.bak-cocon-dash` by `stuff/cocon-dash-openbox-setup`), `/etc/xdg/autostart/`,
   `/usr/share/applications/` (110+ .desktop here).
 - Local wok: `/home/slitaz/wok/{midori,openbox,imlib2}` (+ `taz/` = build dirs).
-- Project: `/home/tux/Repos/lxtaz` (`dash/src/lxtaz-dash.c`,
+- Project: `/home/tux/Repos/cocon` (`dash/src/cocon-dash.c`,
   `dash/src/Makefile`, `dash/po/` (`fr.po`, `LINGUAS`, `POTFILES.in`),
   `dash/data/`, `dash/stuff/`, `dash/README.md`,
   `ctrl/` (same layout + `CHANGELOG.md`, `TODO.md`, `screenshot.png`,
@@ -311,7 +311,7 @@ cook logs, wok receipts or `/tmp` leftovers — they mean this project.
   `dock/` (same layout + `README.md`, `CHANGELOG.md`, no `stuff/`),
   this file).
 - Installed translation (dev machine): `/usr/share/locale/fr/LC_MESSAGES/
-  lxtaz-dash.mo` (built from `dash/po/fr.po`, 14 messages).
+  cocon-dash.mo` (built from `dash/po/fr.po`, 14 messages).
 - Temp tools: all in `/tmp` (`xshot`, `crop`, `viewer`, `probe*`, `ph-test*`,
   `*.strace`, `imlib2-1.10.0/`) — **lost on reboot**.
 - X startup chain: display manager is **slim** (`login_cmd exec /bin/sh -l

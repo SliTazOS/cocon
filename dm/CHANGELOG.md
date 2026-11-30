@@ -1,6 +1,8 @@
-# lxtaz-dm changelog
+# cocon-dm changelog
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-dm becomes cocon-dm (binary, init script,
+  `/etc/cocon/dm.conf`, `/var/lib/cocon-dm`). Entries below keep the old name.
 
 - Autologin with no `autologin-session`: the last session used (as the
   greeter preselects it), `default-session` only when none is known yet.

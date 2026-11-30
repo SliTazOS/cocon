@@ -1,8 +1,10 @@
-# CHANGELOG — lxtaz-ctrl
+# CHANGELOG — cocon-ctrl
 
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-ctrl becomes cocon-ctrl (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - lxtaz-ctrl-helper: `suspend` (trame power suspend) and `can-suspend`
   (no side effect) for the Suspend button of lxtaz-logout.
 - Lock button: a square lxtaz-lock tile at the start of the session

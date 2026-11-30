@@ -1,12 +1,12 @@
-# Turkish translations for lxtaz-prefs package
-# lxtaz-prefs paketi için Türkçe çeviriler.
-# Copyright (C) 2026 THE lxtaz-prefs'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the lxtaz-prefs package.
+# Turkish translations for cocon-prefs package
+# cocon-prefs paketi için Türkçe çeviriler.
+# Copyright (C) 2026 THE cocon-prefs'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-prefs package.
 # Mehmet Akif <madanadam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-prefs\n"
+"Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 17:09+0100\n"
 "PO-Revision-Date: 2026-11-30 11:59+0300\n"
@@ -19,211 +19,211 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/lxtaz-prefs.c:362
+#: ../src/cocon-prefs.c:362
 msgid "Dark mode (in use)"
 msgstr "Koyu mod (kullanımda)"
 
-#: ../src/lxtaz-prefs.c:362
+#: ../src/cocon-prefs.c:362
 msgid "Light mode (in use)"
 msgstr "Açık modu (kullanımda)"
 
-#: ../src/lxtaz-prefs.c:363
+#: ../src/cocon-prefs.c:363
 msgid "Dark mode"
 msgstr "Koyu mod"
 
-#: ../src/lxtaz-prefs.c:363
+#: ../src/cocon-prefs.c:363
 msgid "Light mode"
 msgstr "Açık mod"
 
-#: ../src/lxtaz-prefs.c:408
+#: ../src/cocon-prefs.c:408
 msgid "Choose a wallpaper"
 msgstr "Duvar kağıdı seçin"
 
-#: ../src/lxtaz-prefs.c:410
+#: ../src/cocon-prefs.c:410
 msgid "Images"
 msgstr "Görseller"
 
-#: ../src/lxtaz-prefs.c:416
+#: ../src/cocon-prefs.c:416
 msgid "Image"
 msgstr "Resim"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Fill"
 msgstr "Doldur"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Fit"
 msgstr "Yerleştir"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Center"
 msgstr "Ortala"
 
-#: ../src/lxtaz-prefs.c:418
+#: ../src/cocon-prefs.c:418
 msgid "Tile"
 msgstr "Döşe"
 
-#: ../src/lxtaz-prefs.c:419
+#: ../src/cocon-prefs.c:419
 msgid "Stretch"
 msgstr "Uzat"
 
-#: ../src/lxtaz-prefs.c:419
+#: ../src/cocon-prefs.c:419
 msgid "Color only"
 msgstr "Yalnızca renk"
 
-#: ../src/lxtaz-prefs.c:422
+#: ../src/cocon-prefs.c:422
 msgid "Placement"
 msgstr "Yerleşim"
 
-#: ../src/lxtaz-prefs.c:424
+#: ../src/cocon-prefs.c:424
 msgid "Background color"
 msgstr "Arka plan rengi"
 
-#: ../src/lxtaz-prefs.c:424
+#: ../src/cocon-prefs.c:424
 msgid "Around the image, or alone"
 msgstr "Resim etrafında veya tek başına"
 
-#: ../src/lxtaz-prefs.c:436
+#: ../src/cocon-prefs.c:436
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: ../src/lxtaz-prefs.c:439
+#: ../src/cocon-prefs.c:439
 msgid "Style"
 msgstr "Stil"
 
-#: ../src/lxtaz-prefs.c:442
+#: ../src/cocon-prefs.c:442
 msgid "Light"
 msgstr "Açık"
 
-#: ../src/lxtaz-prefs.c:443
+#: ../src/cocon-prefs.c:443
 msgid "Dark"
 msgstr "Koyu"
 
-#: ../src/lxtaz-prefs.c:451
+#: ../src/cocon-prefs.c:451
 msgid "Mode"
 msgstr "Mod"
 
-#: ../src/lxtaz-prefs.c:451
+#: ../src/cocon-prefs.c:451
 msgid "Windows, icons, panel and terminals"
 msgstr "Pencereler, simgeler, panel ve uçbirimler"
 
-#: ../src/lxtaz-prefs.c:453
+#: ../src/cocon-prefs.c:453
 msgid "Theme, icons and font"
 msgstr "Tema, simgeler ve yazı tipi"
 
-#: ../src/lxtaz-prefs.c:453
+#: ../src/cocon-prefs.c:453
 msgid "Every GTK theme setting"
 msgstr "GTK tema ayarları"
 
-#: ../src/lxtaz-prefs.c:454 ../src/lxtaz-prefs.c:1457
+#: ../src/cocon-prefs.c:454 ../src/cocon-prefs.c:1457
 msgid "More options…"
 msgstr "Daha fazla seçenek…"
 
-#: ../src/lxtaz-prefs.c:491 ../src/lxtaz-prefs.c:492 ../src/lxtaz-prefs.c:1876
+#: ../src/cocon-prefs.c:491 ../src/cocon-prefs.c:492 ../src/cocon-prefs.c:1876
 msgid "Panel"
 msgstr "Panel"
 
-#: ../src/lxtaz-prefs.c:493
+#: ../src/cocon-prefs.c:493
 msgid "Height"
 msgstr "Yükseklik"
 
-#: ../src/lxtaz-prefs.c:493 ../src/lxtaz-prefs.c:822
+#: ../src/cocon-prefs.c:493 ../src/cocon-prefs.c:822
 msgid "In pixels"
 msgstr "Piksel olarak"
 
-#: ../src/lxtaz-prefs.c:494
+#: ../src/cocon-prefs.c:494
 msgid "Clock"
 msgstr "Saat"
 
-#: ../src/lxtaz-prefs.c:495
+#: ../src/cocon-prefs.c:495
 msgid "Date"
 msgstr "Tarih"
 
-#: ../src/lxtaz-prefs.c:495
+#: ../src/cocon-prefs.c:495
 msgid "Short date before the time"
 msgstr "Zamandan önceki kısa tarih"
 
-#: ../src/lxtaz-prefs.c:496
+#: ../src/cocon-prefs.c:496
 msgid "Seconds"
 msgstr "Saniye"
 
-#: ../src/lxtaz-prefs.c:497
+#: ../src/cocon-prefs.c:497
 msgid "Week numbers"
 msgstr "Hafta sırası"
 
-#: ../src/lxtaz-prefs.c:497
+#: ../src/cocon-prefs.c:497
 msgid "In the calendar"
 msgstr "Takvimde"
 
-#: ../src/lxtaz-prefs.c:498
+#: ../src/cocon-prefs.c:498
 msgid "On the right"
 msgstr "Sağda"
 
-#: ../src/lxtaz-prefs.c:498
+#: ../src/cocon-prefs.c:498
 msgid "Off: at the center of the panel"
 msgstr "Kapalı: panelin ortasında"
 
-#: ../src/lxtaz-prefs.c:500 ../src/lxtaz-prefs.c:1432 ../src/lxtaz-prefs.c:1433
+#: ../src/cocon-prefs.c:500 ../src/cocon-prefs.c:1432 ../src/cocon-prefs.c:1433
 msgid "Windows"
 msgstr "Pencereler"
 
-#: ../src/lxtaz-prefs.c:501
+#: ../src/cocon-prefs.c:501
 msgid "Window titles"
 msgstr "Pencere başlıkları"
 
-#: ../src/lxtaz-prefs.c:501
+#: ../src/cocon-prefs.c:501
 msgid "Off: icons only"
 msgstr "Kapalı: yalnızca simgeler"
 
-#: ../src/lxtaz-prefs.c:502
+#: ../src/cocon-prefs.c:502
 msgid "Windows of every desktop"
 msgstr "Pencereler her masaüstünde"
 
-#: ../src/lxtaz-prefs.c:503
+#: ../src/cocon-prefs.c:503
 msgid "Notifications"
 msgstr "Bildirimler"
 
-#: ../src/lxtaz-prefs.c:504
+#: ../src/cocon-prefs.c:504
 msgid "Show notifications"
 msgstr "Bildirimleri göster"
 
-#: ../src/lxtaz-prefs.c:505
+#: ../src/cocon-prefs.c:505
 msgid "Off: another notification daemon can be used"
 msgstr "Kapalı: başka bir bildirim arka plan programı kullanılabilir"
 
-#: ../src/lxtaz-prefs.c:506
+#: ../src/cocon-prefs.c:506
 msgid "Duration"
 msgstr "Süre"
 
-#: ../src/lxtaz-prefs.c:506
+#: ../src/cocon-prefs.c:506
 msgid "Seconds on screen, unless the app sets it"
 msgstr "Uygulama ayarlamadığı sürece ekranda, saniye"
 
-#: ../src/lxtaz-prefs.c:520
+#: ../src/cocon-prefs.c:520
 msgid "Screen and lock"
 msgstr "Ekran ve kilit"
 
-#: ../src/lxtaz-prefs.c:521
+#: ../src/cocon-prefs.c:521
 msgid "Screen"
 msgstr "Ekran"
 
-#: ../src/lxtaz-prefs.c:522
+#: ../src/cocon-prefs.c:522
 msgid "Turn the screen off after"
 msgstr "Ekranı kapatma süresi"
 
-#: ../src/lxtaz-prefs.c:522
+#: ../src/cocon-prefs.c:522
 msgid "Minutes without input, 0 = never"
 msgstr "dakika hareket olmazsa, 0 = asla"
 
-#: ../src/lxtaz-prefs.c:524 ../src/lxtaz-prefs.c:1663
+#: ../src/cocon-prefs.c:524 ../src/cocon-prefs.c:1663
 msgid "Session"
 msgstr "Oturum"
 
-#: ../src/lxtaz-prefs.c:525
+#: ../src/cocon-prefs.c:525
 msgid "Lock the session after"
 msgstr "Ekranı kilitleme süresi"
 
-#: ../src/lxtaz-prefs.c:526
+#: ../src/cocon-prefs.c:526
 msgid ""
 "Minutes without input, 0 = never. Your windows stay open, your password "
 "unlocks"
@@ -231,427 +231,427 @@ msgstr ""
 "dakika hareket olmazsa, 0 = asla. Uygulamalarınız açık kalır, şifreniz "
 "kiliti açar"
 
-#: ../src/lxtaz-prefs.c:528
+#: ../src/cocon-prefs.c:528
 msgid "Lock before suspend"
 msgstr "Askıya almadan önce kilitleyin"
 
-#: ../src/lxtaz-prefs.c:528
+#: ../src/cocon-prefs.c:528
 msgid "From the logout dialog"
 msgstr "Çıkış menüsünden"
 
-#: ../src/lxtaz-prefs.c:530
+#: ../src/cocon-prefs.c:530
 msgid "Lock now"
 msgstr "Şimdi kilitleyin"
 
-#: ../src/lxtaz-prefs.c:530
+#: ../src/cocon-prefs.c:530
 msgid "Also with Super+L"
 msgstr "Ayrıca Süper+L tuşuyla"
 
-#: ../src/lxtaz-prefs.c:531
+#: ../src/cocon-prefs.c:531
 msgid "Lock"
 msgstr "Kilitle"
 
-#: ../src/lxtaz-prefs.c:732
+#: ../src/cocon-prefs.c:732
 msgid "Add an application"
 msgstr "Uygulama ekle"
 
-#: ../src/lxtaz-prefs.c:737
+#: ../src/cocon-prefs.c:737
 msgid "Search applications…"
 msgstr "Uygulamaları ara…"
 
-#: ../src/lxtaz-prefs.c:780
+#: ../src/cocon-prefs.c:780
 msgid "Move up"
 msgstr "Yukarı taşı"
 
-#: ../src/lxtaz-prefs.c:782
+#: ../src/cocon-prefs.c:782
 msgid "Move down"
 msgstr "Aşağı taşı"
 
-#: ../src/lxtaz-prefs.c:789
+#: ../src/cocon-prefs.c:789
 msgid "Remove from the dock"
 msgstr "Çekmeceden kaldır"
 
-#: ../src/lxtaz-prefs.c:793
+#: ../src/cocon-prefs.c:793
 msgid "No favorite yet: add one below"
 msgstr "Henüz favori yok: aşağıdan ekleyin"
 
-#: ../src/lxtaz-prefs.c:805
+#: ../src/cocon-prefs.c:805
 msgid "Add to the dock"
 msgstr "Çekmeceye ekle"
 
-#: ../src/lxtaz-prefs.c:816 ../src/lxtaz-prefs.c:817 ../src/lxtaz-prefs.c:1877
+#: ../src/cocon-prefs.c:816 ../src/cocon-prefs.c:817 ../src/cocon-prefs.c:1877
 msgid "Dock"
 msgstr "Çekmece"
 
-#: ../src/lxtaz-prefs.c:821
+#: ../src/cocon-prefs.c:821
 msgid "Show the dock"
 msgstr "Çekmeceyi göster"
 
-#: ../src/lxtaz-prefs.c:821
+#: ../src/cocon-prefs.c:821
 msgid "At the bottom, hidden when a window covers it"
 msgstr "Altta, üstüne pencere geldiğinde gizlenir"
 
-#: ../src/lxtaz-prefs.c:822
+#: ../src/cocon-prefs.c:822
 msgid "Icon size"
 msgstr "Simge boyutu"
 
-#: ../src/lxtaz-prefs.c:824
+#: ../src/cocon-prefs.c:824
 msgid "Favorites"
 msgstr "Favoriler"
 
-#: ../src/lxtaz-prefs.c:825
+#: ../src/cocon-prefs.c:825
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "Çerçeve ile paylaşıldı: Aynı liste Favoriler'de de gösteriliyor"
 
-#: ../src/lxtaz-prefs.c:852
+#: ../src/cocon-prefs.c:852
 msgid "Web browser"
 msgstr "Web tarayıcısı"
 
-#: ../src/lxtaz-prefs.c:853
+#: ../src/cocon-prefs.c:853
 msgid "Terminal"
 msgstr "Uçbirim"
 
-#: ../src/lxtaz-prefs.c:854
+#: ../src/cocon-prefs.c:854
 msgid "Text editor"
 msgstr "Metin editörü"
 
-#: ../src/lxtaz-prefs.c:971 ../src/lxtaz-prefs.c:1879
+#: ../src/cocon-prefs.c:971 ../src/cocon-prefs.c:1879
 msgid "Applications"
 msgstr "Uygulamalar"
 
-#: ../src/lxtaz-prefs.c:972
+#: ../src/cocon-prefs.c:972
 msgid "Default applications"
 msgstr "Varsayılan uygulamalar"
 
-#: ../src/lxtaz-prefs.c:1177
+#: ../src/cocon-prefs.c:1177
 msgid "Mouse and keyboard"
 msgstr "Fare ve klavye"
 
-#: ../src/lxtaz-prefs.c:1179
+#: ../src/cocon-prefs.c:1179
 msgid "Mouse"
 msgstr "Fare"
 
-#: ../src/lxtaz-prefs.c:1180 ../src/lxtaz-prefs.c:1204
+#: ../src/cocon-prefs.c:1180 ../src/cocon-prefs.c:1204
 msgid "Slow"
 msgstr "Yavaş"
 
-#: ../src/lxtaz-prefs.c:1180 ../src/lxtaz-prefs.c:1204
+#: ../src/cocon-prefs.c:1180 ../src/cocon-prefs.c:1204
 msgid "Fast"
 msgstr "Hızlı"
 
-#: ../src/lxtaz-prefs.c:1182
+#: ../src/cocon-prefs.c:1182
 msgid "Pointer speed"
 msgstr "İşaretçi hızı"
 
-#: ../src/lxtaz-prefs.c:1186
+#: ../src/cocon-prefs.c:1186
 msgid "Left-handed"
 msgstr "Solak"
 
-#: ../src/lxtaz-prefs.c:1186
+#: ../src/cocon-prefs.c:1186
 msgid "Swap the left and right buttons"
 msgstr "Sol ve sağ düğmelerin yerini değiştir"
 
-#: ../src/lxtaz-prefs.c:1189
+#: ../src/cocon-prefs.c:1189
 msgid "Touchpad"
 msgstr "Dokunmatik yüzey"
 
-#: ../src/lxtaz-prefs.c:1193
+#: ../src/cocon-prefs.c:1193
 msgid "Tap to click"
 msgstr "Tıklamak için dokunun"
 
-#: ../src/lxtaz-prefs.c:1197
+#: ../src/cocon-prefs.c:1197
 msgid "Natural scrolling"
 msgstr "Doğal kaydırma"
 
-#: ../src/lxtaz-prefs.c:1197
+#: ../src/cocon-prefs.c:1197
 msgid "Content follows the fingers"
 msgstr "İçerik parmakları takip eder"
 
-#: ../src/lxtaz-prefs.c:1200
+#: ../src/cocon-prefs.c:1200
 msgid "Keyboard"
 msgstr "Klavye"
 
-#: ../src/lxtaz-prefs.c:1201
+#: ../src/cocon-prefs.c:1201
 msgid "Short"
 msgstr "Kısa"
 
-#: ../src/lxtaz-prefs.c:1201
+#: ../src/cocon-prefs.c:1201
 msgid "Long"
 msgstr "Uzun"
 
-#: ../src/lxtaz-prefs.c:1203
+#: ../src/cocon-prefs.c:1203
 msgid "Repeat delay"
 msgstr "Tekrar gecikmesi"
 
-#: ../src/lxtaz-prefs.c:1203
+#: ../src/cocon-prefs.c:1203
 msgid "Before a held key repeats"
 msgstr "Basılı tuş değeri tekrarlanmadan önce"
 
-#: ../src/lxtaz-prefs.c:1206
+#: ../src/cocon-prefs.c:1206
 msgid "Repeat speed"
 msgstr "Tekrar hızı"
 
-#: ../src/lxtaz-prefs.c:1207
+#: ../src/cocon-prefs.c:1207
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "Klavye düzeni bir sistem ayarıdır: bkz trame."
 
-#: ../src/lxtaz-prefs.c:1366
+#: ../src/cocon-prefs.c:1366
 msgid "Applications (Dash)"
 msgstr "Uygulamalar (Çerçeve)"
 
-#: ../src/lxtaz-prefs.c:1367 ../src/lxtaz-prefs.c:1878
+#: ../src/cocon-prefs.c:1367 ../src/cocon-prefs.c:1878
 msgid "Quick settings"
 msgstr "Hızlı ayarlar"
 
-#: ../src/lxtaz-prefs.c:1368
+#: ../src/cocon-prefs.c:1368
 msgid "Switch between windows"
 msgstr "Pencereler arasında geçiş yap"
 
-#: ../src/lxtaz-prefs.c:1369
+#: ../src/cocon-prefs.c:1369
 msgid "Close the window"
 msgstr "Pencereyi kapat"
 
-#: ../src/lxtaz-prefs.c:1370
+#: ../src/cocon-prefs.c:1370
 msgid "Show the desktop"
 msgstr "Masaüstünü göster"
 
-#: ../src/lxtaz-prefs.c:1371
+#: ../src/cocon-prefs.c:1371
 msgid "Lock the screen"
 msgstr "Ekranı kilitle"
 
-#: ../src/lxtaz-prefs.c:1372
+#: ../src/cocon-prefs.c:1372
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "Ekran görüntüsü (Alt ile: pencere, Shift: alan)"
 
-#: ../src/lxtaz-prefs.c:1373
+#: ../src/cocon-prefs.c:1373
 msgid "Go to desktop 1 to 4"
 msgstr "Masaüstü 1 ile 4 arası git"
 
-#: ../src/lxtaz-prefs.c:1374
+#: ../src/cocon-prefs.c:1374
 msgid "Previous or next desktop"
 msgstr "Önceki veya sonraki masaüstü"
 
-#: ../src/lxtaz-prefs.c:1375
+#: ../src/cocon-prefs.c:1375
 msgid "On the desktop: previous or next desktop"
 msgstr "Masaüstünde: önceki veya sonraki masaüstü"
 
-#: ../src/lxtaz-prefs.c:1376
+#: ../src/cocon-prefs.c:1376
 msgid "On a window: previous or next desktop"
 msgstr "Bir pencerede: önceki veya sonraki masaüstü"
 
 #. key names that differ on French keyboards (Maj, Impr. écran…)
-#: ../src/lxtaz-prefs.c:1379
+#: ../src/cocon-prefs.c:1379
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/lxtaz-prefs.c:1379
+#: ../src/cocon-prefs.c:1379
 msgid "Print"
 msgstr "Print Scr"
 
-#: ../src/lxtaz-prefs.c:1379
+#: ../src/cocon-prefs.c:1379
 msgid "Wheel"
 msgstr "Teker"
 
-#: ../src/lxtaz-prefs.c:1408
+#: ../src/cocon-prefs.c:1408
 msgid "Shortcuts"
 msgstr "Kısayollar"
 
-#: ../src/lxtaz-prefs.c:1410
+#: ../src/cocon-prefs.c:1410
 msgid "Most used"
 msgstr "Sık kullanılanlar"
 
 #. the one thing a new user cannot guess
-#: ../src/lxtaz-prefs.c:1416
+#: ../src/cocon-prefs.c:1416
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Süper, Ctrl ve Alt arasında Windows logolu tuştur."
 
-#: ../src/lxtaz-prefs.c:1424
+#: ../src/cocon-prefs.c:1424
 msgid "More help"
 msgstr "Daha fazla yardım"
 
-#: ../src/lxtaz-prefs.c:1425 ../src/lxtaz-prefs.c:1883
+#: ../src/cocon-prefs.c:1425 ../src/cocon-prefs.c:1883
 msgid "Welcome to SliTaz"
 msgstr "SliTaz'a hoş geldiniz"
 
-#: ../src/lxtaz-prefs.c:1425
+#: ../src/cocon-prefs.c:1425
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "Nereden başlamalı, el kitabı, forum, sorun bildirme"
 
-#: ../src/lxtaz-prefs.c:1426
+#: ../src/cocon-prefs.c:1426
 msgid "Open"
 msgstr "Aç"
 
-#: ../src/lxtaz-prefs.c:1439
+#: ../src/cocon-prefs.c:1439
 msgid "Rounded corners"
 msgstr "Yuvarlatılmış köşeler"
 
-#: ../src/lxtaz-prefs.c:1439
+#: ../src/cocon-prefs.c:1439
 msgid "Maximized windows keep square corners"
 msgstr "Büyütülmüş pencereler kare köşeleri korur"
 
-#: ../src/lxtaz-prefs.c:1445
+#: ../src/cocon-prefs.c:1445
 msgid "Focus follows the mouse"
 msgstr "Odaklanma fareyi takip eder"
 
-#: ../src/lxtaz-prefs.c:1446
+#: ../src/cocon-prefs.c:1446
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "İşaretçi üzerindeyken klavyeyi pencere devralır"
 
-#: ../src/lxtaz-prefs.c:1447
+#: ../src/cocon-prefs.c:1447
 msgid "Desktops"
 msgstr "Masaüstleri"
 
-#: ../src/lxtaz-prefs.c:1453
+#: ../src/cocon-prefs.c:1453
 msgid "Number of desktops"
 msgstr "Masaüstü sayısı"
 
-#: ../src/lxtaz-prefs.c:1453
+#: ../src/cocon-prefs.c:1453
 msgid "Shown as buttons in the panel"
 msgstr "Panelde düğme olarak gösterilir"
 
-#: ../src/lxtaz-prefs.c:1455
+#: ../src/cocon-prefs.c:1455
 msgid "More"
 msgstr "Fazlası"
 
-#: ../src/lxtaz-prefs.c:1456
+#: ../src/cocon-prefs.c:1456
 msgid "Openbox settings"
 msgstr "Openbox ayarları"
 
-#: ../src/lxtaz-prefs.c:1456
+#: ../src/cocon-prefs.c:1456
 msgid "Window themes, title bar, margins…"
 msgstr "Pencere temaları, başlık çubuğu, kenar boşlukları…"
 
-#: ../src/lxtaz-prefs.c:1569
+#: ../src/cocon-prefs.c:1569
 msgid "Saved"
 msgstr "Kaydedildi"
 
-#: ../src/lxtaz-prefs.c:1569
+#: ../src/cocon-prefs.c:1569
 msgid "Not saved"
 msgstr "Kaydedilmedi"
 
-#: ../src/lxtaz-prefs.c:1650
+#: ../src/cocon-prefs.c:1650
 msgid "Login"
 msgstr "Giriş"
 
-#: ../src/lxtaz-prefs.c:1651
+#: ../src/cocon-prefs.c:1651
 msgid "Automatic login"
 msgstr "Otomatik giriş"
 
-#: ../src/lxtaz-prefs.c:1653
+#: ../src/cocon-prefs.c:1653
 msgid "Nobody"
 msgstr "Hiç kimse"
 
-#: ../src/lxtaz-prefs.c:1661
+#: ../src/cocon-prefs.c:1661
 msgid "User"
 msgstr "Kullanıcı"
 
-#: ../src/lxtaz-prefs.c:1661
+#: ../src/cocon-prefs.c:1661
 msgid "Logged in without a password, once per boot"
 msgstr "Her önyüklemede bir kez şifre sormadan oturum açılır"
 
-#: ../src/lxtaz-prefs.c:1662
+#: ../src/cocon-prefs.c:1662
 msgid "Last session used"
 msgstr "Kullanılan son oturum"
 
-#: ../src/lxtaz-prefs.c:1663
-msgid "The desktop it opens: LXTaz, LXDE, Openbox…"
-msgstr "Açılacak masaüstü: LXTaz, LXDE, Openbox…"
+#: ../src/cocon-prefs.c:1663
+msgid "The desktop it opens: Cocon, LXDE, Openbox…"
+msgstr "Açılacak masaüstü: Cocon, LXDE, Openbox…"
 
-#: ../src/lxtaz-prefs.c:1667
+#: ../src/cocon-prefs.c:1667
 msgid "Save"
 msgstr "Kaydet"
 
-#: ../src/lxtaz-prefs.c:1672
+#: ../src/cocon-prefs.c:1672
 msgid "Needs the administrator password"
 msgstr "Yönetici şifresine ihtiyaç var"
 
-#: ../src/lxtaz-prefs.c:1681
+#: ../src/cocon-prefs.c:1681
 msgid ""
-"The login manager is not lxtaz-dm: these settings apply once "
-"LOGIN_MANAGER=\"lxtaz-dm\" is set in /etc/rcS.conf."
+"The login manager is not cocon-dm: these settings apply once "
+"LOGIN_MANAGER=\"cocon-dm\" is set in /etc/rcS.conf."
 msgstr ""
-"Oturum açma yöneticisi lxtaz-dm değil: bu ayarlar /etc/rcS.conf dosyasında "
-"LOGIN_MANAGER='lxtaz-dm' girişi varsa uygulanır."
+"Oturum açma yöneticisi cocon-dm değil: bu ayarlar /etc/rcS.conf dosyasında "
+"LOGIN_MANAGER='cocon-dm' girişi varsa uygulanır."
 
-#: ../src/lxtaz-prefs.c:1822
+#: ../src/cocon-prefs.c:1822
 msgid "Remove from startup"
 msgstr "Başlangıçtan kaldır"
 
-#: ../src/lxtaz-prefs.c:1835
+#: ../src/cocon-prefs.c:1835
 msgid "Nothing to start besides the desktop itself"
 msgstr "Masaüstünden başka başlayacak bir şey yok"
 
-#: ../src/lxtaz-prefs.c:1847
+#: ../src/cocon-prefs.c:1847
 msgid "Start with the session"
 msgstr "Oturumla başlatılanlar"
 
-#: ../src/lxtaz-prefs.c:1858
+#: ../src/cocon-prefs.c:1858
 msgid "Startup"
 msgstr "Başlangıç"
 
-#: ../src/lxtaz-prefs.c:1859
+#: ../src/cocon-prefs.c:1859
 msgid "Started with the session"
 msgstr "Oturumla beraber başladı"
 
-#: ../src/lxtaz-prefs.c:1875
+#: ../src/cocon-prefs.c:1875
 msgid "Files and desktop"
 msgstr "Dosyalar ve Masaüstü"
 
-#: ../src/lxtaz-prefs.c:1880
+#: ../src/cocon-prefs.c:1880
 msgid "System Monitor"
 msgstr "Sistem Gözlemi"
 
-#: ../src/lxtaz-prefs.c:1881
+#: ../src/cocon-prefs.c:1881
 msgid "Media Player"
 msgstr "Ortam Oynatıcı"
 
-#: ../src/lxtaz-prefs.c:1882
+#: ../src/cocon-prefs.c:1882
 msgid "Screenshot"
 msgstr "Ekran Görüntüsü"
 
-#: ../src/lxtaz-prefs.c:1993
+#: ../src/cocon-prefs.c:1993
 #, c-format
 msgid "%.1f MiB"
 msgstr "%.1f MB"
 
-#: ../src/lxtaz-prefs.c:2027
+#: ../src/cocon-prefs.c:2027
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] "%s, %d işlem"
 msgstr[1] "%s, %d işlem"
 
-#: ../src/lxtaz-prefs.c:2036
-msgid "No LXTaz tool is running"
-msgstr "Çalışan LXTaz aracı yok"
+#: ../src/cocon-prefs.c:2036
+msgid "No Cocon tool is running"
+msgstr "Çalışan Cocon aracı yok"
 
-#: ../src/lxtaz-prefs.c:2039
+#: ../src/cocon-prefs.c:2039
 msgid "Total"
 msgstr "Toplam"
 
-#: ../src/lxtaz-prefs.c:2056
+#: ../src/cocon-prefs.c:2056
 #, c-format
 msgid "%s, %.1f %% of the RAM"
 msgstr "%s, %.1f %% bellek"
 
-#: ../src/lxtaz-prefs.c:2082
+#: ../src/cocon-prefs.c:2082
 msgid "Memory"
 msgstr "Bellek"
 
-#: ../src/lxtaz-prefs.c:2084
-msgid "LXTaz desktop"
-msgstr "LXTaz masaüstü"
+#: ../src/cocon-prefs.c:2084
+msgid "Cocon desktop"
+msgstr "Cocon masaüstü"
 
-#: ../src/lxtaz-prefs.c:2085
+#: ../src/cocon-prefs.c:2085
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
-"what the LXTaz desktop really uses. What you do not need can be turned off "
+"what the Cocon desktop really uses. What you do not need can be turned off "
 "in Startup."
 msgstr ""
 "Bellek birçok uygulama tarafından paylaşımlı olarak kullanılır, bu nedenler "
-"toplam kısmında yazan LXTaz masaüstünün gerçek kullanımı gösterirİhtiyacınız "
+"toplam kısmında yazan Cocon masaüstünün gerçek kullanımı gösterirİhtiyacınız "
 "olmayanları Başlangıçtan kapatabilirsiniz."
 
-#: ../src/lxtaz-prefs.c:2114
-msgid "LXTaz Desktop Preferences"
-msgstr "LXTaz Masaüstü Ayarları"
+#: ../src/cocon-prefs.c:2114
+msgid "Cocon Desktop Preferences"
+msgstr "Cocon Masaüstü Ayarları"

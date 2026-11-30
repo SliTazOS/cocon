@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-ctrl.
+# Simplified Chinese translation for cocon-ctrl.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -17,156 +17,156 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-ctrl.c:978
+#: ../src/cocon-ctrl.c:978
 #, c-format
 msgid "%d%% left, the system shuts down now."
 msgstr "电量仅剩 %d%%，系统即将关机。"
 
-#: ../src/lxtaz-ctrl.c:979
+#: ../src/cocon-ctrl.c:979
 #, c-format
 msgid "%d%% left, plug in the charger."
 msgstr "电量仅剩 %d%%，请连接电源。"
 
-#: ../src/lxtaz-ctrl.c:981
+#: ../src/cocon-ctrl.c:981
 msgid "Battery critically low"
 msgstr "电量严重不足"
 
-#: ../src/lxtaz-ctrl.c:981
+#: ../src/cocon-ctrl.c:981
 msgid "Battery low"
 msgstr "电量不足"
 
-#: ../src/lxtaz-ctrl.c:1429
+#: ../src/cocon-ctrl.c:1429
 msgid "Easier on the eyes"
 msgstr "护眼"
 
-#: ../src/lxtaz-ctrl.c:1429
+#: ../src/cocon-ctrl.c:1429
 msgid "Bright and clear"
 msgstr "明亮"
 
-#: ../src/lxtaz-ctrl.c:1486 ../src/lxtaz-ctrl.c:1546 ../src/lxtaz-ctrl.c:1555
-#: ../src/lxtaz-ctrl.c:1660
+#: ../src/cocon-ctrl.c:1486 ../src/cocon-ctrl.c:1546 ../src/cocon-ctrl.c:1555
+#: ../src/cocon-ctrl.c:1660
 msgid "On"
 msgstr "开启"
 
-#: ../src/lxtaz-ctrl.c:1486 ../src/lxtaz-ctrl.c:1546 ../src/lxtaz-ctrl.c:1555
-#: ../src/lxtaz-ctrl.c:1660
+#: ../src/cocon-ctrl.c:1486 ../src/cocon-ctrl.c:1546 ../src/cocon-ctrl.c:1555
+#: ../src/cocon-ctrl.c:1660
 msgid "Off"
 msgstr "关闭"
 
-#: ../src/lxtaz-ctrl.c:1496
+#: ../src/cocon-ctrl.c:1496
 msgid "Offline"
 msgstr "离线"
 
-#: ../src/lxtaz-ctrl.c:1506
+#: ../src/cocon-ctrl.c:1506
 #, c-format
 msgid "Wired · %d Gb/s"
 msgstr "有线网络 · %d Gb/s"
 
-#: ../src/lxtaz-ctrl.c:1507
+#: ../src/cocon-ctrl.c:1507
 #, c-format
 msgid "Wired · %d Mb/s"
 msgstr "有线网络 · %d Mb/s"
 
-#: ../src/lxtaz-ctrl.c:1508
+#: ../src/cocon-ctrl.c:1508
 msgid "Wired"
 msgstr "有线网络"
 
-#: ../src/lxtaz-ctrl.c:1565
+#: ../src/cocon-ctrl.c:1565
 msgid "No sound device"
 msgstr "未检测到声音设备"
 
-#: ../src/lxtaz-ctrl.c:1569
+#: ../src/cocon-ctrl.c:1569
 msgid "Muted"
 msgstr "已静音"
 
-#: ../src/lxtaz-ctrl.c:1597
+#: ../src/cocon-ctrl.c:1597
 msgid "Charging"
 msgstr "正在充电"
 
-#: ../src/lxtaz-ctrl.c:1598
+#: ../src/cocon-ctrl.c:1598
 msgid "Discharging"
 msgstr "正在放电"
 
-#: ../src/lxtaz-ctrl.c:1599
+#: ../src/cocon-ctrl.c:1599
 msgid "Full"
 msgstr "已充满"
 
-#: ../src/lxtaz-ctrl.c:1599
+#: ../src/cocon-ctrl.c:1599
 msgid "Unknown"
 msgstr "未知"
 
-#: ../src/lxtaz-ctrl.c:2015
+#: ../src/cocon-ctrl.c:2015
 msgid "Networks…"
 msgstr "网络…"
 
-#: ../src/lxtaz-ctrl.c:2028
+#: ../src/cocon-ctrl.c:2028
 msgid "Devices…"
 msgstr "设备…"
 
-#: ../src/lxtaz-ctrl.c:2033
+#: ../src/cocon-ctrl.c:2033
 msgid "Bluetooth"
 msgstr "蓝牙"
 
-#: ../src/lxtaz-ctrl.c:2041
+#: ../src/cocon-ctrl.c:2041
 msgid "Dark mode"
 msgstr "深色模式"
 
-#: ../src/lxtaz-ctrl.c:2047
+#: ../src/cocon-ctrl.c:2047
 msgid "Theme not installed"
 msgstr "主题尚未安装"
 
-#: ../src/lxtaz-ctrl.c:2062
+#: ../src/cocon-ctrl.c:2062
 msgid "Open mixer (right-click: mute)"
 msgstr "打开混音器（右键静音）"
 
-#: ../src/lxtaz-ctrl.c:2067
+#: ../src/cocon-ctrl.c:2067
 msgid "Sound"
 msgstr "声音"
 
-#: ../src/lxtaz-ctrl.c:2074
+#: ../src/cocon-ctrl.c:2074
 msgid "Mixer control driven by the slider"
 msgstr "由滑块控制混音器音量"
 
-#: ../src/lxtaz-ctrl.c:2087
+#: ../src/cocon-ctrl.c:2087
 msgid "Brightness"
 msgstr "亮度"
 
-#: ../src/lxtaz-ctrl.c:2097
+#: ../src/cocon-ctrl.c:2097
 msgid "Battery"
 msgstr "电池"
 
-#: ../src/lxtaz-ctrl.c:2099
+#: ../src/cocon-ctrl.c:2099
 msgid "Network"
 msgstr "网络"
 
-#: ../src/lxtaz-ctrl.c:2100
+#: ../src/cocon-ctrl.c:2100
 msgid "Memory"
 msgstr "内存"
 
-#: ../src/lxtaz-ctrl.c:2118
+#: ../src/cocon-ctrl.c:2118
 msgid "Desktop Preferences"
 msgstr "桌面首选项"
 
-#: ../src/lxtaz-ctrl.c:2123
+#: ../src/cocon-ctrl.c:2123
 msgid "Packages"
 msgstr "软件包"
 
-#: ../src/lxtaz-ctrl.c:2124
+#: ../src/cocon-ctrl.c:2124
 msgid "System"
 msgstr "系统"
 
-#: ../src/lxtaz-ctrl.c:2125
+#: ../src/cocon-ctrl.c:2125
 msgid "Monitor"
 msgstr "系统监视器"
 
-#: ../src/lxtaz-ctrl.c:2147
+#: ../src/cocon-ctrl.c:2147
 msgid "Log Out"
 msgstr "注销"
 
-#: ../src/lxtaz-ctrl.c:2148
+#: ../src/cocon-ctrl.c:2148
 msgid "Restart"
 msgstr "重启"
 
-#: ../src/lxtaz-ctrl.c:2149
+#: ../src/cocon-ctrl.c:2149
 msgid "Shut Down"
 msgstr "关机"

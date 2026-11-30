@@ -1,6 +1,6 @@
-# LXTaz Edit help
+# Cocon Edit help
 
-LXTaz Edit is the text and code editor of the SliTaz desktop. It colors
+Cocon Edit is the text and code editor of the SliTaz desktop. It colors
 code, shows Markdown files as a readable page (like this one) and
 follows a file that another program is changing. Press **F1** at any
 time to come back to this help.
@@ -13,7 +13,7 @@ time to come back to this help.
 - **Save**: the *Save* button, Ctrl+S. *Save As…* (Ctrl+Shift+S) is in
   the ☰ menu.
 - **Close** a tab with its ×, or Ctrl+W. Close the window with its ×,
-  or Ctrl+Q: LXTaz Edit asks before losing unsaved changes.
+  or Ctrl+Q: Cocon Edit asks before losing unsaved changes.
 
 A tab title with a `*` has unsaved changes. Undo and redo are in the
 right-click menu, or Ctrl+Z and Ctrl+Shift+Z (Ctrl+Y). Undo goes back
@@ -22,13 +22,13 @@ to the saved state: the `*` goes away.
 From a terminal:
 
 ```sh
-lxtaz-edit notes.txt              # open a file
-lxtaz-edit main.c:120             # open at line 120 (col: main.c:120:8)
-lxtaz-edit -r /etc/fstab          # read only
-lxtaz-edit -v README.md           # Markdown file in the view
+cocon-edit notes.txt              # open a file
+cocon-edit main.c:120             # open at line 120 (col: main.c:120:8)
+cocon-edit -r /etc/fstab          # read only
+cocon-edit -v README.md           # Markdown file in the view
 ```
 
-Only one LXTaz Edit runs: a second call opens its files as new tabs in
+Only one Cocon Edit runs: a second call opens its files as new tabs in
 the window already open.
 
 ## Tabs
@@ -36,7 +36,7 @@ the window already open.
 - Switch tabs with Ctrl+Tab, or Alt+1 to Alt+9.
 - Drag a tab to move it.
 - New tabs are named *Untitled*, *Untitled 2*… until saved.
-- With *Reopen the last files* in the preferences, LXTaz Edit started
+- With *Reopen the last files* in the preferences, Cocon Edit started
   without a file reopens the files of the last session, at their line.
 
 ## Find and replace
@@ -123,7 +123,7 @@ describes the format.
 
 A file you cannot write (in `/etc` for example) opens read only, with
 an **Edit as Root** button. *Edit as Root* in the ☰ menu does the same
-for the current file. LXTaz Edit asks for the password and opens the
+for the current file. Cocon Edit asks for the password and opens the
 file in a second window, with root rights. Close it as soon as you are
 done.
 
@@ -136,7 +136,7 @@ done.
 - Markdown files opened as a page, the outline;
 - reopen the last files.
 
-They are kept in `~/.config/lxtaz/edit.conf`.
+They are kept in `~/.config/cocon/edit.conf`.
 
 ## Keys
 

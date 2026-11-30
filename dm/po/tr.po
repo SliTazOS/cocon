@@ -1,11 +1,11 @@
-# Turkish translation of lxtaz-dm.
+# Turkish translation of cocon-dm.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-dm package.
+# This file is distributed under the same license as the cocon-dm package.
 # Mehmet Akif <madanadam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-dm 1.0\n"
+"Project-Id-Version: cocon-dm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-05 08:53+0300\n"
 "PO-Revision-Date: 2026-11-05 08:53+0300\n"
@@ -18,38 +18,38 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.7\n"
 
-#: ../src/lxtaz-dm.c:304
+#: ../src/cocon-dm.c:304
 msgid "Enter a user name"
 msgstr "Bir kullanıcı adı girin"
 
-#: ../src/lxtaz-dm.c:310 ../src/lxtaz-dm.c:330
+#: ../src/cocon-dm.c:310 ../src/cocon-dm.c:330
 msgid "Wrong password"
 msgstr "Yanlış şifre"
 
-#: ../src/lxtaz-dm.c:320
+#: ../src/cocon-dm.c:320
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
-#: ../src/lxtaz-dm.c:394
+#: ../src/cocon-dm.c:394
 msgid "Session"
 msgstr "Oturum"
 
-#: ../src/lxtaz-dm.c:514
+#: ../src/cocon-dm.c:514
 msgid "User"
 msgstr "Kullanıcı"
 
-#: ../src/lxtaz-dm.c:523
+#: ../src/cocon-dm.c:523
 msgid "Password"
 msgstr "Şifre"
 
-#: ../src/lxtaz-dm.c:527
+#: ../src/cocon-dm.c:527
 msgid "Log in"
 msgstr "Giriş yap"
 
-#: ../src/lxtaz-dm.c:546
+#: ../src/cocon-dm.c:546
 msgid "Shut down"
 msgstr "Kapat"
 
-#: ../src/lxtaz-dm.c:548
+#: ../src/cocon-dm.c:548
 msgid "Restart"
 msgstr "Yeniden başlat"

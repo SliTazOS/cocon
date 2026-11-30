@@ -1,6 +1,8 @@
-# lxtaz-files changelog
+# cocon-files changelog
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-files becomes cocon-files (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 
 - Compress… in the right-click menu: one archive of the selection, made
   in the current folder. A popover asks the name and the format (tar.gz

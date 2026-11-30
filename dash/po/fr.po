@@ -1,11 +1,11 @@
-# French translation of lxtaz-dash.
+# French translation of cocon-dash.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-dash package.
+# This file is distributed under the same license as the cocon-dash package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-dash 1.0\n"
+"Project-Id-Version: cocon-dash 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-09-15 19:49+0200\n"
 "PO-Revision-Date: 2026-09-15 19:49+0200\n"
@@ -17,47 +17,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-dash.c:53
+#: ../src/cocon-dash.c:53
 msgid "All"
 msgstr "Tout"
 
-#: ../src/lxtaz-dash.c:54
+#: ../src/cocon-dash.c:54
 msgid "Multimedia"
 msgstr "Multimédia"
 
-#: ../src/lxtaz-dash.c:55
+#: ../src/cocon-dash.c:55
 msgid "Internet"
 msgstr "Internet"
 
-#: ../src/lxtaz-dash.c:56
+#: ../src/cocon-dash.c:56
 msgid "Office"
 msgstr "Bureautique"
 
-#: ../src/lxtaz-dash.c:57
+#: ../src/cocon-dash.c:57
 msgid "Graphics"
 msgstr "Graphisme"
 
-#: ../src/lxtaz-dash.c:58
+#: ../src/cocon-dash.c:58
 msgid "Games"
 msgstr "Jeux"
 
-#: ../src/lxtaz-dash.c:59
+#: ../src/cocon-dash.c:59
 msgid "Accessories"
 msgstr "Accessoires"
 
-#: ../src/lxtaz-dash.c:60
+#: ../src/cocon-dash.c:60
 msgid "System"
 msgstr "Système"
 
-#: ../src/lxtaz-dash.c:61
+#: ../src/cocon-dash.c:61
 msgid "Preferences"
 msgstr "Préférences"
 
-#: ../src/lxtaz-dash.c:62
+#: ../src/cocon-dash.c:62
 msgid "Development"
 msgstr "Développement"
 
-#: ../src/lxtaz-dash.c:188
+#: ../src/cocon-dash.c:188
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -66,18 +66,18 @@ msgstr ""
 "Impossible de lancer « %s » :\n"
 "%s"
 
-#: ../src/lxtaz-dash.c:296
+#: ../src/cocon-dash.c:296
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "%d application"
 msgstr[1] "%d applications"
 
-#: ../src/lxtaz-dash.c:477
+#: ../src/cocon-dash.c:477
 msgid "Type to search for an application…"
 msgstr "Taper pour rechercher une application…"
 
-#: ../src/lxtaz-dash.c:535
+#: ../src/cocon-dash.c:535
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
 msgstr "Super : ouvrir/fermer   •   Échap : fermer   •   Entrée : lancer le 1er résultat"
 
@@ -90,15 +90,15 @@ msgstr "Ajouter aux favoris"
 msgid "Remove from favorites"
 msgstr "Retirer des favoris"
 
-#: ../src/lxtaz-dash.c:507
+#: ../src/cocon-dash.c:507
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "Chercher « %s » dans les paquets…"
 
-#: ../src/lxtaz-dash.c:759
+#: ../src/cocon-dash.c:759
 msgid "Packages"
 msgstr "Paquets"
 
-#: ../src/lxtaz-dash.c:767
+#: ../src/cocon-dash.c:767
 msgid "Log out, restart or shut down"
 msgstr "Déconnexion, redémarrage ou arrêt"

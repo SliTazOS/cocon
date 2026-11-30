@@ -1,15 +1,15 @@
-<!-- Openbox snippet for Lxtaz Dash: merge into ~/.config/openbox/rc.xml
+<!-- Openbox snippet for Cocon Dash: merge into ~/.config/openbox/rc.xml
      (or /etc/xdg/openbox/rc.xml system-wide), inside <keyboard>.
-     The `lxtaz-dash-openbox-setup` helper does it automatically.
-     The `lxtaz-dash --daemon` already handles Super directly via XRecord;
+     The `cocon-dash-openbox-setup` helper does it automatically.
+     The `cocon-dash --daemon` already handles Super directly via XRecord;
      this keybind is a fallback in case the grab fails (WM conflict). -->
 <keybind key="Super_L">
   <action name="Execute">
-    <command>lxtaz-dash --toggle</command>
+    <command>cocon-dash --toggle</command>
   </action>
 </keybind>
 <keybind key="Super_R">
   <action name="Execute">
-    <command>lxtaz-dash --toggle</command>
+    <command>cocon-dash --toggle</command>
   </action>
 </keybind>

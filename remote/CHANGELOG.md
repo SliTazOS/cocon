@@ -1,7 +1,9 @@
-# CHANGELOG — lxtaz-remote
+# CHANGELOG — cocon-remote
 
 ## 1.0 (2026-11-28, unreleased)
 
+- LXTaz is now **Cocon**: lxtaz-remote becomes cocon-remote (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - New tool: saved SSH servers on the left, host, user, port, key and
   extra options on the right, Open Terminal (ssh), Send Files, Send
   Folder and Download (scp) in a terminal window.

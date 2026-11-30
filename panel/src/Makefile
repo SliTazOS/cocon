@@ -1,4 +1,4 @@
-# Makefile for lxtaz-panel (see ../README.md).
+# Makefile for cocon-panel (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -13,19 +13,19 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-panel
+GETTEXT_PACKAGE ?= cocon-panel
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
-all: lxtaz-panel
+all: cocon-panel
 
-lxtaz-panel: lxtaz-panel.c
+cocon-panel: cocon-panel.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-panel
+	rm -f cocon-panel
 
-install: lxtaz-panel
-	install -Dm755 lxtaz-panel $(DESTDIR)$(BINDIR)/lxtaz-panel
+install: cocon-panel
+	install -Dm755 cocon-panel $(DESTDIR)$(BINDIR)/cocon-panel
 
 .PHONY: all clean install

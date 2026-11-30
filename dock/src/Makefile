@@ -1,4 +1,4 @@
-# Makefile for lxtaz-dock (see ../README.md).
+# Makefile for cocon-dock (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -14,25 +14,25 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-dock
+GETTEXT_PACKAGE ?= cocon-dock
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
-all: lxtaz-dock
+all: cocon-dock
 
-lxtaz-dock: lxtaz-dock.c
+cocon-dock: cocon-dock.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-dock
+	rm -f cocon-dock
 
-install: lxtaz-dock
-	install -Dm755 lxtaz-dock $(DESTDIR)$(BINDIR)/lxtaz-dock
-	install -Dm644 ../data/lxtaz-dock-daemon.desktop $(DESTDIR)/etc/xdg/autostart/lxtaz-dock-daemon.desktop
-	install -Dm644 ../data/favorites $(DESTDIR)$(DATADIR)/lxtaz/favorites
-	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-dock.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-dock.svg
+install: cocon-dock
+	install -Dm755 cocon-dock $(DESTDIR)$(BINDIR)/cocon-dock
+	install -Dm644 ../data/cocon-dock-daemon.desktop $(DESTDIR)/etc/xdg/autostart/cocon-dock-daemon.desktop
+	install -Dm644 ../data/favorites $(DESTDIR)$(DATADIR)/cocon/favorites
+	install -Dm644 ../data/icons/hicolor/scalable/apps/cocon-dock.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/cocon-dock.svg
 	for s in 22 24 32 48; do \
-		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-dock.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-dock.png; \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-dock.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-dock.png; \
 	done
 
 .PHONY: all clean install

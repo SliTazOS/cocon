@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Log out tile: a white door frame and a SliTaz orange arrow going out.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <path d="M34 14 H18 V50 H34" fill="none" stroke="#ffffff" stroke-width="4.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="27" y1="32" x2="44" y2="32" stroke="#f09609" stroke-width="5"
+        stroke-linecap="round"/>
+  <path d="M41 22 L52 32 L41 42 Z" fill="#f09609"/>
+</svg>

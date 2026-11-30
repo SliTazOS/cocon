@@ -1,7 +1,9 @@
-# CHANGELOG — lxtaz-mon
+# CHANGELOG — cocon-mon
 
 ## 1.0 (2026-10-31, unreleased)
 
+- LXTaz is now **Cocon**: lxtaz-mon becomes cocon-mon (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - New tool: GTK3 system monitor, cards with 60 s graphs for processor,
   memory, network and disks in a 2x2 grid, read from /proc and /sys
   (no libgtop). The process list is a second page (Processes button,

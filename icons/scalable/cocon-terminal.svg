@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Terminal tile: a white window, a SliTaz orange prompt and a cursor.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="10" y="14" width="44" height="36" rx="5" fill="none"
+        stroke="#ffffff" stroke-width="4"/>
+  <path d="M18 25 L26 32 L18 39" fill="none" stroke="#f09609" stroke-width="4.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="30" y1="40" x2="42" y2="40" stroke="#ffffff" stroke-width="4"
+        stroke-linecap="round"/>
+</svg>

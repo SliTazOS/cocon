@@ -1,7 +1,9 @@
-# CHANGELOG — lxtaz-player
+# CHANGELOG — cocon-player
 
 ## Unreleased (2026-11-26)
 
+- LXTaz is now **Cocon**: lxtaz-player becomes cocon-player (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Loop (user request): a button in the control bar and the L key go
   through off, all files (back to the first file after the last one,
   Page Up / Page Down wrap around) and this file (the same file again,

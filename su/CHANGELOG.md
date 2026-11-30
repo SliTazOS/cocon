@@ -1,6 +1,8 @@
-# CHANGELOG — lxtaz-su
+# CHANGELOG — cocon-su
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-su becomes cocon-su (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Dialog image and window icon: the lxtaz-password tile of lxtaz-icons.
 - New tool: GTK3 password dialog over doas (admins in group wheel, own
   password, nopass rules) with busybox su (root password) as fallback.

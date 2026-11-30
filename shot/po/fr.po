@@ -1,11 +1,11 @@
-# French translation of lxtaz-shot.
+# French translation of cocon-shot.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-shot package.
+# This file is distributed under the same license as the cocon-shot package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-shot 1.0\n"
+"Project-Id-Version: cocon-shot 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-10-21 17:30+0200\n"
 "PO-Revision-Date: 2026-10-21 17:30+0200\n"

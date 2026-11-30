@@ -1,6 +1,8 @@
-# CHANGELOG — lxtaz-logout
+# CHANGELOG — cocon-logout
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-logout becomes cocon-logout (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Suspend: second button of the dialog and `lxtaz-logout suspend`, no
   confirmation. Locked first with lxtaz-lock (`lxtaz-lock COMMAND`,
   so the lock waits on resume) unless `[lock] suspend=false` in

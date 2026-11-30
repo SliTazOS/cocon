@@ -1,11 +1,11 @@
-# Turkish translation of lxtaz-logout.
+# Turkish translation of cocon-logout.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-ctrl package.
+# This file is distributed under the same license as the cocon-ctrl package.
 # Mehmet Akif <madanadam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-logout 1.0\n"
+"Project-Id-Version: cocon-logout 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 17:09+0100\n"
 "PO-Revision-Date: 2026-11-30 12:02+0300\n"
@@ -18,23 +18,23 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/lxtaz-logout.c:275
+#: ../src/cocon-logout.c:275
 msgid "SliTaz Logout"
 msgstr "SliTaz Çıkış"
 
-#: ../src/lxtaz-logout.c:331
+#: ../src/cocon-logout.c:331
 msgid "Closing the X session..."
 msgstr "X oturumunu kapatılıyor..."
 
-#: ../src/lxtaz-logout.c:332
+#: ../src/cocon-logout.c:332
 msgid "Rebooting the system..."
 msgstr "Sistem yeniden başlatılıyor..."
 
-#: ../src/lxtaz-logout.c:333
+#: ../src/cocon-logout.c:333
 msgid "Shutting down the system..."
 msgstr "Sistem kapatılıyor..."
 
-#: ../src/lxtaz-logout.c:338
+#: ../src/cocon-logout.c:338
 #, c-format
 msgid ""
 "%s\n"
@@ -45,61 +45,61 @@ msgstr ""
 "\n"
 "Seçili işlem %d saniye içinde çalıştırılacaktır."
 
-#: ../src/lxtaz-logout.c:375 ../src/lxtaz-logout.c:423
+#: ../src/cocon-logout.c:375 ../src/cocon-logout.c:423
 msgid "Cancel"
 msgstr "İptal"
 
-#: ../src/lxtaz-logout.c:377
+#: ../src/cocon-logout.c:377
 msgid "OK"
 msgstr "Tamam"
 
-#: ../src/lxtaz-logout.c:401
+#: ../src/cocon-logout.c:401
 msgid "SliTaz Logout - Please choose an action:"
 msgstr "SliTaz'dan Çık - Lütfen işlem seçin:"
 
-#: ../src/lxtaz-logout.c:407
+#: ../src/cocon-logout.c:407
 msgid "Lock screen"
 msgstr "Ekranı kilitle"
 
-#: ../src/lxtaz-logout.c:411
+#: ../src/cocon-logout.c:411
 msgid "Suspend"
 msgstr "Askıya al"
 
-#: ../src/lxtaz-logout.c:414
+#: ../src/cocon-logout.c:414
 msgid "Close X session"
 msgstr "X oturumunu kapat"
 
-#: ../src/lxtaz-logout.c:417
+#: ../src/cocon-logout.c:417
 msgid "Reboot system"
 msgstr "Yeniden başlat"
 
-#: ../src/lxtaz-logout.c:420
+#: ../src/cocon-logout.c:420
 msgid "Shutdown system"
 msgstr "Kapat"
 
-#: ../src/lxtaz-logout.c:439
+#: ../src/cocon-logout.c:439
 msgid ""
-"Usage: lxtaz-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
+"Usage: cocon-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
 "  no argument shows the logout dialog.\n"
-"  lock locks the screen at once (lxtaz-lock).\n"
-"  suspend suspends, locked first unless lxtaz-prefs says not to.\n"
-"  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
+"  lock locks the screen at once (cocon-lock).\n"
+"  suspend suspends, locked first unless cocon-prefs says not to.\n"
+"  --force skips the 5 s confirmation (used by cocon-ctrl).\n"
 "  --dry-run runs the dialogs but never executes the action (tests)."
 msgstr ""
-"Kullanım: lxtaz-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
+"Kullanım: cocon-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
 " seçenek yoksa oturum kapatma kutusunu gösterir.\n"
-" lock ekranı bir kerede kilitler (lxtaz-lock).\n"
-" suspend askıya alma işlemleri, lxtaz-prefs aksini söylemediği sürece ilk önce kilitlenir.\n"
-" --force 5 saniyelik onayı atlar (lxtaz-ctrl tarafından kullanılır).\n"
+" lock ekranı bir kerede kilitler (cocon-lock).\n"
+" suspend askıya alma işlemleri, cocon-prefs aksini söylemediği sürece ilk önce kilitlenir.\n"
+" --force 5 saniyelik onayı atlar (cocon-ctrl tarafından kullanılır).\n"
 " --dry-run diyalogları çalıştırır ancak eylemi asla yürütmez (test eder)."
 
 #~ msgid ""
-#~ "Usage: lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+#~ "Usage: cocon-logout [exit|reboot|halt] [--force] [--dry-run]\n"
 #~ "  no argument shows the logout dialog.\n"
-#~ "  --force skips the 5 s confirmation (used by lxtaz-ctrl).\n"
+#~ "  --force skips the 5 s confirmation (used by cocon-ctrl).\n"
 #~ "  --dry-run runs the dialogs but never executes the action (tests)."
 #~ msgstr ""
-#~ "Kullanım : lxtaz-logout [exit|reboot|halt] [--force] [--dry-run]\n"
+#~ "Kullanım : cocon-logout [exit|reboot|halt] [--force] [--dry-run]\n"
 #~ "  seçenek yoksa çıkış menüsü gösterilir.\n"
-#~ "  --force \t5 sn onay süresini beklemez (lxtaz-ctrl kullanır).\n"
+#~ "  --force \t5 sn onay süresini beklemez (cocon-ctrl kullanır).\n"
 #~ "  --dry-run \tpencere iş yapmadan açılır (deneme)."

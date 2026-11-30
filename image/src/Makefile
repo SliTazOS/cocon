@@ -1,4 +1,4 @@
-# Makefile for lxtaz-image (see ../README.md).
+# Makefile for cocon-image (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -12,29 +12,29 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-image
+GETTEXT_PACKAGE ?= cocon-image
 LOCALEDIR ?= $(PREFIX)/share/locale
-PKGDATADIR ?= $(DATADIR)/lxtaz-image
+PKGDATADIR ?= $(DATADIR)/cocon-image
 VERSION ?= dev
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
            -DVERSION=\"$(VERSION)\" -DPKGDATADIR=\"$(PKGDATADIR)\"
 
-all: lxtaz-image
+all: cocon-image
 
-lxtaz-image: lxtaz-image.c
+cocon-image: cocon-image.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-image
+	rm -f cocon-image
 
-install: lxtaz-image
-	install -Dm755 lxtaz-image $(DESTDIR)$(BINDIR)/lxtaz-image
+install: cocon-image
+	install -Dm755 cocon-image $(DESTDIR)$(BINDIR)/cocon-image
 	install -d $(DESTDIR)$(PKGDATADIR)/plugins
 	install -m755 ../data/plugins/* $(DESTDIR)$(PKGDATADIR)/plugins/
-	install -Dm644 ../data/lxtaz-image.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-image.desktop
-	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-image.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-image.svg
+	install -Dm644 ../data/cocon-image.desktop $(DESTDIR)$(DATADIR)/applications/cocon-image.desktop
+	install -Dm644 ../data/icons/hicolor/scalable/apps/cocon-image.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/cocon-image.svg
 	for s in 22 24 32 48; do \
-		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-image.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-image.png; \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-image.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-image.png; \
 	done
 
 .PHONY: all clean install

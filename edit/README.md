@@ -1,12 +1,12 @@
-# lxtaz-edit
+# cocon-edit
 
 **Light text and code editor with a Markdown viewer** for the SliTaz
-desktop. Part of the [lxtaz](../README.md) monorepo, GTK3 only, no
+desktop. Part of the [cocon](../README.md) monorepo, GTK3 only, no
 GtkSourceView, no WebKit.
 
 Why: AI tools leave `.md` files everywhere, and reading them raw in
 leafpad is painful; leafpad has no syntax colors, Beaver (GTK2, 2010) is
-gone, and Geany is an IDE. lxtaz-edit is the small editor in between,
+gone, and Geany is an IDE. cocon-edit is the small editor in between,
 for humans and AI agents alike: it colors code, renders Markdown, and
 follows a file that someone else (an agent, a build) is changing.
 
@@ -15,12 +15,12 @@ follows a file that someone else (an agent, a build) is changing.
 > does.
 
 ```
-edit/                     <- this tool (package + binary: lxtaz-edit)
+edit/                     <- this tool (package + binary: cocon-edit)
 ├── src/
-│   ├── lxtaz-edit.c      <- the whole program (C, gtk+3 only)
+│   ├── cocon-edit.c      <- the whole program (C, gtk+3 only)
 │   └── Makefile
 ├── data/
-│   ├── lxtaz-edit.desktop
+│   ├── cocon-edit.desktop
 │   ├── syntax/           <- our nanorc files (BSD): sh (receipts too), c, markdown
 │   ├── tools/            <- our action plugins (shell scripts)
 │   ├── help/             <- user help in Markdown: help.md, help.<lang>.md
@@ -31,9 +31,9 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
 
 ## Goals and limits
 
-- One C file, gtk+3 and glib only, like the other lxtaz tools.
+- One C file, gtk+3 and glib only, like the other cocon tools.
   Target: about 5 MiB PSS with one small file open in the session
-  (`tools/lxtaz-mem.sh`), instant start. Milestone 1 alone in a bare
+  (`tools/cocon-mem.sh`), instant start. Milestone 1 alone in a bare
   Xvfb: 10 MiB PSS (5.6 anon), leafpad 8.4 (4.2 anon) in the same test.
   With milestone 2: 10.7 MiB with a plain text, 11.0 with a small
   script, 15.4 with a 205 KB C file colored. Milestone 3: 11.9 MiB
@@ -48,9 +48,9 @@ edit/                     <- this tool (package + binary: lxtaz-edit)
 ## Usage
 
 ```
-lxtaz-edit [FILE[:LINE[:COL]]]...  open files in tabs (existing window if any)
-lxtaz-edit -r FILE                 read only
-lxtaz-edit -v FILE.md              open in the Markdown view
+cocon-edit [FILE[:LINE[:COL]]]...  open files in tabs (existing window if any)
+cocon-edit -r FILE                 read only
+cocon-edit -v FILE.md              open in the Markdown view
 ```
 
 Single instance (GApplication): a second call opens its files as tabs
@@ -84,7 +84,7 @@ insert date, Ctrl+Tab / Alt+1..9 tabs.
   back in it (shown in the status bar). LF or CRLF kept as found, final
   newline kept. Saved through `g_file_replace` (atomic, mode kept).
 - A file we cannot write opens read only, with an **Edit as root**
-  button (`lxtaz-su lxtaz-edit FILE`).
+  button (`cocon-su cocon-edit FILE`).
 - Status bar: line:column (click: go to line), syntax (click: pick
   another one), tab width, encoding, line ends, INS/OVR.
 
@@ -95,8 +95,8 @@ The **nanorc format**, read by our own engine on GRegex.
 Search order (first match by name wins, so a user file overrides a
 system one):
 
-1. `~/.config/lxtaz/edit/syntax/*.nanorc`
-2. `/usr/share/lxtaz-edit/syntax/*.nanorc` (ours, in the package)
+1. `~/.config/cocon/edit/syntax/*.nanorc`
+2. `/usr/share/cocon-edit/syntax/*.nanorc` (ours, in the package)
 3. `/usr/share/nano/*.nanorc` and `extra/` (when nano is installed:
    ~40 more languages for free, no dependency)
 
@@ -114,8 +114,8 @@ libmagic), `include`, `extendsyntax`. Colors: `[bold,][italic,]fg[,bg]`,
 nano's 16 names with `bright`/`light`, the nano 7 names (`orange`,
 `mint`, `crimson`...) and `#rgb`. The `default` syntax is not used.
 
-Writing a syntax: copy one to `~/.config/lxtaz/edit/syntax/`, edit, and
-reopen the file. `LXTAZ_EDIT_DEBUG=1` prints the rules and styles read
+Writing a syntax: copy one to `~/.config/cocon/edit/syntax/`, edit, and
+reopen the file. `COCON_EDIT_DEBUG=1` prints the rules and styles read
 and any regex that does not compile. Every nano file of nano 9 loads
 but one objc rule (an unbalanced parenthesis that glibc tolerates).
 
@@ -205,8 +205,8 @@ The AI-friendly part: an agent edits a file that is open.
 
 ## Action plugins (milestone 5)
 
-An action is an executable in `~/.config/lxtaz/edit/tools/` or
-`/usr/share/lxtaz-edit/tools/` (a user file of the same name hides
+An action is an executable in `~/.config/cocon/edit/tools/` or
+`/usr/share/cocon-edit/tools/` (a user file of the same name hides
 ours). Its header comments declare it:
 
 ```sh
@@ -223,9 +223,9 @@ A value stops at two spaces, room for a comment as above.
 
 - **Input** on stdin: `selection` is the selection, or the whole
   document when there is none; `document` always the whole buffer,
-  saved or not; `none` nothing. Environment: `LXTAZ_EDIT_FILE` (empty
-  when untitled), `LXTAZ_EDIT_LINE`, `LXTAZ_EDIT_COLUMN`,
-  `LXTAZ_EDIT_SYNTAX`. The working folder is the file's.
+  saved or not; `none` nothing. Environment: `COCON_EDIT_FILE` (empty
+  when untitled), `COCON_EDIT_LINE`, `COCON_EDIT_COLUMN`,
+  `COCON_EDIT_SYNTAX`. The working folder is the file's.
 - **Output**: `replace` the input (one undo step; on the whole document
   through the line diff of milestone 4, changed lines amber), `insert`
   at the cursor (the final newline dropped), `panel` the bottom pane,
@@ -253,17 +253,17 @@ the window stays open), New Wok Receipt.
 
 ## Config (milestone 6)
 
-`~/.config/lxtaz/edit.conf` (GKeyFile), written on every change:
+`~/.config/cocon/edit.conf` (GKeyFile), written on every change:
 
 - `[edit]`: `font`, `tab-width`, `spaces`, `wrap`, `line-numbers`,
   `outline`, `markdown-view`, `session`, `width`, `height`, `recent`.
 - `[session]`: `files` (`path:line:col` list) and `current`, written on
-  quit. With `session=true` (off by default), lxtaz-edit started
+  quit. With `session=true` (off by default), cocon-edit started
   without a file reopens them at their cursor.
 
 *Preferences…* in the menu sets all of it, applied at once: font, tab
 width, spaces, wrap, line numbers, Markdown view and outline, last
-session. A page in lxtaz-prefs later, if it earns it.
+session. A page in cocon-prefs later, if it earns it.
 
 The ☰ menu has no duplicates: Save As, Edit as Root | Find, Replace,
 Go to Line | Toggle Comment, Tools | Preferences | Help, About.
@@ -276,16 +276,16 @@ Ctrl+Q).
 
 *Help* (F1) opens the user guide, a Markdown page, in a read-only tab
 in the view; F1 again comes back to it. Installed in
-`/usr/share/doc/lxtaz-edit/`: `help.<lang>.md` for the first of the
+`/usr/share/doc/cocon-edit/`: `help.<lang>.md` for the first of the
 user's languages that has one (`fr_FR`, then `fr`), else `help.md` in
 English. A translator adds `data/help/help.<lang>.md`, no code to touch;
 the help follows the English file, keep them in step when a feature
 changes. Run from the repo, `data/help/` is used. Not in the recent
 files nor in the saved session.
 
-Menu entry *Text Editor* (`lxtaz-edit.desktop`, Utility / TextEditor)
+Menu entry *Text Editor* (`cocon-edit.desktop`, Utility / TextEditor)
 with the MIME types of text, Markdown, C, shell, Python, JSON, XML,
-HTML, CSS, patches and desktop files. Own icon in the lxtaz line: a
+HTML, CSS, patches and desktop files. Own icon in the cocon line: a
 page with colored code lines and a SliTaz orange pencil on the dark
 tile. Translations: `fr.po` ours, `tr.po` and `ko.po` empty for the
 translators.
@@ -295,14 +295,14 @@ translators.
 | # | Content | Done when |
 |---|---------|-----------|
 | 1 | Editor core | edits and saves files, undo, find, line numbers |
-| 2 | nanorc engine + sh.nanorc, c.nanorc | wok receipts and lxtaz C sources colored, nano files load |
+| 2 | nanorc engine + sh.nanorc, c.nanorc | wok receipts and cocon C sources colored, nano files load |
 | 3 | Markdown viewer + outline | AGENTS.md, RELEASE-5.1.md and skills render readably |
 | 4 | Follow the file | an agent edit shows up live with changed lines |
 | 5 | Action plugins, linter / formatter | the shipped actions run |
 | 6 | Prefs, fr.po, .desktop + MIME, icon, wok receipt | cooked natively and in the chroot, spk-add tested |
 
-Release as for every lxtaz tool: hg push lxtaz, then `lxtaz-edit/receipt`
-in the wok (`VERSION` = lxtaz rev, passed to `make VERSION=` for the
+Release as for every cocon tool: hg push cocon, then `cocon-edit/receipt`
+in the wok (`VERSION` = cocon rev, passed to `make VERSION=` for the
 About dialog). Replacing leafpad on the ISOs is a
 later decision, once it has lived on the desktop.
 
@@ -314,12 +314,12 @@ make -C src install DESTDIR=... PREFIX=/usr
 make -C po install DESTDIR=... PREFIX=/usr
 ```
 
-`make -C po update-pot` regenerates `lxtaz-edit.pot` (not tracked) from
+`make -C po update-pot` regenerates `cocon-edit.pot` (not tracked) from
 the source, to merge into the `.po` files.
 
-Run from the repo without installing: `src/lxtaz-edit FILE`. When
-`/usr/share/lxtaz-edit` is missing, the syntax files are taken from
-`data/` next to the binary; `LXTAZ_EDIT_DATADIR` points elsewhere.
+Run from the repo without installing: `src/cocon-edit FILE`. When
+`/usr/share/cocon-edit` is missing, the syntax files are taken from
+`data/` next to the binary; `COCON_EDIT_DATADIR` points elsewhere.
 
-Debug: `LXTAZ_EDIT_DEBUG=1` prints the syntax picked, regex compile
+Debug: `COCON_EDIT_DEBUG=1` prints the syntax picked, regex compile
 errors and action commands.

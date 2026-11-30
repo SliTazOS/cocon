@@ -1,11 +1,11 @@
-# French translation of lxtaz-welcome.
+# French translation of cocon-welcome.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-welcome package.
+# This file is distributed under the same license as the cocon-welcome package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-welcome 1.0\n"
+"Project-Id-Version: cocon-welcome 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-10-14 00:08+0200\n"
 "PO-Revision-Date: 2026-10-13 12:00+0200\n"
@@ -95,8 +95,8 @@ msgid "Close"
 msgstr "Fermer"
 
 msgid ""
-"Usage: lxtaz-welcome [--autostart]\n"
+"Usage: cocon-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."
 msgstr ""
-"Usage : lxtaz-welcome [--autostart]\n"
+"Usage : cocon-welcome [--autostart]\n"
 "  --autostart n'affiche rien si « Afficher au démarrage » est décoché."

@@ -1,4 +1,4 @@
-# Makefile for lxtaz-lock (see ../README.md).
+# Makefile for cocon-lock (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -12,33 +12,33 @@ LIBS    := $(shell pkg-config --libs x11 xft xrandr) -lcrypt
 PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 
-GETTEXT_PACKAGE ?= lxtaz-lock
+GETTEXT_PACKAGE ?= cocon-lock
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
 WLIBS   := $(shell pkg-config --libs x11 xext xscrnsaver)
 SYSCONFDIR ?= /etc
 
-all: lxtaz-lock lxtaz-lock-watch
+all: cocon-lock cocon-lock-watch
 
-lxtaz-lock: lxtaz-lock.c
+cocon-lock: cocon-lock.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
-lxtaz-lock-watch: lxtaz-lock-watch.c
+cocon-lock-watch: cocon-lock-watch.c
 	$(CC) $(CFLAGS) -o $@ $< $(WLIBS)
 
 # Test build: fixed password "test", no shadow, not setuid. Never installed.
-test: lxtaz-lock.c
-	$(CC) $(CFLAGS) -DLOCK_TEST -o lxtaz-lock-test $< $(LIBS)
+test: cocon-lock.c
+	$(CC) $(CFLAGS) -DLOCK_TEST -o cocon-lock-test $< $(LIBS)
 
 clean:
-	rm -f lxtaz-lock lxtaz-lock-test lxtaz-lock-watch
+	rm -f cocon-lock cocon-lock-test cocon-lock-watch
 
 # Setuid root: it reads /etc/shadow, then drops root for good.
-install: lxtaz-lock lxtaz-lock-watch
-	install -Dm4755 lxtaz-lock $(DESTDIR)$(BINDIR)/lxtaz-lock
-	install -Dm755 lxtaz-lock-watch $(DESTDIR)$(BINDIR)/lxtaz-lock-watch
-	install -Dm644 ../data/lxtaz-lock-watch.desktop \
-		$(DESTDIR)$(SYSCONFDIR)/xdg/autostart/lxtaz-lock-watch.desktop
+install: cocon-lock cocon-lock-watch
+	install -Dm4755 cocon-lock $(DESTDIR)$(BINDIR)/cocon-lock
+	install -Dm755 cocon-lock-watch $(DESTDIR)$(BINDIR)/cocon-lock-watch
+	install -Dm644 ../data/cocon-lock-watch.desktop \
+		$(DESTDIR)$(SYSCONFDIR)/xdg/autostart/cocon-lock-watch.desktop
 
 .PHONY: all clean install test

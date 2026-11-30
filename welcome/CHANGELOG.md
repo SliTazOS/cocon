@@ -1,6 +1,8 @@
-# CHANGELOG — lxtaz-welcome
+# CHANGELOG — cocon-welcome
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-welcome becomes cocon-welcome (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Documentation opens the local handbook in the browser when the
   slitaz-handbook package is installed (/usr/share/doc/slitaz-handbook/handbook,
   `<lang>/index.html` for the session language when present), and

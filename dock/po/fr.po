@@ -1,11 +1,11 @@
-# French translation for lxtaz-dock.
+# French translation for cocon-dock.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-dock package.
+# This file is distributed under the same license as the cocon-dock package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-dock 1.0\n"
+"Project-Id-Version: cocon-dock 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-21 22:22+0100\n"
 "PO-Revision-Date: 2026-09-17\n"
@@ -16,11 +16,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ../src/lxtaz-dock.c:390
+#: ../src/cocon-dock.c:390
 msgid "Preferences"
 msgstr "Préférences"
 
-#: ../src/lxtaz-dock.c:394
+#: ../src/cocon-dock.c:394
 #, c-format
 msgid "Remove '%s' from favorites"
 msgstr "Retirer « %s » des favoris"

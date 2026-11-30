@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Accounts tile: a white person in front of a SliTaz orange one.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <g fill="#f09609">
+    <circle cx="40" cy="21" r="6.5"/>
+    <path d="M28 44 A12 12 0 0 1 52 44 V47 H28 Z"/>
+  </g>
+  <g fill="#ffffff" stroke="#22252b" stroke-width="2.5">
+    <circle cx="26" cy="25" r="8"/>
+    <path d="M11 51 A15 15 0 0 1 41 51 V54 H11 Z"/>
+  </g>
+</svg>

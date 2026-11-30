@@ -1,6 +1,6 @@
-# Aide de LXTaz Edit
+# Aide de Cocon Edit
 
-LXTaz Edit est l'éditeur de texte et de code du bureau SliTaz. Il colore
+Cocon Edit est l'éditeur de texte et de code du bureau SliTaz. Il colore
 le code, affiche les fichiers Markdown comme une page lisible (comme
 celle-ci) et suit un fichier qu'un autre programme est en train de
 modifier. **F1** ramène à cette aide à tout moment.
@@ -13,7 +13,7 @@ modifier. **F1** ramène à cette aide à tout moment.
 - **Enregistrer** : le bouton *Enregistrer*, Ctrl+S. *Enregistrer sous…*
   (Ctrl+Maj+S) est dans le menu ☰.
 - **Fermer** un onglet avec sa ×, ou Ctrl+W. Fermer la fenêtre avec sa
-  ×, ou Ctrl+Q : LXTaz Edit demande avant de perdre des modifications.
+  ×, ou Ctrl+Q : Cocon Edit demande avant de perdre des modifications.
 
 Un titre d'onglet avec une `*` a des modifications non enregistrées.
 Annuler et rétablir sont dans le menu du clic droit, ou Ctrl+Z et
@@ -23,13 +23,13 @@ l'`*`.
 Depuis un terminal :
 
 ```sh
-lxtaz-edit notes.txt              # ouvrir un fichier
-lxtaz-edit main.c:120             # ouvrir à la ligne 120 (colonne : main.c:120:8)
-lxtaz-edit -r /etc/fstab          # lecture seule
-lxtaz-edit -v README.md           # fichier Markdown dans la vue
+cocon-edit notes.txt              # ouvrir un fichier
+cocon-edit main.c:120             # ouvrir à la ligne 120 (colonne : main.c:120:8)
+cocon-edit -r /etc/fstab          # lecture seule
+cocon-edit -v README.md           # fichier Markdown dans la vue
 ```
 
-Un seul LXTaz Edit tourne : un second appel ouvre ses fichiers dans de
+Un seul Cocon Edit tourne : un second appel ouvre ses fichiers dans de
 nouveaux onglets de la fenêtre déjà ouverte.
 
 ## Onglets
@@ -38,7 +38,7 @@ nouveaux onglets de la fenêtre déjà ouverte.
 - Glisser un onglet pour le déplacer.
 - Les nouveaux onglets s'appellent *Sans titre*, *Sans titre 2*…
   jusqu'à leur enregistrement.
-- Avec *Rouvrir les derniers fichiers* dans les préférences, LXTaz Edit
+- Avec *Rouvrir les derniers fichiers* dans les préférences, Cocon Edit
   lancé sans fichier rouvre ceux de la dernière session, à leur ligne.
 
 ## Rechercher et remplacer
@@ -143,7 +143,7 @@ avec les droits root. Fermez-la dès que vous avez fini.
 - fichiers Markdown ouverts comme une page, le sommaire ;
 - rouvrir les derniers fichiers.
 
-Elles sont gardées dans `~/.config/lxtaz/edit.conf`.
+Elles sont gardées dans `~/.config/cocon/edit.conf`.
 
 ## Raccourcis
 

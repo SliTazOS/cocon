@@ -1,11 +1,11 @@
-# Korean translations for lxtaz-dash package.
-# Copyright (C) 2026 THE lxtaz-dash'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the lxtaz-dash package.
+# Korean translations for cocon-dash package.
+# Copyright (C) 2026 THE cocon-dash'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-dash package.
 # Otrona <otrona@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-dash\n"
+"Project-Id-Version: cocon-dash\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-23 10:41+0900\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
@@ -17,51 +17,51 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-dash.c:69
+#: ../src/cocon-dash.c:69
 msgid "All"
 msgstr "전체"
 
-#: ../src/lxtaz-dash.c:70
+#: ../src/cocon-dash.c:70
 msgid "Favorites"
 msgstr "즐겨찾기"
 
-#: ../src/lxtaz-dash.c:71
+#: ../src/cocon-dash.c:71
 msgid "Multimedia"
 msgstr "멀티미디어"
 
-#: ../src/lxtaz-dash.c:72
+#: ../src/cocon-dash.c:72
 msgid "Internet"
 msgstr "인터넷"
 
-#: ../src/lxtaz-dash.c:73
+#: ../src/cocon-dash.c:73
 msgid "Office"
 msgstr "사무"
 
-#: ../src/lxtaz-dash.c:74
+#: ../src/cocon-dash.c:74
 msgid "Graphics"
 msgstr "그래픽"
 
-#: ../src/lxtaz-dash.c:75
+#: ../src/cocon-dash.c:75
 msgid "Games"
 msgstr "게임"
 
-#: ../src/lxtaz-dash.c:76
+#: ../src/cocon-dash.c:76
 msgid "Accessories"
 msgstr "보조 프로그램"
 
-#: ../src/lxtaz-dash.c:77
+#: ../src/cocon-dash.c:77
 msgid "System"
 msgstr "시스템"
 
-#: ../src/lxtaz-dash.c:78
+#: ../src/cocon-dash.c:78
 msgid "Preferences"
 msgstr "설정"
 
-#: ../src/lxtaz-dash.c:79
+#: ../src/cocon-dash.c:79
 msgid "Development"
 msgstr "개발"
 
-#: ../src/lxtaz-dash.c:330
+#: ../src/cocon-dash.c:330
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -70,37 +70,37 @@ msgstr ""
 "'%s'을(를) 실행할 수 없습니다:\n"
 "%s"
 
-#: ../src/lxtaz-dash.c:436
+#: ../src/cocon-dash.c:436
 msgid "Remove from favorites"
 msgstr "즐겨찾기에서 빼기"
 
-#: ../src/lxtaz-dash.c:436
+#: ../src/cocon-dash.c:436
 msgid "Add to favorites"
 msgstr "즐겨찾기에 추가"
 
-#: ../src/lxtaz-dash.c:552
+#: ../src/cocon-dash.c:552
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "프로그램 %d개"
 
-#: ../src/lxtaz-dash.c:560
+#: ../src/cocon-dash.c:560
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "패키지에서 \"%s\" 검색…"
 
-#: ../src/lxtaz-dash.c:913
+#: ../src/cocon-dash.c:913
 msgid "Type to search for an application…"
 msgstr "프로그램을 검색하려면 입력하세요…"
 
-#: ../src/lxtaz-dash.c:921
+#: ../src/cocon-dash.c:921
 msgid "Packages"
 msgstr "패키지"
 
-#: ../src/lxtaz-dash.c:929
+#: ../src/cocon-dash.c:929
 msgid "Log out, restart or shut down"
 msgstr "로그아웃, 다시 시작 또는 끄기"
 
-#: ../src/lxtaz-dash.c:1008
+#: ../src/cocon-dash.c:1008
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
 msgstr "Super: 열기/닫기   •   Esc: 닫기   •   Enter: 첫 결과 실행"

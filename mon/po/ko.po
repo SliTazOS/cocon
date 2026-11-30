@@ -1,11 +1,11 @@
-# Korean translations for lxtaz-mon package.
-# Copyright (C) 2026 THE lxtaz-mon'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the lxtaz-mon package.
+# Korean translations for cocon-mon package.
+# Copyright (C) 2026 THE cocon-mon'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-mon package.
 # Otrona <otrona@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-mon\n"
+"Project-Id-Version: cocon-mon\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-23 10:41+0900\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
@@ -17,139 +17,139 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-mon.c:248
+#: ../src/cocon-mon.c:248
 #, c-format
 msgid "%s/s"
 msgstr "%s/s"
 
-#: ../src/lxtaz-mon.c:794
+#: ../src/cocon-mon.c:794
 #, c-format
 msgid "%d cores · %d °C · load %.2f"
 msgstr "코어 %d개 · %d °C · 부하 %.2f"
 
-#: ../src/lxtaz-mon.c:797
+#: ../src/cocon-mon.c:797
 #, c-format
 msgid "%d cores · load %.2f"
 msgstr "코어 %d개 · 부하 %.2f"
 
-#: ../src/lxtaz-mon.c:821
+#: ../src/cocon-mon.c:821
 #, c-format
 msgid "%s of %s · swap %s"
 msgstr "%s / %s · 스왑 %s"
 
-#: ../src/lxtaz-mon.c:824
+#: ../src/cocon-mon.c:824
 #, c-format
 msgid "%s of %s"
 msgstr "%s / %s"
 
-#: ../src/lxtaz-mon.c:848
+#: ../src/cocon-mon.c:848
 #, c-format
 msgid "Down %s"
 msgstr "받기 %s"
 
-#: ../src/lxtaz-mon.c:851
+#: ../src/cocon-mon.c:851
 #, c-format
 msgid "Up %s"
 msgstr "보내기 %s"
 
-#: ../src/lxtaz-mon.c:864
+#: ../src/cocon-mon.c:864
 #, c-format
 msgid "Read %s"
 msgstr "읽기 %s"
 
-#: ../src/lxtaz-mon.c:867
+#: ../src/cocon-mon.c:867
 #, c-format
 msgid "Write %s"
 msgstr "쓰기 %s"
 
-#: ../src/lxtaz-mon.c:1007
+#: ../src/cocon-mon.c:1007
 msgid "Name"
 msgstr "이름"
 
-#: ../src/lxtaz-mon.c:1075
+#: ../src/cocon-mon.c:1075
 #, c-format
 msgid "End “%s”?"
 msgstr "“%s”을(를) 끝낼까요?"
 
-#: ../src/lxtaz-mon.c:1078
+#: ../src/cocon-mon.c:1078
 #, c-format
 msgid "%u process will be stopped. Unsaved data will be lost."
 msgid_plural "%u processes will be stopped. Unsaved data will be lost."
 msgstr[0] "프로세스 %u개를 멈춥니다. 저장하지 않은 데이터는 사라집니다."
 
-#: ../src/lxtaz-mon.c:1083
+#: ../src/cocon-mon.c:1083
 msgid "Unsaved data in this program will be lost."
 msgstr "이 프로그램에서 저장하지 않은 데이터는 사라집니다."
 
-#: ../src/lxtaz-mon.c:1084
+#: ../src/cocon-mon.c:1084
 msgid "_Cancel"
 msgstr "취소(_C)"
 
-#: ../src/lxtaz-mon.c:1085 ../src/lxtaz-mon.c:1240
+#: ../src/cocon-mon.c:1085 ../src/cocon-mon.c:1240
 msgid "_End Process"
 msgstr "프로세스 끝내기(_E)"
 
-#: ../src/lxtaz-mon.c:1099
+#: ../src/cocon-mon.c:1099
 #, c-format
 msgid "Could not end “%s”"
 msgstr "“%s”을(를) 끝낼 수 없습니다"
 
-#: ../src/lxtaz-mon.c:1101
+#: ../src/cocon-mon.c:1101
 msgid "This process belongs to another user."
 msgstr "다른 사용자의 프로세스입니다."
 
-#: ../src/lxtaz-mon.c:1208
+#: ../src/cocon-mon.c:1208
 msgid "Processor"
 msgstr "프로세서"
 
-#: ../src/lxtaz-mon.c:1210 ../src/lxtaz-mon.c:1265
+#: ../src/cocon-mon.c:1210 ../src/cocon-mon.c:1265
 msgid "Memory"
 msgstr "메모리"
 
-#: ../src/lxtaz-mon.c:1212
+#: ../src/cocon-mon.c:1212
 msgid "Network"
 msgstr "네트워크"
 
-#: ../src/lxtaz-mon.c:1214
+#: ../src/cocon-mon.c:1214
 msgid "Disks"
 msgstr "디스크"
 
-#: ../src/lxtaz-mon.c:1218
+#: ../src/cocon-mon.c:1218
 msgid "_Processes"
 msgstr "프로세스(_P)"
 
-#: ../src/lxtaz-mon.c:1219
+#: ../src/cocon-mon.c:1219
 msgid "Running applications and processes"
 msgstr "실행 중인 프로그램과 프로세스"
 
-#: ../src/lxtaz-mon.c:1232
+#: ../src/cocon-mon.c:1232
 msgid "_Back"
 msgstr "뒤로(_B)"
 
-#: ../src/lxtaz-mon.c:1233
+#: ../src/cocon-mon.c:1233
 msgid "Back to the graphs (Esc)"
 msgstr "그래프로 돌아가기 (Esc)"
 
-#: ../src/lxtaz-mon.c:1236
+#: ../src/cocon-mon.c:1236
 msgid "Search an application or a process"
 msgstr "프로그램이나 프로세스 검색"
 
-#: ../src/lxtaz-mon.c:1238
+#: ../src/cocon-mon.c:1238
 msgid "_All processes"
 msgstr "모든 프로세스(_A)"
 
-#: ../src/lxtaz-mon.c:1263
+#: ../src/cocon-mon.c:1263
 msgid "User"
 msgstr "사용자"
 
-#: ../src/lxtaz-mon.c:1264
+#: ../src/cocon-mon.c:1264
 msgid "CPU"
 msgstr "CPU"
 
-#: ../src/lxtaz-mon.c:1266
+#: ../src/cocon-mon.c:1266
 msgid "ID"
 msgstr "ID"
 
-#: ../src/lxtaz-mon.c:1282
+#: ../src/cocon-mon.c:1282
 msgid "System Monitor"
 msgstr "시스템 모니터"

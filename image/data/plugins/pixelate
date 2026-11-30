@@ -6,4 +6,4 @@
 # Default: 12
 #
 # Select a face, a name or a password first: only the selection is hidden.
-exec lxtaz-image --convert "pixelate:${3:-12}" "$1" "$2"
+exec cocon-image --convert "pixelate:${3:-12}" "$1" "$2"

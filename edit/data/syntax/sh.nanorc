@@ -1,7 +1,7 @@
 ## Shell scripts: POSIX sh, busybox ash, bash, SliTaz wok receipts and
 ## init scripts. Rules paint in order, the last one wins.
 ##
-## lxtaz-edit - Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+## cocon-edit - Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 
 syntax sh "\.(sh|ash|bash|ksh|zsh)$" "(^|/)(receipt|PKGBUILD|\.?profile|\.(a|ba|k|z)shrc|\.bash_(profile|login|logout))$" "^/etc/(init\.d|profile\.d)/" "^/etc/(rcS\.conf|slitaz/[^/]+\.conf)$"
 header "^#!.*/(env[[:blank:]]+)?(busybox[[:blank:]]+)?(a|ba|da|k|z)?sh([[:blank:]]|$)"

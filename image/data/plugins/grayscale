@@ -1,4 +1,4 @@
 #!/bin/sh
 # Name: Grayscale
 # Name[fr]: Niveaux de gris
-exec lxtaz-image --convert gray "$1" "$2"
+exec cocon-image --convert gray "$1" "$2"

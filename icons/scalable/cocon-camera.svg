@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Camera tile: a white webcam, its lens in SliTaz orange.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <circle cx="32" cy="28" r="16" fill="#ffffff"/>
+  <circle cx="32" cy="28" r="8" fill="#f09609"/>
+  <circle cx="32" cy="28" r="3" fill="#22252b"/>
+  <path d="M24 44 L22 51 H42 L40 44" fill="#ffffff"/>
+</svg>

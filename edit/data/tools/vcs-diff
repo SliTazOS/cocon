@@ -4,7 +4,7 @@
 # Output: panel
 #
 # hg diff or git diff of the file, as saved.
-f="$LXTAZ_EDIT_FILE"
+f="$COCON_EDIT_FILE"
 if [ -z "$f" ]; then
 	echo "Save the file first."
 	exit 1

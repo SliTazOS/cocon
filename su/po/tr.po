@@ -1,11 +1,11 @@
-# Turkish translation of lxtaz-su.
+# Turkish translation of cocon-su.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-ctrl package.
+# This file is distributed under the same license as the cocon-ctrl package.
 # Mehmet Akif <madanadam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-su 0.1\n"
+"Project-Id-Version: cocon-su 0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-05 08:57+0300\n"
 "PO-Revision-Date: 2026-11-27 14:20+0300\n"
@@ -18,42 +18,42 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/lxtaz-su.c:130 ../src/lxtaz-su.c:161
+#: ../src/cocon-su.c:130 ../src/cocon-su.c:161
 msgid "Administrator rights"
 msgstr "Yönetici hakları"
 
-#: ../src/lxtaz-su.c:162
+#: ../src/cocon-su.c:162
 msgid "To run"
 msgstr "Çalıştırılacak uygulama"
 
-#: ../src/lxtaz-su.c:175
+#: ../src/cocon-su.c:175
 #, c-format
 msgid "Type the password of <b>your account</b> (%s)."
 msgstr "<b>(%s) hesabının</b> şifresini girin."
 
-#: ../src/lxtaz-su.c:178
+#: ../src/cocon-su.c:178
 msgid ""
 "Type the password of the <b>root</b> account (system administrator), not "
 "yours."
 msgstr "<b>root</b> (sistem yöneticisi) şifresini girin, sizin değil."
 
-#: ../src/lxtaz-su.c:192
+#: ../src/cocon-su.c:192
 #, c-format
 msgid "Password of %s"
 msgstr "%s şifresi"
 
-#: ../src/lxtaz-su.c:196
+#: ../src/cocon-su.c:196
 msgid "Root password"
 msgstr "Root şifresi"
 
-#: ../src/lxtaz-su.c:206
+#: ../src/cocon-su.c:206
 msgid "_Cancel"
 msgstr "_Vazgeç"
 
-#: ../src/lxtaz-su.c:208
+#: ../src/cocon-su.c:208
 msgid "_OK"
 msgstr "_Taman"
 
-#: ../src/lxtaz-su.c:455
+#: ../src/cocon-su.c:455
 msgid "Wrong password, try again."
 msgstr "Yanlış şifre, tekrar deneyin."

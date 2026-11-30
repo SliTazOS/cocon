@@ -1,6 +1,8 @@
-# CHANGELOG — lxtaz-dock
+# CHANGELOG — cocon-dock
 
 ## [Unreleased]
+- LXTaz is now **Cocon**: lxtaz-dock becomes cocon-dock (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it
   opened the display, only to pick visuals. `GDK_GL=disable` before GTK
   init, dropped again at startup so launched apps keep GL.

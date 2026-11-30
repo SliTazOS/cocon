@@ -1,9 +1,9 @@
-# lxtaz-mon
+# cocon-mon
 
 Friendly **system monitor** for SliTaz LXDE/Openbox: four live cards with
 60-second graphs (processor, memory, network, disks) in a 2x2 grid, and a
 **Processes** button that opens the list of the running applications.
-Part of the [lxtaz](../README.md) monorepo. GTK3 only, everything is read
+Part of the [cocon](../README.md) monorepo. GTK3 only, everything is read
 from `/proc` and `/sys`.
 
 Made for users, not for `btop` fans: applications show with their menu
@@ -12,14 +12,14 @@ name and icon, all the processes of one application sit on one row
 Replaces `lxtask` (GTK3 too, but a raw process table only).
 
 ```
-mon/                     <- this tool (package + binary: lxtaz-mon)
+mon/                     <- this tool (package + binary: cocon-mon)
 ├── src/
-│   ├── lxtaz-mon.c      <- the whole program (C, gtk+3 only)
+│   ├── cocon-mon.c      <- the whole program (C, gtk+3 only)
 │   └── Makefile
 ├── po/                  <- translations (gettext .po -> .mo), fr.po
 ├── data/
-│   ├── lxtaz-mon.desktop     <- menu entry (System)
-│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/lxtaz-mon.{svg,png}
+│   ├── cocon-mon.desktop     <- menu entry (System)
+│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/cocon-mon.{svg,png}
 └── CHANGELOG.md
 ```
 
@@ -36,7 +36,7 @@ Runtime deps: `gtk+3` — already present on SliTaz LXDE.
 ## Use
 
 ```sh
-lxtaz-mon                   # open the monitor; a second launch raises it
+cocon-mon                   # open the monitor; a second launch raises it
 ```
 
 - **Cards**: processor (total %, cores, package temperature, load),
@@ -74,7 +74,7 @@ when there is only one):
 
 ## Debug
 
-`LXTAZ_MON_DEBUG=1` prints the time spent per refresh (the number is the
+`COCON_MON_DEBUG=1` prints the time spent per refresh (the number is the
 process scan count) and, at the third scan, every group (`uid:key`, shown
 name, process count). For ~280 processes: about 1 ms per second on the
 graphs page, 5-6 ms with the Processes page shown; 24 MB RSS of which

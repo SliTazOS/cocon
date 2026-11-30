@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Graphics category tile: a white picture, dark hills and a SliTaz orange sun.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="9" y="13" width="46" height="38" rx="5" fill="#ffffff"/>
+  <circle cx="23" cy="26" r="5" fill="#f09609"/>
+  <path d="M9 43 L24 31 L34 39 L42 33 L55 43 V46 H9 Z" fill="#22252b"/>
+</svg>

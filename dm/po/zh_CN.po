@@ -1,11 +1,11 @@
-# Simplified Chinese translation for lxtaz-dm.
+# Simplified Chinese translation for cocon-dm.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz package.
+# This file is distributed under the same license as the cocon package.
 # Current gettext source coverage is synchronized; runtime review remains separate.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz 167\n"
+"Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 00:00+0800\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
@@ -17,38 +17,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/lxtaz-dm.c:304
+#: ../src/cocon-dm.c:304
 msgid "Enter a user name"
 msgstr "请输入用户名"
 
-#: ../src/lxtaz-dm.c:310 ../src/lxtaz-dm.c:330
+#: ../src/cocon-dm.c:310 ../src/cocon-dm.c:330
 msgid "Wrong password"
 msgstr "密码错误"
 
-#: ../src/lxtaz-dm.c:320
+#: ../src/cocon-dm.c:320
 msgid "Checking…"
 msgstr "正在验证…"
 
-#: ../src/lxtaz-dm.c:394
+#: ../src/cocon-dm.c:394
 msgid "Session"
 msgstr "会话"
 
-#: ../src/lxtaz-dm.c:514
+#: ../src/cocon-dm.c:514
 msgid "User"
 msgstr "用户"
 
-#: ../src/lxtaz-dm.c:523
+#: ../src/cocon-dm.c:523
 msgid "Password"
 msgstr "密码"
 
-#: ../src/lxtaz-dm.c:527
+#: ../src/cocon-dm.c:527
 msgid "Log in"
 msgstr "登录"
 
-#: ../src/lxtaz-dm.c:546
+#: ../src/cocon-dm.c:546
 msgid "Shut down"
 msgstr "关机"
 
-#: ../src/lxtaz-dm.c:548
+#: ../src/cocon-dm.c:548
 msgid "Restart"
 msgstr "重启"

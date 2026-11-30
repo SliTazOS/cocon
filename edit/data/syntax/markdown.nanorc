@@ -1,7 +1,7 @@
 ## Markdown source. Rules paint in order, the last one wins.
 ## Ctrl+E shows the rendered view.
 ##
-## lxtaz-edit - Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+## cocon-edit - Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 
 syntax markdown "\.(md|mkd|mkdn|markdown)$"
 comment "<!--|-->"

@@ -1,4 +1,4 @@
-# Makefile for lxtaz-logout (see ../README.md).
+# Makefile for cocon-logout (see ../README.md).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -12,24 +12,24 @@ PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
-GETTEXT_PACKAGE ?= lxtaz-logout
+GETTEXT_PACKAGE ?= cocon-logout
 LOCALEDIR ?= $(PREFIX)/share/locale
 CFLAGS  += -DGETTEXT_PACKAGE=\"$(GETTEXT_PACKAGE)\" -DLOCALEDIR=\"$(LOCALEDIR)\"
 
-all: lxtaz-logout
+all: cocon-logout
 
-lxtaz-logout: lxtaz-logout.c
+cocon-logout: cocon-logout.c
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f lxtaz-logout
+	rm -f cocon-logout
 
-install: lxtaz-logout
-	install -Dm755 lxtaz-logout $(DESTDIR)$(BINDIR)/lxtaz-logout
-	install -Dm644 ../data/lxtaz-logout.desktop $(DESTDIR)$(DATADIR)/applications/lxtaz-logout.desktop
-	install -Dm644 ../data/icons/hicolor/scalable/apps/lxtaz-logout.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/lxtaz-logout.svg
+install: cocon-logout
+	install -Dm755 cocon-logout $(DESTDIR)$(BINDIR)/cocon-logout
+	install -Dm644 ../data/cocon-logout.desktop $(DESTDIR)$(DATADIR)/applications/cocon-logout.desktop
+	install -Dm644 ../data/icons/hicolor/scalable/apps/cocon-logout.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/cocon-logout.svg
 	for s in 22 24 32 48; do \
-		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/lxtaz-logout.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/lxtaz-logout.png; \
+		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-logout.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-logout.png; \
 	done
 
 .PHONY: all clean install

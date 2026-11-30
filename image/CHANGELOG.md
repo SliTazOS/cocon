@@ -1,7 +1,9 @@
-# CHANGELOG — lxtaz-image
+# CHANGELOG — cocon-image
 
 ## First release (2026-11-30)
 
+- LXTaz is now **Cocon**: lxtaz-image becomes cocon-image (binary, ids, icons,
+  paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Milestone 1, the viewer (user request: an image viewer in the LXTaz
   style, gpicview does not fit the desktop). Opens files and folders,
   walks the images of the folder of a single file (sorted by name,

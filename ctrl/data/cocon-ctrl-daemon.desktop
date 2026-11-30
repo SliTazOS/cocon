@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Cocon Ctrl (Ctrl+Super daemon)
+Name[zh_CN]=Cocon 快捷设置（Ctrl+Super 守护进程）
+GenericName=Cocon Ctrl daemon
+GenericName[zh_CN]=Cocon 快捷设置守护进程
+GenericName[fr]=Démon Cocon Ctrl
+GenericName[ko]=Cocon Ctrl 데몬
+GenericName[tr]=Cocon Yönetim Arkaplan Programı
+Comment=Grabs Ctrl+Super and opens Cocon Ctrl (SliTaz quick settings)
+Comment[zh_CN]=捕获 Ctrl+Super 快捷键并打开 SliTaz 快捷设置面板
+Comment[fr]=Intercepte Ctrl+Super et ouvre Cocon Ctrl (réglages rapides SliTaz)
+Comment[ko]=Ctrl+Super를 받아 Cocon Ctrl(SliTaz 빠른 설정)을 엽니다
+Comment[tr]=Ctrl+Super tuşuyla Cocon Kontrol programını açar (SliTaz hızlı ayarları)
+Exec=cocon-ctrl --daemon
+Icon=cocon-ctrl
+NoDisplay=true
+OnlyShowIn=Cocon;
+X-GNOME-Autostart-enabled=true
+X-LXDE-Autostart-enabled=true

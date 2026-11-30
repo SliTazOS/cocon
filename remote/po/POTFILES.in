@@ -1,2 +1,2 @@
 # Translatable source files, relative to po/ (used by `make update-pot`).
-../src/lxtaz-remote.c
+../src/cocon-remote.c

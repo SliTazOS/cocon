@@ -1,11 +1,11 @@
-# French translation for lxtaz-files.
+# French translation for cocon-files.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
-# This file is distributed under the same license as the lxtaz-files package.
+# This file is distributed under the same license as the cocon-files package.
 # Christophe Lincoln <pankso@slitaz.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: lxtaz-files 0.1\n"
+"Project-Id-Version: cocon-files 0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 15:13+0100\n"
 "PO-Revision-Date: 2026-10-13\n"
@@ -17,199 +17,199 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/lxtaz-files.c:91
+#: ../src/cocon-files.c:91
 msgid "Copying"
 msgstr "Copie de"
 
-#: ../src/lxtaz-files.c:91
+#: ../src/cocon-files.c:91
 msgid "Moving"
 msgstr "Déplacement de"
 
-#: ../src/lxtaz-files.c:91
+#: ../src/cocon-files.c:91
 msgid "Linking"
 msgstr "Lien vers"
 
-#: ../src/lxtaz-files.c:91
+#: ../src/cocon-files.c:91
 msgid "Moving to trash"
 msgstr "Mise à la corbeille de"
 
-#: ../src/lxtaz-files.c:92
+#: ../src/cocon-files.c:92
 msgid "Deleting"
 msgstr "Suppression de"
 
-#: ../src/lxtaz-files.c:92
+#: ../src/cocon-files.c:92
 msgid "Extracting"
 msgstr "Extraction de"
 
-#: ../src/lxtaz-files.c:92
+#: ../src/cocon-files.c:92
 msgid "Compressing"
 msgstr "Compression de"
 
-#: ../src/lxtaz-files.c:315 ../src/lxtaz-files.c:1577 ../src/lxtaz-files.c:1757
+#: ../src/cocon-files.c:315 ../src/cocon-files.c:1577 ../src/cocon-files.c:1757
 msgid "_Cancel"
 msgstr "_Annuler"
 
-#: ../src/lxtaz-files.c:337 ../src/lxtaz-files.c:1282
+#: ../src/cocon-files.c:337 ../src/cocon-files.c:1282
 msgid "Home"
 msgstr "Dossier personnel"
 
-#: ../src/lxtaz-files.c:346 ../src/lxtaz-files.c:1285 ../src/lxtaz-files.c:4849
+#: ../src/cocon-files.c:346 ../src/cocon-files.c:1285 ../src/cocon-files.c:4849
 msgid "Trash"
 msgstr "Corbeille"
 
-#: ../src/lxtaz-files.c:401 ../src/lxtaz-files.c:402
+#: ../src/cocon-files.c:401 ../src/cocon-files.c:402
 msgid "copy"
 msgstr "copie"
 
-#: ../src/lxtaz-files.c:872 ../src/lxtaz-files.c:910
+#: ../src/cocon-files.c:872 ../src/cocon-files.c:910
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: ../src/lxtaz-files.c:874 ../src/lxtaz-files.c:3205
+#: ../src/cocon-files.c:874 ../src/cocon-files.c:3205
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d élément"
 msgstr[1] "%d éléments"
 
-#: ../src/lxtaz-files.c:892
+#: ../src/cocon-files.c:892
 #, c-format
 msgid "“%s” selected"
 msgstr "« %s » sélectionné"
 
-#: ../src/lxtaz-files.c:895
+#: ../src/cocon-files.c:895
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
 msgstr[0] "%d élément sélectionné"
 msgstr[1] "%d éléments sélectionnés"
 
-#: ../src/lxtaz-files.c:897
+#: ../src/cocon-files.c:897
 #, c-format
 msgid "%d item selected (%s)"
 msgid_plural "%d items selected (%s)"
 msgstr[0] "%d élément sélectionné (%s)"
 msgstr[1] "%d éléments sélectionnés (%s)"
 
-#: ../src/lxtaz-files.c:912
+#: ../src/cocon-files.c:912
 msgid "No results"
 msgstr "Aucun résultat"
 
-#: ../src/lxtaz-files.c:912
+#: ../src/cocon-files.c:912
 msgid "Folder is empty"
 msgstr "Le dossier est vide"
 
-#: ../src/lxtaz-files.c:1527
+#: ../src/cocon-files.c:1527
 msgid "Could not open the file"
 msgstr "Impossible d'ouvrir le fichier"
 
-#: ../src/lxtaz-files.c:1563
+#: ../src/cocon-files.c:1563
 msgid "Could not run the program"
 msgstr "Impossible de lancer le programme"
 
-#: ../src/lxtaz-files.c:1574
+#: ../src/cocon-files.c:1574
 #, c-format
 msgid "Run “%s” or display its content?"
 msgstr "Lancer « %s » ou afficher son contenu ?"
 
-#: ../src/lxtaz-files.c:1576
+#: ../src/cocon-files.c:1576
 msgid "This text file is executable."
 msgstr "Ce fichier texte est exécutable."
 
-#: ../src/lxtaz-files.c:1577
+#: ../src/cocon-files.c:1577
 msgid "_Display"
 msgstr "A_fficher"
 
-#: ../src/lxtaz-files.c:1578
+#: ../src/cocon-files.c:1578
 msgid "_Run"
 msgstr "_Lancer"
 
-#: ../src/lxtaz-files.c:1690
+#: ../src/cocon-files.c:1690
 msgid "Could not open a terminal"
 msgstr "Impossible d'ouvrir un terminal"
 
-#: ../src/lxtaz-files.c:1750
+#: ../src/cocon-files.c:1750
 #, c-format
 msgid "A folder named “%s” already exists"
 msgstr "Un dossier nommé « %s » existe déjà"
 
-#: ../src/lxtaz-files.c:1751
+#: ../src/cocon-files.c:1751
 #, c-format
 msgid "A file named “%s” already exists"
 msgstr "Un fichier nommé « %s » existe déjà"
 
-#: ../src/lxtaz-files.c:1752
+#: ../src/cocon-files.c:1752
 #, c-format
 msgid "in %s"
 msgstr "dans %s"
 
-#: ../src/lxtaz-files.c:1753
+#: ../src/cocon-files.c:1753
 msgid "Apply to _all"
 msgstr "Appliquer à _tous"
 
-#: ../src/lxtaz-files.c:1757 ../src/lxtaz-files.c:1813
+#: ../src/cocon-files.c:1757 ../src/cocon-files.c:1813
 msgid "_Skip"
 msgstr "_Ignorer"
 
-#: ../src/lxtaz-files.c:1758
+#: ../src/cocon-files.c:1758
 msgid "_Keep Both"
 msgstr "_Garder les deux"
 
-#: ../src/lxtaz-files.c:1759
+#: ../src/cocon-files.c:1759
 msgid "_Merge"
 msgstr "_Fusionner"
 
-#: ../src/lxtaz-files.c:1759
+#: ../src/cocon-files.c:1759
 msgid "_Replace"
 msgstr "_Remplacer"
 
-#: ../src/lxtaz-files.c:1803
+#: ../src/cocon-files.c:1803
 #, c-format
 msgid "Wrong password for “%s”"
 msgstr "Mot de passe incorrect pour « %s »"
 
-#: ../src/lxtaz-files.c:1803
+#: ../src/cocon-files.c:1803
 #, c-format
 msgid "“%s” is protected by a password"
 msgstr "« %s » est protégé par un mot de passe"
 
-#: ../src/lxtaz-files.c:1806
+#: ../src/cocon-files.c:1806
 msgid "Enter the password to extract it."
 msgstr "Saisissez le mot de passe pour l’extraire."
 
-#: ../src/lxtaz-files.c:1813
+#: ../src/cocon-files.c:1813
 msgid "E_xtract"
 msgstr "E_xtraire"
 
-#: ../src/lxtaz-files.c:2101
+#: ../src/cocon-files.c:2101
 msgid "Cannot extract this file"
 msgstr "Impossible d'extraire ce fichier"
 
-#: ../src/lxtaz-files.c:2134 ../src/lxtaz-files.c:2234
-#: ../src/lxtaz-files.c:2273 ../src/lxtaz-files.c:2455
+#: ../src/cocon-files.c:2134 ../src/cocon-files.c:2234
+#: ../src/cocon-files.c:2273 ../src/cocon-files.c:2455
 msgid "The operation failed"
 msgstr "L'opération a échoué"
 
-#: ../src/lxtaz-files.c:2347
+#: ../src/cocon-files.c:2347
 msgid "Cannot copy a folder into itself"
 msgstr "Impossible de copier un dossier dans lui-même"
 
-#: ../src/lxtaz-files.c:2359
+#: ../src/cocon-files.c:2359
 msgid "Cannot move a folder into itself"
 msgstr "Impossible de déplacer un dossier dans lui-même"
 
-#: ../src/lxtaz-files.c:2410
+#: ../src/cocon-files.c:2410
 msgid "Cancel"
 msgstr "Annuler"
 
-#: ../src/lxtaz-files.c:2452
+#: ../src/cocon-files.c:2452
 #, c-format
 msgid "%d error during the operation"
 msgid_plural "%d errors during the operation"
 msgstr[0] "%d erreur pendant l'opération"
 msgstr[1] "%d erreurs pendant l'opération"
 
-#: ../src/lxtaz-files.c:2462
+#: ../src/cocon-files.c:2462
 #, c-format
 msgid "%d item cannot be moved to the trash. Delete it permanently?"
 msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
@@ -219,329 +219,329 @@ msgstr[1] ""
 "%d éléments ne peuvent pas être mis à la corbeille. Les supprimer "
 "définitivement ?"
 
-#: ../src/lxtaz-files.c:2464 ../src/lxtaz-files.c:2513
-#: ../src/lxtaz-files.c:2557
+#: ../src/cocon-files.c:2464 ../src/cocon-files.c:2513
+#: ../src/cocon-files.c:2557
 msgid "Deleted items cannot be recovered."
 msgstr "Les éléments supprimés ne peuvent pas être récupérés."
 
-#: ../src/lxtaz-files.c:2464 ../src/lxtaz-files.c:2514
+#: ../src/cocon-files.c:2464 ../src/cocon-files.c:2514
 msgid "_Delete"
 msgstr "_Supprimer"
 
-#: ../src/lxtaz-files.c:2510
+#: ../src/cocon-files.c:2510
 #, c-format
 msgid "Permanently delete “%s”?"
 msgstr "Supprimer définitivement « %s » ?"
 
-#: ../src/lxtaz-files.c:2511
+#: ../src/cocon-files.c:2511
 #, c-format
 msgid "Permanently delete %d item?"
 msgid_plural "Permanently delete %d items?"
 msgstr[0] "Supprimer définitivement %d élément ?"
 msgstr[1] "Supprimer définitivement %d éléments ?"
 
-#: ../src/lxtaz-files.c:2532
+#: ../src/cocon-files.c:2532
 msgid "Could not restore the item"
 msgstr "Impossible de restaurer l'élément"
 
-#: ../src/lxtaz-files.c:2556
+#: ../src/cocon-files.c:2556
 msgid "Empty the trash?"
 msgstr "Vider la corbeille ?"
 
-#: ../src/lxtaz-files.c:2557 ../src/lxtaz-files.c:3616
-#: ../src/lxtaz-files.c:4850
+#: ../src/cocon-files.c:2557 ../src/cocon-files.c:3616
+#: ../src/cocon-files.c:4850
 msgid "_Empty Trash"
 msgstr "_Vider la corbeille"
 
-#: ../src/lxtaz-files.c:2744 ../src/lxtaz-files.c:2939
+#: ../src/cocon-files.c:2744 ../src/cocon-files.c:2939
 msgid "Please enter a valid name."
 msgstr "Veuillez saisir un nom valide."
 
-#: ../src/lxtaz-files.c:2746 ../src/lxtaz-files.c:2941
+#: ../src/cocon-files.c:2746 ../src/cocon-files.c:2941
 msgid "Names cannot contain “/”."
 msgstr "Les noms ne peuvent pas contenir « / »."
 
-#: ../src/lxtaz-files.c:2752 ../src/lxtaz-files.c:2949
+#: ../src/cocon-files.c:2752 ../src/cocon-files.c:2949
 #, c-format
 msgid "“%s” already exists."
 msgstr "« %s » existe déjà."
 
-#: ../src/lxtaz-files.c:2850
+#: ../src/cocon-files.c:2850
 msgid "Folder name"
 msgstr "Nom du dossier"
 
-#: ../src/lxtaz-files.c:2851
+#: ../src/cocon-files.c:2851
 msgid "File name"
 msgstr "Nom du fichier"
 
-#: ../src/lxtaz-files.c:2851
+#: ../src/cocon-files.c:2851
 msgid "Rename"
 msgstr "Renommer"
 
-#: ../src/lxtaz-files.c:2858 ../src/lxtaz-files.c:3010
+#: ../src/cocon-files.c:2858 ../src/cocon-files.c:3010
 msgid "C_reate"
 msgstr "C_réer"
 
-#: ../src/lxtaz-files.c:2858
+#: ../src/cocon-files.c:2858
 msgid "_Rename"
 msgstr "_Renommer"
 
-#: ../src/lxtaz-files.c:2902
+#: ../src/cocon-files.c:2902
 msgid "New Folder"
 msgstr "Nouveau dossier"
 
-#: ../src/lxtaz-files.c:2902
+#: ../src/cocon-files.c:2902
 msgid "New File"
 msgstr "Nouveau fichier"
 
-#: ../src/lxtaz-files.c:2981
+#: ../src/cocon-files.c:2981
 msgid "Archive"
 msgstr "Archive"
 
-#: ../src/lxtaz-files.c:2996
+#: ../src/cocon-files.c:2996
 msgid "Archive name"
 msgstr "Nom de l'archive"
 
-#: ../src/lxtaz-files.c:3095
+#: ../src/cocon-files.c:3095
 #, c-format
 msgid "%s, %d item inside"
 msgid_plural "%s, %d items inside"
 msgstr[0] "%s, %d élément à l'intérieur"
 msgstr[1] "%s, %d éléments à l'intérieur"
 
-#: ../src/lxtaz-files.c:3154
+#: ../src/cocon-files.c:3154
 msgid "Could not change the permissions"
 msgstr "Impossible de changer les permissions"
 
-#: ../src/lxtaz-files.c:3170
+#: ../src/cocon-files.c:3170
 msgid "Executable"
 msgstr "Exécutable"
 
-#: ../src/lxtaz-files.c:3173
+#: ../src/cocon-files.c:3173
 msgid "Allow running it as a program"
 msgstr "Autoriser son exécution comme un programme"
 
-#: ../src/lxtaz-files.c:3195
+#: ../src/cocon-files.c:3195
 msgid "Properties"
 msgstr "Propriétés"
 
-#: ../src/lxtaz-files.c:3245 ../src/lxtaz-files.c:4617
+#: ../src/cocon-files.c:3245 ../src/cocon-files.c:4617
 msgid "Type"
 msgstr "Type"
 
-#: ../src/lxtaz-files.c:3248 ../src/lxtaz-files.c:3251
-#: ../src/lxtaz-files.c:3274 ../src/lxtaz-files.c:4616
+#: ../src/cocon-files.c:3248 ../src/cocon-files.c:3251
+#: ../src/cocon-files.c:3274 ../src/cocon-files.c:4616
 msgid "Size"
 msgstr "Taille"
 
-#: ../src/lxtaz-files.c:3251 ../src/lxtaz-files.c:3274
+#: ../src/cocon-files.c:3251 ../src/cocon-files.c:3274
 msgid "Computing…"
 msgstr "Calcul…"
 
-#: ../src/lxtaz-files.c:3254
+#: ../src/cocon-files.c:3254
 msgid "Link to"
 msgstr "Lien vers"
 
-#: ../src/lxtaz-files.c:3255
+#: ../src/cocon-files.c:3255
 msgid "Location"
 msgstr "Emplacement"
 
-#: ../src/lxtaz-files.c:3256
+#: ../src/cocon-files.c:3256
 msgid "Original location"
 msgstr "Emplacement d'origine"
 
-#: ../src/lxtaz-files.c:3258 ../src/lxtaz-files.c:4618
+#: ../src/cocon-files.c:3258 ../src/cocon-files.c:4618
 msgid "Modified"
 msgstr "Modifié"
 
-#: ../src/lxtaz-files.c:3259
+#: ../src/cocon-files.c:3259
 msgid "Permissions"
 msgstr "Permissions"
 
-#: ../src/lxtaz-files.c:3361
+#: ../src/cocon-files.c:3361
 msgid "Could not open as root"
 msgstr "Impossible d'ouvrir en root"
 
-#: ../src/lxtaz-files.c:3448
+#: ../src/cocon-files.c:3448
 msgid "Could not take a screenshot"
 msgstr "Impossible de faire une capture d'écran"
 
-#: ../src/lxtaz-files.c:3534
+#: ../src/cocon-files.c:3534
 msgid "_Restore"
 msgstr "_Restaurer"
 
-#: ../src/lxtaz-files.c:3536
+#: ../src/cocon-files.c:3536
 msgid "_Delete Permanently"
 msgstr "_Supprimer définitivement"
 
-#: ../src/lxtaz-files.c:3538 ../src/lxtaz-files.c:3585
-#: ../src/lxtaz-files.c:3636
+#: ../src/cocon-files.c:3538 ../src/cocon-files.c:3585
+#: ../src/cocon-files.c:3636
 msgid "_Properties"
 msgstr "_Propriétés"
 
-#: ../src/lxtaz-files.c:3543
+#: ../src/cocon-files.c:3543
 msgid "_Open"
 msgstr "_Ouvrir"
 
-#: ../src/lxtaz-files.c:3545
+#: ../src/cocon-files.c:3545
 msgid "Open in New _Window"
 msgstr "Ouvrir dans une nouvelle _fenêtre"
 
-#: ../src/lxtaz-files.c:3547
+#: ../src/cocon-files.c:3547
 msgid "Open _With"
 msgstr "Ouvrir a_vec"
 
-#: ../src/lxtaz-files.c:3567
+#: ../src/cocon-files.c:3567
 msgid "Other _Application…"
 msgstr "Autre _application…"
 
-#: ../src/lxtaz-files.c:3572
+#: ../src/cocon-files.c:3572
 msgid "E_xtract Here"
 msgstr "E_xtraire ici"
 
-#: ../src/lxtaz-files.c:3574
+#: ../src/cocon-files.c:3574
 msgid "Compr_ess…"
 msgstr "Compr_esser…"
 
-#: ../src/lxtaz-files.c:3576
+#: ../src/cocon-files.c:3576
 msgid "Cu_t"
 msgstr "Cou_per"
 
-#: ../src/lxtaz-files.c:3577
+#: ../src/cocon-files.c:3577
 msgid "_Copy"
 msgstr "_Copier"
 
-#: ../src/lxtaz-files.c:3579
+#: ../src/cocon-files.c:3579
 msgid "_Paste Into Folder"
 msgstr "Co_ller dans le dossier"
 
-#: ../src/lxtaz-files.c:3582
+#: ../src/cocon-files.c:3582
 msgid "Rena_me…"
 msgstr "Reno_mmer…"
 
-#: ../src/lxtaz-files.c:3583
+#: ../src/cocon-files.c:3583
 msgid "Move to T_rash"
 msgstr "Mettre à la _corbeille"
 
-#: ../src/lxtaz-files.c:3593 ../src/lxtaz-files.c:3620
-#: ../src/lxtaz-files.c:4510
+#: ../src/cocon-files.c:3593 ../src/cocon-files.c:3620
+#: ../src/cocon-files.c:4510
 msgid "New _Folder…"
 msgstr "Nouveau _dossier…"
 
-#: ../src/lxtaz-files.c:3595 ../src/lxtaz-files.c:3622
-#: ../src/lxtaz-files.c:4511
+#: ../src/cocon-files.c:3595 ../src/cocon-files.c:3622
+#: ../src/cocon-files.c:4511
 msgid "New _Empty File…"
 msgstr "Nouveau _fichier vide…"
 
-#: ../src/lxtaz-files.c:3596 ../src/lxtaz-files.c:3623
+#: ../src/cocon-files.c:3596 ../src/cocon-files.c:3623
 msgid "_Paste"
 msgstr "Co_ller"
 
-#: ../src/lxtaz-files.c:3597 ../src/lxtaz-files.c:3625
+#: ../src/cocon-files.c:3597 ../src/cocon-files.c:3625
 msgid "Select _All"
 msgstr "_Tout sélectionner"
 
-#: ../src/lxtaz-files.c:3599 ../src/lxtaz-files.c:3633
-#: ../src/lxtaz-files.c:4513
+#: ../src/cocon-files.c:3599 ../src/cocon-files.c:3633
+#: ../src/cocon-files.c:4513
 msgid "Open _Terminal Here"
 msgstr "Ouvrir un _terminal ici"
 
-#: ../src/lxtaz-files.c:3604
+#: ../src/cocon-files.c:3604
 msgid "Add a _Desktop"
 msgstr "_Ajouter un bureau"
 
-#: ../src/lxtaz-files.c:3606
+#: ../src/cocon-files.c:3606
 msgid "_Remove a Desktop"
 msgstr "_Retirer un bureau"
 
-#: ../src/lxtaz-files.c:3609
+#: ../src/cocon-files.c:3609
 msgid "Desktop _Background…"
 msgstr "_Fond d'écran du bureau…"
 
-#: ../src/lxtaz-files.c:3611
+#: ../src/cocon-files.c:3611
 msgid "Take a _Screenshot…"
 msgstr "Faire une _capture d'écran…"
 
-#: ../src/lxtaz-files.c:3626 ../src/lxtaz-files.c:4520
+#: ../src/cocon-files.c:3626 ../src/cocon-files.c:4520
 msgid "Show _Hidden Files"
 msgstr "Afficher les fichiers _cachés"
 
-#: ../src/lxtaz-files.c:3635 ../src/lxtaz-files.c:4515
+#: ../src/cocon-files.c:3635 ../src/cocon-files.c:4515
 msgid "Open as _Root"
 msgstr "Ouvrir en _root"
 
-#: ../src/lxtaz-files.c:4471
+#: ../src/cocon-files.c:4471
 msgid "Simple and fast file manager for SliTaz"
 msgstr "Gestionnaire de fichiers simple et rapide pour SliTaz"
 
-#: ../src/lxtaz-files.c:4495
+#: ../src/cocon-files.c:4495
 msgid "Zoom Out"
 msgstr "Réduire"
 
-#: ../src/lxtaz-files.c:4499
+#: ../src/cocon-files.c:4499
 msgid "Zoom In"
 msgstr "Agrandir"
 
-#: ../src/lxtaz-files.c:4512
+#: ../src/cocon-files.c:4512
 msgid "New _Window"
 msgstr "Nouvelle _fenêtre"
 
-#: ../src/lxtaz-files.c:4525
+#: ../src/cocon-files.c:4525
 msgid "Sort by _Name"
 msgstr "Trier par _nom"
 
-#: ../src/lxtaz-files.c:4526
+#: ../src/cocon-files.c:4526
 msgid "Sort by _Size"
 msgstr "Trier par _taille"
 
-#: ../src/lxtaz-files.c:4527
+#: ../src/cocon-files.c:4527
 msgid "Sort by _Date"
 msgstr "Trier par _date"
 
-#: ../src/lxtaz-files.c:4528
+#: ../src/cocon-files.c:4528
 msgid "Sort by _Type"
 msgstr "Trier par t_ype"
 
-#: ../src/lxtaz-files.c:4529
+#: ../src/cocon-files.c:4529
 msgid "_Reversed Order"
 msgstr "Ordre _inversé"
 
-#: ../src/lxtaz-files.c:4534
-msgid "_About LXTaz Files"
-msgstr "À _propos de LXTaz Files"
+#: ../src/cocon-files.c:4534
+msgid "_About Cocon Files"
+msgstr "À _propos de Cocon Files"
 
-#: ../src/lxtaz-files.c:4615
+#: ../src/cocon-files.c:4615
 msgid "Name"
 msgstr "Nom"
 
-#: ../src/lxtaz-files.c:4732
+#: ../src/cocon-files.c:4732
 msgid "Back"
 msgstr "Précédent"
 
-#: ../src/lxtaz-files.c:4733
+#: ../src/cocon-files.c:4733
 msgid "Forward"
 msgstr "Suivant"
 
-#: ../src/lxtaz-files.c:4765
+#: ../src/cocon-files.c:4765
 msgid "Grid or list (Ctrl+1, Ctrl+2)"
 msgstr "Grille ou liste (Ctrl+1, Ctrl+2)"
 
-#: ../src/lxtaz-files.c:4771
+#: ../src/cocon-files.c:4771
 msgid "Search (Ctrl+F)"
 msgstr "Rechercher (Ctrl+F)"
 
-#: ../src/lxtaz-files.c:4780
+#: ../src/cocon-files.c:4780
 msgid "Root"
 msgstr "Root"
 
-#: ../src/lxtaz-files.c:5461
+#: ../src/cocon-files.c:5461
 msgid "Desktop"
 msgstr "Bureau"
 
-#: ../src/lxtaz-files.c:5581
+#: ../src/cocon-files.c:5581
 msgid "Could not open the preferences"
 msgstr "Impossible d'ouvrir les préférences"
 
-#: ../src/lxtaz-files.c:5727
+#: ../src/cocon-files.c:5727
 msgid "Show the desktop icons and the wallpaper"
 msgstr "Afficher les icônes du bureau et le fond d'écran"

@@ -1,7 +1,7 @@
-# lxtaz-player
+# cocon-player
 
-Light **media player** for the LXTaz desktop: video and sound files, one
-window, a control bar. Part of the [lxtaz](../README.md) monorepo. GTK3,
+Light **media player** for the Cocon desktop: video and sound files, one
+window, a control bar. Part of the [cocon](../README.md) monorepo. GTK3,
 works under Xorg and Wayland.
 
 Made for the core ISO: it decodes with **ffmpeg-lite** (FFmpeg built
@@ -11,14 +11,14 @@ through **ALSA**. No SDL, no gstreamer, no pulseaudio. The full `mpv`
 route would add 43 MB installed, 12 MB on the ISO.
 
 ```
-player/                  <- this tool (package + binary: lxtaz-player)
+player/                  <- this tool (package + binary: cocon-player)
 ├── src/
-│   ├── lxtaz-player.c   <- the whole program (C, gtk+3, alsa, ffmpeg-lite)
+│   ├── cocon-player.c   <- the whole program (C, gtk+3, alsa, ffmpeg-lite)
 │   └── Makefile
 ├── po/                  <- translations (gettext .po -> .mo): fr, tr
 ├── data/
-│   ├── lxtaz-player.desktop  <- menu entry (Sound & Video), MIME types
-│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/lxtaz-player.{svg,png}
+│   ├── cocon-player.desktop  <- menu entry (Sound & Video), MIME types
+│   └── icons/hicolor/{scalable,22x22,24x24,32x32,48x48}/apps/cocon-player.{svg,png}
 └── CHANGELOG.md
 ```
 
@@ -40,13 +40,13 @@ Runtime deps: `gtk+3`, `alsa-lib`, `ffmpeg-lite`.
 ## Use
 
 ```sh
-lxtaz-player                  # empty window: open or drop a file
-lxtaz-player movie.mkv        # play a file
-lxtaz-player *.mp3            # play the files one after the other
-lxtaz-player ~/Music/Album    # a folder: its sound and video files, by name
-lxtaz-player mix.m3u          # a playlist (.m3u, .m3u8)
-lxtaz-player                  # video view, the last list behind the list button
-lxtaz-player --audio          # music view on the last list
+cocon-player                  # empty window: open or drop a file
+cocon-player movie.mkv        # play a file
+cocon-player *.mp3            # play the files one after the other
+cocon-player ~/Music/Album    # a folder: its sound and video files, by name
+cocon-player mix.m3u          # a playlist (.m3u, .m3u8)
+cocon-player                  # video view, the last list behind the list button
+cocon-player --audio          # music view on the last list
 ```
 
 | Key | Action |
@@ -68,7 +68,7 @@ lxtaz-player --audio          # music view on the last list
 | F1, Ctrl+? | keyboard shortcuts window |
 | Q, Ctrl+Q, Ctrl+W | quit |
 
-Window: a GTK header bar like LXTaz Files: Open on the left, the
+Window: a GTK header bar like Cocon Files: Open on the left, the
 playlist button and the menu on the right (open files, save and clear
 the playlist, loop mode, keyboard shortcuts, about). The control bar at
 the bottom keeps playback only: play, time, seek bar, loop, volume,
@@ -88,7 +88,7 @@ bold. Double click plays a file, drag moves it, Delete removes it. It
 opens by itself for several sound files, stays closed for a video, and
 follows the P key once used. Ctrl+O and files dropped on the window are
 added to the end of the list (dropped on the list: where they fall); a
-new list from the command line or LXTaz Files replaces it. The menu
+new list from the command line or Cocon Files replaces it. The menu
 saves it as an `.m3u` (in `~/Music/Playlists` when that
 folder exists, else `~/Music`; files under the playlist's folder are
 written relative to it, so a list next to the music still works from a
@@ -100,9 +100,9 @@ Started without files, the player loads the last list, the file that
 was playing ready: Space or the play button plays it, the list button
 shows it. Files gone since are left out.
 
-The volume and the loop mode are kept in `~/.config/lxtaz/player.conf`
+The volume and the loop mode are kept in `~/.config/cocon/player.conf`
 (`[player] volume`, `loop` = `off`, `list` or `file`, and `current`,
-the file of the last list), the last list in `~/.config/lxtaz/player.m3u`.
+the file of the last list), the last list in `~/.config/cocon/player.m3u`.
 
 ## What it plays
 
@@ -127,7 +127,7 @@ written timestamp minus the ALSA delay. A 5 ms GTK timer shows the frame
 due at the clock and drops late ones. Without a sound device the clock
 runs on its own and the video still plays.
 
-Debug: `LXTAZ_PLAYER_DEBUG=1` prints the streams, seeks and, each
+Debug: `COCON_PLAYER_DEBUG=1` prints the streams, seeks and, each
 second, the clock with the frames shown and dropped.
-`LXTAZ_PLAYER_DEVICE=<alsa pcm>` picks another ALSA device than
+`COCON_PLAYER_DEVICE=<alsa pcm>` picks another ALSA device than
 `default`.
