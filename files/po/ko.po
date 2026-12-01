@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-files\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 15:13+0100\n"
-"PO-Revision-Date: 2026-11-24 18:30+0900\n"
+"PO-Revision-Date: 2026-12-01 12:08+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -43,7 +43,7 @@ msgstr "압축 해제 중"
 
 #: ../src/cocon-files.c:92
 msgid "Compressing"
-msgstr ""
+msgstr "압축 중"
 
 #: ../src/cocon-files.c:315 ../src/cocon-files.c:1577 ../src/cocon-files.c:1757
 msgid "_Cancel"
@@ -163,20 +163,20 @@ msgstr "바꾸기(_R)"
 #: ../src/cocon-files.c:1803
 #, c-format
 msgid "Wrong password for “%s”"
-msgstr ""
+msgstr "“%s”의 비밀번호가 틀렸습니다"
 
 #: ../src/cocon-files.c:1803
 #, c-format
 msgid "“%s” is protected by a password"
-msgstr ""
+msgstr "“%s”은(는) 비밀번호로 보호되어 있습니다"
 
 #: ../src/cocon-files.c:1806
 msgid "Enter the password to extract it."
-msgstr ""
+msgstr "압축을 풀려면 비밀번호를 입력하세요."
 
 #: ../src/cocon-files.c:1813
 msgid "E_xtract"
-msgstr ""
+msgstr "압축 풀기(_X)"
 
 #: ../src/cocon-files.c:2101
 msgid "Cannot extract this file"
@@ -287,11 +287,11 @@ msgstr "새 파일"
 
 #: ../src/cocon-files.c:2981
 msgid "Archive"
-msgstr ""
+msgstr "압축 파일"
 
 #: ../src/cocon-files.c:2996
 msgid "Archive name"
-msgstr ""
+msgstr "압축 파일 이름"
 
 #: ../src/cocon-files.c:3095
 #, c-format
@@ -391,7 +391,7 @@ msgstr "여기에 압축 풀기(_X)"
 
 #: ../src/cocon-files.c:3574
 msgid "Compr_ess…"
-msgstr ""
+msgstr "압축하기(_E)…"
 
 #: ../src/cocon-files.c:3576
 msgid "Cu_t"

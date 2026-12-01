@@ -7,8 +7,8 @@ msgstr ""
 "Project-Id-Version: cocon-edit 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-29 21:15+0100\n"
-"PO-Revision-Date: 2026-11-28 18:07+0100\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"PO-Revision-Date: 2026-12-01 12:08+0900\n"
+"Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -19,475 +19,476 @@ msgstr ""
 #: ../src/cocon-edit.c:440 ../src/cocon-edit.c:2980 ../src/cocon-edit.c:5227
 #: ../src/cocon-edit.c:5356 ../src/cocon-edit.c:5397
 msgid "Read only"
-msgstr ""
+msgstr "읽기 전용"
 
 #: ../src/cocon-edit.c:442
 msgid "New file"
-msgstr ""
+msgstr "새 파일"
 
 #: ../src/cocon-edit.c:446 ../src/cocon-edit.c:5777
 msgid "Cocon Edit"
-msgstr ""
+msgstr "Cocon Edit"
 
 #: ../src/cocon-edit.c:468
 #, c-format
 msgid "Ln %d, Col %d"
-msgstr ""
+msgstr "줄 %d, 칸 %d"
 
 #: ../src/cocon-edit.c:474
 #, c-format
 msgid "Spaces: %d"
-msgstr ""
+msgstr "공백: %d"
 
 #: ../src/cocon-edit.c:474
 #, c-format
 msgid "Tab width: %d"
-msgstr ""
+msgstr "탭 너비: %d"
 
 #: ../src/cocon-edit.c:480
 msgid "OVR"
-msgstr ""
+msgstr "겹쳐쓰기"
 
 #: ../src/cocon-edit.c:480
 msgid "INS"
-msgstr ""
+msgstr "삽입"
 
 #: ../src/cocon-edit.c:531
 msgid "No recent file"
-msgstr ""
+msgstr "최근 파일 없음"
 
 #: ../src/cocon-edit.c:733
 msgid "Invalid pattern"
-msgstr ""
+msgstr "잘못된 패턴"
 
 #: ../src/cocon-edit.c:765
 msgid "No match"
-msgstr ""
+msgstr "일치하는 항목 없음"
 
 #: ../src/cocon-edit.c:786
 #, c-format
 msgid "%d of %u"
-msgstr ""
+msgstr "%2$u개 중 %1$d"
 
 #: ../src/cocon-edit.c:787
 #, c-format
 msgid "%u match"
 msgid_plural "%u matches"
-msgstr[0] ""
+msgstr[0] "%u개 일치"
 
 #: ../src/cocon-edit.c:939
 #, c-format
 msgid "%d replaced"
 msgid_plural "%d replaced"
-msgstr[0] ""
+msgstr[0] "%d개 바꿈"
 
 #: ../src/cocon-edit.c:1607
 msgid "No comment syntax for this file"
-msgstr ""
+msgstr "이 파일 형식에는 주석 문법이 없습니다"
 
 #: ../src/cocon-edit.c:2246
 msgid "Code copied"
-msgstr ""
+msgstr "코드를 복사했습니다"
 
 #: ../src/cocon-edit.c:2287
 msgid "Copy"
-msgstr ""
+msgstr "복사"
 
 #: ../src/cocon-edit.c:2291
 msgid "Copy the code"
-msgstr ""
+msgstr "코드 복사"
 
 #: ../src/cocon-edit.c:2947
 #, c-format
 msgid "No such file: %s"
-msgstr ""
+msgstr "파일이 없습니다: %s"
 
 #: ../src/cocon-edit.c:3197
 msgid "The viewer is for Markdown files"
-msgstr ""
+msgstr "보기 모드는 Markdown 파일에서만 쓸 수 있습니다"
 
 #: ../src/cocon-edit.c:3374
 msgid "Could not start cocon-su"
-msgstr ""
+msgstr "cocon-su를 시작할 수 없습니다"
 
 #: ../src/cocon-edit.c:3386
 msgid "You cannot change this file, it is opened read only."
-msgstr ""
+msgstr "읽기 전용으로 연 파일이라 수정할 수 없습니다."
 
 #: ../src/cocon-edit.c:3391 ../src/cocon-edit.c:5741
 msgid "Edit as _Root"
-msgstr ""
+msgstr "root로 편집(_R)"
 
 #: ../src/cocon-edit.c:3427
 #, c-format
 msgid "Untitled %d"
-msgstr ""
+msgstr "제목 없음 %d"
 
 #: ../src/cocon-edit.c:3428 ../src/cocon-edit.c:3557
 msgid "Untitled"
-msgstr ""
+msgstr "제목 없음"
 
 #: ../src/cocon-edit.c:3442
 msgid "This is not a text file."
-msgstr ""
+msgstr "텍스트 파일이 아닙니다."
 
 #. a char ISO-8859-1 lacks: UTF-8 now
 #: ../src/cocon-edit.c:3519
 msgid "Saved as UTF-8: the text does not fit in ISO-8859-1"
-msgstr ""
+msgstr "ISO-8859-1로 저장할 수 없는 문자가 있어 UTF-8로 저장했습니다"
 
 #: ../src/cocon-edit.c:3534
 #, c-format
 msgid "Could not save %s"
-msgstr ""
+msgstr "%s을(를) 저장할 수 없습니다"
 
 #: ../src/cocon-edit.c:3549 ../src/cocon-edit.c:3900 ../src/cocon-edit.c:4277
 msgid "_Cancel"
-msgstr ""
+msgstr "취소(_C)"
 
 #: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:3901 ../src/cocon-edit.c:5862
 msgid "_Save"
-msgstr ""
+msgstr "저장(_S)"
 
 #: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:4278 ../src/cocon-edit.c:5838
 msgid "_Open"
-msgstr ""
+msgstr "열기(_O)"
 
 #: ../src/cocon-edit.c:3574 ../src/cocon-edit.c:3584
 msgid "Saved"
-msgstr ""
+msgstr "저장됨"
 
 #: ../src/cocon-edit.c:3575
 msgid "Save As"
-msgstr ""
+msgstr "다른 이름으로 저장"
 
 #: ../src/cocon-edit.c:3753
 msgid "This file was deleted or moved. Save to keep it."
 msgstr ""
+"이 파일이 삭제되었거나 다른 곳으로 옮겨졌습니다. 남겨 두려면 저장하세요."
 
 #: ../src/cocon-edit.c:3754
 msgid "This file changed on disk, and your changes are not saved."
-msgstr ""
+msgstr "디스크의 파일이 바뀌었고, 편집한 내용은 아직 저장되지 않았습니다."
 
 #: ../src/cocon-edit.c:3759
 msgid "_Reload"
-msgstr ""
+msgstr "다시 불러오기(_R)"
 
 #: ../src/cocon-edit.c:3760
 msgid "_Keep Mine"
-msgstr ""
+msgstr "편집 내용 유지(_K)"
 
 #: ../src/cocon-edit.c:3817
 msgid "Reloaded: the file changed on disk"
-msgstr ""
+msgstr "디스크의 파일이 바뀌어 다시 불러왔습니다"
 
 #: ../src/cocon-edit.c:3895
 #, c-format
 msgid "Save the changes to “%s” before closing?"
-msgstr ""
+msgstr "닫기 전에 “%s”의 변경 내용을 저장할까요?"
 
 #: ../src/cocon-edit.c:3897
 msgid "Your changes are lost if you do not save them."
-msgstr ""
+msgstr "저장하지 않으면 변경 내용이 사라집니다."
 
 #: ../src/cocon-edit.c:3899
 msgid "Close _without Saving"
-msgstr ""
+msgstr "저장하지 않고 닫기(_W)"
 
 #: ../src/cocon-edit.c:3971 ../src/cocon-edit.c:3985
 #, c-format
 msgid "Could not open %s"
-msgstr ""
+msgstr "%s을(를) 열 수 없습니다"
 
 #: ../src/cocon-edit.c:3972
 msgid "This is a folder."
-msgstr ""
+msgstr "폴더입니다."
 
 #: ../src/cocon-edit.c:4078
 msgid "_Redo"
-msgstr ""
+msgstr "다시 실행(_R)"
 
 #: ../src/cocon-edit.c:4082
 msgid "_Undo"
-msgstr ""
+msgstr "실행 취소(_U)"
 
 #: ../src/cocon-edit.c:4202
 msgid "Close"
-msgstr ""
+msgstr "닫기"
 
 #: ../src/cocon-edit.c:4276
 msgid "Open"
-msgstr ""
+msgstr "열기"
 
 #: ../src/cocon-edit.c:4382 ../src/cocon-edit.c:4403 ../src/cocon-edit.c:4482
 #: ../src/cocon-edit.c:5908
 msgid "Plain Text"
-msgstr ""
+msgstr "일반 텍스트"
 
 #: ../src/cocon-edit.c:4461
 msgid "Filter"
-msgstr ""
+msgstr "필터"
 
 #: ../src/cocon-edit.c:4509
 msgid "_Edit"
-msgstr ""
+msgstr "편집(_E)"
 
 #: ../src/cocon-edit.c:4509 ../src/cocon-edit.c:5858
 msgid "_View"
-msgstr ""
+msgstr "보기(_V)"
 
 #: ../src/cocon-edit.c:4660
 msgid "Preferences"
-msgstr ""
+msgstr "설정"
 
 #: ../src/cocon-edit.c:4670
 msgid "_Font"
-msgstr ""
+msgstr "글꼴(_F)"
 
 #: ../src/cocon-edit.c:4679
 msgid "_Tab width"
-msgstr ""
+msgstr "탭 너비(_T)"
 
 #: ../src/cocon-edit.c:4691
 msgid "Insert _spaces for Tab"
-msgstr ""
+msgstr "Tab 대신 공백 넣기(_S)"
 
 #: ../src/cocon-edit.c:4692
 msgid "_Wrap lines"
-msgstr ""
+msgstr "자동 줄 바꿈(_W)"
 
 #: ../src/cocon-edit.c:4693
 msgid "Line _numbers"
-msgstr ""
+msgstr "줄 번호(_N)"
 
 #: ../src/cocon-edit.c:4694
 msgid "Open Markdown files in the _view"
-msgstr ""
+msgstr "Markdown 파일을 보기 모드로 열기(_V)"
 
 #: ../src/cocon-edit.c:4695
 msgid "Markdown _outline"
-msgstr ""
+msgstr "Markdown 목차(_O)"
 
 #: ../src/cocon-edit.c:4696
 msgid "_Reopen the last files when started without any"
-msgstr ""
+msgstr "파일 없이 시작하면 마지막 파일 다시 열기(_R)"
 
 #: ../src/cocon-edit.c:4747
 msgid "The help is not installed"
-msgstr ""
+msgstr "도움말이 설치되어 있지 않습니다"
 
 #: ../src/cocon-edit.c:4757
 msgid "Light text and code editor with a Markdown viewer"
-msgstr ""
+msgstr "Markdown 보기 기능을 갖춘 가벼운 텍스트·코드 편집기"
 
 #: ../src/cocon-edit.c:4759
 msgid "translator-credits"
-msgstr ""
+msgstr "Otrona <otrona@slitaz.org>"
 
 #: ../src/cocon-edit.c:4906
 msgid "_Check"
-msgstr ""
+msgstr "검사(_C)"
 
 #: ../src/cocon-edit.c:4907
 msgid "_Format"
-msgstr ""
+msgstr "코드 정리(_F)"
 
 #: ../src/cocon-edit.c:4924
 msgid "Output _Panel"
-msgstr ""
+msgstr "출력 패널(_P)"
 
 #: ../src/cocon-edit.c:4925
 msgid "Open the Tools _Folder"
-msgstr ""
+msgstr "도구 폴더 열기(_F)"
 
 #: ../src/cocon-edit.c:4926
 msgid "_Reload the Tools"
-msgstr ""
+msgstr "도구 다시 불러오기(_R)"
 
 #: ../src/cocon-edit.c:5184
 #, c-format
 msgid "%s: stopped after %d s"
-msgstr ""
+msgstr "%s: %d초 뒤 중지됨"
 
 #: ../src/cocon-edit.c:5185
 #, c-format
 msgid "%s: stopped"
-msgstr ""
+msgstr "%s: 중지됨"
 
 #: ../src/cocon-edit.c:5187
 #, c-format
 msgid "%s: exit status %d"
-msgstr ""
+msgstr "%s: 종료 코드 %d"
 
 #: ../src/cocon-edit.c:5191
 msgid "Check: no problems found"
-msgstr ""
+msgstr "검사: 문제 없음"
 
 #: ../src/cocon-edit.c:5194
 #, c-format
 msgid "Check: %s"
-msgstr ""
+msgstr "검사: %s"
 
 #: ../src/cocon-edit.c:5207
 msgid "Formatted"
-msgstr ""
+msgstr "코드를 정리했습니다"
 
 #: ../src/cocon-edit.c:5209
 msgid "Format: nothing to change"
-msgstr ""
+msgstr "코드 정리: 바꿀 부분 없음"
 
 #: ../src/cocon-edit.c:5215
 #, c-format
 msgid "Format: %s"
-msgstr ""
+msgstr "코드 정리: %s"
 
 #: ../src/cocon-edit.c:5233 ../src/cocon-edit.c:5256
 msgid "Nothing to change"
-msgstr ""
+msgstr "바꿀 부분 없음"
 
 #: ../src/cocon-edit.c:5317
 #, c-format
 msgid "Running %s…"
-msgstr ""
+msgstr "%s 실행 중…"
 
 #: ../src/cocon-edit.c:5335
 msgid "An action is already running"
-msgstr ""
+msgstr "이미 실행 중인 작업이 있습니다"
 
 #: ../src/cocon-edit.c:5349
 #, c-format
 msgid "%s is not for this syntax"
-msgstr ""
+msgstr "%s은(는) 이 형식에 쓸 수 없습니다"
 
 #: ../src/cocon-edit.c:5356
 msgid "Switch to the source to edit (Ctrl+E)"
-msgstr ""
+msgstr "편집하려면 원본으로 전환하세요 (Ctrl+E)"
 
 #: ../src/cocon-edit.c:5394
 msgid "No checker for this syntax"
-msgstr ""
+msgstr "이 형식에 쓸 검사 도구가 없습니다"
 
 #: ../src/cocon-edit.c:5394
 msgid "No formatter for this syntax"
-msgstr ""
+msgstr "이 형식에 쓸 코드 정리 도구가 없습니다"
 
 #: ../src/cocon-edit.c:5462
 #, c-format
 msgid "%u tools"
-msgstr ""
+msgstr "도구 %u개"
 
 #: ../src/cocon-edit.c:5493
 msgid "_Stop"
-msgstr ""
+msgstr "중지(_S)"
 
 #: ../src/cocon-edit.c:5498
 msgid "Close the panel (Escape)"
-msgstr ""
+msgstr "패널 닫기 (Esc)"
 
 #: ../src/cocon-edit.c:5677
 msgid "Find"
-msgstr ""
+msgstr "찾기"
 
 #: ../src/cocon-edit.c:5686
 msgid "Previous match (Shift+Enter)"
-msgstr ""
+msgstr "이전 항목 (Shift+Enter)"
 
 #: ../src/cocon-edit.c:5688
 msgid "Next match (Enter)"
-msgstr ""
+msgstr "다음 항목 (Enter)"
 
 #: ../src/cocon-edit.c:5691
 msgid "_Match case"
-msgstr ""
+msgstr "대소문자 구분(_M)"
 
 #: ../src/cocon-edit.c:5694
 msgid "Re_gular expression"
-msgstr ""
+msgstr "정규 표현식(_G)"
 
 #: ../src/cocon-edit.c:5705
 msgid "Close (Escape)"
-msgstr ""
+msgstr "닫기 (Esc)"
 
 #: ../src/cocon-edit.c:5711
 msgid "Replace with"
-msgstr ""
+msgstr "바꿀 내용"
 
 #: ../src/cocon-edit.c:5716
 msgid "_Replace"
-msgstr ""
+msgstr "바꾸기(_R)"
 
 #: ../src/cocon-edit.c:5719
 msgid "Replace _All"
-msgstr ""
+msgstr "모두 바꾸기(_A)"
 
 #: ../src/cocon-edit.c:5740
 msgid "Save _As…"
-msgstr ""
+msgstr "다른 이름으로 저장(_A)…"
 
 #: ../src/cocon-edit.c:5745
 msgid "_Find…"
-msgstr ""
+msgstr "찾기(_F)…"
 
 #: ../src/cocon-edit.c:5746
 msgid "Find and Re_place…"
-msgstr ""
+msgstr "찾아 바꾸기(_P)…"
 
 #: ../src/cocon-edit.c:5747
 msgid "_Go to Line…"
-msgstr ""
+msgstr "줄로 이동(_G)…"
 
 #: ../src/cocon-edit.c:5751
 msgid "Toggle _Comment"
-msgstr ""
+msgstr "주석 넣기/빼기(_C)"
 
 #: ../src/cocon-edit.c:5753
 msgid "_Tools"
-msgstr ""
+msgstr "도구(_T)"
 
 #: ../src/cocon-edit.c:5757
 msgid "_Preferences…"
-msgstr ""
+msgstr "설정(_P)…"
 
 #: ../src/cocon-edit.c:5761
 msgid "_Help"
-msgstr ""
+msgstr "도움말(_H)"
 
 #: ../src/cocon-edit.c:5762
 msgid "_About"
-msgstr ""
+msgstr "정보(_A)"
 
 #: ../src/cocon-edit.c:5839
 msgid "Open a file (Ctrl+O)"
-msgstr ""
+msgstr "파일 열기 (Ctrl+O)"
 
 #: ../src/cocon-edit.c:5843
 msgid "Recent files"
-msgstr ""
+msgstr "최근 파일"
 
 #: ../src/cocon-edit.c:5850
 msgid "New tab (Ctrl+N)"
-msgstr ""
+msgstr "새 탭 (Ctrl+N)"
 
 #: ../src/cocon-edit.c:5859
 msgid "Markdown view or source (Ctrl+E)"
-msgstr ""
+msgstr "Markdown 보기 또는 원본 (Ctrl+E)"
 
 #: ../src/cocon-edit.c:5863
 msgid "Save (Ctrl+S)"
-msgstr ""
+msgstr "저장 (Ctrl+S)"
 
 #: ../src/cocon-edit.c:5897
 msgid "Go to line (Ctrl+L)"
-msgstr ""
+msgstr "줄로 이동 (Ctrl+L)"
 
 #: ../src/cocon-edit.c:5906
 msgid "Syntax highlighting"
-msgstr ""
+msgstr "문법 강조"
 
 #: ../src/cocon-edit.c:5916
 msgid "_Line"
-msgstr ""
+msgstr "줄(_L)"
 
 #: ../src/cocon-edit.c:5919
 msgid "line:col"
-msgstr ""
+msgstr "줄:칸"

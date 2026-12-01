@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 17:09+0100\n"
-"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"PO-Revision-Date: 2026-12-01 12:08+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -155,11 +155,11 @@ msgstr "달력에 표시"
 
 #: ../src/cocon-prefs.c:498
 msgid "On the right"
-msgstr ""
+msgstr "오른쪽에"
 
 #: ../src/cocon-prefs.c:498
 msgid "Off: at the center of the panel"
-msgstr ""
+msgstr "끄면 패널 가운데"
 
 #: ../src/cocon-prefs.c:500 ../src/cocon-prefs.c:1432 ../src/cocon-prefs.c:1433
 msgid "Windows"
@@ -199,19 +199,19 @@ msgstr "화면에 표시할 시간(초) (프로그램이 따로 정하지 않을
 
 #: ../src/cocon-prefs.c:520
 msgid "Screen and lock"
-msgstr ""
+msgstr "화면과 잠금"
 
 #: ../src/cocon-prefs.c:521
 msgid "Screen"
-msgstr ""
+msgstr "화면"
 
 #: ../src/cocon-prefs.c:522
 msgid "Turn the screen off after"
-msgstr ""
+msgstr "화면 끄기 대기 시간"
 
 #: ../src/cocon-prefs.c:522
 msgid "Minutes without input, 0 = never"
-msgstr ""
+msgstr "입력이 없는 시간(분), 0 = 사용 안 함"
 
 #: ../src/cocon-prefs.c:524 ../src/cocon-prefs.c:1663
 msgid "Session"
@@ -219,33 +219,35 @@ msgstr "세션"
 
 #: ../src/cocon-prefs.c:525
 msgid "Lock the session after"
-msgstr ""
+msgstr "세션 잠금 대기 시간"
 
 #: ../src/cocon-prefs.c:526
 msgid ""
 "Minutes without input, 0 = never. Your windows stay open, your password "
 "unlocks"
 msgstr ""
+"입력이 없는 시간(분), 0 = 사용 안 함. 열린 창은 그대로 유지되며, 비밀번호로 "
+"잠금을 풉니다"
 
 #: ../src/cocon-prefs.c:528
 msgid "Lock before suspend"
-msgstr ""
+msgstr "절전 전에 잠그기"
 
 #: ../src/cocon-prefs.c:528
 msgid "From the logout dialog"
-msgstr ""
+msgstr "로그아웃 창에서 절전할 때"
 
 #: ../src/cocon-prefs.c:530
 msgid "Lock now"
-msgstr ""
+msgstr "지금 잠그기"
 
 #: ../src/cocon-prefs.c:530
 msgid "Also with Super+L"
-msgstr ""
+msgstr "Super+L로도 잠글 수 있음"
 
 #: ../src/cocon-prefs.c:531
 msgid "Lock"
-msgstr ""
+msgstr "잠그기"
 
 #: ../src/cocon-prefs.c:732
 msgid "Add an application"
@@ -413,7 +415,7 @@ msgstr "바탕화면 보기"
 
 #: ../src/cocon-prefs.c:1371
 msgid "Lock the screen"
-msgstr ""
+msgstr "화면 잠그기"
 
 #: ../src/cocon-prefs.c:1372
 msgid "Screenshot (with Alt: the window, Shift: an area)"
@@ -591,51 +593,51 @@ msgstr "세션과 함께 시작됨"
 
 #: ../src/cocon-prefs.c:1875
 msgid "Files and desktop"
-msgstr ""
+msgstr "파일과 바탕화면"
 
 #: ../src/cocon-prefs.c:1880
 msgid "System Monitor"
-msgstr ""
+msgstr "시스템 모니터"
 
 #: ../src/cocon-prefs.c:1881
 msgid "Media Player"
-msgstr ""
+msgstr "미디어 플레이어"
 
 #: ../src/cocon-prefs.c:1882
 msgid "Screenshot"
-msgstr ""
+msgstr "스크린샷"
 
 #: ../src/cocon-prefs.c:1993
 #, c-format
 msgid "%.1f MiB"
-msgstr ""
+msgstr "%.1f MiB"
 
 #: ../src/cocon-prefs.c:2027
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
-msgstr[0] ""
+msgstr[0] "%s, 프로세스 %d개"
 
 #: ../src/cocon-prefs.c:2036
 msgid "No Cocon tool is running"
-msgstr ""
+msgstr "실행 중인 Cocon 도구가 없습니다"
 
 #: ../src/cocon-prefs.c:2039
 msgid "Total"
-msgstr ""
+msgstr "합계"
 
 #: ../src/cocon-prefs.c:2056
 #, c-format
 msgid "%s, %.1f %% of the RAM"
-msgstr ""
+msgstr "%s, RAM의 %.1f %%"
 
 #: ../src/cocon-prefs.c:2082
 msgid "Memory"
-msgstr ""
+msgstr "메모리"
 
 #: ../src/cocon-prefs.c:2084
 msgid "Cocon desktop"
-msgstr ""
+msgstr "Cocon 데스크톱"
 
 #: ../src/cocon-prefs.c:2085
 msgid ""
@@ -643,6 +645,9 @@ msgid ""
 "what the Cocon desktop really uses. What you do not need can be turned off "
 "in Startup."
 msgstr ""
+"여러 프로그램이 함께 쓰는 메모리는 각 프로그램에 고르게 배분해 계산하므로, 합"
+"계가 Cocon 데스크톱이 실제로 쓰는 메모리입니다. 필요 없는 도구는 시작 프로그"
+"램에서 끌 수 있습니다."
 
 #: ../src/cocon-prefs.c:2114
 msgid "Cocon Desktop Preferences"

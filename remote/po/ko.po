@@ -7,8 +7,8 @@ msgstr ""
 "Project-Id-Version: cocon-remote 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
 "POT-Creation-Date: 2026-11-28 01:20+0100\n"
-"PO-Revision-Date: 2026-11-28 01:20+0100\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"PO-Revision-Date: 2026-12-01 12:08+0900\n"
+"Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -17,118 +17,118 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 msgid "Done."
-msgstr ""
+msgstr "완료."
 
 msgid "Failed, exit code"
-msgstr ""
+msgstr "실패, 종료 코드"
 
 msgid "Press Enter to close."
-msgstr ""
+msgstr "Enter를 누르면 닫힙니다."
 
 msgid "Could not start the command"
-msgstr ""
+msgstr "명령을 시작할 수 없습니다"
 
 msgid "Could not open a terminal"
-msgstr ""
+msgstr "터미널을 열 수 없습니다"
 
 msgid "No server"
-msgstr ""
+msgstr "서버 없음"
 
 msgid "Type the name or the address of the server."
-msgstr ""
+msgstr "서버 이름이나 주소를 입력하세요."
 
 msgid "_Cancel"
-msgstr ""
+msgstr "취소(_C)"
 
 msgid "_Select"
-msgstr ""
+msgstr "선택(_S)"
 
 msgid "Folder to Send"
-msgstr ""
+msgstr "보낼 폴더"
 
 msgid "Files to Send"
-msgstr ""
+msgstr "보낼 파일"
 
 msgid "No remote path"
-msgstr ""
+msgstr "원격 경로 없음"
 
 msgid "Type the path of the file or folder to download."
-msgstr ""
+msgstr "받을 파일이나 폴더의 경로를 입력하세요."
 
 msgid "Download To"
-msgstr ""
+msgstr "받을 위치"
 
 msgid "SSH Key"
-msgstr ""
+msgstr "SSH 키"
 
 msgid "Remote Connection"
-msgstr ""
+msgstr "원격 접속"
 
 msgid "Terminal and file copy over SSH"
-msgstr ""
+msgstr "SSH로 터미널 접속과 파일 복사"
 
 msgid "No saved server"
-msgstr ""
+msgstr "저장된 서버 없음"
 
 msgid "New server"
-msgstr ""
+msgstr "새 서버"
 
 msgid "Forget this server"
-msgstr ""
+msgstr "목록에서 이 서버 삭제"
 
 msgid "Server"
-msgstr ""
+msgstr "서버"
 
 msgid "_Host"
-msgstr ""
+msgstr "호스트(_H)"
 
 msgid "name or address"
-msgstr ""
+msgstr "이름 또는 주소"
 
 msgid "_User"
-msgstr ""
+msgstr "사용자(_U)"
 
 msgid "_Port"
-msgstr ""
+msgstr "포트(_P)"
 
 msgid "SSH _key"
-msgstr ""
+msgstr "SSH 키(_K)"
 
 msgid "optional, default keys otherwise"
-msgstr ""
+msgstr "선택 사항, 비우면 기본 키 사용"
 
 msgid "Choose a key"
-msgstr ""
+msgstr "키 선택"
 
 msgid "_Options"
-msgstr ""
+msgstr "옵션(_O)"
 
 msgid "extra ssh and scp options"
-msgstr ""
+msgstr "ssh와 scp 추가 옵션"
 
 msgid "The password is asked in the terminal and never saved."
-msgstr ""
+msgstr "비밀번호는 터미널에서 입력받으며 저장하지 않습니다."
 
 msgid "Open _Terminal"
-msgstr ""
+msgstr "터미널 열기(_T)"
 
 msgid "Copy Files"
-msgstr ""
+msgstr "파일 복사"
 
 msgid "_Remote path"
-msgstr ""
+msgstr "원격 경로(_R)"
 
 msgid "empty = home folder"
-msgstr ""
+msgstr "비우면 홈 폴더"
 
 msgid "Where files are sent to, or the file or folder to download."
-msgstr ""
+msgstr "파일을 보낼 위치, 또는 받을 파일이나 폴더"
 
 msgid "_Download…"
-msgstr ""
+msgstr "받기(_D)…"
 
 msgid "Send Fo_lder…"
-msgstr ""
+msgstr "폴더 보내기(_L)…"
 
 msgid "_Send Files…"
-msgstr ""
+msgstr "파일 보내기(_S)…"

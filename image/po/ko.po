@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-image\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 13:58+0100\n"
-"PO-Revision-Date: 2026-11-29 22:50+0100\n"
+"PO-Revision-Date: 2026-12-01 12:08+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -20,461 +20,462 @@ msgstr ""
 #: ../src/cocon-image.c:367 ../src/cocon-image.c:793 ../src/cocon-image.c:970
 #: ../src/cocon-image.c:1587
 msgid "Not enough memory for this image."
-msgstr ""
+msgstr "이 그림을 열기에는 메모리가 부족합니다."
 
 #: ../src/cocon-image.c:369
 msgid "This file cannot be opened."
-msgstr ""
+msgstr "이 파일은 열 수 없습니다."
 
 #: ../src/cocon-image.c:436 ../src/cocon-image.c:1974 ../src/cocon-image.c:2374
 msgid "Cocon Image"
-msgstr ""
+msgstr "Cocon Image"
 
 #. edit mode: the selection size, else the color just picked
 #: ../src/cocon-image.c:449
 #, c-format
 msgid "selection %d × %d"
-msgstr ""
+msgstr "선택 영역 %d × %d"
 
 #: ../src/cocon-image.c:573
 msgid "Open an image or drop one here"
-msgstr ""
+msgstr "그림을 열거나 여기에 끌어다 놓으세요"
 
 #: ../src/cocon-image.c:717
 msgid "This image cannot be moved to the trash."
-msgstr ""
+msgstr "이 그림은 휴지통으로 옮길 수 없습니다."
 
 #: ../src/cocon-image.c:958
 msgid "This file type cannot be written."
-msgstr ""
+msgstr "이 파일 형식으로는 저장할 수 없습니다."
 
 #: ../src/cocon-image.c:959
 msgid "Use a name ending in .png or .jpg."
-msgstr ""
+msgstr ".png나 .jpg로 끝나는 이름을 사용하세요."
 
 #: ../src/cocon-image.c:981
 msgid "The image cannot be saved."
-msgstr ""
+msgstr "그림을 저장할 수 없습니다."
 
 #: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
 msgid "_Save"
-msgstr ""
+msgstr "저장(_S)"
 
 #: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
 #: ../src/cocon-image.c:1473 ../src/cocon-image.c:1822
 msgid "_Cancel"
-msgstr ""
+msgstr "취소(_C)"
 
 #: ../src/cocon-image.c:1040
 msgid "Save the image as"
-msgstr ""
+msgstr "그림을 다른 이름으로 저장"
 
 #: ../src/cocon-image.c:1052
 msgid "Save the selection as a new image"
-msgstr ""
+msgstr "선택 영역을 새 그림으로 저장"
 
 #: ../src/cocon-image.c:1087
 #, c-format
 msgid "Save the changes to “%s”?"
-msgstr ""
+msgstr "“%s”의 변경 내용을 저장할까요?"
 
 #: ../src/cocon-image.c:1089
 msgid "They are lost if you do not save them."
-msgstr ""
+msgstr "저장하지 않으면 변경 내용이 사라집니다."
 
 #: ../src/cocon-image.c:1090
 msgid "_Discard"
-msgstr ""
+msgstr "저장 안 함(_D)"
 
 #: ../src/cocon-image.c:1210
 msgid "Selection: drag over the image (M)"
-msgstr ""
+msgstr "선택: 그림 위에서 드래그 (M)"
 
 #: ../src/cocon-image.c:1212
 msgid "Pencil (D)"
-msgstr ""
+msgstr "연필 (D)"
 
 #: ../src/cocon-image.c:1213
 msgid "Color picker (I)"
-msgstr ""
+msgstr "스포이트 (I)"
 
 #. color and width go here
 #: ../src/cocon-image.c:1215
 msgid "Rotate left (Shift+R)"
-msgstr ""
+msgstr "왼쪽으로 회전 (Shift+R)"
 
 #: ../src/cocon-image.c:1217
 msgid "Rotate right (R)"
-msgstr ""
+msgstr "오른쪽으로 회전 (R)"
 
 #: ../src/cocon-image.c:1219
 msgid "Flip horizontally (H)"
-msgstr ""
+msgstr "좌우 뒤집기 (H)"
 
 #: ../src/cocon-image.c:1221
 msgid "Flip vertically (V)"
-msgstr ""
+msgstr "상하 뒤집기 (V)"
 
 #: ../src/cocon-image.c:1223
 msgid "Crop"
-msgstr ""
+msgstr "자르기"
 
 #: ../src/cocon-image.c:1223
 msgid "Keep the selection only (Enter)"
-msgstr ""
+msgstr "선택 영역만 남기기 (Enter)"
 
 #: ../src/cocon-image.c:1224
 msgid "New Image"
-msgstr ""
+msgstr "새 그림"
 
 #: ../src/cocon-image.c:1224
 msgid "Save the selection as a new image (Ctrl+N)"
-msgstr ""
+msgstr "선택 영역을 새 그림으로 저장 (Ctrl+N)"
 
 #: ../src/cocon-image.c:1239
 msgid "Pencil color"
-msgstr ""
+msgstr "연필 색"
 
 #: ../src/cocon-image.c:1245
 msgid "Pencil width, in pixels ([ and ])"
-msgstr ""
+msgstr "연필 굵기, 픽셀 단위 ([ 및 ])"
 
 #: ../src/cocon-image.c:1255
 msgid "Plugins"
-msgstr ""
+msgstr "플러그인"
 
 #: ../src/cocon-image.c:1258
 msgid "Run a plugin on the selection, else on the image"
-msgstr ""
+msgstr "선택 영역(없으면 그림 전체)에 플러그인 실행"
 
 #: ../src/cocon-image.c:1262
 msgid "Save (Ctrl+S)"
-msgstr ""
+msgstr "저장 (Ctrl+S)"
 
 #: ../src/cocon-image.c:1264
 msgid "Undo (Ctrl+Z)"
-msgstr ""
+msgstr "실행 취소 (Ctrl+Z)"
 
 #: ../src/cocon-image.c:1451
 msgid "Open the Plugins _Folder"
-msgstr ""
+msgstr "플러그인 폴더 열기(_F)"
 
 #: ../src/cocon-image.c:1452
 msgid "_Reload the Plugins"
-msgstr ""
+msgstr "플러그인 다시 불러오기(_R)"
 
 #: ../src/cocon-image.c:1464
 msgid "The plugins folder cannot be opened."
-msgstr ""
+msgstr "플러그인 폴더를 열 수 없습니다."
 
 #: ../src/cocon-image.c:1474
 msgid "_Apply"
-msgstr ""
+msgstr "적용(_A)"
 
 #: ../src/cocon-image.c:1517
 #, c-format
 msgid "Running “%s”…"
-msgstr ""
+msgstr "“%s” 실행 중…"
 
 #: ../src/cocon-image.c:1557
 msgid "The plugin cannot be started."
-msgstr ""
+msgstr "플러그인을 시작할 수 없습니다."
 
 #: ../src/cocon-image.c:1583
 #, c-format
 msgid "“%s” failed."
-msgstr ""
+msgstr "“%s” 실행 중 오류가 났습니다."
 
 #: ../src/cocon-image.c:1589
 msgid "The result of the plugin cannot be read."
-msgstr ""
+msgstr "플러그인 결과를 읽을 수 없습니다."
 
 #: ../src/cocon-image.c:1648
 msgid "_Previous Image"
-msgstr ""
+msgstr "이전 그림(_P)"
 
 #: ../src/cocon-image.c:1649
 msgid "_Next Image"
-msgstr ""
+msgstr "다음 그림(_N)"
 
 #: ../src/cocon-image.c:1650
 msgid "Leave _Fullscreen"
-msgstr ""
+msgstr "전체 화면 끝내기(_F)"
 
 #: ../src/cocon-image.c:1821 ../src/cocon-image.c:2015
 msgid "Open images"
-msgstr ""
+msgstr "그림 열기"
 
 #: ../src/cocon-image.c:1822
 msgid "_Open"
-msgstr ""
+msgstr "열기(_O)"
 
 #: ../src/cocon-image.c:1826 ../src/cocon-image.c:1987
 msgid "Images"
-msgstr ""
+msgstr "그림"
 
 #: ../src/cocon-image.c:1830
 msgid "All files"
-msgstr ""
+msgstr "모든 파일"
 
 #: ../src/cocon-image.c:1976
 msgid "Light image viewer and editor for SliTaz"
-msgstr ""
+msgstr "SliTaz용 가벼운 그림 보기·편집 도구"
 
 #: ../src/cocon-image.c:1988
 msgid "Space"
-msgstr ""
+msgstr "Space"
 
 #: ../src/cocon-image.c:1988
 msgid "Page Down"
-msgstr ""
+msgstr "Page Down"
 
 #: ../src/cocon-image.c:1988 ../src/cocon-image.c:2224
 msgid "Next image"
-msgstr ""
+msgstr "다음 그림"
 
 #: ../src/cocon-image.c:1989
 msgid "Backspace"
-msgstr ""
+msgstr "Backspace"
 
 #: ../src/cocon-image.c:1989
 msgid "Page Up"
-msgstr ""
+msgstr "Page Up"
 
 #: ../src/cocon-image.c:1989 ../src/cocon-image.c:2223
 msgid "Previous image"
-msgstr ""
+msgstr "이전 그림"
 
 #: ../src/cocon-image.c:1990
 msgid "Home"
-msgstr ""
+msgstr "Home"
 
 #: ../src/cocon-image.c:1990
 msgid "End"
-msgstr ""
+msgstr "End"
 
 #: ../src/cocon-image.c:1990
 msgid "First and last image"
-msgstr ""
+msgstr "첫 그림과 마지막 그림"
 
 #: ../src/cocon-image.c:1991
 msgid "Ctrl+wheel"
-msgstr ""
+msgstr "Ctrl+휠"
 
 #: ../src/cocon-image.c:1991
 msgid "Previous and next image"
-msgstr ""
+msgstr "이전 그림과 다음 그림"
 
 #: ../src/cocon-image.c:1992
 msgid "Zoom"
-msgstr ""
+msgstr "확대/축소"
 
 #: ../src/cocon-image.c:1993
 msgid "Wheel"
-msgstr ""
+msgstr "휠"
 
 #: ../src/cocon-image.c:1993
 msgid "Zoom in and out"
-msgstr ""
+msgstr "확대와 축소"
 
 #: ../src/cocon-image.c:1994
 msgid "Best fit"
-msgstr ""
+msgstr "창에 맞추기"
 
 #: ../src/cocon-image.c:1995
 msgid "Normal size"
-msgstr ""
+msgstr "원래 크기"
 
 #: ../src/cocon-image.c:1996
 msgid "Move a zoomed image"
-msgstr ""
+msgstr "확대한 그림 이동"
 
 #: ../src/cocon-image.c:1997
 msgid "View"
-msgstr ""
+msgstr "보기"
 
 #: ../src/cocon-image.c:1998 ../src/cocon-image.c:2238
 msgid "Fullscreen"
-msgstr ""
+msgstr "전체 화면"
 
 #: ../src/cocon-image.c:1999
 msgid "Slideshow"
-msgstr ""
+msgstr "슬라이드쇼"
 
 #: ../src/cocon-image.c:2000
 msgid "Esc"
-msgstr ""
+msgstr "Esc"
 
 #: ../src/cocon-image.c:2000
 msgid "Leave the fullscreen or the slideshow"
-msgstr ""
+msgstr "전체 화면이나 슬라이드쇼 끝내기"
 
 #: ../src/cocon-image.c:2001
 msgid "Keyboard shortcuts"
-msgstr ""
+msgstr "단축키"
 
 #: ../src/cocon-image.c:2002
 msgid "Quit"
-msgstr ""
+msgstr "끝내기"
 
 #. second column
 #: ../src/cocon-image.c:2004
 msgid "Edit"
-msgstr ""
+msgstr "편집"
 
 #: ../src/cocon-image.c:2005
 msgid "Edit mode"
-msgstr ""
+msgstr "편집 모드"
 
 #: ../src/cocon-image.c:2006
 msgid "Selection tool"
-msgstr ""
+msgstr "선택 도구"
 
 #: ../src/cocon-image.c:2007
 msgid "Pencil"
-msgstr ""
+msgstr "연필"
 
 #: ../src/cocon-image.c:2008
 msgid "Color picker"
-msgstr ""
+msgstr "스포이트"
 
 #: ../src/cocon-image.c:2009
 msgid "Pencil width"
-msgstr ""
+msgstr "연필 굵기"
 
 #: ../src/cocon-image.c:2010
 msgid "Shift+R"
-msgstr ""
+msgstr "Shift+R"
 
 #: ../src/cocon-image.c:2010
 msgid "Rotate right and left"
-msgstr ""
+msgstr "오른쪽·왼쪽으로 회전"
 
 #: ../src/cocon-image.c:2011
 msgid "Flip horizontally and vertically"
-msgstr ""
+msgstr "좌우·상하 뒤집기"
 
 #: ../src/cocon-image.c:2012
 msgid "Enter"
-msgstr ""
+msgstr "Enter"
 
 #: ../src/cocon-image.c:2012
 msgid "Crop to the selection"
-msgstr ""
+msgstr "선택 영역으로 자르기"
 
 #: ../src/cocon-image.c:2013
 msgid "Undo"
-msgstr ""
+msgstr "실행 취소"
 
 #: ../src/cocon-image.c:2014
 msgid "File"
-msgstr ""
+msgstr "파일"
 
 #: ../src/cocon-image.c:2016
 msgid "Save"
-msgstr ""
+msgstr "저장"
 
 #: ../src/cocon-image.c:2017
 msgid "Ctrl+Shift+S"
-msgstr ""
+msgstr "Ctrl+Shift+S"
 
 #: ../src/cocon-image.c:2017
 msgid "Save as"
-msgstr ""
+msgstr "다른 이름으로 저장"
 
 #: ../src/cocon-image.c:2018
 msgid "Selection as a new image"
-msgstr ""
+msgstr "선택 영역을 새 그림으로"
 
 #: ../src/cocon-image.c:2019
 msgid "Copy the selection or the image"
-msgstr ""
+msgstr "선택 영역이나 그림 복사"
 
 #: ../src/cocon-image.c:2020
 msgid "Delete"
-msgstr ""
+msgstr "Delete"
 
 #: ../src/cocon-image.c:2020
 msgid "Move to the trash"
-msgstr ""
+msgstr "휴지통으로 옮기기"
 
 #: ../src/cocon-image.c:2024
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "단축키"
 
 #. only what has no button in the header or the edit bar
 #: ../src/cocon-image.c:2101
 msgid "Zoom _In"
-msgstr ""
+msgstr "확대(_I)"
 
 #: ../src/cocon-image.c:2102
 msgid "Zoom O_ut"
-msgstr ""
+msgstr "축소(_U)"
 
 #: ../src/cocon-image.c:2103
 msgid "_Best Fit"
-msgstr ""
+msgstr "창에 맞추기(_B)"
 
 #: ../src/cocon-image.c:2104
 msgid "Normal Si_ze"
-msgstr ""
+msgstr "원래 크기(_Z)"
 
 #: ../src/cocon-image.c:2106
 msgid "_Slideshow"
-msgstr ""
+msgstr "슬라이드쇼(_S)"
 
 #: ../src/cocon-image.c:2109
 msgid "_Copy"
-msgstr ""
+msgstr "복사(_C)"
 
 #: ../src/cocon-image.c:2110
 msgid "Save _As…"
-msgstr ""
+msgstr "다른 이름으로 저장(_A)…"
 
 #: ../src/cocon-image.c:2111
 msgid "_Revert"
-msgstr ""
+msgstr "저장한 상태로 되돌리기(_R)"
 
 #: ../src/cocon-image.c:2113
 msgid "Move to the _Trash"
-msgstr ""
+msgstr "휴지통으로 옮기기(_T)"
 
 #: ../src/cocon-image.c:2115
 msgid "_Keyboard Shortcuts"
-msgstr ""
+msgstr "단축키(_K)"
 
 #: ../src/cocon-image.c:2116
 msgid "_About Cocon Image"
-msgstr ""
+msgstr "Cocon Image 정보(_A)"
 
 #: ../src/cocon-image.c:2126
 #, c-format
 msgid "%d second"
 msgid_plural "%d seconds"
-msgstr[0] ""
+msgstr[0] "%d초"
 
 #: ../src/cocon-image.c:2133
 msgid "Slideshow _Delay"
-msgstr ""
+msgstr "슬라이드쇼 간격(_D)"
 
 #: ../src/cocon-image.c:2220
 msgid "Open"
-msgstr ""
+msgstr "열기"
 
 #: ../src/cocon-image.c:2242
 msgid "Edit mode (E)"
-msgstr ""
+msgstr "편집 모드 (E)"
 
 #: ../src/cocon-image.c:2383
 msgid "Start in fullscreen"
-msgstr ""
+msgstr "전체 화면으로 시작"
 
 #: ../src/cocon-image.c:2385
 msgid "Start the slideshow"
-msgstr ""
+msgstr "슬라이드쇼로 시작"
 
 #: ../src/cocon-image.c:2387
 msgid ""
 "No window: write IN changed to OUT (gray, invert, pixelate:SIZE, resize:"
 "WIDTH)"
 msgstr ""
+"창 없이: IN을 변환해 OUT으로 저장 (gray, invert, pixelate:SIZE, resize:WIDTH)"

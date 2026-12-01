@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-ctrl\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 14:14+0100\n"
-"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"PO-Revision-Date: 2026-12-01 12:08+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -186,7 +186,7 @@ msgstr "시스템 모니터"
 
 #: ../src/cocon-ctrl.c:2198
 msgid "Lock Screen"
-msgstr ""
+msgstr "화면 잠금"
 
 #: ../src/cocon-ctrl.c:2213
 msgid "Log Out"

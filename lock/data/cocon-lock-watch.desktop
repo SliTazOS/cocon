@@ -2,8 +2,10 @@
 Type=Application
 Name=Screen Lock
 Name[fr]=Verrouillage de l'écran
+Name[ko]=화면 잠금
 Comment=Turn the screen off and lock the session when idle
 Comment[fr]=Éteint l'écran et verrouille la session après une période d'inactivité
+Comment[ko]=입력이 없으면 화면을 끄고 세션을 잠급니다
 Icon=cocon-lock
 Exec=cocon-lock-watch
 OnlyShowIn=Cocon;

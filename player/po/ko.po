@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-player\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 10:14+0100\n"
-"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"PO-Revision-Date: 2026-12-01 12:08+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -49,11 +49,11 @@ msgstr "미디어 플레이어"
 
 #: ../src/cocon-player.c:1246 ../src/cocon-player.c:2043
 msgid "Save the playlist"
-msgstr ""
+msgstr "재생 목록 저장"
 
 #: ../src/cocon-player.c:1247
 msgid "_Save"
-msgstr ""
+msgstr "저장(_S)"
 
 #: ../src/cocon-player.c:1247 ../src/cocon-player.c:1801
 msgid "_Cancel"
@@ -61,16 +61,16 @@ msgstr "취소(_C)"
 
 #: ../src/cocon-player.c:1251
 msgid "Playlists"
-msgstr ""
+msgstr "재생 목록"
 
 #: ../src/cocon-player.c:1266 ../src/cocon-player.c:1390
 #: ../src/cocon-player.c:2037 ../src/cocon-player.c:2148
 msgid "Playlist"
-msgstr ""
+msgstr "재생 목록"
 
 #: ../src/cocon-player.c:1287
 msgid "Could not save the playlist"
-msgstr ""
+msgstr "재생 목록을 저장할 수 없습니다"
 
 #: ../src/cocon-player.c:1392 ../src/cocon-player.c:1645
 msgid "Open or drop a video or sound file"
@@ -78,7 +78,7 @@ msgstr "영상이나 소리 파일을 열거나 끌어다 놓으세요"
 
 #: ../src/cocon-player.c:1399
 msgid "Click or press Space to play"
-msgstr ""
+msgstr "클릭하거나 Space를 누르면 재생합니다"
 
 #: ../src/cocon-player.c:1800
 msgid "Open a media file"
@@ -98,79 +98,79 @@ msgstr "모든 파일"
 
 #: ../src/cocon-player.c:1844
 msgid "Loop: off"
-msgstr ""
+msgstr "반복: 끔"
 
 #: ../src/cocon-player.c:1844
 msgid "Loop: all files"
-msgstr ""
+msgstr "반복: 전체"
 
 #: ../src/cocon-player.c:1845
 msgid "Loop: this file"
-msgstr ""
+msgstr "반복: 이 파일"
 
 #: ../src/cocon-player.c:2019
 msgid "Light video and music player for SliTaz"
-msgstr ""
+msgstr "SliTaz용 가벼운 영상·음악 플레이어"
 
 #: ../src/cocon-player.c:2028
 msgid "Playback"
-msgstr ""
+msgstr "재생"
 
 #: ../src/cocon-player.c:2029
 msgid "Play or pause"
-msgstr ""
+msgstr "재생 또는 일시 정지"
 
 #: ../src/cocon-player.c:2030
 msgid "Back 10 seconds"
-msgstr ""
+msgstr "10초 뒤로"
 
 #: ../src/cocon-player.c:2031
 msgid "Forward 10 seconds"
-msgstr ""
+msgstr "10초 앞으로"
 
 #: ../src/cocon-player.c:2032
 msgid "Back to the start"
-msgstr ""
+msgstr "처음으로"
 
 #: ../src/cocon-player.c:2033
 msgid "Volume up"
-msgstr ""
+msgstr "음량 키우기"
 
 #: ../src/cocon-player.c:2034
 msgid "Volume down"
-msgstr ""
+msgstr "음량 줄이기"
 
 #: ../src/cocon-player.c:2035
 msgid "Mute"
-msgstr ""
+msgstr "음소거"
 
 #: ../src/cocon-player.c:2036
 msgid "Loop: off, all files, this file"
-msgstr ""
+msgstr "반복: 끔, 전체, 이 파일"
 
 #: ../src/cocon-player.c:2038
 msgid "Previous file"
-msgstr ""
+msgstr "이전 파일"
 
 #: ../src/cocon-player.c:2039
 msgid "Next file"
-msgstr ""
+msgstr "다음 파일"
 
 #: ../src/cocon-player.c:2040
 msgid "Show or hide the playlist"
-msgstr ""
+msgstr "재생 목록 보기/숨기기"
 
 #: ../src/cocon-player.c:2041
 msgid "Remove the selected file"
-msgstr ""
+msgstr "선택한 파일 제거"
 
 #: ../src/cocon-player.c:2042
 msgid "Open files"
-msgstr ""
+msgstr "파일 열기"
 
 #: ../src/cocon-player.c:2044
 msgid "Window"
-msgstr ""
+msgstr "창"
 
 #: ../src/cocon-player.c:2045 ../src/cocon-player.c:2256
 msgid "Fullscreen"
@@ -178,47 +178,47 @@ msgstr "전체 화면"
 
 #: ../src/cocon-player.c:2046
 msgid "Leave fullscreen"
-msgstr ""
+msgstr "전체 화면 끝내기"
 
 #: ../src/cocon-player.c:2047
 msgid "Keyboard shortcuts"
-msgstr ""
+msgstr "단축키"
 
 #: ../src/cocon-player.c:2048
 msgid "Quit"
-msgstr ""
+msgstr "끝내기"
 
 #: ../src/cocon-player.c:2081
 msgid "_Open Files…"
-msgstr ""
+msgstr "파일 열기(_O)…"
 
 #: ../src/cocon-player.c:2082
 msgid "_Save the Playlist…"
-msgstr ""
+msgstr "재생 목록 저장(_S)…"
 
 #: ../src/cocon-player.c:2083
 msgid "_Clear the Playlist"
-msgstr ""
+msgstr "재생 목록 비우기(_C)"
 
 #: ../src/cocon-player.c:2087
 msgid "Loop _Off"
-msgstr ""
+msgstr "반복 끔(_O)"
 
 #: ../src/cocon-player.c:2088
 msgid "Loop _All Files"
-msgstr ""
+msgstr "전체 반복(_A)"
 
 #: ../src/cocon-player.c:2089
 msgid "Loop _This File"
-msgstr ""
+msgstr "이 파일 반복(_T)"
 
 #: ../src/cocon-player.c:2093
 msgid "_Keyboard Shortcuts"
-msgstr ""
+msgstr "단축키(_K)"
 
 #: ../src/cocon-player.c:2094
 msgid "_About Media Player"
-msgstr ""
+msgstr "미디어 플레이어 정보(_A)"
 
 #: ../src/cocon-player.c:2133
 msgid "Open"
@@ -226,4 +226,4 @@ msgstr "열기"
 
 #: ../src/cocon-player.c:2335
 msgid "Start in the music view, with the last playlist"
-msgstr ""
+msgstr "음악 보기에서 마지막 재생 목록으로 시작"
