@@ -749,9 +749,9 @@ static void options_dialog(void) {
 
     GtkWidget *modes = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
     gtk_box_set_homogeneous(GTK_BOX(modes), TRUE);
-    GtkWidget *full = mode_button(_("_Screen"), "video-display", MODE_FULL);
-    GtkWidget *win = mode_button(_("_Window"), "preferences-system-windows", MODE_WINDOW);
-    GtkWidget *area = mode_button(_("_Area"), "edit-select-all", MODE_AREA);
+    GtkWidget *full = mode_button(_("_Screen"), "cocon-shot-screen", MODE_FULL);
+    GtkWidget *win = mode_button(_("_Window"), "cocon-shot-window", MODE_WINDOW);
+    GtkWidget *area = mode_button(_("_Area"), "cocon-shot-area", MODE_AREA);
     gtk_box_pack_start(GTK_BOX(modes), full, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(modes), win, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(modes), area, TRUE, TRUE, 0);

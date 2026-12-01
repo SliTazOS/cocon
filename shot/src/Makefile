@@ -27,7 +27,9 @@ clean:
 install: cocon-shot
 	install -Dm755 cocon-shot $(DESTDIR)$(BINDIR)/cocon-shot
 	install -Dm644 ../data/cocon-shot.desktop $(DESTDIR)$(DATADIR)/applications/cocon-shot.desktop
-	install -Dm644 ../data/icons/hicolor/scalable/apps/cocon-shot.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/cocon-shot.svg
+	for i in cocon-shot cocon-shot-screen cocon-shot-window cocon-shot-area; do \
+		install -Dm644 ../data/icons/hicolor/scalable/apps/$$i.svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$$i.svg; \
+	done
 	for s in 22 24 32 48; do \
 		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-shot.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-shot.png; \
 	done
