@@ -25,7 +25,7 @@ msgid "cannot read the screen"
 msgstr "ekranı okuyamıyorum"
 
 msgid "Screenshot"
-msgstr "Ekran görüntüsü"
+msgstr "EkranResmi"
 
 msgid "A file named \"%s\" already exists. Replace it?"
 msgstr "\"%s\" adlı dosya mevcut. Değiştirilsin mi?"

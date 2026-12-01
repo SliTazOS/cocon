@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:09+0100\n"
+"POT-Creation-Date: 2026-12-01 13:59+0300\n"
 "PO-Revision-Date: 2026-11-30 11:59+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -119,7 +119,7 @@ msgstr "GTK tema ayarları"
 msgid "More options…"
 msgstr "Daha fazla seçenek…"
 
-#: ../src/cocon-prefs.c:491 ../src/cocon-prefs.c:492 ../src/cocon-prefs.c:1876
+#: ../src/cocon-prefs.c:491 ../src/cocon-prefs.c:492 ../src/cocon-prefs.c:1882
 msgid "Panel"
 msgstr "Panel"
 
@@ -209,11 +209,11 @@ msgstr "Ekran"
 
 #: ../src/cocon-prefs.c:522
 msgid "Turn the screen off after"
-msgstr "Ekranı kapatma süresi"
+msgstr "Ekran kapanma süresi"
 
 #: ../src/cocon-prefs.c:522
 msgid "Minutes without input, 0 = never"
-msgstr "dakika hareket olmazsa, 0 = asla"
+msgstr "Dakika olarak hareketsiz kalırsa, 0 = asla"
 
 #: ../src/cocon-prefs.c:524 ../src/cocon-prefs.c:1663
 msgid "Session"
@@ -228,20 +228,20 @@ msgid ""
 "Minutes without input, 0 = never. Your windows stay open, your password "
 "unlocks"
 msgstr ""
-"dakika hareket olmazsa, 0 = asla. Uygulamalarınız açık kalır, şifreniz "
-"kiliti açar"
+"Dakika olarak hareketsiz kalırsa, 0 = asla. Uygulamalarınız açık kalır, "
+"şifreniz kilidi açar"
 
 #: ../src/cocon-prefs.c:528
 msgid "Lock before suspend"
-msgstr "Askıya almadan önce kilitleyin"
+msgstr "Askıya almadan önce kilitle"
 
 #: ../src/cocon-prefs.c:528
 msgid "From the logout dialog"
-msgstr "Çıkış menüsünden"
+msgstr "Çıkış menüsünde seçilirse"
 
 #: ../src/cocon-prefs.c:530
 msgid "Lock now"
-msgstr "Şimdi kilitleyin"
+msgstr "Şimdi kilitle"
 
 #: ../src/cocon-prefs.c:530
 msgid "Also with Super+L"
@@ -279,7 +279,7 @@ msgstr "Henüz favori yok: aşağıdan ekleyin"
 msgid "Add to the dock"
 msgstr "Çekmeceye ekle"
 
-#: ../src/cocon-prefs.c:816 ../src/cocon-prefs.c:817 ../src/cocon-prefs.c:1877
+#: ../src/cocon-prefs.c:816 ../src/cocon-prefs.c:817 ../src/cocon-prefs.c:1883
 msgid "Dock"
 msgstr "Çekmece"
 
@@ -301,7 +301,7 @@ msgstr "Favoriler"
 
 #: ../src/cocon-prefs.c:825
 msgid "Shared with the Dash: the same list shows in its Favorites"
-msgstr "Çerçeve ile paylaşıldı: Aynı liste Favoriler'de de gösteriliyor"
+msgstr "Çerçeve ile paylaşımlı: Aynı liste Favoriler bölümünde gösterilir"
 
 #: ../src/cocon-prefs.c:852
 msgid "Web browser"
@@ -315,7 +315,7 @@ msgstr "Uçbirim"
 msgid "Text editor"
 msgstr "Metin editörü"
 
-#: ../src/cocon-prefs.c:971 ../src/cocon-prefs.c:1879
+#: ../src/cocon-prefs.c:971 ../src/cocon-prefs.c:1885
 msgid "Applications"
 msgstr "Uygulamalar"
 
@@ -399,7 +399,7 @@ msgstr "Klavye düzeni bir sistem ayarıdır: bkz trame."
 msgid "Applications (Dash)"
 msgstr "Uygulamalar (Çerçeve)"
 
-#: ../src/cocon-prefs.c:1367 ../src/cocon-prefs.c:1878
+#: ../src/cocon-prefs.c:1367 ../src/cocon-prefs.c:1884
 msgid "Quick settings"
 msgstr "Hızlı ayarlar"
 
@@ -421,7 +421,7 @@ msgstr "Ekranı kilitle"
 
 #: ../src/cocon-prefs.c:1372
 msgid "Screenshot (with Alt: the window, Shift: an area)"
-msgstr "Ekran görüntüsü (Alt ile: pencere, Shift: alan)"
+msgstr "Ekran görüntüsü (Alt ile: pencere, Shift ile: alan)"
 
 #: ../src/cocon-prefs.c:1373
 msgid "Go to desktop 1 to 4"
@@ -437,7 +437,7 @@ msgstr "Masaüstünde: önceki veya sonraki masaüstü"
 
 #: ../src/cocon-prefs.c:1376
 msgid "On a window: previous or next desktop"
-msgstr "Bir pencerede: önceki veya sonraki masaüstü"
+msgstr "Pencere üstünde: önceki veya sonraki masaüstü"
 
 #. key names that differ on French keyboards (Maj, Impr. écran…)
 #: ../src/cocon-prefs.c:1379
@@ -469,7 +469,7 @@ msgstr "Süper, Ctrl ve Alt arasında Windows logolu tuştur."
 msgid "More help"
 msgstr "Daha fazla yardım"
 
-#: ../src/cocon-prefs.c:1425 ../src/cocon-prefs.c:1883
+#: ../src/cocon-prefs.c:1425 ../src/cocon-prefs.c:1889
 msgid "Welcome to SliTaz"
 msgstr "SliTaz'a hoş geldiniz"
 
@@ -573,76 +573,76 @@ msgstr ""
 "Oturum açma yöneticisi cocon-dm değil: bu ayarlar /etc/rcS.conf dosyasında "
 "LOGIN_MANAGER='cocon-dm' girişi varsa uygulanır."
 
-#: ../src/cocon-prefs.c:1822
+#: ../src/cocon-prefs.c:1828
 msgid "Remove from startup"
 msgstr "Başlangıçtan kaldır"
 
-#: ../src/cocon-prefs.c:1835
+#: ../src/cocon-prefs.c:1841
 msgid "Nothing to start besides the desktop itself"
 msgstr "Masaüstünden başka başlayacak bir şey yok"
 
-#: ../src/cocon-prefs.c:1847
+#: ../src/cocon-prefs.c:1853
 msgid "Start with the session"
 msgstr "Oturumla başlatılanlar"
 
-#: ../src/cocon-prefs.c:1858
+#: ../src/cocon-prefs.c:1864
 msgid "Startup"
 msgstr "Başlangıç"
 
-#: ../src/cocon-prefs.c:1859
+#: ../src/cocon-prefs.c:1865
 msgid "Started with the session"
 msgstr "Oturumla beraber başladı"
 
-#: ../src/cocon-prefs.c:1875
+#: ../src/cocon-prefs.c:1881
 msgid "Files and desktop"
 msgstr "Dosyalar ve Masaüstü"
 
-#: ../src/cocon-prefs.c:1880
+#: ../src/cocon-prefs.c:1886
 msgid "System Monitor"
 msgstr "Sistem Gözlemi"
 
-#: ../src/cocon-prefs.c:1881
+#: ../src/cocon-prefs.c:1887
 msgid "Media Player"
 msgstr "Ortam Oynatıcı"
 
-#: ../src/cocon-prefs.c:1882
+#: ../src/cocon-prefs.c:1888
 msgid "Screenshot"
 msgstr "Ekran Görüntüsü"
 
-#: ../src/cocon-prefs.c:1993
+#: ../src/cocon-prefs.c:1999
 #, c-format
 msgid "%.1f MiB"
 msgstr "%.1f MB"
 
-#: ../src/cocon-prefs.c:2027
+#: ../src/cocon-prefs.c:2033
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] "%s, %d işlem"
 msgstr[1] "%s, %d işlem"
 
-#: ../src/cocon-prefs.c:2036
+#: ../src/cocon-prefs.c:2042
 msgid "No Cocon tool is running"
 msgstr "Çalışan Cocon aracı yok"
 
-#: ../src/cocon-prefs.c:2039
+#: ../src/cocon-prefs.c:2045
 msgid "Total"
 msgstr "Toplam"
 
-#: ../src/cocon-prefs.c:2056
+#: ../src/cocon-prefs.c:2062
 #, c-format
 msgid "%s, %.1f %% of the RAM"
-msgstr "%s, %.1f %% bellek"
+msgstr "%s, belleğin %% %.1f kadarı"
 
-#: ../src/cocon-prefs.c:2082
+#: ../src/cocon-prefs.c:2088
 msgid "Memory"
 msgstr "Bellek"
 
-#: ../src/cocon-prefs.c:2084
+#: ../src/cocon-prefs.c:2090
 msgid "Cocon desktop"
 msgstr "Cocon masaüstü"
 
-#: ../src/cocon-prefs.c:2085
+#: ../src/cocon-prefs.c:2091
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
 "what the Cocon desktop really uses. What you do not need can be turned off "
@@ -652,6 +652,6 @@ msgstr ""
 "toplam kısmında yazan Cocon masaüstünün gerçek kullanımı gösterirİhtiyacınız "
 "olmayanları Başlangıçtan kapatabilirsiniz."
 
-#: ../src/cocon-prefs.c:2114
+#: ../src/cocon-prefs.c:2120
 msgid "Cocon Desktop Preferences"
 msgstr "Cocon Masaüstü Ayarları"

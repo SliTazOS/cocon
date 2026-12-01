@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-welcome1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 08:57+0300\n"
+"POT-Creation-Date: 2026-12-01 13:30+0300\n"
 "PO-Revision-Date: 2026-11-26 14:38+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -18,102 +18,110 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-welcome.c:52
+#: ../src/cocon-welcome.c:60
 msgid "Install software"
 msgstr "Uygulama yükle"
 
-#: ../src/cocon-welcome.c:53
+#: ../src/cocon-welcome.c:61
 msgid "Browse and add thousands of packages"
 msgstr "Binlerce paketi inceleyin ve yükleyin"
 
-#: ../src/cocon-welcome.c:55
+#: ../src/cocon-welcome.c:63
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: ../src/cocon-welcome.c:56
+#: ../src/cocon-welcome.c:64
 msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
 msgstr "Ağ, kullanıcılar, dil, donanım... Hızlı ayarlar: Ctrl+Super"
 
-#: ../src/cocon-welcome.c:58
+#: ../src/cocon-welcome.c:66
 msgid "Install SliTaz"
 msgstr "SliTaz kur"
 
-#: ../src/cocon-welcome.c:59
+#: ../src/cocon-welcome.c:67
 msgid "Copy this live system to a disk or a USB key"
 msgstr "Çalışan sistemi diske veya USB aygıta kur"
 
-#: ../src/cocon-welcome.c:61
+#: ../src/cocon-welcome.c:69
 msgid "Terminal"
 msgstr "Uçbirim"
 
-#: ../src/cocon-welcome.c:62
+#: ../src/cocon-welcome.c:70
 msgid "The command line, su for admin tasks"
 msgstr "Komut satırı, yönetici görevleri için su ile kullanın"
 
-#: ../src/cocon-welcome.c:64
+#: ../src/cocon-welcome.c:72
 msgid "Report a problem"
 msgstr "Sorun bildir"
 
-#: ../src/cocon-welcome.c:65
+#: ../src/cocon-welcome.c:73
 msgid "Something broken? Tell us in two clicks"
 msgstr "Birşeyler bozuk mu? İki tıkla bize bildirin"
 
-#: ../src/cocon-welcome.c:70
+#: ../src/cocon-welcome.c:75
+msgid "Manage files"
+msgstr "Dosyaları yönetin"
+
+#: ../src/cocon-welcome.c:76
+msgid "Browse and open files"
+msgstr "Dosyalara gözatın ve açın"
+
+#: ../src/cocon-welcome.c:81
 msgid "Forum"
 msgstr "Forum"
 
-#: ../src/cocon-welcome.c:71
+#: ../src/cocon-welcome.c:82
 msgid "Ask questions, help each other"
 msgstr "Sorularınızı sorun, birbirinize yardım edin"
 
-#: ../src/cocon-welcome.c:73
+#: ../src/cocon-welcome.c:84
 msgid "Documentation"
 msgstr "Belgelendirme"
 
-#: ../src/cocon-welcome.c:74
+#: ../src/cocon-welcome.c:85
 msgid "Handbook, guides and how-tos"
 msgstr "El kitabı, rehber ve nasıl-yapılır belgeleri"
 
-#: ../src/cocon-welcome.c:256
+#: ../src/cocon-welcome.c:348
 msgid "Welcome to SliTaz"
 msgstr "SliTaz hoşgeldiniz"
 
-#: ../src/cocon-welcome.c:274
+#: ../src/cocon-welcome.c:366
 #, c-format
 msgid "Welcome to SliTaz %s"
 msgstr "SliTaz %s hoşgeldiniz"
 
-#: ../src/cocon-welcome.c:280
+#: ../src/cocon-welcome.c:372
 msgid "Small, fast and yours. Here is where to start."
 msgstr "Küçük, hızlı ve sizin. Başlanacak yer burası."
 
 #. Tools, only for what this flavor ships.
-#: ../src/cocon-welcome.c:288
+#: ../src/cocon-welcome.c:392
 msgid "Get started"
 msgstr "Başlangıç"
 
 #. Help on the web. Release notes only for a numbered release.
-#: ../src/cocon-welcome.c:304
+#: ../src/cocon-welcome.c:408
 msgid "Help and community"
 msgstr "Yardım ve topluluk"
 
-#: ../src/cocon-welcome.c:312
+#: ../src/cocon-welcome.c:422
 msgid "Release notes"
 msgstr "Sürüm notları"
 
-#: ../src/cocon-welcome.c:313
+#: ../src/cocon-welcome.c:423
 msgid "What is new in this release"
 msgstr "Bu sürümde neler yeni"
 
-#: ../src/cocon-welcome.c:319
+#: ../src/cocon-welcome.c:429
 msgid "Show at startup"
 msgstr "Başlangıçta göster"
 
-#: ../src/cocon-welcome.c:326
+#: ../src/cocon-welcome.c:436
 msgid "Close"
 msgstr "Kapat"
 
-#: ../src/cocon-welcome.c:341
+#: ../src/cocon-welcome.c:455
 msgid ""
 "Usage: cocon-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."
