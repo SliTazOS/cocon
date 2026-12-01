@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Text Editor
-Name[zh_CN]=文本编辑器
-Name[fr]=Éditeur de texte
-Name[ko]=텍스트 편집기
+Name=Cocon Text Editor
+Name[zh_CN]=Cocon 文本编辑器
+Name[fr]=Éditeur de texte Cocon
+Name[ko]=Cocon 텍스트 편집기
 Name[tr]=Metin Düzenleyici
 GenericName=Text Editor
 GenericName[zh_CN]=文本编辑器
@@ -19,7 +19,7 @@ Exec=cocon-edit %F
 Icon=cocon-edit
 Terminal=false
 StartupNotify=true
-Categories=Utility;TextEditor;
+Categories=Utility;Development;TextEditor;
 Keywords=text;editor;code;markdown;receipt;notes;
 Keywords[zh_CN]=文本;编辑器;代码;Markdown;收据;笔记;
 Keywords[fr]=texte;éditeur;code;markdown;receipt;notes;
