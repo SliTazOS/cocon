@@ -3,7 +3,18 @@
 ## [Unreleased]
 - LXTaz is now **Cocon**: lxtaz-files becomes cocon-files (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
-
+- USB drives without gvfs: a plugged key was never offered (GIO alone
+  only knows what is mounted). The USB partitions now show in a section
+  under the places, mounted or not, each keeping its row. A click mounts
+  through `cocon-ctrl-helper mount` (cocon-su, no password for admins) in
+  `/media/USER/LABEL` and opens it; a mounted drive opens, takes drops,
+  is highlighted while browsed and has an eject button (`helper umount`).
+  GIO's own row for that mount (its unmount is refused to a user) is
+  filtered out of the GTK sidebar. The drives sit with Computer and the
+  bookmarks come last (a second GtkPlacesSidebar, bookmarks only, under
+  the drives). Off when gvfs-udisks2 is installed.
+  gvfs, gvfs-udisks2, udisks2, polkit and libatasmart are no longer
+  needed for removable drives.
 - Compress… in the right-click menu: one archive of the selection, made
   in the current folder. A popover asks the name and the format (tar.gz
   and tar always with busybox; tar.xz, tar.bz2 and zip when `xz`,

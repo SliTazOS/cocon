@@ -26,8 +26,8 @@
  * reloaded when edited by hand,
  * [desktop] by the background dialog; first run reads pcmanfm's)
  *
- * Build: see src/Makefile. Runtime deps: gtk+3 (gvfs is optional: it
- * brings the trash folder and removable drives in the sidebar).
+ * Build: see src/Makefile. Runtime deps: gtk+3. USB drives mount through
+ * cocon-ctrl-helper (cocon-ctrl); gvfs-udisks2 takes over when installed.
  * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
  * Author: Christophe Lincoln <pankso@slitaz.org>
  * AI assistant: Claude (Anthropic)
@@ -43,6 +43,7 @@
 #include <X11/Xatom.h>
 #include <gio/gio.h>
 #include <gio/gdesktopappinfo.h>
+#include <gio/gunixmounts.h>
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <locale.h>
@@ -110,7 +111,7 @@ struct Win {
     GtkWidget *search_btn, *search_bar, *search_entry, *view_img;
     GtkWidget *paned, *sidebar, *stack, *icon_sw, *list_sw;
     GtkWidget *icon_view, *tree_view, *status, *empty, *ops_box;
-    GtkWidget *trash_bar, *trash_btn;
+    GtkWidget *trash_bar, *trash_btn, *usb_list, *sidebar_bm, *bm_sep;
     GtkCellRenderer *icon_pix, *icon_text;
     GtkTreeViewColumn *cols[N_SORT];
     GtkListStore *store;
@@ -168,6 +169,7 @@ static void desk_sel_changed(Win *w);
 static void act_background(Win *w);
 static void win_open(Win *w, GFile *dir, gboolean history);
 static void load_dir(Win *w);
+static void usb_select(Win *w);
 static void status_later(Win *w);
 static void dbg_layout(Win *w);
 static void op_start(Win *w, OpKind kind, GList *files, GFile *dest);
@@ -1347,6 +1349,9 @@ static void win_open(Win *w, GFile *dir, gboolean history) {
     location_hide(w);
     nav_update(w);
     gtk_places_sidebar_set_location(GTK_PLACES_SIDEBAR(w->sidebar), dir);
+    if (w->sidebar_bm)
+        gtk_places_sidebar_set_location(GTK_PLACES_SIDEBAR(w->sidebar_bm), dir);
+    usb_select(w);
     gtk_search_bar_set_search_mode(GTK_SEARCH_BAR(w->search_bar), FALSE);
     if (dbg()) {
         char *p = g_file_get_parse_name(dir);
@@ -4283,6 +4288,483 @@ static void sb_error(GtkPlacesSidebar *sb, const char *msg, const char *detail, 
     error_dialog(GTK_WINDOW(w->window), msg, detail);
 }
 
+static GtkWidget *sidebar_new(Win *w) {
+    GtkWidget *wid = gtk_places_sidebar_new();
+    GtkPlacesSidebar *sb = GTK_PLACES_SIDEBAR(wid);
+    /* local-only would hide the trash (trash:/// is not a native path) */
+    gtk_places_sidebar_set_local_only(sb, FALSE);
+    gtk_places_sidebar_set_show_other_locations(sb, FALSE);
+    gtk_places_sidebar_set_show_recent(sb, FALSE);
+    gtk_places_sidebar_set_show_enter_location(sb, FALSE);
+    gtk_places_sidebar_set_show_desktop(sb, TRUE);
+    gtk_places_sidebar_set_show_trash(sb, TRUE);
+    gtk_places_sidebar_set_open_flags(sb, GTK_PLACES_OPEN_NORMAL | GTK_PLACES_OPEN_NEW_WINDOW);
+    g_signal_connect(sb, "open-location", G_CALLBACK(sb_open), w);
+    g_signal_connect(sb, "show-error-message", G_CALLBACK(sb_error), w);
+    g_signal_connect(sb, "drag-action-requested", G_CALLBACK(sb_drag_action), w);
+    g_signal_connect(sb, "drag-perform-drop", G_CALLBACK(sb_drag_drop), w);
+    return wid;
+}
+
+/* ---------- USB drives without gvfs ----------
+ *
+ * GtkPlacesSidebar shows the drives of the GIO volume monitor: without
+ * gvfs-udisks2, only what is already mounted. So the USB partitions get
+ * their own section under the places (sysfs, labels from
+ * /dev/disk/by-label), mounted or not, each keeping its place: a click
+ * mounts through cocon-ctrl-helper (cocon-su: doas, no password for
+ * admins) in /media/USER/LABEL and opens it, the eject button unmounts
+ * through it. GIO would list the mount a second time in the sidebar
+ * (its own unmount runs a plain umount, refused to a user): that row is
+ * filtered out. The drives go with Computer and the bookmarks come last:
+ * a second GtkPlacesSidebar below the drives shows only the bookmarks
+ * (so they keep reorder, rename and drop to add), the first one all but
+ * them. With gvfs-udisks2 installed, one sidebar does it all and nothing
+ * here runs. */
+
+#define CTRL_HELPER     "/usr/libexec/cocon-ctrl-helper"
+#define GVFS_UDISKS     "/usr/share/gvfs/remote-volume-monitors/udisks2.monitor"
+
+static gboolean usb_on;
+static guint usb_timer;
+
+typedef struct { char *dev, *name, *tip, *dir; } Usb;
+
+static void usb_free(Usb *u) {
+    g_free(u->dev);
+    g_free(u->name);
+    g_free(u->tip);
+    g_free(u->dir);
+    g_free(u);
+}
+
+static int usb_cmp(const Usb *a, const Usb *b) { return strcmp(a->dev, b->dev); }
+
+static char *sys_read(const char *dir, const char *file) {
+    char *p = g_build_filename(dir, file, NULL), *c = NULL;
+    g_file_get_contents(p, &c, NULL, NULL);
+    g_free(p);
+    return c ? g_strstrip(c) : NULL;
+}
+
+/* Block device on a USB host: sda, sda1 */
+static gboolean is_usb(const char *dev) {
+    char *p = g_build_filename("/sys/class/block", dev, NULL), *r = realpath(p, NULL);
+    gboolean usb = r && strstr(r, "/usb");
+    free(r);
+    g_free(p);
+    return usb;
+}
+
+/* Mounted block devices: block name (sda1) -> mount point */
+static GHashTable *mounts_read(void) {
+    GHashTable *h = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    char *c = NULL;
+    if (!g_file_get_contents("/proc/mounts", &c, NULL, NULL))
+        return h;
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        char **f = g_strsplit(lines[i], " ", 3);
+        if (f[0] && f[1] && g_str_has_prefix(f[0], "/dev/")) {
+            char *r = realpath(f[0], NULL);
+            g_hash_table_insert(h, g_path_get_basename(r ? r : f[0]),
+                                g_strcompress(f[1]));   /* \040 for a space */
+            free(r);
+        }
+        g_strfreev(f);
+    }
+    g_strfreev(lines);
+    g_free(c);
+    return h;
+}
+
+/* /dev/disk/by-label: block name -> label (udev writes \x20 for a space) */
+static GHashTable *dev_labels(void) {
+    GHashTable *h = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    GDir *d = g_dir_open("/dev/disk/by-label", 0, NULL);
+    const char *n;
+    while (d && (n = g_dir_read_name(d))) {
+        char *p = g_build_filename("/dev/disk/by-label", n, NULL), *r = realpath(p, NULL);
+        if (r) {
+            GString *s = g_string_new(NULL);
+            for (const char *q = n; *q; q++) {
+                unsigned x;
+                if (q[0] == '\\' && q[1] == 'x' && sscanf(q + 2, "%2x", &x) == 1) {
+                    g_string_append_c(s, (char)x);
+                    q += 3;
+                } else {
+                    g_string_append_c(s, *q);
+                }
+            }
+            g_hash_table_replace(h, g_path_get_basename(r), g_utf8_make_valid(s->str, -1));
+            g_string_free(s, TRUE);
+            free(r);
+        }
+        g_free(p);
+    }
+    if (d)
+        g_dir_close(d);
+    return h;
+}
+
+/* Partitions of the USB disks, the disk itself when it has no partition
+ * table. Mounted ones carry their mount point (only in /media: the
+ * helper unmounts nothing else, so others are left out). */
+static GList *usb_scan(void) {
+    GList *out = NULL;
+    GHashTable *mnt = mounts_read(), *labels = dev_labels();
+    GDir *d = g_dir_open("/sys/block", 0, NULL);
+    const char *disk;
+    while (d && (disk = g_dir_read_name(d))) {
+        if (!is_usb(disk))
+            continue;
+        char *sys = g_build_filename("/sys/block", disk, NULL);
+        char *model = sys_read(sys, "device/model");
+        GPtrArray *parts = g_ptr_array_new_with_free_func(g_free);
+        GDir *pd = g_dir_open(sys, 0, NULL);
+        const char *p;
+        while (pd && (p = g_dir_read_name(pd))) {
+            char *f = g_build_filename(sys, p, "partition", NULL);
+            if (g_str_has_prefix(p, disk) && g_file_test(f, G_FILE_TEST_EXISTS))
+                g_ptr_array_add(parts, g_strdup(p));
+            g_free(f);
+        }
+        if (pd)
+            g_dir_close(pd);
+        if (!parts->len)
+            g_ptr_array_add(parts, g_strdup(disk));
+        for (guint i = 0; i < parts->len; i++) {
+            const char *dev = parts->pdata[i], *dir = g_hash_table_lookup(mnt, dev);
+            char *ps = g_build_filename("/sys/class/block", dev, NULL), *sz = sys_read(ps, "size");
+            guint64 bytes = sz ? g_ascii_strtoull(sz, NULL, 10) * 512 : 0;
+            /* an extended partition is 1 KiB, an empty card reader 0 */
+            if (bytes >= 1024 * 1024 && (!dir || g_str_has_prefix(dir, "/media/"))) {
+                Usb *u = g_new0(Usb, 1);
+                char *size = g_format_size(bytes);
+                const char *label = g_hash_table_lookup(labels, dev);
+                u->dev = g_strdup(dev);
+                u->dir = g_strdup(dir);
+                /* TRANSLATORS: %s is a size, "16 GB Volume" */
+                u->name = label && *label ? g_strdup(label) : g_strdup_printf(_("%s Volume"), size);
+                u->tip = g_strdup_printf("%s\n/dev/%s, %s%s%s",
+                    model && *model ? model : _("USB drive"), dev, size,
+                    dir ? "\n" : "", dir ? dir : "");
+                out = g_list_insert_sorted(out, u, (GCompareFunc)usb_cmp);
+                g_free(size);
+            }
+            g_free(sz);
+            g_free(ps);
+        }
+        g_ptr_array_free(parts, TRUE);
+        g_free(model);
+        g_free(sys);
+    }
+    if (d)
+        g_dir_close(d);
+    g_hash_table_destroy(mnt);
+    g_hash_table_destroy(labels);
+    return out;
+}
+
+/* GTK 3.22 sidebar rows (private enum SectionType): computer 1,
+ * mounts 2, cloud 3, bookmarks 4 */
+#define SECTION_BOOKMARKS 4
+
+static int sb_section(GtkListBoxRow *row) {
+    int sec = 0;
+    if (g_object_class_find_property(G_OBJECT_GET_CLASS(row), "section-type"))
+        g_object_get(row, "section-type", &sec, NULL);
+    return sec;
+}
+
+/* Bookmarks sidebar (d set): its section only. The other one: all but
+ * the bookmarks, and not GIO's own row for a USB mount in /media, ours
+ * stands for it. */
+static gboolean sb_row_visible(GtkListBoxRow *row, gpointer d) {
+    if (!g_object_class_find_property(G_OBJECT_GET_CLASS(row), "uri"))
+        return TRUE;
+    if (d || sb_section(row) == SECTION_BOOKMARKS)
+        return d && sb_section(row) == SECTION_BOOKMARKS;
+    char *uri = NULL, *path = NULL;
+    g_object_get(row, "uri", &uri, NULL);
+    gboolean show = TRUE;
+    if (uri && g_str_has_prefix(uri, "file:///media/")
+        && (path = g_filename_from_uri(uri, NULL, NULL))) {
+        GHashTable *mnt = mounts_read();
+        GHashTableIter it;
+        gpointer dev, dir;
+        g_hash_table_iter_init(&it, mnt);
+        while (show && g_hash_table_iter_next(&it, &dev, &dir))
+            if (!strcmp(dir, path) && is_usb(dev))
+                show = FALSE;
+        g_hash_table_destroy(mnt);
+    }
+    g_free(path);
+    g_free(uri);
+    return show;
+}
+
+static GtkWidget *find_list_box(GtkWidget *wid) {
+    if (GTK_IS_LIST_BOX(wid))
+        return wid;
+    GtkWidget *found = NULL;
+    if (GTK_IS_CONTAINER(wid)) {
+        GList *ch = gtk_container_get_children(GTK_CONTAINER(wid));
+        for (GList *l = ch; l && !found; l = l->next)
+            found = find_list_box(l->data);
+        g_list_free(ch);
+    }
+    return found;
+}
+
+/* Our row of the folder shown, or none */
+static void usb_select(Win *w) {
+    if (!w->usb_list)
+        return;
+    char *path = w->dir ? g_file_get_path(w->dir) : NULL;
+    GtkListBoxRow *sel = NULL;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(w->usb_list));
+    for (GList *l = rows; l && path; l = l->next) {
+        GFile *f = g_object_get_data(l->data, "cocon-file");
+        char *dir = f ? g_file_get_path(f) : NULL;
+        size_t n = dir ? strlen(dir) : 0;
+        if (dir && !strncmp(path, dir, n) && (path[n] == '/' || !path[n]))
+            sel = l->data;
+        g_free(dir);
+    }
+    g_list_free(rows);
+    g_free(path);
+    if (sel)
+        gtk_list_box_select_row(GTK_LIST_BOX(w->usb_list), sel);
+    else
+        gtk_list_box_unselect_all(GTK_LIST_BOX(w->usb_list));
+}
+
+/* cocon-su (doas, or su with the root password), doas -n without it.
+ * The helper reads the user from doas, the argument is for su. */
+static GSubprocess *helper_run(const char *action, const char *dev, GError **e) {
+    const char *argv[] = { "cocon-su", CTRL_HELPER, action, dev, g_get_user_name(), NULL, NULL };
+    if (!have_prog("cocon-su")) {
+        const char *doas[] = { "doas", "-n", CTRL_HELPER, action, dev, g_get_user_name(), NULL };
+        memcpy(argv, doas, sizeof doas);
+    }
+    return g_subprocess_newv(argv,
+        G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE, e);
+}
+
+typedef struct { guint win; char *dev; gboolean mount; } UsbOp;
+
+static void usb_done(GObject *src, GAsyncResult *res, gpointer data) {
+    UsbOp *op = data;
+    char *err = NULL;
+    GError *e = NULL;
+    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(src), res, NULL, &err, &e);
+    Win *w = NULL;
+    for (GList *l = wins; l; l = l->next)
+        if (((Win *)l->data)->id == op->win)
+            w = l->data;
+    GHashTable *mnt = mounts_read();
+    const char *dir = g_hash_table_lookup(mnt, op->dev);
+    /* no change and nothing printed: the password dialog was cancelled */
+    if (w && op->mount && dir) {
+        GFile *f = g_file_new_for_path(dir);
+        win_open(w, f, TRUE);
+        g_object_unref(f);
+    } else if (w && op->mount == (dir == NULL) && (e || (err && *g_strstrip(err)))) {
+        error_dialog(GTK_WINDOW(w->window), op->mount ? _("Could not mount the drive")
+                     : _("Could not unmount the drive"), e ? e->message : err);
+    }
+    g_hash_table_destroy(mnt);
+    if (e)
+        g_error_free(e);
+    g_free(err);
+    g_free(op->dev);
+    g_free(op);
+}
+
+static void usb_op(Win *w, const char *dev, gboolean mount) {
+    GError *e = NULL;
+    GSubprocess *p = helper_run(mount ? "mount" : "umount", dev, &e);
+    if (!p) {
+        error_dialog(GTK_WINDOW(w->window), mount ? _("Could not mount the drive")
+                     : _("Could not unmount the drive"), e->message);
+        g_error_free(e);
+        return;
+    }
+    UsbOp *op = g_new0(UsbOp, 1);
+    op->win = w->id;
+    op->dev = g_strdup(dev);
+    op->mount = mount;
+    g_subprocess_communicate_utf8_async(p, NULL, NULL, usb_done, op);
+    g_object_unref(p);
+}
+
+static void usb_eject(GtkButton *b, Win *w) {
+    usb_op(w, g_object_get_data(G_OBJECT(b), "dev"), FALSE);
+}
+
+static void usb_activated(GtkListBox *lb, GtkListBoxRow *row, Win *w) {
+    (void)lb;
+    GFile *f = g_object_get_data(G_OBJECT(row), "cocon-file");
+    if (f)
+        win_open(w, f, TRUE);
+    else
+        usb_op(w, g_object_get_data(G_OBJECT(row), "dev"), TRUE);
+}
+
+static void usb_fill(Win *w, GList *devs) {
+    if (!w->usb_list)
+        return;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(w->usb_list));
+    for (GList *l = rows; l; l = l->next)
+        gtk_widget_destroy(l->data);
+    g_list_free(rows);
+    for (GList *l = devs; l; l = l->next) {
+        Usb *u = l->data;
+        GtkWidget *row = gtk_list_box_row_new();
+        GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+        GtkWidget *label = gtk_label_new(u->name);
+        gtk_box_pack_start(GTK_BOX(box), gtk_image_new_from_icon_name(
+            "drive-removable-media-symbolic", GTK_ICON_SIZE_MENU), FALSE, FALSE, 0);
+        gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
+        gtk_label_set_xalign(GTK_LABEL(label), 0);
+        gtk_box_pack_start(GTK_BOX(box), label, TRUE, TRUE, 0);
+        g_object_set_data_full(G_OBJECT(row), "dev", g_strdup(u->dev), g_free);
+        if (u->dir) {
+            GtkWidget *b = gtk_button_new_from_icon_name("media-eject-symbolic", GTK_ICON_SIZE_MENU);
+            gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+            gtk_widget_set_focus_on_click(b, FALSE);
+            gtk_widget_set_valign(b, GTK_ALIGN_CENTER);
+            gtk_widget_set_tooltip_text(b, _("Unmount"));
+            g_object_set_data_full(G_OBJECT(b), "dev", g_strdup(u->dev), g_free);
+            g_signal_connect(b, "clicked", G_CALLBACK(usb_eject), w);
+            gtk_box_pack_end(GTK_BOX(box), b, FALSE, FALSE, 0);
+            /* open on click, drop target as the path bar buttons */
+            g_object_set_data_full(G_OBJECT(row), "cocon-file",
+                                   g_file_new_for_path(u->dir), g_object_unref);
+            drop_setup(w, row);
+        }
+        gtk_widget_set_tooltip_text(label, u->tip);
+        gtk_container_add(GTK_CONTAINER(row), box);
+        gtk_container_add(GTK_CONTAINER(w->usb_list), row);
+    }
+    gtk_widget_show_all(w->usb_list);
+    gtk_widget_set_visible(w->usb_list, devs != NULL);
+    usb_select(w);
+    GtkWidget *lb = find_list_box(w->sidebar);
+    if (lb)
+        gtk_list_box_invalidate_filter(GTK_LIST_BOX(lb));
+}
+
+static void usb_refresh(void) {
+    GList *devs = usb_scan();
+    for (GList *l = wins; l; l = l->next)
+        usb_fill(l->data, devs);
+    g_list_free_full(devs, (GDestroyNotify)usb_free);
+}
+
+static gboolean usb_timeout(gpointer d) {
+    (void)d;
+    usb_timer = 0;
+    usb_refresh();
+    return G_SOURCE_REMOVE;
+}
+
+/* /dev and /proc/mounts change in bursts on a plug: one scan after */
+static void usb_changed(void) {
+    if (usb_timer)
+        g_source_remove(usb_timer);
+    usb_timer = g_timeout_add(300, usb_timeout, NULL);
+}
+
+static void usb_dev_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent ev, gpointer d) {
+    (void)m;
+    (void)o;
+    (void)d;
+    char *name = g_file_get_basename(f);
+    if (ev == G_FILE_MONITOR_EVENT_CREATED || ev == G_FILE_MONITOR_EVENT_DELETED)
+        if (g_str_has_prefix(name, "sd") || g_str_has_prefix(name, "mmcblk"))
+            usb_changed();
+    g_free(name);
+}
+
+static void usb_mounts_changed(GUnixMountMonitor *m, gpointer d) {
+    (void)m;
+    (void)d;
+    usb_changed();
+}
+
+/* The line before the bookmarks, when there are some (GTK refills its
+ * list on every change) */
+static gboolean bm_sep_update(gpointer data) {
+    Win *w = data;
+    gboolean any = FALSE;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(find_list_box(w->sidebar_bm)));
+    for (GList *l = rows; l && !any; l = l->next)
+        any = gtk_widget_get_visible(l->data) && sb_section(l->data) == SECTION_BOOKMARKS;
+    g_list_free(rows);
+    gtk_widget_set_visible(w->bm_sep, any);
+    return G_SOURCE_REMOVE;
+}
+
+static void bm_changed(GtkContainer *c, GtkWidget *row, Win *w) {
+    (void)c;
+    (void)row;
+    g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, bm_sep_update, w, NULL);
+}
+
+/* A new window: places and Computer, the USB drives, the bookmarks, in
+ * one scrolled column */
+static GtkWidget *usb_side(Win *w) {
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_style_context_add_class(gtk_widget_get_style_context(sw), "sidebar");
+    gtk_style_context_add_class(gtk_widget_get_style_context(sw), "cocon-side");
+    gtk_container_add(GTK_CONTAINER(sw), box);
+    w->sidebar_bm = sidebar_new(w);
+    GtkWidget *sbs[] = { w->sidebar, w->sidebar_bm };
+    for (int i = 0; i < 2; i++) {
+        /* full height each, the column scrolls; GTK asks 280 px at least */
+        gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sbs[i]), GTK_POLICY_NEVER, GTK_POLICY_NEVER);
+        gtk_widget_set_size_request(sbs[i], -1, -1);
+        GtkWidget *lb = find_list_box(sbs[i]);
+        if (lb)
+            gtk_list_box_set_filter_func(GTK_LIST_BOX(lb), sb_row_visible,
+                                         GINT_TO_POINTER(i), NULL);
+    }
+    gtk_box_pack_start(GTK_BOX(box), w->sidebar, FALSE, FALSE, 0);
+    w->usb_list = gtk_list_box_new();
+    gtk_style_context_add_class(gtk_widget_get_style_context(w->usb_list), "cocon-usb");
+    g_signal_connect(w->usb_list, "row-activated", G_CALLBACK(usb_activated), w);
+    gtk_box_pack_start(GTK_BOX(box), w->usb_list, FALSE, FALSE, 0);
+    w->bm_sep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
+    gtk_style_context_add_class(gtk_widget_get_style_context(w->bm_sep), "cocon-bm-sep");
+    gtk_box_pack_start(GTK_BOX(box), w->bm_sep, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), w->sidebar_bm, FALSE, FALSE, 0);
+    GtkWidget *lb = find_list_box(w->sidebar_bm);
+    if (lb) {
+        g_signal_connect(lb, "add", G_CALLBACK(bm_changed), w);
+        g_signal_connect(lb, "remove", G_CALLBACK(bm_changed), w);
+    }
+    return sw;
+}
+
+/* At startup, for the user's instance only */
+static void usb_init(void) {
+    if (as_root || !g_file_test(CTRL_HELPER, G_FILE_TEST_IS_EXECUTABLE)
+        || g_file_test(GVFS_UDISKS, G_FILE_TEST_EXISTS))
+        return;
+    usb_on = TRUE;
+    GFile *dev = g_file_new_for_path("/dev");
+    GFileMonitor *m = g_file_monitor_directory(dev, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (m)      /* lives as long as the instance */
+        g_signal_connect(m, "changed", G_CALLBACK(usb_dev_changed), NULL);
+    g_object_unref(dev);
+    g_signal_connect(g_unix_mount_monitor_get(), "mounts-changed",
+                     G_CALLBACK(usb_mounts_changed), NULL);
+}
+
 /* ---------- search ---------- */
 
 static void search_changed(GtkSearchEntry *e, Win *w) {
@@ -4797,21 +5279,9 @@ static Win *win_new(GFile *loc) {
 
     w->paned = gtk_paned_new(GTK_ORIENTATION_HORIZONTAL);
     gtk_box_pack_start(GTK_BOX(vbox), w->paned, TRUE, TRUE, 0);
-    w->sidebar = gtk_places_sidebar_new();
-    GtkPlacesSidebar *sb = GTK_PLACES_SIDEBAR(w->sidebar);
-    /* local-only would hide the trash (trash:/// is not a native path) */
-    gtk_places_sidebar_set_local_only(sb, FALSE);
-    gtk_places_sidebar_set_show_other_locations(sb, FALSE);
-    gtk_places_sidebar_set_show_recent(sb, FALSE);
-    gtk_places_sidebar_set_show_enter_location(sb, FALSE);
-    gtk_places_sidebar_set_show_desktop(sb, TRUE);
-    gtk_places_sidebar_set_show_trash(sb, TRUE);
-    gtk_places_sidebar_set_open_flags(sb, GTK_PLACES_OPEN_NORMAL | GTK_PLACES_OPEN_NEW_WINDOW);
-    g_signal_connect(sb, "open-location", G_CALLBACK(sb_open), w);
-    g_signal_connect(sb, "show-error-message", G_CALLBACK(sb_error), w);
-    g_signal_connect(sb, "drag-action-requested", G_CALLBACK(sb_drag_action), w);
-    g_signal_connect(sb, "drag-perform-drop", G_CALLBACK(sb_drag_drop), w);
-    gtk_paned_pack1(GTK_PANED(w->paned), w->sidebar, FALSE, FALSE);
+    w->sidebar = sidebar_new(w);
+    GtkWidget *side = usb_on ? usb_side(w) : w->sidebar;
+    gtk_paned_pack1(GTK_PANED(w->paned), side, FALSE, FALSE);
 
     GtkWidget *right = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     GtkWidget *overlay = gtk_overlay_new();
@@ -4870,6 +5340,12 @@ static Win *win_new(GFile *loc) {
     gtk_widget_hide(w->ops_box);
     gtk_widget_hide(w->empty);
     gtk_widget_hide(w->trash_bar);
+    if (w->usb_list) {
+        GList *devs = usb_scan();
+        usb_fill(w, devs);
+        g_list_free_full(devs, (GDestroyNotify)usb_free);
+        bm_sep_update(w);
+    }
     gtk_stack_set_visible_child(GTK_STACK(w->stack), w->list ? w->list_sw : w->icon_sw);
     gtk_stack_set_visible_child_name(GTK_STACK(w->path_stack), "bar");
 
@@ -5598,6 +6074,19 @@ static const char *css =
     "#cocon-files placessidebar, #cocon-files placessidebar > * { border: none; }"
     /* its section lines run up to the bar */
     "#cocon-files placessidebar separator { margin-left: 0; margin-right: 0; }"
+    /* unmounted USB drives under the sidebar, rows as its own */
+    "#cocon-files .cocon-usb { background: transparent; }"
+    "#cocon-files .cocon-bm-sep { margin: 7px 0 3px 0; }"
+    /* the two sidebars and the drives in one column: no list padding */
+    "#cocon-files .cocon-side placessidebar list { padding: 0; margin: 0; }"
+    /* GTK keeps its New bookmark row folded, not hidden: 8 px of
+     * padding above the bookmarks (the drop feedback still unfolds it) */
+    "#cocon-files placessidebar row.sidebar-new-bookmark-row { padding-top: 0;"
+    "  padding-bottom: 0; }"
+    "#cocon-files .cocon-usb row { padding: 0 10px; min-height: 28px; }"
+    "#cocon-files .cocon-usb image { margin-right: 7px; }"
+    "#cocon-files .cocon-usb button { padding: 2px 4px; min-height: 0; }"
+    "#cocon-files .cocon-usb button image { margin: 0; }"
     "#cocon-files .cocon-pathbar button.current { font-weight: bold; }"
     "#cocon-files .cocon-pathbar button { padding-left: 8px; padding-right: 8px; }"
     "#cocon-files .cocon-search image.left { margin-right: 6px; }"
@@ -5642,6 +6131,7 @@ static void app_startup(GApplication *a) {
     }
     g_slist_free(fmts);
     thumb_pool = g_thread_pool_new(thumb_work, NULL, 2, FALSE, NULL);
+    usb_init();
     atom_gnome = gdk_atom_intern_static_string("x-special/gnome-copied-files");
     drag_targets = gtk_target_list_new(NULL, 0);
     gtk_target_list_add_uri_targets(drag_targets, 0);

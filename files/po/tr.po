@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-files 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 15:13+0100\n"
+"POT-Creation-Date: 2026-12-01 11:58+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: \n"
@@ -18,528 +18,550 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-files.c:91
+#: ../src/cocon-files.c:92
 msgid "Copying"
 msgstr "Kopyalanıyor"
 
-#: ../src/cocon-files.c:91
+#: ../src/cocon-files.c:92
 msgid "Moving"
 msgstr "Taşınıyor"
 
-#: ../src/cocon-files.c:91
+#: ../src/cocon-files.c:92
 msgid "Linking"
 msgstr "Bağlanıyor"
 
-#: ../src/cocon-files.c:91
+#: ../src/cocon-files.c:92
 msgid "Moving to trash"
 msgstr "Çöpe taşınıyor"
 
-#: ../src/cocon-files.c:92
+#: ../src/cocon-files.c:93
 msgid "Deleting"
 msgstr "Siliniyor"
 
-#: ../src/cocon-files.c:92
+#: ../src/cocon-files.c:93
 msgid "Extracting"
 msgstr "Çıkarılıyor"
 
-#: ../src/cocon-files.c:92
+#: ../src/cocon-files.c:93
 msgid "Compressing"
 msgstr ""
 
-#: ../src/cocon-files.c:315 ../src/cocon-files.c:1577 ../src/cocon-files.c:1757
+#: ../src/cocon-files.c:317 ../src/cocon-files.c:1580 ../src/cocon-files.c:1760
 msgid "_Cancel"
 msgstr "_Vazgeç"
 
-#: ../src/cocon-files.c:337 ../src/cocon-files.c:1282
+#: ../src/cocon-files.c:339 ../src/cocon-files.c:1284
 msgid "Home"
 msgstr "Ev"
 
-#: ../src/cocon-files.c:346 ../src/cocon-files.c:1285 ../src/cocon-files.c:4849
+#: ../src/cocon-files.c:348 ../src/cocon-files.c:1287 ../src/cocon-files.c:5258
 msgid "Trash"
 msgstr "Çöp"
 
-#: ../src/cocon-files.c:401 ../src/cocon-files.c:402
+#: ../src/cocon-files.c:403 ../src/cocon-files.c:404
 msgid "copy"
 msgstr "kopya"
 
-#: ../src/cocon-files.c:872 ../src/cocon-files.c:910
+#: ../src/cocon-files.c:874 ../src/cocon-files.c:912
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
-#: ../src/cocon-files.c:874 ../src/cocon-files.c:3205
+#: ../src/cocon-files.c:876 ../src/cocon-files.c:3208
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d öğe"
 msgstr[1] "%d öğe"
 
-#: ../src/cocon-files.c:892
+#: ../src/cocon-files.c:894
 #, c-format
 msgid "“%s” selected"
 msgstr "“%s” seçildi"
 
-#: ../src/cocon-files.c:895
+#: ../src/cocon-files.c:897
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
 msgstr[0] "%d öğe seçildi"
 msgstr[1] "%d öğe seçildi"
 
-#: ../src/cocon-files.c:897
+#: ../src/cocon-files.c:899
 #, c-format
 msgid "%d item selected (%s)"
 msgid_plural "%d items selected (%s)"
 msgstr[0] "%d öğe seçildi (%s)"
 msgstr[1] "%d öğe seçildi (%s)"
 
-#: ../src/cocon-files.c:912
+#: ../src/cocon-files.c:914
 msgid "No results"
 msgstr "Sonuç yok"
 
-#: ../src/cocon-files.c:912
+#: ../src/cocon-files.c:914
 msgid "Folder is empty"
 msgstr "Dizin boş"
 
-#: ../src/cocon-files.c:1527
+#: ../src/cocon-files.c:1530
 msgid "Could not open the file"
 msgstr "Dosya açılamadı"
 
-#: ../src/cocon-files.c:1563
+#: ../src/cocon-files.c:1566
 msgid "Could not run the program"
 msgstr "Uygulama çalıştırılamadı"
 
-#: ../src/cocon-files.c:1574
+#: ../src/cocon-files.c:1577
 #, c-format
 msgid "Run “%s” or display its content?"
 msgstr "“%s” çalıştır veya içeriğini göster?"
 
-#: ../src/cocon-files.c:1576
+#: ../src/cocon-files.c:1579
 msgid "This text file is executable."
 msgstr "Bu düz yazı dosyası çalıştırılabilir."
 
-#: ../src/cocon-files.c:1577
+#: ../src/cocon-files.c:1580
 msgid "_Display"
 msgstr "_Göster"
 
-#: ../src/cocon-files.c:1578
+#: ../src/cocon-files.c:1581
 msgid "_Run"
 msgstr "_Çalıştır"
 
-#: ../src/cocon-files.c:1690
+#: ../src/cocon-files.c:1693
 msgid "Could not open a terminal"
 msgstr "Uçbirim açılamadı"
 
-#: ../src/cocon-files.c:1750
+#: ../src/cocon-files.c:1753
 #, c-format
 msgid "A folder named “%s” already exists"
 msgstr "“%s” adında dizin zaten var"
 
-#: ../src/cocon-files.c:1751
+#: ../src/cocon-files.c:1754
 #, c-format
 msgid "A file named “%s” already exists"
 msgstr "“%s” adında dosya zaten var"
 
-#: ../src/cocon-files.c:1752
+#: ../src/cocon-files.c:1755
 #, c-format
 msgid "in %s"
 msgstr "%s içinde"
 
-#: ../src/cocon-files.c:1753
+#: ../src/cocon-files.c:1756
 msgid "Apply to _all"
 msgstr "_Hepsine uygula"
 
-#: ../src/cocon-files.c:1757 ../src/cocon-files.c:1813
+#: ../src/cocon-files.c:1760 ../src/cocon-files.c:1816
 msgid "_Skip"
 msgstr "_Atla"
 
-#: ../src/cocon-files.c:1758
+#: ../src/cocon-files.c:1761
 msgid "_Keep Both"
 msgstr "_İkisini de tut"
 
-#: ../src/cocon-files.c:1759
+#: ../src/cocon-files.c:1762
 msgid "_Merge"
 msgstr "_Birleştir"
 
-#: ../src/cocon-files.c:1759
+#: ../src/cocon-files.c:1762
 msgid "_Replace"
 msgstr "_Değiştir"
 
-#: ../src/cocon-files.c:1803
+#: ../src/cocon-files.c:1806
 #, c-format
 msgid "Wrong password for “%s”"
 msgstr "“%s” için yanlış şifre"
 
-#: ../src/cocon-files.c:1803
+#: ../src/cocon-files.c:1806
 #, c-format
 msgid "“%s” is protected by a password"
 msgstr "“%s” bir şifreyle korunuyor"
 
-#: ../src/cocon-files.c:1806
+#: ../src/cocon-files.c:1809
 msgid "Enter the password to extract it."
 msgstr "Çıkarmak için şifreyi girin."
 
-#: ../src/cocon-files.c:1813
+#: ../src/cocon-files.c:1816
 msgid "E_xtract"
 msgstr "Ç_ıkar"
 
-#: ../src/cocon-files.c:2101
+#: ../src/cocon-files.c:2104
 msgid "Cannot extract this file"
 msgstr "Bu dosya çıkarılamıyor"
 
-#: ../src/cocon-files.c:2134 ../src/cocon-files.c:2234
-#: ../src/cocon-files.c:2273 ../src/cocon-files.c:2455
+#: ../src/cocon-files.c:2137 ../src/cocon-files.c:2237
+#: ../src/cocon-files.c:2276 ../src/cocon-files.c:2458
 msgid "The operation failed"
 msgstr "İşlem başarısız"
 
-#: ../src/cocon-files.c:2347
+#: ../src/cocon-files.c:2350
 msgid "Cannot copy a folder into itself"
 msgstr "Dizin kendi üzerine kopyalanamaz"
 
-#: ../src/cocon-files.c:2359
+#: ../src/cocon-files.c:2362
 msgid "Cannot move a folder into itself"
 msgstr "Dizin kendi üzerine taşınamaz"
 
-#: ../src/cocon-files.c:2410
+#: ../src/cocon-files.c:2413
 msgid "Cancel"
 msgstr "İptal"
 
-#: ../src/cocon-files.c:2452
+#: ../src/cocon-files.c:2455
 #, c-format
 msgid "%d error during the operation"
 msgid_plural "%d errors during the operation"
 msgstr[0] "işlem sırasında %d hata"
 msgstr[1] "işlem sırasında %d hata"
 
-#: ../src/cocon-files.c:2462
+#: ../src/cocon-files.c:2465
 #, c-format
 msgid "%d item cannot be moved to the trash. Delete it permanently?"
 msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
 msgstr[0] "%d öğesi çöpe taşınamıyor. Tamamen silinsin mi?"
 msgstr[1] "%d öğeleri çöpe taşınamıyor. Tamamen silinsin mi?"
 
-#: ../src/cocon-files.c:2464 ../src/cocon-files.c:2513
-#: ../src/cocon-files.c:2557
+#: ../src/cocon-files.c:2467 ../src/cocon-files.c:2516
+#: ../src/cocon-files.c:2560
 msgid "Deleted items cannot be recovered."
 msgstr "Silinmiş öğeler kurtarılamıyor."
 
-#: ../src/cocon-files.c:2464 ../src/cocon-files.c:2514
+#: ../src/cocon-files.c:2467 ../src/cocon-files.c:2517
 msgid "_Delete"
 msgstr "_Sil"
 
-#: ../src/cocon-files.c:2510
+#: ../src/cocon-files.c:2513
 #, c-format
 msgid "Permanently delete “%s”?"
 msgstr "“%s” tamamen silinsin mi?"
 
-#: ../src/cocon-files.c:2511
+#: ../src/cocon-files.c:2514
 #, c-format
 msgid "Permanently delete %d item?"
 msgid_plural "Permanently delete %d items?"
 msgstr[0] "%d öğe tamamen silinsin mi?"
 msgstr[1] "%d öğe tamamen silinsin mi?"
 
-#: ../src/cocon-files.c:2532
+#: ../src/cocon-files.c:2535
 msgid "Could not restore the item"
 msgstr "Öğe geri getirilemiyor"
 
-#: ../src/cocon-files.c:2556
+#: ../src/cocon-files.c:2559
 msgid "Empty the trash?"
 msgstr "Çöpü boşalt?"
 
-#: ../src/cocon-files.c:2557 ../src/cocon-files.c:3616
-#: ../src/cocon-files.c:4850
+#: ../src/cocon-files.c:2560 ../src/cocon-files.c:3619
+#: ../src/cocon-files.c:5259
 msgid "_Empty Trash"
 msgstr "_Çöpü Boşalt"
 
-#: ../src/cocon-files.c:2744 ../src/cocon-files.c:2939
+#: ../src/cocon-files.c:2747 ../src/cocon-files.c:2942
 msgid "Please enter a valid name."
 msgstr "Lütfen geçerli bir isim girin."
 
-#: ../src/cocon-files.c:2746 ../src/cocon-files.c:2941
+#: ../src/cocon-files.c:2749 ../src/cocon-files.c:2944
 msgid "Names cannot contain “/”."
 msgstr "Adlar “/” içeremez."
 
-#: ../src/cocon-files.c:2752 ../src/cocon-files.c:2949
+#: ../src/cocon-files.c:2755 ../src/cocon-files.c:2952
 #, c-format
 msgid "“%s” already exists."
 msgstr "“%s” zaten var."
 
-#: ../src/cocon-files.c:2850
+#: ../src/cocon-files.c:2853
 msgid "Folder name"
 msgstr "Dizin adı"
 
-#: ../src/cocon-files.c:2851
+#: ../src/cocon-files.c:2854
 msgid "File name"
 msgstr "Dosya adı"
 
-#: ../src/cocon-files.c:2851
+#: ../src/cocon-files.c:2854
 msgid "Rename"
 msgstr "Ad değiştir"
 
-#: ../src/cocon-files.c:2858 ../src/cocon-files.c:3010
+#: ../src/cocon-files.c:2861 ../src/cocon-files.c:3013
 msgid "C_reate"
 msgstr "_Oluştur"
 
-#: ../src/cocon-files.c:2858
+#: ../src/cocon-files.c:2861
 msgid "_Rename"
 msgstr "_Ad değiştir"
 
-#: ../src/cocon-files.c:2902
+#: ../src/cocon-files.c:2905
 msgid "New Folder"
 msgstr "Yeni Dizin"
 
-#: ../src/cocon-files.c:2902
+#: ../src/cocon-files.c:2905
 msgid "New File"
 msgstr "Yeni Dosya"
 
-#: ../src/cocon-files.c:2981
+#: ../src/cocon-files.c:2984
 msgid "Archive"
 msgstr ""
 
-#: ../src/cocon-files.c:2996
+#: ../src/cocon-files.c:2999
 msgid "Archive name"
 msgstr ""
 
-#: ../src/cocon-files.c:3095
+#: ../src/cocon-files.c:3098
 #, c-format
 msgid "%s, %d item inside"
 msgid_plural "%s, %d items inside"
 msgstr[0] "%s içinde %d öğe var"
 msgstr[1] "%s içinde %d öğe var"
 
-#: ../src/cocon-files.c:3154
+#: ../src/cocon-files.c:3157
 msgid "Could not change the permissions"
 msgstr "İzinler değiştirilemedi"
 
-#: ../src/cocon-files.c:3170
+#: ../src/cocon-files.c:3173
 msgid "Executable"
 msgstr "Çalıştırılabilir"
 
-#: ../src/cocon-files.c:3173
+#: ../src/cocon-files.c:3176
 msgid "Allow running it as a program"
 msgstr "Uygulama olarak çalışmasına izin ver"
 
-#: ../src/cocon-files.c:3195
+#: ../src/cocon-files.c:3198
 msgid "Properties"
 msgstr "Özellikler"
 
-#: ../src/cocon-files.c:3245 ../src/cocon-files.c:4617
+#: ../src/cocon-files.c:3248 ../src/cocon-files.c:5025
 msgid "Type"
 msgstr "Tür"
 
-#: ../src/cocon-files.c:3248 ../src/cocon-files.c:3251
-#: ../src/cocon-files.c:3274 ../src/cocon-files.c:4616
+#: ../src/cocon-files.c:3251 ../src/cocon-files.c:3254
+#: ../src/cocon-files.c:3277 ../src/cocon-files.c:5024
 msgid "Size"
 msgstr "Boyut"
 
-#: ../src/cocon-files.c:3251 ../src/cocon-files.c:3274
+#: ../src/cocon-files.c:3254 ../src/cocon-files.c:3277
 msgid "Computing…"
 msgstr "Hesaplanıyor…"
 
-#: ../src/cocon-files.c:3254
+#: ../src/cocon-files.c:3257
 msgid "Link to"
 msgstr "Bağlantı"
 
-#: ../src/cocon-files.c:3255
+#: ../src/cocon-files.c:3258
 msgid "Location"
 msgstr "Konum"
 
-#: ../src/cocon-files.c:3256
+#: ../src/cocon-files.c:3259
 msgid "Original location"
 msgstr "Esas konum"
 
-#: ../src/cocon-files.c:3258 ../src/cocon-files.c:4618
+#: ../src/cocon-files.c:3261 ../src/cocon-files.c:5026
 msgid "Modified"
 msgstr "Düzenlenme"
 
-#: ../src/cocon-files.c:3259
+#: ../src/cocon-files.c:3262
 msgid "Permissions"
 msgstr "Yetkiler"
 
-#: ../src/cocon-files.c:3361
+#: ../src/cocon-files.c:3364
 msgid "Could not open as root"
 msgstr "Root olarak açılamadı"
 
-#: ../src/cocon-files.c:3448
+#: ../src/cocon-files.c:3451
 msgid "Could not take a screenshot"
 msgstr "Ekran görüntüsü alınamadı"
 
-#: ../src/cocon-files.c:3534
+#: ../src/cocon-files.c:3537
 msgid "_Restore"
 msgstr "_Geri Yükle"
 
-#: ../src/cocon-files.c:3536
+#: ../src/cocon-files.c:3539
 msgid "_Delete Permanently"
 msgstr "_Tamamen Sil"
 
-#: ../src/cocon-files.c:3538 ../src/cocon-files.c:3585
-#: ../src/cocon-files.c:3636
+#: ../src/cocon-files.c:3541 ../src/cocon-files.c:3588
+#: ../src/cocon-files.c:3639
 msgid "_Properties"
 msgstr "_Özellikler"
 
-#: ../src/cocon-files.c:3543
+#: ../src/cocon-files.c:3546
 msgid "_Open"
 msgstr "_Aç"
 
-#: ../src/cocon-files.c:3545
+#: ../src/cocon-files.c:3548
 msgid "Open in New _Window"
 msgstr "_Yeni Pencerede Aç"
 
-#: ../src/cocon-files.c:3547
+#: ../src/cocon-files.c:3550
 msgid "Open _With"
 msgstr "_Birlikte Aç"
 
-#: ../src/cocon-files.c:3567
+#: ../src/cocon-files.c:3570
 msgid "Other _Application…"
 msgstr "_Diğer Uygulama…"
 
-#: ../src/cocon-files.c:3572
+#: ../src/cocon-files.c:3575
 msgid "E_xtract Here"
 msgstr "_Buraya çıkar"
 
-#: ../src/cocon-files.c:3574
+#: ../src/cocon-files.c:3577
 msgid "Compr_ess…"
 msgstr ""
 
-#: ../src/cocon-files.c:3576
+#: ../src/cocon-files.c:3579
 msgid "Cu_t"
 msgstr "Ke_s"
 
-#: ../src/cocon-files.c:3577
+#: ../src/cocon-files.c:3580
 msgid "_Copy"
 msgstr "_Kopyala"
 
-#: ../src/cocon-files.c:3579
+#: ../src/cocon-files.c:3582
 msgid "_Paste Into Folder"
 msgstr "_Dizin içine Yapıştır"
 
-#: ../src/cocon-files.c:3582
+#: ../src/cocon-files.c:3585
 msgid "Rena_me…"
 msgstr "Ad Değişti_r…"
 
-#: ../src/cocon-files.c:3583
+#: ../src/cocon-files.c:3586
 msgid "Move to T_rash"
 msgstr "Çöpe _Taşı"
 
-#: ../src/cocon-files.c:3593 ../src/cocon-files.c:3620
-#: ../src/cocon-files.c:4510
+#: ../src/cocon-files.c:3596 ../src/cocon-files.c:3623
+#: ../src/cocon-files.c:4918
 msgid "New _Folder…"
 msgstr "Yeni Di_zin…"
 
-#: ../src/cocon-files.c:3595 ../src/cocon-files.c:3622
-#: ../src/cocon-files.c:4511
+#: ../src/cocon-files.c:3598 ../src/cocon-files.c:3625
+#: ../src/cocon-files.c:4919
 msgid "New _Empty File…"
 msgstr "Yeni _Boş Dosya…"
 
-#: ../src/cocon-files.c:3596 ../src/cocon-files.c:3623
+#: ../src/cocon-files.c:3599 ../src/cocon-files.c:3626
 msgid "_Paste"
 msgstr "_Yapıştır"
 
-#: ../src/cocon-files.c:3597 ../src/cocon-files.c:3625
+#: ../src/cocon-files.c:3600 ../src/cocon-files.c:3628
 msgid "Select _All"
 msgstr "_Tümünü Seç"
 
-#: ../src/cocon-files.c:3599 ../src/cocon-files.c:3633
-#: ../src/cocon-files.c:4513
+#: ../src/cocon-files.c:3602 ../src/cocon-files.c:3636
+#: ../src/cocon-files.c:4921
 msgid "Open _Terminal Here"
 msgstr "_Burada Uçbirim Aç"
 
-#: ../src/cocon-files.c:3604
+#: ../src/cocon-files.c:3607
 msgid "Add a _Desktop"
 msgstr "Masa _Ekle"
 
-#: ../src/cocon-files.c:3606
+#: ../src/cocon-files.c:3609
 msgid "_Remove a Desktop"
 msgstr "Masa _Kaldır"
 
-#: ../src/cocon-files.c:3609
+#: ../src/cocon-files.c:3612
 msgid "Desktop _Background…"
 msgstr "_Masaüstü Arkaplanı…"
 
-#: ../src/cocon-files.c:3611
+#: ../src/cocon-files.c:3614
 msgid "Take a _Screenshot…"
 msgstr "Ekran Görüntüsü _Al…"
 
-#: ../src/cocon-files.c:3626 ../src/cocon-files.c:4520
+#: ../src/cocon-files.c:3629 ../src/cocon-files.c:4928
 msgid "Show _Hidden Files"
 msgstr "_Gizli Dosyaları Göster"
 
-#: ../src/cocon-files.c:3635 ../src/cocon-files.c:4515
+#: ../src/cocon-files.c:3638 ../src/cocon-files.c:4923
 msgid "Open as _Root"
 msgstr "_Root Olarak Aç"
 
-#: ../src/cocon-files.c:4471
+#. TRANSLATORS: %s is a size, "16 GB Volume"
+#: ../src/cocon-files.c:4425
+#, c-format
+msgid "%s Volume"
+msgstr ""
+
+#: ../src/cocon-files.c:4427
+msgid "USB drive"
+msgstr ""
+
+#: ../src/cocon-files.c:4537 ../src/cocon-files.c:4552
+msgid "Could not mount the drive"
+msgstr ""
+
+#: ../src/cocon-files.c:4538 ../src/cocon-files.c:4553
+msgid "Could not unmount the drive"
+msgstr ""
+
+#: ../src/cocon-files.c:4601
+msgid "Unmount"
+msgstr ""
+
+#: ../src/cocon-files.c:4879
 msgid "Simple and fast file manager for SliTaz"
 msgstr "SliTaz için basit ve hızlı dosya yöneticisi"
 
-#: ../src/cocon-files.c:4495
+#: ../src/cocon-files.c:4903
 msgid "Zoom Out"
 msgstr "Uzaklaş"
 
-#: ../src/cocon-files.c:4499
+#: ../src/cocon-files.c:4907
 msgid "Zoom In"
 msgstr "Yaklaş"
 
-#: ../src/cocon-files.c:4512
+#: ../src/cocon-files.c:4920
 msgid "New _Window"
 msgstr "Yeni _Pencere"
 
-#: ../src/cocon-files.c:4525
+#: ../src/cocon-files.c:4933
 msgid "Sort by _Name"
 msgstr "_Ada göre Sırala"
 
-#: ../src/cocon-files.c:4526
+#: ../src/cocon-files.c:4934
 msgid "Sort by _Size"
 msgstr "_Boyuta göre Sırala"
 
-#: ../src/cocon-files.c:4527
+#: ../src/cocon-files.c:4935
 msgid "Sort by _Date"
 msgstr "_Tarihe göre Sırala"
 
-#: ../src/cocon-files.c:4528
+#: ../src/cocon-files.c:4936
 msgid "Sort by _Type"
 msgstr "T_üre göre Sırala"
 
-#: ../src/cocon-files.c:4529
+#: ../src/cocon-files.c:4937
 msgid "_Reversed Order"
 msgstr "Te_rs Sırala"
 
-#: ../src/cocon-files.c:4534
+#: ../src/cocon-files.c:4942
 msgid "_About Cocon Files"
 msgstr "Cocon Dosyalar _Hakkında"
 
-#: ../src/cocon-files.c:4615
+#: ../src/cocon-files.c:5023
 msgid "Name"
 msgstr "Ad"
 
-#: ../src/cocon-files.c:4732
+#: ../src/cocon-files.c:5140
 msgid "Back"
 msgstr "Geri"
 
-#: ../src/cocon-files.c:4733
+#: ../src/cocon-files.c:5141
 msgid "Forward"
 msgstr "İleri"
 
-#: ../src/cocon-files.c:4765
+#: ../src/cocon-files.c:5173
 msgid "Grid or list (Ctrl+1, Ctrl+2)"
 msgstr "Izgara yada Liste (Ctrl+1, Ctrl+2)"
 
-#: ../src/cocon-files.c:4771
+#: ../src/cocon-files.c:5179
 msgid "Search (Ctrl+F)"
 msgstr "Ara (Ctrl+F)"
 
-#: ../src/cocon-files.c:4780
+#: ../src/cocon-files.c:5188
 msgid "Root"
 msgstr "Kök"
 
-#: ../src/cocon-files.c:5461
+#: ../src/cocon-files.c:5875
 msgid "Desktop"
 msgstr "Masaüstü"
 
-#: ../src/cocon-files.c:5581
+#: ../src/cocon-files.c:5995
 msgid "Could not open the preferences"
 msgstr "Ayarlar açılamadı"
 
-#: ../src/cocon-files.c:5727
+#: ../src/cocon-files.c:6149
 msgid "Show the desktop icons and the wallpaper"
 msgstr "Masaüstü simgelerini ve arkaplanı göster"

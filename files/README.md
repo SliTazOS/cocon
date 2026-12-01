@@ -3,7 +3,9 @@
 Simple, fast and modern **file manager** for SliTaz LXDE/Openbox, born
 from PCManFM fatigue (too many options, flaky drag and drop). Fifth tool
 of the [cocon](../README.md) monorepo. GTK3 + C, one source file, no
-dependency beyond gtk+3/gio (gvfs optional: trash and removable drives).
+dependency beyond gtk+3/gio. USB drives mount through cocon-ctrl-helper
+(cocon-ctrl), no gvfs, udisks2 or polkit; gvfs-udisks2 takes over when
+installed.
 
 ```
 files/
@@ -44,6 +46,38 @@ files/
   after 0.5 s, conflict dialog (Skip, Keep Both, Replace / Merge,
   Apply to all). A cross-filesystem move deletes each source only once
   it is copied.
+
+## USB drives
+
+Without gvfs, GIO only knows what is already mounted: the sidebar would
+never offer a plugged USB key. So cocon-files lists the USB partitions
+itself, mounted or not, in a section under the places (`/sys/block`
+devices under a USB host, partitions or the bare disk, labels from
+`/dev/disk/by-label`, refreshed on `/dev` and `/proc/mounts` changes).
+A drive keeps its row whatever its state.
+
+- A click on an unmounted drive runs
+  `cocon-su /usr/libexec/cocon-ctrl-helper mount sdb1 USER` (`doas -n`
+  without cocon-su). Admins (wheel) need no password with the default
+  `/etc/doas.conf` rule, others give the root password. The helper
+  mounts in `/media/USER/LABEL`, `nosuid,nodev`, owned by the user on
+  vfat, exfat and ntfs, then the window opens it.
+- A mounted drive opens on click, takes drops (as a path bar button), is
+  highlighted while you browse it, and has an eject button
+  (`helper umount sdb1`).
+- GIO lists the same mount in the GTK sidebar, with an unmount button
+  that runs a plain `umount` (refused to a user): a filter on the
+  sidebar's list hides that row for a USB device mounted in `/media`.
+- The drives go with Computer, the bookmarks come last: a second
+  GtkPlacesSidebar under the drives shows only the bookmarks (filter on
+  the rows' `section-type`, GTK 3.22 private enum, bookmarks = 4), so
+  they keep reorder, rename and drop to add; the first one shows all
+  but them. One scrolled column holds both and the drives.
+- The helper takes a block name from `/sys/class/block`, never a path,
+  refuses anything not on USB, and reads the user from doas
+  (`DOAS_USER`); the USER argument only counts without doas (su).
+- Off when gvfs-udisks2 is installed (its volume monitor does it all),
+  for a root window, and without cocon-ctrl-helper.
 
 ## Drag and drop
 

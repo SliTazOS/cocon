@@ -5,6 +5,13 @@ All notable changes to `lxtaz-ctrl` (package + binary).
 ## [Unreleased]
 - LXTaz is now **Cocon**: lxtaz-ctrl becomes cocon-ctrl (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
+- cocon-ctrl-helper: `mount DEV [USER]` and `umount DEV` for the USB
+  drives of cocon-files. DEV is a block name from `/sys/class/block`,
+  never a path, USB only; mount in `/media/USER/LABEL` (root's
+  `/media/USER`), `nosuid,nodev`, `uid=,gid=,umask=022` on vfat, exfat,
+  ntfs (ntfs3, else ntfs-3g), a short list of other file systems (ext*,
+  btrfs, xfs, f2fs, iso9660, udf, hfsplus, squashfs). USER comes from
+  doas (`DOAS_USER`), the argument only without doas.
 - lxtaz-ctrl-helper: `suspend` (trame power suspend) and `can-suspend`
   (no side effect) for the Suspend button of lxtaz-logout.
 - Lock button: a square lxtaz-lock tile at the start of the session

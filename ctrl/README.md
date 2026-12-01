@@ -74,6 +74,9 @@ The helper also holds `suspend` (`trame power suspend`) and
 `can-suspend` (no side effect, exit 0 when the kernel can suspend to
 RAM) for cocon-logout, which runs them with `doas -n`: never a password
 prompt, it could hide under a locked screen.
+And `mount DEV [USER]` / `umount DEV` for the USB drives of cocon-files
+(see `files/README.md`): a block name from `/sys/class/block`, USB only,
+mounted `nosuid,nodev` in `/media/USER/LABEL`.
 
 ## Debug
 

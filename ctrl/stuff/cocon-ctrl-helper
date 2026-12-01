@@ -9,15 +9,100 @@
 #        cocon-ctrl-helper bt on|off
 #        cocon-ctrl-helper suspend       (cocon-logout, behind cocon-lock)
 #        cocon-ctrl-helper can-suspend   exit 0 when the kernel can
+#        cocon-ctrl-helper mount DEV [USER]   (cocon-files, USB drives)
+#        cocon-ctrl-helper umount DEV
+#
+# mount/umount take a block name from /sys/class/block (sdb1), never a
+# path, and only USB devices. The mount goes in /media/USER/LABEL,
+# nosuid,nodev, owned by USER on vfat/exfat/ntfs. USER is the doas
+# caller; the argument is only read without doas (root password, su).
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
 # AI assistant: Claude (Anthropic)
 #
 
+# Own PATH: su keeps the caller's, a root helper must not run whatever
+# comes first in it
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
 usage() {
 	echo "Usage: $(basename $0) wifi on|off IFACE | bt on|off | suspend | can-suspend" >&2
+	echo "       $(basename $0) mount DEV [USER] | umount DEV" >&2
 	exit 1
+}
+
+die() {
+	echo "$(basename $0): $1" >&2
+	exit 1
+}
+
+# Block name of a USB disk or partition, never a path or an option
+usb_dev() {
+	case "$1" in ''|*/*|-*|.*) usage ;; esac
+	[ -e "/sys/class/block/$1" ] || die "$1: no such device"
+	case "$(readlink -f /sys/class/block/$1)" in
+		*/usb*) ;;
+		*) die "$1: not a USB device" ;;
+	esac
+}
+
+# Mount point of /dev/$1, empty when not mounted
+mount_point() {
+	awk -v d="/dev/$1" '$1 == d { print $2; exit }' /proc/mounts
+}
+
+blkid_tag() {
+	blkid "/dev/$1" | sed -n "s/.* $2=\"\([^\"]*\)\".*/\1/p"
+}
+
+usb_mount() {
+	usb_dev "$1"
+	[ -z "$(mount_point $1)" ] || die "$1: already mounted"
+	user="${DOAS_USER:-$2}"
+	case "$user" in ''|root|*/*|-*|.*) die "no user to mount for" ;; esac
+	uid=$(id -u "$user" 2>/dev/null) || die "$user: no such user"
+	gid=$(id -g "$user")
+	type=$(blkid_tag $1 TYPE)
+	[ -n "$type" ] || die "$1: no file system"
+	# Label as a plain directory name, the device name when none
+	label=$(blkid_tag $1 LABEL | head -n 1 | tr -c 'A-Za-z0-9._\n-' '_')
+	case "$label" in ''|.*) label="$1" ;; esac
+	# /media/USER stays root's: the user can not swap a mount point
+	# for a symlink before the mount
+	dir="/media/$user"
+	mkdir -p "$dir" && chown root:root "$dir" && chmod 755 "$dir" || exit 1
+	mp="$dir/$label"
+	rmdir "$mp" 2>/dev/null		# empty leftover, a mount point is busy
+	[ -e "$mp" ] && mp="$dir/$label-$1"
+	mkdir "$mp" || exit 1
+	opts="nosuid,nodev"
+	own="uid=$uid,gid=$gid,umask=022"
+	case "$type" in
+		vfat) mount -t vfat -o "$opts,$own,utf8,shortname=mixed" "/dev/$1" "$mp" ;;
+		exfat) mount -t exfat -o "$opts,$own" "/dev/$1" "$mp" ;;
+		ntfs)
+			# kernel ntfs3 first, ntfs-3g (fuse) when installed
+			mount -t ntfs3 -o "$opts,$own" "/dev/$1" "$mp" 2>/dev/null ||
+			{ which ntfs-3g >/dev/null &&
+			  ntfs-3g -o "$opts,$own" "/dev/$1" "$mp"; } ;;
+		# no exotic kernel driver probed by a crafted key
+		ext2|ext3|ext4|btrfs|xfs|f2fs|iso9660|udf|hfsplus|squashfs)
+			mount -t "$type" -o "$opts" "/dev/$1" "$mp" ;;
+		*) false ;;
+	esac || { rmdir "$mp"; die "$1: can not mount $type"; }
+	echo "$mp"
+}
+
+usb_umount() {
+	usb_dev "$1"
+	mp=$(mount_point $1)
+	case "$mp" in
+		/media/*/*) ;;
+		'') die "$1: not mounted" ;;
+		*) die "$1: not mounted in /media" ;;
+	esac
+	umount "$mp" && rmdir "$mp"
 }
 
 [ "$(id -u)" -eq 0 ] || { echo "$(basename $0): must be root" >&2; exit 1; }
@@ -43,6 +128,10 @@ case "$1 $2" in
 	'can-suspend ')
 		# no side effect: cocon-logout asks it (doas -n) to show Suspend
 		grep -qw mem /sys/power/state 2>/dev/null ;;
+	mount\ *)
+		usb_mount "$2" "$3" ;;
+	umount\ *)
+		usb_umount "$2" ;;
 	*)
 		usage ;;
 esac
