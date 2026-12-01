@@ -710,6 +710,30 @@ static GdkPixbuf *icon_normalized(GdkPixbuf *src) {
     return dst;
 }
 
+/* Korean wraps at spaces, but Pango 1.42 breaks between any two Hangul
+ * syllables, so a name can split in the middle of a word ("편/집기").
+ * Glue Hangul to its neighbours with U+2060 WORD JOINER, as in
+ * cocon-welcome. Other scripts are left as they are. */
+static gboolean is_hangul(gunichar c) {
+    return (c >= 0xAC00 && c <= 0xD7A3)     /* syllables */
+        || (c >= 0x1100 && c <= 0x11FF)     /* jamo */
+        || (c >= 0x3130 && c <= 0x318F);    /* compatibility jamo */
+}
+
+static char *keep_words(const char *s) {
+    GString *out = g_string_sized_new(strlen(s) + 16);
+    gunichar prev = 0;
+    for (const char *p = s; *p; p = g_utf8_next_char(p)) {
+        gunichar c = g_utf8_get_char(p);
+        if (prev && !g_unichar_isspace(prev) && !g_unichar_isspace(c)
+                && (is_hangul(prev) || is_hangul(c)))
+            g_string_append_unichar(out, 0x2060);
+        g_string_append_unichar(out, c);
+        prev = c;
+    }
+    return g_string_free(out, FALSE);
+}
+
 static GtkWidget *make_tile(CoconApp *a) {
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
@@ -746,7 +770,9 @@ static GtkWidget *make_tile(CoconApp *a) {
         gtk_image_set_pixel_size(GTK_IMAGE(img), TILE_ICON);
     }
     if (raw) g_object_unref(raw);
-    GtkWidget *lab = gtk_label_new(a->name);
+    char *kname = keep_words(a->name);
+    GtkWidget *lab = gtk_label_new(kname);
+    g_free(kname);
     /* Two lines, then ellipsis: ellipsize + wrap without set_lines()
      * gives a single line in GTK3 ("Configuration d'..."). */
     gtk_label_set_ellipsize(GTK_LABEL(lab), PANGO_ELLIPSIZE_END);
