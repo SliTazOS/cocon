@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Cocon Kılavuzu</title>
+	<link rel="stylesheet" type="text/css" href="../slitaz-doc.css" />
+	<script type="text/javascript" src="../slitaz-doc.js"></script>
+</head>
+<body>
+
+<header>
+	<h1>Cocon Kılavuzu</h1>
+</header>
+
+<!-- Start content -->
+<div id="content">
+
+<h2>SliTaz masaüstü</h2>
+
+<p>
+	Cocon, SliTaz'ın masaüstüdür: Openbox üzerine kurulu hafif bir GTK3
+	masaüstü. Kendi oturumu, oturum açma yöneticisi, paneli, dock'u,
+	uygulama menüsü, hızlı ayarları, dosya yöneticisi ve tercihleri vardır;
+	ayrıca birkaç günlük uygulama içerir (metin düzenleyici, resim
+	görüntüleyici, medya oynatıcı, sistem izleyici, ekran görüntüsü, uzak
+	bağlantı). Hiç değiştirilmeyen klasik <strong>LXDE Desktop</strong>
+	oturumunun yanında <strong>Cocon Desktop</strong> oturumu olarak
+	çalışır. Cocon, 2026 sonuna kadar LXTaz adını taşıyordu.
+</p>
+<p>
+	Her araç küçük bir C programıdır; her biri ayrı bir pakettir ve ikili
+	dosyasının adını taşır: <code>cocon-&lt;tool&gt;</code>. <code>cocon</code>
+	meta paketi hepsini getirir ve oturumu ekler:
+</p>
+<pre>
+# spk-add cocon
+</pre>
+<p>
+	Bu kılavuz kullanıcılar ve yöneticiler içindir. Cocon hataları LXDE'ye
+	değil, SliTaz'a bildirilir (bugs.slitaz.org, forum.slitaz.org).
+</p>
+
+<ul class="toc">
+	<li><a href="#programs">Programlar</a></li>
+	<li><a href="#config">Yapılandırma dosyaları</a></li>
+	<li><a href="#session">cocon-session ve cocon-setup</a></li>
+	<li><a href="#dm">cocon-dm: oturum açma yöneticisi</a></li>
+	<li><a href="#panel">cocon-panel: üst panel</a></li>
+	<li><a href="#dash">cocon-dash: uygulama menüsü</a></li>
+	<li><a href="#dock">cocon-dock: dock</a></li>
+	<li><a href="#ctrl">cocon-ctrl: hızlı ayarlar</a></li>
+	<li><a href="#files">cocon-files: dosyalar ve masaüstü</a></li>
+	<li><a href="#prefs">cocon-prefs: masaüstü tercihleri</a></li>
+	<li><a href="#lock">cocon-lock ve cocon-lock-watch</a></li>
+	<li><a href="#logout">cocon-logout</a></li>
+	<li><a href="#su">cocon-su: root yetkileri</a></li>
+	<li><a href="#edit">cocon-edit: metin düzenleyici</a></li>
+	<li><a href="#image">cocon-image: resim görüntüleyici</a></li>
+	<li><a href="#player">cocon-player: medya oynatıcı</a></li>
+	<li><a href="#mon">cocon-mon: sistem izleyici</a></li>
+	<li><a href="#shot">cocon-shot: ekran görüntüsü</a></li>
+	<li><a href="#remote">cocon-remote: uzak bağlantı</a></li>
+	<li><a href="#welcome">cocon-welcome</a></li>
+	<li><a href="#debug">Hata ayıklama değişkenleri</a></li>
+	<li><a href="#about">Hakkında</a></li>
+</ul>
+
+<!-- Programs -->
+<h3 id="programs">Programlar</h3>
+<table>
+	<tr><th>Program</th><th>Paket</th><th>Ne yapar</th></tr>
+	<tr><td><a href="#session">cocon-session</a>, cocon-setup</td><td>cocon</td>
+		<td>Oturum lideri (ortam, ayarlar, pencere yöneticisi, otomatik
+		başlatma); masaüstü kurulumunun denetimi ve onarımı</td></tr>
+	<tr><td><a href="#dm">cocon-dm</a></td><td>cocon-dm</td>
+		<td>Oturum açma yöneticisi, slim'in yerini alır (test aşamasında)</td></tr>
+	<tr><td><a href="#panel">cocon-panel</a></td><td>cocon-panel</td>
+		<td>Üst çubuk: pencereler, saat, durum, bildirimler, sistem tepsisi</td></tr>
+	<tr><td><a href="#dash">cocon-dash</a></td><td>cocon-dash</td>
+		<td>Tam ekran uygulama menüsü, Super tuşu</td></tr>
+	<tr><td><a href="#dock">cocon-dock</a></td><td>cocon-dock</td>
+		<td>Sık kullanılan başlatıcıları içeren alt dock</td></tr>
+	<tr><td><a href="#ctrl">cocon-ctrl</a></td><td>cocon-ctrl</td>
+		<td>Açılır hızlı ayarlar paneli, Ctrl+Super</td></tr>
+	<tr><td><a href="#files">cocon-files</a></td><td>cocon-files</td>
+		<td>Dosya yöneticisi, masaüstü simgeleri ve duvar kâğıdı</td></tr>
+	<tr><td><a href="#prefs">cocon-prefs</a></td><td>cocon-prefs</td>
+		<td>Masaüstü tercihleri, tek pencerede</td></tr>
+	<tr><td><a href="#lock">cocon-lock</a>, cocon-lock-watch</td><td>cocon-lock</td>
+		<td>Ekran kilidi, boşta ekranı kapatma ve kilitleme</td></tr>
+	<tr><td><a href="#logout">cocon-logout</a></td><td>cocon-logout</td>
+		<td>Kilitle, askıya al, oturumu kapat, yeniden başlat, kapat</td></tr>
+	<tr><td><a href="#su">cocon-su</a></td><td>cocon-su</td>
+		<td>Bir komutu root olarak çalıştırmak için parola penceresi</td></tr>
+	<tr><td><a href="#edit">cocon-edit</a></td><td>cocon-edit</td>
+		<td>Metin ve kod düzenleyici, Markdown görüntüleyici</td></tr>
+	<tr><td><a href="#image">cocon-image</a></td><td>cocon-image</td>
+		<td>Resim görüntüleyici ve hafif düzenleyici</td></tr>
+	<tr><td><a href="#player">cocon-player</a></td><td>cocon-player</td>
+		<td>Video ve müzik oynatıcı</td></tr>
+	<tr><td><a href="#mon">cocon-mon</a></td><td>cocon-mon</td>
+		<td>Sistem izleyici ve süreç listesi</td></tr>
+	<tr><td><a href="#shot">cocon-shot</a></td><td>cocon-shot</td>
+		<td>Ekranın, bir pencerenin ya da bir alanın görüntüsü</td></tr>
+	<tr><td><a href="#remote">cocon-remote</a></td><td>cocon-remote</td>
+		<td>SSH terminali ve dosya kopyalama</td></tr>
+	<tr><td><a href="#welcome">cocon-welcome</a></td><td>cocon-welcome</td>
+		<td>İlk oturum açılışındaki karşılama penceresi</td></tr>
+	<tr><td>—</td><td>cocon-icons, cocon-wallpapers</td>
+		<td>Ortak <code>cocon-*</code> simge karoları;
+		<code>/usr/share/cocon/wallpapers</code> içindeki
+		<code>slitaz-dark.jpg</code> ve <code>slitaz-light.jpg</code>
+		duvar kâğıtları</td></tr>
+</table>
+<p>
+	Masaüstü araçları (panel, dash, dock, ctrl arka plan süreci, files
+	masaüstü, kilit izleyici) <code>/etc/xdg/autostart</code> üzerinden
+	<code>OnlyShowIn=Cocon</code> ile başlar: yalnızca Cocon oturumunda
+	çalışırlar.
+</p>
+
+<!-- Config -->
+<h3 id="config">Yapılandırma dosyaları</h3>
+<p>
+	Her aracın <code>~/.config/cocon/</code> içinde, elle düzenlenebilen düz
+	metin bir dosyası vardır; çoğu araç bu dosyayı hemen yeniden yükler.
+	<a href="#prefs">cocon-prefs</a> bunları sizin yerinize yazar.
+	<code>/etc/xdg/cocon/</code> içinde bir sistem varsayılanı bulunabilir
+	(flavor ya da yönetici tarafından).
+</p>
+<table>
+	<tr><th>Dosya</th><th>Kullanan</th></tr>
+	<tr><td>session.conf</td><td>cocon-session (pencere yöneticisi)</td></tr>
+	<tr><td>panel.conf</td><td>cocon-panel</td></tr>
+	<tr><td>favorites</td><td>cocon-dash, cocon-dock, cocon-prefs</td></tr>
+	<tr><td>dock.conf</td><td>cocon-dock</td></tr>
+	<tr><td>ctrl.conf</td><td>cocon-ctrl (ses denetimi, vurgu rengi)</td></tr>
+	<tr><td>files.conf</td><td>cocon-files (görünüm, masaüstü duvar kâğıdı)</td></tr>
+	<tr><td>desktop.conf</td><td>cocon-prefs (dokunmatik yüzey)</td></tr>
+	<tr><td>lock.conf</td><td>cocon-lock-watch, cocon-logout</td></tr>
+	<tr><td>edit.conf, edit/syntax/, edit/tools/</td><td>cocon-edit</td></tr>
+	<tr><td>image.conf, image/plugins/</td><td>cocon-image</td></tr>
+	<tr><td>player.conf, player.m3u</td><td>cocon-player</td></tr>
+	<tr><td>remote.conf</td><td>cocon-remote</td></tr>
+	<tr><td>welcome-hide</td><td>cocon-welcome</td></tr>
+</table>
+<p>
+	Görünüm (tema, simgeler, yazı tipi, imleç) GTK dosyası
+	<code>~/.config/gtk-3.0/settings.ini</code> içinde, varsayılan
+	uygulamalar ise <code>~/.config/slitaz/applications.conf</code> içinde
+	tutulur.
+</p>
+
+<!-- Session -->
+<h3 id="session">cocon-session ve cocon-setup</h3>
+<p>
+	<code>cocon-session</code>, oturum açma yöneticisi (<em>Cocon
+	Desktop</em> oturumu, <code>/usr/share/xsessions/Cocon.desktop</code>)
+	ya da startx tarafından başlatılır. Cocon oturumunda lxsession'ın
+	yerini alır.
+</p>
+<pre>
+cocon-session            oturumu başlat
+cocon-session --reload   settings.ini dosyasını yeniden yayınla
+cocon-session --logout   çalışan oturumu sonlandır
+cocon-session --version
+</pre>
+<p>Başlangıçta:</p>
+<ol>
+	<li><code>/etc/profile.d/*.sh</code> dosyalarını yükler, çalışan yoksa
+		bir D-Bus oturum veri yolu başlatır,
+		<code>XDG_CURRENT_DESKTOP=Cocon</code>,
+		<code>DESKTOP_SESSION=Cocon</code>, <code>XDG_MENU_PREFIX=lxde-</code>
+		ve <code>COCON_SESSION_PID</code> değişkenlerini ayarlar;</li>
+	<li>ev dizininde <code>cocon-setup --migrate</code> ve
+		<code>--fix-openbox</code> çalıştırır;</li>
+	<li><code>/etc/xdg/gtk-3.0/settings.ini</code> dosyasını, ardından
+		kullanıcının <code>settings.ini</code> dosyasını XSETTINGS olarak
+		yayınlar ve kullanıcı dosyasını izler: tema değişikliği çalışan
+		uygulamalara hemen ulaşır;</li>
+	<li>pencere yöneticisini başlatır:
+		<code>~/.config/cocon/session.conf</code> dosyasındaki
+		<code>wm=</code>, yoksa <code>/etc/cocon/session.conf</code>
+		dosyasındaki (varsayılan <code>openbox</code>; başka bir program
+		başlatıyorsa <code>none</code>);</li>
+	<li>pencere yöneticisi hazır olunca (en fazla 3 sn) XDG autostart
+		girdilerini çalıştırır: <code>~/.config/autostart</code> içindeki
+		aynı adlı girdi sistem girdisini gizler; <code>Hidden</code>,
+		<code>OnlyShowIn</code>/<code>NotShowIn</code>, <code>TryExec</code>
+		ve <code>X-GNOME-Autostart-enabled=false</code> dikkate alınır.</li>
+</ol>
+<p>
+	<code>X-Cocon-Respawn=true</code> içeren bir girdi (panel, dock, dash,
+	ctrl, files masaüstü, kilit izleyici) ve pencere yöneticisi çöktüğünde
+	yeniden başlatılır, dakikada en fazla 3 kez. 0 durumuyla çıkan ya da
+	TERM, KILL, INT veya HUP ile sonlandırılan bir program kendi hâline
+	bırakılır. Pencere yöneticisinden temiz çıkış (Openbox <em>Exit</em>)
+	oturumu sonlandırır. lxsession'ın <code>autostart</code> dosyası
+	(<code>@command</code> satırları) okunmaz:
+	<code>~/.config/autostart</code> kullanın.
+</p>
+
+<h4>cocon-setup</h4>
+<pre>
+$ cocon-setup            denetim, öğe başına bir ok / fail / note satırı
+$ cocon-setup --fix      onarım
+# cocon-setup --fix      sistem kısmı da
+</pre>
+<table>
+	<tr><th>Kim</th><th>Denetlenen</th></tr>
+	<tr><td>kullanıcı</td><td><code>~/.config/slitaz/applications.conf</code>
+		içinde <code>WINDOW_MANAGER="cocon-session"</code> (slim, startx)</td></tr>
+	<tr><td>kullanıcı</td><td><code>~/.config/autostart</code> içindeki cocon,
+		lxpanel ve pcmanfm girdilerinin eski kopyaları:
+		<code>*.desktop.old</code> olarak yeniden adlandırılır</td></tr>
+	<tr><td>kullanıcı</td><td>kullanıcının <code>rc.xml</code> dosyasındaki
+		Openbox tuş bağlamaları: Super+E dosyalar, Alt+F2 çalıştır,
+		Ctrl+Alt+T terminal, Ctrl+Alt+Delete oturumu kapat, Super+L kilitle
+		(eski dosya <code>rc.xml.old</code> olarak saklanır)</td></tr>
+	<tr><td>root</td><td>cocon-dm kuruluysa <code>/etc/rcS.conf</code> içinde
+		<code>LOGIN_MANAGER="cocon-dm"</code> (eski dosya
+		<code>/etc/rcS.conf.&lt;old&gt;</code> olarak saklanır)</td></tr>
+	<tr><td>root</td><td><code>/etc/cocon/dm.conf</code> içinde
+		<code>default-session=cocon</code> (açıkça yapılmış başka bir seçim
+		korunur)</td></tr>
+	<tr><td>root</td><td>sistemin ve skel'in <code>applications.conf</code>
+		dosyası</td></tr>
+</table>
+<p>
+	<code>cocon-setup --migrate</code>, bir LXTaz sisteminden kalanları
+	yeniden adlandırır (<code>~/.config/lxtaz</code>, önbellekler, autostart
+	kopyaları, mimeapps.list, rc.xml ve applications.conf içindeki adlar;
+	root olarak <code>/etc/lxtaz/dm.conf</code>, <code>/etc/xdg/lxtaz</code>,
+	dm durumu ve <code>LOGIN_MANAGER</code>).
+</p>
+
+<!-- DM -->
+<h3 id="dm">cocon-dm: oturum açma yöneticisi</h3>
+<p>
+	slim'in yerini alan, test aşamasındaki bir oturum açma yöneticisi.
+	Karşılama ekranı renklerini GTK temasından alır: saat, tarih,
+	kullanıcının baş harfini gösteren bir kart, kullanıcı ve parola, alt
+	çubukta ana bilgisayar adı, oturum listesi, Yeniden Başlat ve Kapat.
+	Escape parolayı siler. Canlı sistemde kart, canlı kullanıcı ve parolası
+	hâlâ varsayılan olduğu sürece bunları gösterir. Parolalar
+	<code>/etc/shadow</code> ile denetlenir (PAM yok); parolası boş olan bir
+	hesap parolasız oturum açar.
+</p>
+<pre>
+# sed -i 's/^LOGIN_MANAGER=.*/LOGIN_MANAGER="cocon-dm"/' /etc/rcS.conf
+# /etc/init.d/cocon-dm start|stop|restart
+$ cocon-dm --test        yalnızca karşılama ekranı, seçimi yazdırır, oturum açmaz
+</pre>
+<p>
+	Arka plan süreci <code>-d</code> (arka planda) ve
+	<code>--config FILE</code> seçeneklerini alır. Yapılandırması
+	<code>/etc/cocon/dm.conf</code>, <code>[dm]</code> grubu:
+</p>
+<table>
+	<tr><td>xserver, xserver-args, display, vt</td><td>X sunucusu
+		(<code>/usr/bin/Xorg</code>, <code>-nolisten tcp</code>,
+		<code>:0</code>, <code>7</code>; vt=0 olunca vtN argümanı verilmez)</td></tr>
+	<tr><td>autologin-user, autologin-session</td><td>her açılışta bir kez,
+		karşılama ekranı olmadan bir kullanıcının oturumunu açar; boş oturum
+		= son kullanılan</td></tr>
+	<tr><td>default-session</td><td>hatırlanan bir oturum açma yoksa önceden
+		seçilen (<code>cocon</code>); <code>x11/openbox</code>,
+		<code>wayland/labwc</code> gibi bir kimlik ya da yalın bir ad</td></tr>
+	<tr><td>session-start</td><td>her oturum açılışında çalışan root komutu
+		(<code>/usr/bin/reprise --mark-good</code>)</td></tr>
+	<tr><td>poweroff, reboot</td><td>güç düğmelerinin komutları</td></tr>
+	<tr><td>xsessions, wayland-sessions</td><td>oturum dizinleri</td></tr>
+</table>
+<p>
+	X11 oturumları, varsa <code>~/.xinitrc</code> üzerinden, yoksa
+	<code>sh -l -c</code> ile çalışır. Wayland oturumunda X durdurulur,
+	çalışan yoksa <code>seatd</code> başlatılır ve mümkünse oturum
+	<code>dbus-run-session</code> altında çalışır. Dosyalar: son kullanıcı
+	ve oturum <code>/var/lib/cocon-dm/state</code> içinde, arka plan süreci
+	günlüğü <code>/var/log/cocon-dm.log</code>, oturum çıktısı
+	<code>~/.cache/cocon-dm-session.log</code>. cocon-prefs'in otomatik
+	oturum açma ayarı (<a href="#prefs">Oturum açma sayfası</a>) bu dosyaya
+	yazar.
+</p>
+
+<!-- Panel -->
+<h3 id="panel">cocon-panel: üst panel</h3>
+<p>
+	Cocon oturumunun üst çubuğu, her monitörde bir tane; bu oturumda
+	<code>lxpanel</code>'in yerini alır (çalışan bir Cocon oturumunda elle
+	başlatılırsa lxpanel'i durdurur). Büyütülmüş pencereler onun altında
+	durur.
+</p>
+<pre>
+$ cocon-panel &amp;
+$ cocon-panel --reload   panel.conf dosyasını yeniden oku (otomatik olarak da yapılır)
+$ cocon-panel --quit
+</pre>
+<table>
+	<tr><th>Bölge</th><th>Kullanım</th></tr>
+	<tr><td>SliTaz düğmesi</td><td>cocon-dash'i açar</td></tr>
+	<tr><td>Masaüstü noktaları</td><td>geçmek için tıklayın; sol bölgenin
+		herhangi bir yerinde tekerlekle de geçilir; tek masaüstünde gizlidir</td></tr>
+	<tr><td>Pencere düğmeleri</td><td>tıklama: etkinleştir ya da etkin
+		pencereyi küçült; orta tıklama: kapat; sağ tıklama: Küçült/Geri Yükle,
+		Büyüt, Masaüstüne Taşı, Kapat</td></tr>
+	<tr><td>Saat</td><td>tıklama: bildirim geçmişi ve Rahatsız Etme anahtarı
+		olan takvim. Takvimde: Page Up/Left ve Page Down/Right ayı değiştirir,
+		Home ya da başlığa tıklama bugüne döner, Escape kapatır. Sessize
+		alınmış zil Rahatsız Etme kipini, bir nokta görülmemiş bildirimleri
+		gösterir</td></tr>
+	<tr><td>Tepsi</td><td>birincil monitörde XEmbed ve StatusNotifierItem
+		simgeleri</td></tr>
+	<tr><td>Durum</td><td>ağ, Bluetooth, ses, pil; tıklama cocon-ctrl'yi açar,
+		tekerlek ses düzeyini %5 değiştirir, orta tıklama sessize alır</td></tr>
+</table>
+<p>
+	Bildirim sunucusu paneldir: sağ üstte en fazla 3 açılır pencere,
+	fareyle üzerine gelmek zaman aşımını duraklatır, kritik olanlar
+	kapatılana dek kalır, son 20 bildirim geçmişe gider (yalnızca bellekte).
+	Panelin boş bir yerine sağ tıklayınca <em>Panel Tercihleri</em>
+	(cocon-prefs) çıkar. Yapılandırma <code>~/.config/cocon/panel.conf</code>,
+	yoksa <code>/etc/xdg/cocon/panel.conf</code>; varsayılanlar:
+</p>
+<pre>
+[panel]
+height=30          # 24 ile 48 arası
+[clock]
+date=true
+seconds=false
+format=            # strftime biçimi, boş = yerel ayar
+weeks=false        # takvimde hafta numaraları
+right=false        # saat ortada değil, sağ uçta
+[windows]
+titles=true
+all-desktops=false
+[notify]
+enabled=true
+timeout=5
+</pre>
+<p class="note">GKeyFile satır sonu yorumlarını desteklemez: gerçek dosyada
+her yorumu ayrı bir satıra yazın.</p>
+
+<!-- Dash -->
+<h3 id="dash">cocon-dash: uygulama menüsü</h3>
+<p>
+	Tam ekran bir menü: arama alanı, kategoriler, uygulama ızgarası.
+	Oturumda arka plan süreci (<code>cocon-dash --daemon</code>, autostart)
+	menüyü <strong>Super</strong> tuşuna tek başına basılınca açar; başka
+	bir tuşla ya da Ctrl, Alt veya Shift ile birlikte basılan Super,
+	Openbox'a ve cocon-ctrl'ye bırakılır.
+</p>
+<pre>
+cocon-dash --toggle | --show | --hide | --daemon | --quit
+</pre>
+<ul>
+	<li>Süzmek için yazın (tüm sözcükler; ad, açıklama, komut, anahtar
+		sözcükler); Enter ilk sonucu başlatır; Super ya da Escape kapatır;
+		arka plana tıklamak da kapatır.</li>
+	<li>Bir karoya sağ tıklayın: sık kullanılanlara ekle ya da çıkar. Karolar
+		dock'a sürüklenebilir.</li>
+	<li>Sağ üst: Paketler (spk-gui) ve güç düğmesi (cocon-logout), kuruluysa
+		gösterilir. Hiçbir uygulama eşleşmezse <em>Paketlerde ... ara</em>
+		(ya da Enter) metinle <code>spk-gui</code>'yi çalıştırır.</li>
+	<li>Yeni ya da kaldırılmış uygulamalar bir sonraki açılışta görünür.</li>
+</ul>
+<p>
+	Sık kullanılanlar dock ile paylaşılır:
+	<code>~/.config/cocon/favorites</code>, yoksa
+	<code>/etc/xdg/cocon/favorites</code>, yoksa
+	<code>/usr/share/cocon/favorites</code>; satır başına bir desktop
+	kimliği.
+</p>
+
+<!-- Dock -->
+<h3 id="dock">cocon-dock: dock</h3>
+<p>
+	Birincil monitörün altında, sık kullanılan başlatıcılardan oluşan
+	ortalanmış bir çubuk. Arka plan süreci kipinde boş masaüstünde görünür,
+	bir pencere açılınca gizlenir, işaretçi alt kenara değince geri gelir;
+	tam ekran bir pencerenin üzerinde kapalı kalır.
+</p>
+<pre>
+cocon-dock --daemon       otomatik gizleme (autostart)
+cocon-dock --toggle | --show | --hide | --quit
+cocon-dock --size 64      bu çalıştırma için simge boyutu
+cocon-dock --prefs        cocon-prefs dock çalıştırır
+</pre>
+<ul>
+	<li>Bir simgeye sağ tıklayın: Tercihler, Sık Kullanılanlardan Çıkar.</li>
+	<li>Eklemek için bir <code>.desktop</code> dosyasını ya da bir dash
+		karosunu çubuğa bırakın.</li>
+	<li><code>~/.config/cocon/dock.conf</code>, <code>[dock]</code>:
+		<code>size=</code> (32 ile 96 arası, varsayılan 48;
+		<code>--size</code> ve <code>COCON_DOCK_SIZE</code> önceliklidir),
+		<code>enabled=false</code> dock'u kapatır: autostart ile başlayan
+		arka plan süreci hemen çıkar.</li>
+</ul>
+
+<!-- Ctrl -->
+<h3 id="ctrl">cocon-ctrl: hızlı ayarlar</h3>
+<p>
+	Sağ üstte açılan bir panel; <strong>Ctrl+Super</strong> ile (arka plan
+	süreci <code>cocon-ctrl --daemon</code>, autostart) ya da panelin durum
+	bloğundan açılır. Escape, Ctrl+Super ile ya da odağı kaybedince kapanır.
+</p>
+<pre>
+cocon-ctrl --toggle | --show | --hide | --daemon | --quit
+cocon-ctrl --theme dark|light
+cocon-ctrl --accent '#3584e4'     # ya da default
+</pre>
+<table>
+	<tr><th>Satır</th><th>Eylem</th></tr>
+	<tr><td>Wi-Fi</td><td>anahtar; <em>Ağlar…</em> trame-gui'yi Wi-Fi
+		sayfasında root olarak açar. Wi-Fi donanımı yoksa gizlidir</td></tr>
+	<tr><td>Bluetooth</td><td>anahtar (trame gerekir); <em>Aygıtlar…</em>
+		trame-gui Bluetooth sayfasını açar. Yonga yoksa gizlidir</td></tr>
+	<tr><td>Karanlık kip</td><td>GTK2/3, simge, Openbox, panel renkleri,
+		TazTerm ve sakura temalarını ve duvar kâğıdını (kip başına bir tane)
+		değiştirir</td></tr>
+	<tr><td>Ses</td><td>kaydırıcı (sessizi kaldırır); hoparlör simgesi bir
+		terminalde alsamixer'ı açar, sağ tıklama sessize alır; PulseAudio
+		yoksa bir seçiciyle ALSA denetimi seçilir</td></tr>
+	<tr><td>Parlaklık</td><td>arka ışık kaydırıcısı, en az %5,
+		<code>video</code> grubundaki kullanıcılar için; arka ışık yoksa
+		gizlidir</td></tr>
+	<tr><td>Pil, Ağ, Bellek</td><td>yalnızca gösterim</td></tr>
+	<tr><td>Dişli, Paketler, Sistem, İzleyici</td><td>cocon-prefs, spk-gui,
+		trame-gui, cocon-mon (kuruluysa gösterilir)</td></tr>
+	<tr><td>Kilitle, Oturumu Kapat, Yeniden Başlat, Kapat</td><td>cocon-lock,
+		cocon-logout</td></tr>
+</table>
+<p>
+	Arka plan süreci pil %15 ve %5'e düşünce uyarır, %3'te
+	<code>cocon-logout halt</code> çalıştırır (5 sn'lik pencere, Escape
+	iptal eder). <code>~/.config/cocon/ctrl.conf</code>,
+	<code>[sound] control=</code> ve <code>[theme] accent=</code> değerlerini
+	tutar; turuncu dışındaki bir vurgu rengi, temanın
+	<code>~/.themes/SliTaz-Dark-&lt;rrggbb&gt;</code> (ya da Light) içindeki
+	bir kopyasıdır. Ayrıcalıklı eylemler
+	<code>/usr/libexec/cocon-ctrl-helper</code> yardımcısını cocon-su
+	üzerinden çalıştırır (<code>wifi on|off IFACE</code>,
+	<code>bt on|off</code>, <code>suspend</code>, <code>can-suspend</code>,
+	<code>mount DEV [USER]</code>, <code>umount DEV</code>).
+</p>
+
+<!-- Files -->
+<h3 id="files">cocon-files: dosyalar ve masaüstü</h3>
+<pre>
+$ cocon-files [FOLDER|FILE...]
+$ cocon-files --desktop      duvar kâğıdı ve ~/Desktop simgeleri (autostart)
+</pre>
+<p>
+	Klasör başına bir pencere: geri/ileri, yol çubuğu, arama, ızgara ya da
+	liste, yerler kenar çubuğu (ev, yer imleri, sürücüler, çöp, sunucular).
+	Kopyalama, taşıma, bağlantı oluşturma, çöpe atma ve silme arka planda,
+	bir ilerleme satırı ve çakışma penceresiyle (Atla, İkisini de Tut,
+	Değiştir/Birleştir, Tümüne Uygula) çalışır. Sağ tıklama şunları verir:
+	Aç, Birlikte Aç, Buraya Çıkar, Sıkıştır…, Kes, Kopyala, Yapıştır,
+	Yeniden Adlandır, Çöpe Taşı, Özellikler; arka planda ise Yeni Klasör,
+	Yeni Boş Dosya, Yapıştır, Gizli Dosyaları Göster, Terminali Burada Aç,
+	Root Olarak Aç (cocon-su ile).
+</p>
+<table>
+	<tr><th>Tuş</th><th>Eylem</th></tr>
+	<tr><td>Ctrl+L, /, ~</td><td>konum ya da sunucu adresi yazma</td></tr>
+	<tr><td>Ctrl+D</td><td>klasörü yer imlerine ekleme</td></tr>
+	<tr><td>yazmak, Ctrl+F</td><td>klasörü süzme</td></tr>
+	<tr><td>Backspace, Alt+Up</td><td>üst klasör</td></tr>
+	<tr><td>Alt+Left / Alt+Right / Alt+Home</td><td>geri / ileri / ev</td></tr>
+	<tr><td>Ctrl+C / Ctrl+X / Ctrl+V</td><td>kopyala / kes / yapıştır</td></tr>
+	<tr><td>Delete / Shift+Delete</td><td>çöpe at / kalıcı olarak sil</td></tr>
+	<tr><td>F2, Ctrl+Shift+N</td><td>yeniden adlandır, yeni klasör</td></tr>
+	<tr><td>Ctrl+H</td><td>gizli dosyalar</td></tr>
+	<tr><td>Ctrl+1 / Ctrl+2, Ctrl+= / Ctrl+- / Ctrl+0</td><td>ızgara / liste, yakınlaştırma</td></tr>
+	<tr><td>F4, Alt+Enter, F5</td><td>terminal, özellikler, yeniden yükle</td></tr>
+	<tr><td>Ctrl+N, Ctrl+W, Ctrl+Q</td><td>yeni pencere, kapat, tümünden çık</td></tr>
+</table>
+<p>
+	<strong>Sürükle ve bırak</strong>: aynı dosya sisteminde taşır, başka
+	bir dosya sisteminde kopyalar; Ctrl kopyalar, Shift taşır, Ctrl+Shift
+	bağlantı oluşturur; çöpün üzerine bırakmak çöpe atar.
+</p>
+<p>
+	<strong>Arşivler</strong>: tar (gz, bz2, xz, lzma), zip (gerekirse
+	parola sorulur), cpio, tazpkg, deb, rpm ve tekil sıkıştırılmış dosyalar
+	temel araçlarla açılır; tek öğe arşivin yanına, birden çok öğe arşivin
+	adını taşıyan bir klasöre çıkarılır, hiçbir şeyin üzerine yazılmaz.
+	Sıkıştır… tar.gz ya da tar oluşturur; xz, bzip2, zip kuruluysa tar.xz,
+	tar.bz2 ve zip de.
+</p>
+<p>
+	<strong>USB sürücüler</strong> gvfs olmadan da çalışır: USB bölümleri
+	yerlerin altında görünür; tıklayınca cocon-ctrl yardımcısı aracılığıyla
+	<code>/media/USER/LABEL</code> içine bağlanır, çıkarma düğmesi ayırır.
+	<strong>Sunucular</strong>: <em>Sunucuya Bağlan…</em>
+	<code>sftp://user@host/folder</code>, <code>user@host</code> ya da
+	<code>ftp://host/</code> alır (gvfs paketi); dropbear ile bilinmeyen bir
+	ana bilgisayar anahtarı önce onay için gösterilir.
+</p>
+<p>
+	<strong>Masaüstü</strong> (<code>--desktop</code>): her monitörde duvar
+	kâğıdı, birincil monitörde <code>~/Desktop</code> simgeleri. Sağ
+	tıklama: Yeni Klasör, Yeni Boş Dosya, Yapıştır, Tümünü Seç, Terminali
+	Burada Aç, Masaüstü Ekle / Kaldır (Openbox), Masaüstü Arka Planı
+	(cocon-prefs), Ekran Görüntüsü Al.
+</p>
+<p>
+	<code>~/.config/cocon/files.conf</code>: <code>[files]</code>
+	<code>view</code>, <code>icon-size</code>, <code>show-hidden</code>,
+	<code>sort</code>, <code>sort-reversed</code>, <code>width</code>,
+	<code>height</code>, <code>sidebar</code>, <code>archive</code>,
+	<code>terminal</code> (varsayılan <code>terminal</code>);
+	<code>[desktop]</code> <code>wallpaper</code>,
+	<code>wallpaper-mode</code> (fill, fit, center, tile, stretch, color),
+	<code>background</code>.
+</p>
+
+<!-- Prefs -->
+<h3 id="prefs">cocon-prefs: masaüstü tercihleri</h3>
+<p>
+	Kenar çubuklu tek bir pencere; her değişiklik hemen aracın kendi
+	dosyasına uygulanır. Bir sayfa yalnızca ilgili araç kuruluysa görünür.
+	cocon-ctrl'deki dişliyle de açılır.
+</p>
+<pre>
+$ cocon-prefs [PAGE]
+$ cocon-prefs --apply     fare, klavye, dokunmatik yüzey (oturum açılışında autostart)
+</pre>
+<table>
+	<tr><th>Sayfa</th><th>Ayarlar</th></tr>
+	<tr><td>appearance</td><td>açık/karanlık, vurgu rengi, kip başına bir duvar
+		kâğıdı, yazı tipi, hinting, imleç</td></tr>
+	<tr><td>panel</td><td>panel.conf</td></tr>
+	<tr><td>dock</td><td>açık/kapalı, simge boyutu, sık kullanılanlar (sıra,
+		ekleme, çıkarma)</td></tr>
+	<tr><td>apps</td><td>web tarayıcı, terminal, metin düzenleyici
+		(applications.conf)</td></tr>
+	<tr><td>input</td><td>işaretçi hızı, solak kullanım, dokunmatik yüzeyde
+		dokunarak tıklama ve doğal kaydırma, tuş tekrarı</td></tr>
+	<tr><td>lock</td><td>ekranın kapanma gecikmesi, kilitlenme gecikmesi,
+		askıya almadan önce kilitleme</td></tr>
+	<tr><td>windows</td><td>Openbox: yuvarlak köşeler, odak fareyi izler,
+		masaüstü sayısı, obconf</td></tr>
+	<tr><td>startup</td><td>her autostart girdisini açma/kapama, uygulama
+		ekleme</td></tr>
+	<tr><td>memory</td><td>çalışan her Cocon aracının kullandığı bellek (salt
+		okunur)</td></tr>
+	<tr><td>login</td><td>cocon-dm otomatik oturum açma kullanıcısı ve
+		oturumu; Kaydet yönetici parolasını sorar</td></tr>
+	<tr><td>shortcuts</td><td>en çok kullanılan klavye kısayolları (salt
+		okunur)</td></tr>
+</table>
+<p>
+	Klavye düzeni trame'in bir sistem ayarıdır. Bir başlangıç girdisini
+	kapatmak, <code>Hidden=true</code> içeren bir kullanıcı kopyası yazar.
+</p>
+
+<!-- Lock -->
+<h3 id="lock">cocon-lock ve cocon-lock-watch</h3>
+<p>
+	Siyah bir ekran ve bir parola alanı; oturum ve pencereleri açık kalır.
+	Super+L, cocon-ctrl ve cocon-logout'taki Kilitle düğmeleri ya da:
+</p>
+<pre>
+$ cocon-lock
+$ cocon-lock trame power suspend     kilitle, ardından komutu çalıştır
+</pre>
+<p>
+	Enter parolayı denetler, Backspace siler, Escape ya da Ctrl+U temizler.
+	Yanlış paroladan sonra tuşlar 1 sn, sonra 2, 4… en fazla 30 sn bekler.
+	İstem 30 sn sonra gizlenir, bir tuş ya da fare hareketi onu geri
+	getirir. Çıkış durumu kilit açılınca 0, ekran kilitlenemediyse 1'dir.
+	cocon-lock yalnızca kullanıcının kendi parola özetini okumak için
+	setuid root'tur ve parolası kilitli bir hesabı reddeder. Her X ekran
+	kilitleyicisinde olduğu gibi VT geçişi açık kalır.
+</p>
+<p>
+	<code>cocon-lock-watch</code> (autostart)
+	<code>~/.config/cocon/lock.conf</code> dosyasını, yoksa
+	<code>/etc/xdg/cocon/lock.conf</code> dosyasını okur ve izler:
+</p>
+<pre>
+[screen]
+off=10       # ekran kapanmadan önceki dakika, 0 = asla
+[lock]
+idle=10      # oturum kilitlenmeden önceki dakika, 0 = asla
+suspend=true # askıya almadan önce kilitle (cocon-logout)
+</pre>
+
+<!-- Logout -->
+<h3 id="logout">cocon-logout</h3>
+<pre>
+cocon-logout                     seçim penceresi
+cocon-logout lock                cocon-lock, onaysız
+cocon-logout suspend             önce kilitler (lock.conf), onaysız
+cocon-logout exit|reboot|halt    5 sn onay
+cocon-logout halt --force        onaysız
+cocon-logout exit --dry-run      yalnızca pencereler, hiçbir şey yapılmaz
+</pre>
+<p>
+	Takma adlar: <code>logout</code> = exit, <code>shutdown</code> ve
+	<code>poweroff</code> = halt. Escape iptal eder. Askıya alma yalnızca
+	<code>doas -n /usr/libexec/cocon-ctrl-helper can-suspend</code>
+	başarılı olursa sunulur (wheel grubundaki yöneticiler, askıya
+	alabilen bir çekirdek).
+</p>
+
+<!-- Su -->
+<h3 id="su">cocon-su: root yetkileri</h3>
+<pre>
+$ cocon-su spk-gui
+</pre>
+<p>
+	<code>doas</code> önünde tam ekran bir parola penceresi:
+	<code>wheel</code> grubunun üyeleri kendi parolalarını yazar, nopass
+	kuralları parola istemez. doas reddederse ya da yoksa busybox
+	<code>su</code> root parolasını sorar. Üç deneme hakkı; Escape iptal
+	eder. Hiçbir şey saklanmaz ve cocon-su setuid değildir. Cocon araçları,
+	cocon-su kuruluysa <code>tazbox su</code> girdilerini onun üzerinden
+	çalıştırır.
+</p>
+
+<!-- Edit -->
+<h3 id="edit">cocon-edit: metin düzenleyici</h3>
+<pre>
+$ cocon-edit notes.txt main.c:120:8
+$ cocon-edit -r /etc/fstab        salt okunur
+$ cocon-edit -v README.md         Markdown görünümünde
+</pre>
+<p>
+	Sekmeli tek bir pencere; ikinci bir çağrı dosyalarını bu pencerede
+	açar. F1 kullanıcı kılavuzunun tamamını gösterir. Özellikler: sözdizimi
+	renklendirme, ana hatlı (F9) ve tıklanabilir görev kutulu Markdown
+	görünümü, düzenli ifadeyle bul ve değiştir, yorum açma/kapama, UTF-8 ya
+	da ISO-8859-1 ve LF ya da CRLF korunur, yazamadığınız dosyalar için
+	<em>Root Olarak Düzenle</em>. Başka bir programın değiştirdiği dosya
+	yerinde yeniden yüklenir (değişen satırlar kehribar renginde, tek bir
+	Ctrl+Z eski metni geri getirir); kaydedilmemiş değişiklikler varsa bir
+	çubuk Yeniden Yükle ya da Benimkini Tut seçimini sorar.
+</p>
+<table>
+	<tr><th>Tuş</th><th>Eylem</th></tr>
+	<tr><td>Ctrl+N, Ctrl+T / Ctrl+O / Ctrl+S / Ctrl+Shift+S</td><td>yeni sekme /
+		aç / kaydet / farklı kaydet</td></tr>
+	<tr><td>Ctrl+W, Ctrl+Q</td><td>sekmeyi kapat, çık</td></tr>
+	<tr><td>Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y</td><td>geri al, yinele</td></tr>
+	<tr><td>Ctrl+F, Ctrl+H, Ctrl+L</td><td>bul, değiştir, satıra git</td></tr>
+	<tr><td>Ctrl+G, F3 / Ctrl+Shift+G, Shift+F3</td><td>sonraki / önceki eşleşme</td></tr>
+	<tr><td>Ctrl+/</td><td>yorum yap / yorumu kaldır</td></tr>
+	<tr><td>Ctrl+E, F9</td><td>Markdown görünümü / kaynak, ana hat</td></tr>
+	<tr><td>F7, Shift+F7, F8</td><td>denetle, biçimlendir, çıktı paneli</td></tr>
+	<tr><td>Ctrl+Shift+D</td><td>tarihi ekle</td></tr>
+	<tr><td>Ctrl+Tab, Alt+1…9, F1</td><td>sekme değiştir, yardım</td></tr>
+</table>
+<p>
+	Sözdizimleri nanorc dosyalarıdır: önce
+	<code>~/.config/cocon/edit/syntax/</code>, sonra
+	<code>/usr/share/cocon-edit/syntax/</code>, sonra nano kuruluysa
+	nano'nun kendi dosyaları. Araçlar (<em>Araçlar</em> menüsü),
+	<code>~/.config/cocon/edit/tools/</code> ya da
+	<code>/usr/share/cocon-edit/tools/</code> içinde, başlığı olan
+	çalıştırılabilir dosyalardır:
+</p>
+<pre>
+#!/bin/sh
+# Name: Trim Trailing Spaces
+# Input: selection          (selection | document | none)
+# Output: replace           (replace | insert | panel | message | none)
+# Key: &lt;Ctrl&gt;&lt;Alt&gt;t         (isteğe bağlı)
+# Syntax: sh c              (isteğe bağlı)
+sed 's/[[:blank:]]*$//'
+</pre>
+<p>
+	Araçlar <code>COCON_EDIT_FILE</code>, <code>COCON_EDIT_LINE</code>,
+	<code>COCON_EDIT_COLUMN</code>, <code>COCON_EDIT_SYNTAX</code>
+	değişkenlerini alır; Durdur düğmesi ya da 30 sn onları sonlandırır.
+	Ayarlar (Tercihler…) <code>~/.config/cocon/edit.conf</code> içinde
+	tutulur: <code>[edit]</code> font, tab-width, spaces, wrap,
+	line-numbers, outline, markdown-view, session (son dosyaları yeniden
+	aç), pencere boyutu, son dosyalar.
+</p>
+
+<!-- Image -->
+<h3 id="image">cocon-image: resim görüntüleyici</h3>
+<pre>
+$ cocon-image photo.jpg        bu resim, ardından klasöründeki diğerleri
+$ cocon-image ~/Images         bir klasördeki resimler
+$ cocon-image -f photo.jpg     tam ekran
+$ cocon-image -s ~/Images      slayt gösterisi
+$ cocon-image --convert resize:50% in.jpg out.jpg
+</pre>
+<table>
+	<tr><th>Tuş, fare</th><th>Eylem</th></tr>
+	<tr><td>Right, Space, Page Down, N / Left, BackSpace, Page Up, P</td>
+		<td>sonraki / önceki resim (oklar yakınlaştırılmış resmi kaydırır)</td></tr>
+	<tr><td>Home / End</td><td>ilk / son</td></tr>
+	<tr><td>+ / -, tekerlek; 0; 1</td><td>yakınlaştırma; en iyi sığdırma; %100</td></tr>
+	<tr><td>F, F11, çift tıklama; S, F5; Escape</td><td>tam ekran;
+		slayt gösterisi; çıkış</td></tr>
+	<tr><td>Delete</td><td>çöpe taşı</td></tr>
+	<tr><td>R / Shift+R, H / V</td><td>sağa / sola döndür, çevir</td></tr>
+	<tr><td>E; M, D, I; [ ]</td><td>düzenleme kipi; seçim, kalem, renk
+		seçici; kalem kalınlığı</td></tr>
+	<tr><td>Enter, Ctrl+N, Ctrl+C, Ctrl+Z</td><td>kırp, seçimden yeni resim,
+		kopyala, geri al</td></tr>
+	<tr><td>Ctrl+S, Ctrl+Shift+S</td><td>kaydet, farklı kaydet (PNG, JPEG...)</td></tr>
+	<tr><td>F1, Q</td><td>kısayollar, çık</td></tr>
+</table>
+<p>
+	Eklentiler, <code>~/.config/cocon/image/plugins/</code> ya da
+	<code>/usr/share/cocon-image/plugins/</code> içinde bulunan,
+	<code>IN.png OUT.png</code> ve bir yanıtla çağrılan çalıştırılabilir
+	dosyalardır (başlık yorumları <code>Name</code>, <code>Ask</code>,
+	<code>Default</code>, <code>Key</code>); birlikte gelenler: Grayscale,
+	Invert Colors, Pixelate, Resize. <code>--convert</code> şunları alır:
+	gray, invert, pixelate:SIZE, resize:WIDTH ya da resize:PERCENT%. Slayt
+	gösterisi gecikmesi ile kalem rengi ve kalınlığı
+	<code>~/.config/cocon/image.conf</code> içinde tutulur.
+</p>
+
+<!-- Player -->
+<h3 id="player">cocon-player: medya oynatıcı</h3>
+<pre>
+$ cocon-player movie.mkv
+$ cocon-player ~/Music/Album mix.m3u
+$ cocon-player               son liste, oynatmaya hazır
+$ cocon-player --audio       son listede müzik görünümü
+</pre>
+<p>
+	ffmpeg-lite ile çözer ve ALSA üzerinden çalar. Video pencerede, çalma
+	listesi sağında görünür; ses dosyası listenin üstünde kapak, başlık,
+	sanatçı ve albüm gösterir (P onu mini oynatıcıya katlar).
+</p>
+<table>
+	<tr><th>Tuş</th><th>Eylem</th></tr>
+	<tr><td>Space, K, videoya tıklama</td><td>oynat / duraklat</td></tr>
+	<tr><td>Left / Right, Home</td><td>-10 sn / +10 sn, başa dön</td></tr>
+	<tr><td>Up / Down, tekerlek, M</td><td>ses düzeyi, sessiz</td></tr>
+	<tr><td>F, F11, çift tıklama; Escape</td><td>tam ekran; tam ekrandan çık</td></tr>
+	<tr><td>Page Up / Page Down</td><td>önceki / sonraki dosya</td></tr>
+	<tr><td>L</td><td>döngü: kapalı, tüm dosyalar, bu dosya</td></tr>
+	<tr><td>P, Delete</td><td>çalma listesi, seçili dosyayı kaldır</td></tr>
+	<tr><td>Ctrl+O, Ctrl+S, F1, Q</td><td>aç (listeye ekler), çalma listesini
+		kaydet, kısayollar, çık</td></tr>
+</table>
+<p>
+	Çalma listeleri .m3u olarak, varsa <code>~/Music/Playlists</code>
+	içine, yoksa <code>~/Music</code> içine kaydedilir. Ses düzeyi, döngü
+	kipi ve geçerli dosya <code>~/.config/cocon/player.conf</code> içine,
+	son liste <code>~/.config/cocon/player.m3u</code> içine yazılır.
+	<code>COCON_PLAYER_DEVICE</code> başka bir ALSA aygıtı seçer.
+</p>
+
+<!-- Mon -->
+<h3 id="mon">cocon-mon: system monitor</h3>
+<p>
+	60 sn'lik grafikli dört kart (işlemci, bellek, ağ, diskler) ve bir
+	<em>Süreçler</em> sayfası: menü adları ve simgeleriyle uygulamalar,
+	yardımcı süreçleri aynı satırda. Diğer kullanıcıların süreçleri ve
+	çekirdek iş parçacıkları için <em>Tüm süreçler</em> kutusunu
+	işaretleyin. <em>Süreci Sonlandır</em> ya da Delete, onaydan sonra
+	SIGTERM gönderir. Ctrl+F arar, Escape önce aramayı temizler sonra geri
+	döner, Alt+Left geri döner, Ctrl+Q çıkar.
+</p>
+
+<!-- Shot -->
+<h3 id="shot">cocon-shot: ekran görüntüsü</h3>
+<pre>
+cocon-shot                 seçenekler penceresi: gecikme, Ekran / Pencere / Alan
+cocon-shot -f | -w | -a    ekran, etkin pencere, alan (Escape iptal eder)
+cocon-shot -a -d 5         5 saniye bekle
+cocon-shot -o shot.png     kaydet, önizleme yok (.png ya da .jpg)
+cocon-shot -w -c           panoya kopyala, önizleme yok
+</pre>
+<p>
+	Önizleme <code>~/Images/Screenshot-DATE.png</code> olarak kaydeder (ad
+	ve klasör düzenlenebilir; <code>.jpg</code> JPEG verir), kopyalar, bir
+	uygulamayla açar ya da yeniden çeker. Openbox tuşları: Print,
+	Alt+Print, Shift+Print. İptal edilince çıkış durumu 1'dir. Yalnızca
+	X11.
+</p>
+
+<!-- Remote -->
+<h3 id="remote">cocon-remote: uzak bağlantı</h3>
+<pre>
+$ cocon-remote [user@]host[:port]
+</pre>
+<p>
+	Solda kayıtlı sunucular; sağda ana bilgisayar, kullanıcı, bağlantı
+	noktası, SSH anahtarı, ek seçenekler ve uzak yol.
+	<em>Terminal Aç</em> (ya da Enter) <code>ssh</code> çalıştırır;
+	<em>Dosya Gönder</em>, <em>Klasör Gönder</em> ve <em>İndir</em>,
+	Cocon Files'ın terminalinde <code>scp -r</code> çalıştırır. dropbear ve
+	openssh ile çalışır. Parolayı terminalde ssh sorar, parola asla
+	kaydedilmez. Sunucular <code>~/.config/cocon/remote.conf</code> içine
+	yazılır (30 tanesi tutulur).
+</p>
+
+<!-- Welcome -->
+<h3 id="welcome">cocon-welcome</h3>
+<p>
+	İlk oturum açılışındaki pencere: yazılım kurma, ayarlar, SliTaz'ı Kur
+	(yalnızca canlı sistemde), terminal, sorun bildirme ve dosyalar
+	düğmeleri; foruma, belgelere (slitaz-handbook kuruluysa yerel el
+	kitabı) ve sürüm notlarına bağlantılar. <em>Başlangıçta göster</em>
+	işaretini kaldırmak <code>~/.config/cocon/welcome-hide</code> dosyasını
+	oluşturur; bundan sonra <code>cocon-welcome --autostart</code> hiçbir
+	şey göstermez.
+</p>
+
+<!-- Debug -->
+<h3 id="debug">Hata ayıklama değişkenleri</h3>
+<p>
+	Her araç <code>COCON_&lt;TOOL&gt;_DEBUG=1</code> ile stderr'e ayrıntı
+	yazdırır: COCON_DASH_DEBUG, COCON_CTRL_DEBUG, COCON_DOCK_DEBUG,
+	COCON_FILES_DEBUG, COCON_PANEL_DEBUG, COCON_LOCK_DEBUG
+	(cocon-lock-watch), COCON_LOGOUT_DEBUG, COCON_SU_DEBUG,
+	COCON_EDIT_DEBUG, COCON_IMAGE_DEBUG, COCON_PLAYER_DEBUG,
+	COCON_MON_DEBUG, COCON_SHOT_DEBUG, COCON_REMOTE_DEBUG,
+	COCON_WELCOME_DEBUG. <code>LC_ALL=C</code> İngilizce metinleri gösterir.
+</p>
+
+<!-- About -->
+<h3 id="about">Hakkında</h3>
+<p>
+	Cocon, BSD lisansıyla dağıtılan özgür bir yazılımdır. Kaynaklar:
+	<a href="https://hg.slitaz.org/cocon">hg.slitaz.org/cocon</a>, araç
+	başına bir dizin; paket tarifleri (receipt) SliTaz wok'unda bulunur.
+</p>
+
+<!-- End content -->
+</div>
+
+<footer>
+	Copyright &copy; 2026
+	<a href="http://www.slitaz.org/">SliTaz GNU/Linux</a>
+</footer>
+
+</body>
+</html>
