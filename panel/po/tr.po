@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 22:31+0300\n"
+"POT-Creation-Date: 2026-12-02 15:31+0300\n"
 "PO-Revision-Date: 2026-11-26 14:29+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -17,62 +17,70 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-panel.c:480
+#: ../src/cocon-panel.c:493
 msgid "Restore"
 msgstr "Düzelt"
 
-#: ../src/cocon-panel.c:480
+#: ../src/cocon-panel.c:493
 msgid "Minimize"
 msgstr "Küçült"
 
-#: ../src/cocon-panel.c:482
+#: ../src/cocon-panel.c:495
 msgid "Unmaximize"
 msgstr "Eski haline"
 
-#: ../src/cocon-panel.c:482
+#: ../src/cocon-panel.c:495
 msgid "Maximize"
 msgstr "Büyüt"
 
-#: ../src/cocon-panel.c:485
+#: ../src/cocon-panel.c:498
 msgid "Move to desktop"
 msgstr "Masaüstüne taşı"
 
-#: ../src/cocon-panel.c:488 ../src/cocon-panel.c:587
+#: ../src/cocon-panel.c:501 ../src/cocon-panel.c:600
 #, c-format
 msgid "Desktop %lu"
 msgstr "Masaüstü %lu"
 
-#: ../src/cocon-panel.c:498
+#: ../src/cocon-panel.c:511
 msgid "Close"
 msgstr "Kapat"
 
-#: ../src/cocon-panel.c:1356
+#. TRANSLATORS: strftime() date shown before the time in the
+#. panel clock. Keep the % codes, order them for your language:
+#. %a weekday, %-d day, %b month name, %-m month number.
+#: ../src/cocon-panel.c:762
+#, no-c-format
+msgid "%a %-d %b"
+msgstr "%-d %b %a"
+
+#: ../src/cocon-panel.c:1387
 msgid "Notifications"
 msgstr "Bildirimler"
 
-#: ../src/cocon-panel.c:1359
+#: ../src/cocon-panel.c:1390
 msgid "Clear"
 msgstr "Temizle"
 
-#: ../src/cocon-panel.c:1380
+#: ../src/cocon-panel.c:1411
 msgid "No notifications"
 msgstr "Bildirim yok"
 
-#: ../src/cocon-panel.c:1391
+#: ../src/cocon-panel.c:1422
 msgid "Do Not Disturb"
 msgstr "Rahatsız Etme"
 
-#: ../src/cocon-panel.c:1613
+#: ../src/cocon-panel.c:1717
 msgid "Today"
 msgstr "Bugün"
 
 #. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
-#: ../src/cocon-panel.c:2206
+#: ../src/cocon-panel.c:2315
 #, c-format
 msgid "%d%%"
 msgstr "%%%d"
 
-#: ../src/cocon-panel.c:2328
+#: ../src/cocon-panel.c:2437
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
@@ -80,64 +88,65 @@ msgstr ""
 "Tıkla: hızlı ayarlar\n"
 "Kaydırma: ses düzeyi Orta tık: sessize al"
 
-#: ../src/cocon-panel.c:2345
+#: ../src/cocon-panel.c:2454
 msgid "Offline"
 msgstr "Çevrimdışı"
 
-#: ../src/cocon-panel.c:2345
+#: ../src/cocon-panel.c:2454
 msgid "No network connection"
 msgstr "Ağ bağlantısı yok"
 
-#: ../src/cocon-panel.c:2350
+#: ../src/cocon-panel.c:2459
 #, c-format
 msgid "Signal %d%%"
 msgstr "Sinyal %%%d"
 
-#: ../src/cocon-panel.c:2352
+#: ../src/cocon-panel.c:2461
 msgid "Wi-Fi"
 msgstr "Kablosuz"
 
-#: ../src/cocon-panel.c:2356
+#: ../src/cocon-panel.c:2465
 msgid "Wired"
 msgstr "Kablolu"
 
-#: ../src/cocon-panel.c:2361
+#: ../src/cocon-panel.c:2470
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../src/cocon-panel.c:2361
+#: ../src/cocon-panel.c:2470
 msgid "On"
 msgstr "Açık"
 
-#: ../src/cocon-panel.c:2364
+#: ../src/cocon-panel.c:2473
 #, c-format
 msgid "Volume %d%%"
 msgstr "Ses %%%d"
 
-#: ../src/cocon-panel.c:2365
+#: ../src/cocon-panel.c:2474
 msgid "Sound muted"
 msgstr "Sessiz"
 
-#: ../src/cocon-panel.c:2370
+#: ../src/cocon-panel.c:2479
 #, c-format
 msgid "Battery %d%%"
 msgstr "Pil %%%d"
 
-#: ../src/cocon-panel.c:2371
+#: ../src/cocon-panel.c:2480
 msgid "Charging"
 msgstr "Doluyor"
 
-#: ../src/cocon-panel.c:2372
+#: ../src/cocon-panel.c:2481
 msgid "Full"
 msgstr "Dolu"
 
-#: ../src/cocon-panel.c:2372
+#: ../src/cocon-panel.c:2481
 msgid "On battery"
 msgstr "Pilde"
 
-#: ../src/cocon-panel.c:2666
+#: ../src/cocon-panel.c:3318
+msgid "Panel Preferences"
+msgstr "Panel Tercihleri"
+
+#: ../src/cocon-panel.c:3376
 msgid "Applications"
 msgstr "Uygulamalar"
-
-#~ msgid "Panel Preferences"
-#~ msgstr "Panel Tercihleri"
