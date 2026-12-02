@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-02 00:58+0100\n"
 "PO-Revision-Date: \n"
-"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
+"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: \n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
@@ -44,7 +44,7 @@ msgstr "Çıkarılıyor"
 
 #: ../src/cocon-files.c:94
 msgid "Compressing"
-msgstr ""
+msgstr "Sıkıştırılıyor"
 
 #: ../src/cocon-files.c:320 ../src/cocon-files.c:1643 ../src/cocon-files.c:1671
 #: ../src/cocon-files.c:1948 ../src/cocon-files.c:2128
@@ -103,11 +103,11 @@ msgstr "Dizin boş"
 
 #: ../src/cocon-files.c:1467 ../src/cocon-files.c:1651
 msgid "Not connected"
-msgstr ""
+msgstr "Bağlı değil"
 
 #: ../src/cocon-files.c:1599
 msgid "The server key changed while connecting"
-msgstr ""
+msgstr "Bağlanırken sunucu anahtarı değişti"
 
 #: ../src/cocon-files.c:1617
 #, c-format
@@ -116,15 +116,18 @@ msgid ""
 "was reinstalled. If its administrator confirms a new key, remove the old "
 "line for %s from ~/.ssh/known_hosts."
 msgstr ""
+"%s anahtarı bilinen bir anahtar değil: arada bir kişi olabilir veya sunucu "
+"yeniden yüklenmiş olabilir. Yöneticisi yeni bir anahtarı onaylarsa, %s için "
+"eski satırı ~/.ssh/known_hosts'tan kaldırın."
 
 #: ../src/cocon-files.c:1621 ../src/cocon-files.c:1624
 msgid "The server key changed"
-msgstr ""
+msgstr "Sunucu anahtarı değişti"
 
 #: ../src/cocon-files.c:1633
 #, c-format
 msgid "First connection to %s"
-msgstr ""
+msgstr "%s ile ilk bağlantı"
 
 #: ../src/cocon-files.c:1640
 #, c-format
@@ -136,37 +139,45 @@ msgid ""
 "Connect if it is the one its administrator gave you. It is remembered for "
 "the next times."
 msgstr ""
+"Sunucu kendisini bu anahtarla tanımlar:\n"
+" \n"
+" %s\n"
+" \n"
+" Yöneticisinin size verdiği bağlantıysa bağlanın. Daha sonraki zamanlarda "
+"hatırlanır."
 
 #: ../src/cocon-files.c:1644 ../src/cocon-files.c:1671
 msgid "C_onnect"
-msgstr ""
+msgstr "_Bağlan"
 
 #: ../src/cocon-files.c:1669
 msgid "Connect to Server"
-msgstr ""
+msgstr "Sunucuya bağlan"
 
 #: ../src/cocon-files.c:1676
 msgid "Server _address"
-msgstr ""
+msgstr "Sunucu _adresi"
 
 #: ../src/cocon-files.c:1685
 msgid ""
 "SSH servers (sftp://, the default) and ftp://. Add to Bookmarks (Ctrl+D) to "
 "come back later."
 msgstr ""
+"SSH sunucuları (sftp://, varsayılan) ve ftp://. Daha sonra geri dönmek için "
+"Yer İşaretlerine ekleyin (Ctrl+D)."
 
 #: ../src/cocon-files.c:1705
 msgid "Not a server address"
-msgstr ""
+msgstr "Sunucu adresi değil"
 
 #: ../src/cocon-files.c:1738
 #, c-format
 msgid "%s on %s"
-msgstr ""
+msgstr "%s, %s üzerinde"
 
 #: ../src/cocon-files.c:1751
 msgid "Could not add the bookmark"
-msgstr ""
+msgstr "Yer işareti eklenemedi"
 
 #: ../src/cocon-files.c:1898
 msgid "Could not open the file"
@@ -362,11 +373,11 @@ msgstr "Yeni Dosya"
 
 #: ../src/cocon-files.c:3352
 msgid "Archive"
-msgstr ""
+msgstr "Arşiv"
 
 #: ../src/cocon-files.c:3367
 msgid "Archive name"
-msgstr ""
+msgstr "Arşiv adı"
 
 #: ../src/cocon-files.c:3466
 #, c-format
@@ -467,7 +478,7 @@ msgstr "_Buraya çıkar"
 
 #: ../src/cocon-files.c:3945
 msgid "Compr_ess…"
-msgstr ""
+msgstr "Sıkış_tır"
 
 #: ../src/cocon-files.c:3947
 msgid "Cu_t"
@@ -540,23 +551,23 @@ msgstr "_Root Olarak Aç"
 #: ../src/cocon-files.c:4814
 #, c-format
 msgid "%s Volume"
-msgstr ""
+msgstr "%s Birim"
 
 #: ../src/cocon-files.c:4816
 msgid "USB drive"
-msgstr ""
+msgstr "USB bellek"
 
 #: ../src/cocon-files.c:4964 ../src/cocon-files.c:4979
 msgid "Could not mount the drive"
-msgstr ""
+msgstr "Sürücü bağlanamadı"
 
 #: ../src/cocon-files.c:4965 ../src/cocon-files.c:4980
 msgid "Could not unmount the drive"
-msgstr ""
+msgstr "Sürücü ayrılamadı"
 
 #: ../src/cocon-files.c:5028
 msgid "Unmount"
-msgstr ""
+msgstr "Ayır"
 
 #: ../src/cocon-files.c:5344
 msgid "Simple and fast file manager for SliTaz"
@@ -576,11 +587,11 @@ msgstr "Yeni _Pencere"
 
 #: ../src/cocon-files.c:5407
 msgid "Add to _Bookmarks"
-msgstr ""
+msgstr "_Yer işaretleri'ne ekle"
 
 #: ../src/cocon-files.c:5408
 msgid "Connect to _Server…"
-msgstr ""
+msgstr "_Sunucuya bağlan…"
 
 #: ../src/cocon-files.c:5418
 msgid "Sort by _Name"

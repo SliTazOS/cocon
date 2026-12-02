@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: cocon-ctrl 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 14:14+0100\n"
-"PO-Revision-Date: 2026-11-30 12:08+0300\n"
-"Last-Translator: Mehmet Akif <madandam@gmail.com>\n"
+"PO-Revision-Date: 2026-12-02 12:13+0300\n"
+"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
@@ -47,7 +47,7 @@ msgstr "Parlak ve berrak"
 #: ../src/cocon-ctrl.c:1504
 #, c-format
 msgid "%s · %d%%"
-msgstr "%s · %d%%"
+msgstr "%s · %%%d"
 
 #: ../src/cocon-ctrl.c:1507 ../src/cocon-ctrl.c:1567 ../src/cocon-ctrl.c:1576
 #: ../src/cocon-ctrl.c:1703
@@ -115,7 +115,7 @@ msgstr "Bilinmiyor"
 #: ../src/cocon-ctrl.c:1622
 #, c-format
 msgid "%d%% · %s"
-msgstr "%d%% · %s"
+msgstr "%%%d · %s"
 
 #: ../src/cocon-ctrl.c:2067
 msgid "Networks…"

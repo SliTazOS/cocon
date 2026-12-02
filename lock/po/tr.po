@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: cocon-lock\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-02 01:14+0100\n"
-"PO-Revision-Date: 2026-11-30 12:06+0300\n"
-"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
+"PO-Revision-Date: 2026-12-02 12:16+0300\n"
+"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: none\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
@@ -42,7 +42,7 @@ msgstr "Büyük Harf Kilidi açık"
 #: ../src/cocon-lock.c:340
 #, c-format
 msgid "Live system: the password is %s"
-msgstr ""
+msgstr "Canlı sistem: şifre %s"
 
 #: ../src/cocon-lock.c:414
 msgid "cannot grab the keyboard: already locked, or a menu is open"

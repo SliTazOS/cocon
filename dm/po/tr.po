@@ -49,7 +49,7 @@ msgstr "Giriş yap"
 #: ../src/cocon-dm.c:539
 #, c-format
 msgid "Live system: user %s, password %s"
-msgstr ""
+msgstr "Canlı sistem: kullanıcı %s, şifre %s"
 
 #: ../src/cocon-dm.c:556
 msgid "Shut down"

@@ -1,14 +1,14 @@
 # Turkish translation of cocon-image.
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # This file is distributed under the same license as the cocon-image package.
-# Mehmet Akif <madandam@gmail.com>, 2026.
+# Mehmet Akif <madanadam@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: cocon-image\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 14:02+0100\n"
-"PO-Revision-Date: 2026-11-30 13:44+0300\n"
+"PO-Revision-Date: 2026-12-02 12:19+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -200,7 +200,7 @@ msgstr "_Sonraki Resim"
 
 #: ../src/cocon-image.c:1650
 msgid "Leave _Fullscreen"
-msgstr ""
+msgstr "Tam _Ekrandan Çık"
 
 #: ../src/cocon-image.c:1825 ../src/cocon-image.c:2019
 msgid "Open images"
@@ -224,11 +224,11 @@ msgstr "SliTaz için hafif resim görüntüleyici ve düzenleyici"
 
 #: ../src/cocon-image.c:1992
 msgid "Space"
-msgstr ""
+msgstr "Boşluk"
 
 #: ../src/cocon-image.c:1992
 msgid "Page Down"
-msgstr ""
+msgstr "Sayfa Aşağı"
 
 #: ../src/cocon-image.c:1992 ../src/cocon-image.c:2228
 msgid "Next image"
@@ -236,11 +236,11 @@ msgstr "Sonraki resim"
 
 #: ../src/cocon-image.c:1993
 msgid "Backspace"
-msgstr ""
+msgstr "Geri"
 
 #: ../src/cocon-image.c:1993
 msgid "Page Up"
-msgstr ""
+msgstr "Sayfa Yukarı"
 
 #: ../src/cocon-image.c:1993 ../src/cocon-image.c:2227
 msgid "Previous image"
@@ -248,23 +248,23 @@ msgstr "Önceki resim"
 
 #: ../src/cocon-image.c:1994
 msgid "Home"
-msgstr ""
+msgstr "Ev"
 
 #: ../src/cocon-image.c:1994
 msgid "End"
-msgstr ""
+msgstr "Son"
 
 #: ../src/cocon-image.c:1994
 msgid "First and last image"
-msgstr ""
+msgstr "İlk ve son resim"
 
 #: ../src/cocon-image.c:1995
 msgid "Ctrl+wheel"
-msgstr ""
+msgstr "Ctrl+teker"
 
 #: ../src/cocon-image.c:1995
 msgid "Previous and next image"
-msgstr ""
+msgstr "Önceki ve sonraki resim"
 
 #: ../src/cocon-image.c:1996
 msgid "Zoom"
@@ -272,11 +272,11 @@ msgstr "Yakınlaştır"
 
 #: ../src/cocon-image.c:1997
 msgid "Wheel"
-msgstr ""
+msgstr "Teker"
 
 #: ../src/cocon-image.c:1997
 msgid "Zoom in and out"
-msgstr ""
+msgstr "Yakınlaş ve uzaklaş"
 
 #: ../src/cocon-image.c:1998
 msgid "Best fit"
@@ -292,7 +292,7 @@ msgstr "Yakınlaştırılmış bir resmi taşı"
 
 #: ../src/cocon-image.c:2001
 msgid "View"
-msgstr ""
+msgstr "Göster"
 
 #: ../src/cocon-image.c:2002 ../src/cocon-image.c:2242
 msgid "Fullscreen"
@@ -304,7 +304,7 @@ msgstr "Slayt gösterisi"
 
 #: ../src/cocon-image.c:2004
 msgid "Esc"
-msgstr ""
+msgstr "Esc"
 
 #: ../src/cocon-image.c:2004
 msgid "Leave the fullscreen or the slideshow"
@@ -325,7 +325,7 @@ msgstr "Düzenle"
 
 #: ../src/cocon-image.c:2009
 msgid "Edit mode"
-msgstr ""
+msgstr "Düzenleme modu"
 
 #: ../src/cocon-image.c:2010
 msgid "Selection tool"
@@ -345,19 +345,19 @@ msgstr "Kalem genişliği"
 
 #: ../src/cocon-image.c:2014
 msgid "Shift+R"
-msgstr ""
+msgstr "Shift+R"
 
 #: ../src/cocon-image.c:2014
 msgid "Rotate right and left"
-msgstr ""
+msgstr "Sağa ve sola döndür"
 
 #: ../src/cocon-image.c:2015
 msgid "Flip horizontally and vertically"
-msgstr ""
+msgstr "Dikey ve yatay döndür"
 
 #: ../src/cocon-image.c:2016
 msgid "Enter"
-msgstr ""
+msgstr "Giriş"
 
 #: ../src/cocon-image.c:2016
 msgid "Crop to the selection"
@@ -369,7 +369,7 @@ msgstr "Geri al"
 
 #: ../src/cocon-image.c:2018
 msgid "File"
-msgstr ""
+msgstr "Dosya"
 
 #: ../src/cocon-image.c:2020
 msgid "Save"
@@ -377,7 +377,7 @@ msgstr "Kaydet"
 
 #: ../src/cocon-image.c:2021
 msgid "Ctrl+Shift+S"
-msgstr ""
+msgstr "Ctrl+Shift+S"
 
 #: ../src/cocon-image.c:2021
 msgid "Save as"
@@ -393,7 +393,7 @@ msgstr "Seçimi veya resmi kopyalay"
 
 #: ../src/cocon-image.c:2024
 msgid "Delete"
-msgstr ""
+msgstr "Sil"
 
 #: ../src/cocon-image.c:2024
 msgid "Move to the trash"
@@ -401,7 +401,7 @@ msgstr "Çöp kutusuna taşı"
 
 #: ../src/cocon-image.c:2028
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Tuş kısayolları"
 
 #. only what has no button in the header or the edit bar
 #: ../src/cocon-image.c:2105
@@ -449,7 +449,7 @@ msgid "_About Cocon Image"
 msgstr "_Cocon Resim Hakkında"
 
 #: ../src/cocon-image.c:2130
-#, fuzzy, c-format
+#, c-format
 msgid "%d second"
 msgid_plural "%d seconds"
 msgstr[0] "%d saniye"

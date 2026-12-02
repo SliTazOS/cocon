@@ -70,7 +70,7 @@ msgstr "Bugün"
 #: ../src/cocon-panel.c:2206
 #, c-format
 msgid "%d%%"
-msgstr "%d%%"
+msgstr "%%%d"
 
 #: ../src/cocon-panel.c:2328
 msgid ""
@@ -91,7 +91,7 @@ msgstr "Ağ bağlantısı yok"
 #: ../src/cocon-panel.c:2350
 #, c-format
 msgid "Signal %d%%"
-msgstr "Sinyal %d%%"
+msgstr "Sinyal %%%d"
 
 #: ../src/cocon-panel.c:2352
 msgid "Wi-Fi"
@@ -112,7 +112,7 @@ msgstr "Açık"
 #: ../src/cocon-panel.c:2364
 #, c-format
 msgid "Volume %d%%"
-msgstr "Ses %d%%"
+msgstr "Ses %%%d"
 
 #: ../src/cocon-panel.c:2365
 msgid "Sound muted"
@@ -121,7 +121,7 @@ msgstr "Sessiz"
 #: ../src/cocon-panel.c:2370
 #, c-format
 msgid "Battery %d%%"
-msgstr "Pil %d%%"
+msgstr "Pil %%%d"
 
 #: ../src/cocon-panel.c:2371
 msgid "Charging"
