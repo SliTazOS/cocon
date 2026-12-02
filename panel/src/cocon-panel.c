@@ -554,7 +554,7 @@ static void task_button(Task *t, int p) {
                      GSIZE_TO_POINTER(t->xid));
     gtk_widget_show_all(b);
     if (!g_cfg.titles) gtk_widget_hide(lbl);
-    gtk_box_pack_start(GTK_BOX(g_panels[p].tasks), b, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(g_panels[p].tasks), b, FALSE, TRUE, 0);  /* fills its share */
     t->btn[p] = b;
     t->img[p] = img;
     t->lbl[p] = lbl;
@@ -3380,6 +3380,10 @@ static void panel_build(int i, GdkMonitor *mon) {
     gtk_style_context_add_class(gtk_widget_get_style_context(p->desks), "desks");
     gtk_box_pack_start(GTK_BOX(start), p->desks, FALSE, FALSE, 0);
     p->tasks = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+    /* every window button the width of the widest (TITLE_CHARS at most),
+     * equal shares when short of room. Not width_chars on the label: it
+     * is also its minimum, the buttons would no longer shrink. */
+    gtk_box_set_homogeneous(GTK_BOX(p->tasks), TRUE);
     gtk_box_pack_start(GTK_BOX(start), p->tasks, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bar), sev, FALSE, FALSE, 0);
 

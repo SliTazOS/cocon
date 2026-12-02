@@ -2,6 +2,8 @@
 
 ## Unreleased (2026-11-20)
 
+- Window buttons all the same width, the widest title's (16 characters
+  at most), equal shares when short of room.
 - LXTaz is now **Cocon**: lxtaz-panel becomes cocon-panel (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Spec agreed with pankso (README.md): three fixed zones, panel on top
