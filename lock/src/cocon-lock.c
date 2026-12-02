@@ -189,6 +189,40 @@ static void oom_protect(void) {
 
 /* ---- display ---------------------------------------------------- */
 
+/* The accent of the theme: cocon-ctrl saves the user's choice in
+ * ctrl.conf ([theme] accent=#rrggbb), the SliTaz orange otherwise. Read
+ * after drop_root(), as the user. A dark accent is drawn half way to
+ * white: it is a thin border and a line of text on black. */
+static void accent_read(char *out) {
+    strcpy(out, COL_ACCENT);
+    struct passwd *pw = getpwuid(getuid());
+    if (!pw || !pw->pw_dir)
+        return;
+    char path[512], line[128];
+    snprintf(path, sizeof path, "%s/.config/cocon/ctrl.conf", pw->pw_dir);
+    FILE *f = fopen(path, "r");
+    if (!f)
+        return;
+    int in_theme = 0;
+    unsigned r, g, b;
+    while (fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (line[0] == '[')
+            in_theme = !strcmp(line, "[theme]");
+        else if (in_theme && !strncmp(line, "accent=#", 8) && strlen(line) == 14
+                 && strspn(line + 8, "0123456789abcdefABCDEF") == 6
+                 && sscanf(line + 8, "%2x%2x%2x", &r, &g, &b) == 3) {
+            if ((r * 299 + g * 587 + b * 114) / 1000 < 120) {
+                r = (r + 255) / 2;
+                g = (g + 255) / 2;
+                b = (b + 255) / 2;
+            }
+            snprintf(out, 8, "#%02x%02x%02x", r, g, b);
+        }
+    }
+    fclose(f);
+}
+
 /* RandR 1.2/1.3 servers (the NVIDIA driver): the CRTC of the primary
  * output, else the first CRTC in use. */
 static int find_crtc(Window root) {
@@ -433,8 +467,10 @@ static void setup_x(void) {
 
     Visual *vis = DefaultVisual(dpy, scr0);
     Colormap cm = DefaultColormap(dpy, scr0);
+    char accent[8];
+    accent_read(accent);
     const char *names[C_N] = { COL_BG, COL_FIELD, COL_FG, COL_DIM,
-                               COL_ACCENT, COL_ERROR };
+                               accent, COL_ERROR };
     for (int i = 0; i < C_N; i++)
         XftColorAllocName(dpy, vis, cm, names[i], &col[i]);
     font_big = XftFontOpenName(dpy, scr0, "Sans:size=20");

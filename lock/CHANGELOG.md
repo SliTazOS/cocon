@@ -1,6 +1,8 @@
 # CHANGELOG — cocon-lock
 
 ## [Unreleased]
+- Accent color of cocon-ctrl (`ctrl.conf`, `[theme] accent`), read as
+  the user after root is dropped; a dark accent is drawn lighter.
 - Autostart entry (cocon-lock-watch): `X-Cocon-Respawn=true`,
   cocon-session restarts it after a crash.
 - Live system: under the field, "Live system: the password is tux" while
