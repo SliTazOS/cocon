@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-su 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-14 21:37+0200\n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-10-14 18:30+0200\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
@@ -17,44 +17,54 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/cocon-su.c:125 ../src/cocon-su.c:156
+#: ../src/cocon-su.c:150 ../src/cocon-su.c:181
 msgid "Administrator rights"
 msgstr "Droits administrateur"
 
-#: ../src/cocon-su.c:157
+#: ../src/cocon-su.c:182
 msgid "To run"
 msgstr "Pour lancer"
 
-#: ../src/cocon-su.c:169
+#: ../src/cocon-su.c:195
 #, c-format
 msgid "Type the password of <b>your account</b> (%s)."
 msgstr "Tapez le mot de passe de <b>votre compte</b> (%s)."
 
-#: ../src/cocon-su.c:172
+#: ../src/cocon-su.c:198
 msgid ""
 "Type the password of the <b>root</b> account (system administrator), not "
 "yours."
 msgstr ""
-"Tapez le mot de passe du compte <b>root</b> (administrateur du système), "
-"pas le vôtre."
+"Tapez le mot de passe du compte <b>root</b> (administrateur du système), pas "
+"le vôtre."
 
-#: ../src/cocon-su.c:185
+#: ../src/cocon-su.c:202
+#, c-format
+msgid "Live system: the password is <b>%s</b>."
+msgstr "Système live : le mot de passe est <b>%s</b>."
+
+#: ../src/cocon-su.c:204
+#, c-format
+msgid "Live system: the root password is <b>%s</b>."
+msgstr "Système live : le mot de passe root est <b>%s</b>."
+
+#: ../src/cocon-su.c:223
 #, c-format
 msgid "Password of %s"
 msgstr "Mot de passe de %s"
 
-#: ../src/cocon-su.c:189
+#: ../src/cocon-su.c:227
 msgid "Root password"
 msgstr "Mot de passe root"
 
-#: ../src/cocon-su.c:199
+#: ../src/cocon-su.c:237
 msgid "_Cancel"
 msgstr "_Annuler"
 
-#: ../src/cocon-su.c:201
+#: ../src/cocon-su.c:239
 msgid "_OK"
 msgstr "_Valider"
 
-#: ../src/cocon-su.c:410
+#: ../src/cocon-su.c:486
 msgid "Wrong password, try again."
 msgstr "Mot de passe incorrect, réessayez."

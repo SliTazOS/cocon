@@ -1,6 +1,9 @@
 # CHANGELOG — cocon-su
 
 ## [Unreleased]
+- Live system (`/` in rootfs or tmpfs): the dialog adds "Live system: the
+  password is tux" (the user's name, set by bootopts.sh), or root for the
+  root password: a live user thought no account was set up yet (#1091).
 - LXTaz is now **Cocon**: lxtaz-su becomes cocon-su (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Dialog image and window icon: the lxtaz-password tile of lxtaz-icons.

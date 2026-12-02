@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-lock\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 12:45+0100\n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-12-01 12:08+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,44 +17,49 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-lock.c:245
+#: ../src/cocon-lock.c:309
 msgid "Password"
 msgstr "비밀번호"
 
-#: ../src/cocon-lock.c:264
+#: ../src/cocon-lock.c:328
 msgid "Checking..."
 msgstr "확인 중..."
 
-#: ../src/cocon-lock.c:266
+#: ../src/cocon-lock.c:330
 #, c-format
 msgid "Wrong password, wait %d s"
 msgstr "비밀번호가 틀렸습니다. %d초 기다리세요"
 
-#: ../src/cocon-lock.c:270
+#: ../src/cocon-lock.c:334
 msgid "Wrong password"
 msgstr "비밀번호가 틀렸습니다"
 
-#: ../src/cocon-lock.c:273
+#: ../src/cocon-lock.c:337
 msgid "Caps Lock is on"
 msgstr "Caps Lock이 켜져 있습니다"
 
-#: ../src/cocon-lock.c:348
+#: ../src/cocon-lock.c:340
+#, c-format
+msgid "Live system: the password is %s"
+msgstr ""
+
+#: ../src/cocon-lock.c:414
 msgid "cannot grab the keyboard: already locked, or a menu is open"
 msgstr "키보드 입력을 가져올 수 없음: 이미 잠겨 있거나 메뉴가 열려 있음"
 
-#: ../src/cocon-lock.c:349
+#: ../src/cocon-lock.c:415
 msgid "cannot grab the pointer: already locked, or a menu is open"
 msgstr "마우스 포인터를 가져올 수 없음: 이미 잠겨 있거나 메뉴가 열려 있음"
 
-#: ../src/cocon-lock.c:360
+#: ../src/cocon-lock.c:426
 msgid "cannot open display"
 msgstr "디스플레이를 열 수 없음"
 
-#: ../src/cocon-lock.c:377
+#: ../src/cocon-lock.c:443
 msgid "cannot load a font"
 msgstr "글꼴을 불러올 수 없음"
 
-#: ../src/cocon-lock.c:569
+#: ../src/cocon-lock.c:635
 #, c-format
 msgid ""
 "Usage: cocon-lock [COMMAND [ARG...]]\n"
@@ -65,15 +70,15 @@ msgstr ""
 "사용자 비밀번호를 입력할 때까지 X 세션을 잠급니다.\n"
 "COMMAND는 화면이 잠긴 뒤 한 번 실행됩니다.\n"
 
-#: ../src/cocon-lock.c:576
+#: ../src/cocon-lock.c:642
 msgid "no passwd entry for this user"
 msgstr "이 사용자의 passwd 항목이 없음"
 
-#: ../src/cocon-lock.c:578
+#: ../src/cocon-lock.c:644
 msgid "cannot read the password hash: is cocon-lock setuid root?"
 msgstr ""
 "비밀번호 해시를 읽을 수 없음: cocon-lock에 setuid root가 설정되어 있나요?"
 
-#: ../src/cocon-lock.c:580
+#: ../src/cocon-lock.c:646
 msgid "this account has no usable password, not locking"
 msgstr "이 계정에는 쓸 수 있는 비밀번호가 없어 잠그지 않음"

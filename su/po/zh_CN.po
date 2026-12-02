@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: cocon 167\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
 "Last-Translator: SliTaz Chinese translation contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -17,42 +17,52 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-su.c:130 ../src/cocon-su.c:161
+#: ../src/cocon-su.c:150 ../src/cocon-su.c:181
 msgid "Administrator rights"
 msgstr "管理员权限"
 
-#: ../src/cocon-su.c:162
+#: ../src/cocon-su.c:182
 msgid "To run"
 msgstr "运行程序："
 
-#: ../src/cocon-su.c:175
+#: ../src/cocon-su.c:195
 #, c-format
 msgid "Type the password of <b>your account</b> (%s)."
 msgstr "请输入<b>你的账户</b>（%s）的密码。"
 
-#: ../src/cocon-su.c:178
+#: ../src/cocon-su.c:198
 msgid ""
 "Type the password of the <b>root</b> account (system administrator), not "
 "yours."
 msgstr "请输入<b>root</b>账户（系统管理员）的密码，而不是你的账户密码。"
 
-#: ../src/cocon-su.c:192
+#: ../src/cocon-su.c:202
+#, c-format
+msgid "Live system: the password is <b>%s</b>."
+msgstr ""
+
+#: ../src/cocon-su.c:204
+#, c-format
+msgid "Live system: the root password is <b>%s</b>."
+msgstr ""
+
+#: ../src/cocon-su.c:223
 #, c-format
 msgid "Password of %s"
 msgstr "%s 的密码"
 
-#: ../src/cocon-su.c:196
+#: ../src/cocon-su.c:227
 msgid "Root password"
 msgstr "root 密码"
 
-#: ../src/cocon-su.c:206
+#: ../src/cocon-su.c:237
 msgid "_Cancel"
 msgstr "取消(_C)"
 
-#: ../src/cocon-su.c:208
+#: ../src/cocon-su.c:239
 msgid "_OK"
 msgstr "确定(_O)"
 
-#: ../src/cocon-su.c:455
+#: ../src/cocon-su.c:486
 msgid "Wrong password, try again."
 msgstr "密码错误，请重试。"

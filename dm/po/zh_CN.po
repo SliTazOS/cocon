@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: cocon 167\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
 "Last-Translator: SliTaz Chinese translation contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -45,10 +45,15 @@ msgstr "密码"
 msgid "Log in"
 msgstr "登录"
 
-#: ../src/cocon-dm.c:546
+#: ../src/cocon-dm.c:539
+#, c-format
+msgid "Live system: user %s, password %s"
+msgstr ""
+
+#: ../src/cocon-dm.c:556
 msgid "Shut down"
 msgstr "关机"
 
-#: ../src/cocon-dm.c:548
+#: ../src/cocon-dm.c:558
 msgid "Restart"
 msgstr "重启"

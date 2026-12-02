@@ -533,6 +533,16 @@ static int greeter_main(int fd) {
     gtk_style_context_add_class(gtk_widget_get_style_context(g.msg), "error");
     gtk_box_pack_start(GTK_BOX(card), g.msg, FALSE, FALSE, 0);
 
+    /* live system: the daemon found a user whose password is its name */
+    const char *live = g_getenv("COCON_DM_LIVE");
+    if (live && *live) {
+        char *t = g_strdup_printf(_("Live system: user %s, password %s"), live, live);
+        GtkWidget *l = gtk_label_new(t);
+        g_free(t);
+        gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
+        gtk_box_pack_start(GTK_BOX(card), l, FALSE, FALSE, 0);
+    }
+
     /* bottom bar: host on the left, session and power on the right */
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_style_context_add_class(gtk_widget_get_style_context(bar), "bar");
@@ -742,6 +752,41 @@ static gboolean check_password(const char *user, const char *pass) {
     return c && !strcmp(c, hash);
 }
 
+/* Live system: / is the initramfs (rootfs or tmpfs), as in cocon-welcome */
+static gboolean is_live(void) {
+    char *buf = NULL;
+    gboolean live = FALSE;
+    if (!g_file_get_contents("/proc/mounts", &buf, NULL, NULL))
+        return FALSE;
+    char **lines = g_strsplit(buf, "\n", -1);
+    for (char **l = lines; *l; l++) {
+        char dev[256], mnt[256], type[64];
+        if (sscanf(*l, "%255s %255s %63s", dev, mnt, type) == 3 &&
+            strcmp(mnt, "/") == 0)
+            live = strcmp(type, "rootfs") == 0 || strcmp(type, "tmpfs") == 0;
+    }
+    g_strfreev(lines);
+    g_free(buf);
+    return live;
+}
+
+/* bootopts.sh gives the live user its name as password (tux:tux): the
+ * first user (uid 1000+) for which it is still true, NULL otherwise. */
+static char *live_user(void) {
+    char *name = NULL;
+    struct passwd *pw;
+    if (!is_live())
+        return NULL;
+    setpwent();
+    while (!name && (pw = getpwent()))
+        if (pw->pw_uid >= 1000 && pw->pw_uid < 65534)
+            name = g_strdup(pw->pw_name);
+    endpwent();
+    if (name && !check_password(name, name))
+        g_clear_pointer(&name, g_free);
+    return name;
+}
+
 static char *self_exe;
 
 static char *read_line(FILE *f) {
@@ -758,9 +803,12 @@ static char *run_greeter(char **user, char **sid) {
     int sv[2];
     if (socketpair(AF_UNIX, SOCK_STREAM, 0, sv) < 0)
         return NULL;
+    char *live = live_user();
     pid_t p = fork();
     if (p == 0) {
         close(sv[0]);
+        if (live)
+            setenv("COCON_DM_LIVE", live, 1);
         char fd[16];
         g_snprintf(fd, sizeof fd, "%d", sv[1]);
         g_mkdir_with_parents(STATE_DIR, 0755);
@@ -771,6 +819,7 @@ static char *run_greeter(char **user, char **sid) {
         execl(self_exe, "cocon-dm", "--greeter", "--fd", fd, NULL);
         _exit(127);
     }
+    g_free(live);
     close(sv[1]);
     FILE *io = fdopen(sv[0], "r+");
     char *action = NULL, *cmd;

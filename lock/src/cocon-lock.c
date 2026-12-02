@@ -71,6 +71,7 @@ enum { C_BG, C_FIELD, C_FG, C_DIM, C_ACCENT, C_ERROR, C_N };
 
 static char *hash;              /* copy of the caller's hash */
 static char who[128];           /* name shown on the lock */
+static char live_pass[64];      /* live system, password = login: shown */
 
 static Display *dpy;
 static int nscr;
@@ -107,6 +108,20 @@ static void wipe(void *p, size_t n) {
         *v++ = 0;
 }
 
+/* Live system: / is the initramfs (rootfs or tmpfs), as in cocon-welcome */
+static int is_live(void) {
+    FILE *f = fopen("/proc/mounts", "r");
+    char line[512], dev[256], mnt[256], type[64];
+    int live = 0;
+    if (!f)
+        return 0;
+    while (fgets(line, sizeof line, f))
+        if (sscanf(line, "%255s %255s %63s", dev, mnt, type) == 3 && !strcmp(mnt, "/"))
+            live = !strcmp(type, "rootfs") || !strcmp(type, "tmpfs");
+    fclose(f);
+    return live;
+}
+
 /* Runs as root (setuid): touches nothing but passwd/shadow. */
 static int read_hash(void) {
     struct passwd *pw = getpwuid(getuid());
@@ -135,6 +150,12 @@ static int read_hash(void) {
     if (h[0] == '!' || h[0] == '*')
         return E_LOCKED;
     hash = strdup(h);
+    /* bootopts.sh sets login:login on a live system: say it, while true */
+    if (hash && is_live()) {
+        char *c = crypt(pw->pw_name, hash);
+        if (c && !strcmp(c, hash))
+            snprintf(live_pass, sizeof live_pass, "%s", pw->pw_name);
+    }
 #ifndef LOCK_TEST
     if (sp)
         wipe(sp->sp_pwdp, strlen(sp->sp_pwdp));
@@ -315,6 +336,8 @@ static void draw(void) {
         } else if (caps) {
             snprintf(msg, sizeof msg, "%s", _("Caps Lock is on"));
             mc = &col[C_ACCENT];
+        } else if (*live_pass) {
+            snprintf(msg, sizeof msg, _("Live system: the password is %s"), live_pass);
         }
         if (*msg)
             draw_text(d, font_small, mc, cx, fy + fh + gap / 2, msg);

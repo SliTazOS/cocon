@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-lock\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 12:45+0100\n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-11-30 12:06+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: none\n"
@@ -18,44 +18,49 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-lock.c:245
+#: ../src/cocon-lock.c:309
 msgid "Password"
 msgstr "Şifre"
 
-#: ../src/cocon-lock.c:264
+#: ../src/cocon-lock.c:328
 msgid "Checking..."
 msgstr "Kontrol ediliyor..."
 
-#: ../src/cocon-lock.c:266
+#: ../src/cocon-lock.c:330
 #, c-format
 msgid "Wrong password, wait %d s"
 msgstr "Yanlış şifre, %d sn bekleyin"
 
-#: ../src/cocon-lock.c:270
+#: ../src/cocon-lock.c:334
 msgid "Wrong password"
 msgstr "Yanlış şifre"
 
-#: ../src/cocon-lock.c:273
+#: ../src/cocon-lock.c:337
 msgid "Caps Lock is on"
 msgstr "Büyük Harf Kilidi açık"
 
-#: ../src/cocon-lock.c:348
+#: ../src/cocon-lock.c:340
+#, c-format
+msgid "Live system: the password is %s"
+msgstr ""
+
+#: ../src/cocon-lock.c:414
 msgid "cannot grab the keyboard: already locked, or a menu is open"
 msgstr "klavyeyi yakalayamıyorum: zaten kilitli veya bir menü açık"
 
-#: ../src/cocon-lock.c:349
+#: ../src/cocon-lock.c:415
 msgid "cannot grab the pointer: already locked, or a menu is open"
 msgstr "işaretçi cihazı yakalayamıyorum: zaten kilitli veya bir menü açık"
 
-#: ../src/cocon-lock.c:360
+#: ../src/cocon-lock.c:426
 msgid "cannot open display"
 msgstr "ekran açılamıyor"
 
-#: ../src/cocon-lock.c:377
+#: ../src/cocon-lock.c:443
 msgid "cannot load a font"
 msgstr "yazı tipi yüklenemiyor"
 
-#: ../src/cocon-lock.c:569
+#: ../src/cocon-lock.c:635
 #, c-format
 msgid ""
 "Usage: cocon-lock [COMMAND [ARG...]]\n"
@@ -66,14 +71,14 @@ msgstr ""
 "Kullanıcının parolası yazılana kadar X oturumunu kilitleyin.\n"
 "KOMUT, ekran kilitlendiğinde çalışır.\n"
 
-#: ../src/cocon-lock.c:576
+#: ../src/cocon-lock.c:642
 msgid "no passwd entry for this user"
 msgstr "bu kullanıcı için şifre girişi yok"
 
-#: ../src/cocon-lock.c:578
+#: ../src/cocon-lock.c:644
 msgid "cannot read the password hash: is cocon-lock setuid root?"
 msgstr "şifre karmasını okuyamıyor: cocon-lock setuid root mu?"
 
-#: ../src/cocon-lock.c:580
+#: ../src/cocon-lock.c:646
 msgid "this account has no usable password, not locking"
 msgstr "bu hesabın kullanılabilir şifresi yok, kilitlenmiyor"

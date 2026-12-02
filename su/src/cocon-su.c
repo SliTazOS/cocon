@@ -112,6 +112,26 @@ static GtkWidget *ui_button(const char *label, int resp) {
     return b;
 }
 
+/* Live system: / is the initramfs (rootfs or tmpfs), as in cocon-welcome.
+ * bootopts.sh gives the live user its own name as password (tux:tux) and
+ * root has root: a live user does not know it, so the dialog says it. */
+static gboolean is_live(void) {
+    char *buf = NULL;
+    gboolean live = FALSE;
+    if (!g_file_get_contents("/proc/mounts", &buf, NULL, NULL))
+        return FALSE;
+    char **lines = g_strsplit(buf, "\n", -1);
+    for (char **l = lines; *l; l++) {
+        char dev[256], mnt[256], type[64];
+        if (sscanf(*l, "%255s %255s %63s", dev, mnt, type) == 3 &&
+            strcmp(mnt, "/") == 0)
+            live = strcmp(type, "rootfs") == 0 || strcmp(type, "tmpfs") == 0;
+    }
+    g_strfreev(lines);
+    g_free(buf);
+    return live;
+}
+
 static void ui_build(int bk, char **cmd) {
     GtkCssProvider *css = gtk_css_provider_new();
     /* Without a compositor the alpha renders as solid black: fine. */
@@ -177,6 +197,17 @@ static void ui_build(int bk, char **cmd) {
     else
         m = g_strdup(_("Type the password of the <b>root</b> account "
             "(system administrator), not yours."));
+    if (is_live()) {
+        char *live = bk == BK_DOAS
+            ? g_markup_printf_escaped(_("Live system: the password is <b>%s</b>."),
+                                      g_get_user_name())
+            : g_markup_printf_escaped(_("Live system: the root password is <b>%s</b>."),
+                                      "root");
+        char *t = g_strconcat(m, "\n", live, NULL);
+        g_free(m);
+        g_free(live);
+        m = t;
+    }
     l = gtk_label_new(NULL);
     gtk_label_set_markup(GTK_LABEL(l), m);
     gtk_label_set_justify(GTK_LABEL(l), GTK_JUSTIFY_CENTER);

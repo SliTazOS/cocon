@@ -1,6 +1,9 @@
 # cocon-dm changelog
 
 ## [Unreleased]
+- Live system: the card says "Live system: user tux, password tux" when
+  the first user's password is still its name, as bootopts.sh sets it;
+  the daemon checks it and passes `COCON_DM_LIVE` to the greeter (#1091).
 - LXTaz is now **Cocon**: lxtaz-dm becomes cocon-dm (binary, init script,
   `/etc/cocon/dm.conf`, `/var/lib/cocon-dm`). Entries below keep the old name.
 

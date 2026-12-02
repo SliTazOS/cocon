@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-su\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,42 +17,53 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-su.c:130 ../src/cocon-su.c:161
+#: ../src/cocon-su.c:150 ../src/cocon-su.c:181
 msgid "Administrator rights"
 msgstr "관리자 권한"
 
-#: ../src/cocon-su.c:162
+#: ../src/cocon-su.c:182
 msgid "To run"
 msgstr "실행할 명령"
 
-#: ../src/cocon-su.c:175
+#: ../src/cocon-su.c:195
 #, c-format
 msgid "Type the password of <b>your account</b> (%s)."
 msgstr "<b>내 계정</b>(%s)의 비밀번호를 입력하세요."
 
-#: ../src/cocon-su.c:178
+#: ../src/cocon-su.c:198
 msgid ""
 "Type the password of the <b>root</b> account (system administrator), not "
 "yours."
-msgstr "내 비밀번호가 아니라 <b>root</b> 계정(시스템 관리자)의 비밀번호를 입력하세요."
+msgstr ""
+"내 비밀번호가 아니라 <b>root</b> 계정(시스템 관리자)의 비밀번호를 입력하세요."
 
-#: ../src/cocon-su.c:192
+#: ../src/cocon-su.c:202
+#, c-format
+msgid "Live system: the password is <b>%s</b>."
+msgstr ""
+
+#: ../src/cocon-su.c:204
+#, c-format
+msgid "Live system: the root password is <b>%s</b>."
+msgstr ""
+
+#: ../src/cocon-su.c:223
 #, c-format
 msgid "Password of %s"
 msgstr "%s의 비밀번호"
 
-#: ../src/cocon-su.c:196
+#: ../src/cocon-su.c:227
 msgid "Root password"
 msgstr "root 비밀번호"
 
-#: ../src/cocon-su.c:206
+#: ../src/cocon-su.c:237
 msgid "_Cancel"
 msgstr "취소(_C)"
 
-#: ../src/cocon-su.c:208
+#: ../src/cocon-su.c:239
 msgid "_OK"
 msgstr "확인(_O)"
 
-#: ../src/cocon-su.c:455
+#: ../src/cocon-su.c:486
 msgid "Wrong password, try again."
 msgstr "비밀번호가 틀렸습니다. 다시 해 보세요."

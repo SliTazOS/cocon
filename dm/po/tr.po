@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-dm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 08:53+0300\n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-11-05 08:53+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -46,10 +46,15 @@ msgstr "Şifre"
 msgid "Log in"
 msgstr "Giriş yap"
 
-#: ../src/cocon-dm.c:546
+#: ../src/cocon-dm.c:539
+#, c-format
+msgid "Live system: user %s, password %s"
+msgstr ""
+
+#: ../src/cocon-dm.c:556
 msgid "Shut down"
 msgstr "Kapat"
 
-#: ../src/cocon-dm.c:548
+#: ../src/cocon-dm.c:558
 msgid "Restart"
 msgstr "Yeniden başlat"

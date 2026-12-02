@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-su 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 08:57+0300\n"
+"POT-Creation-Date: 2026-12-02 01:14+0100\n"
 "PO-Revision-Date: 2026-11-27 14:20+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -18,42 +18,52 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-su.c:130 ../src/cocon-su.c:161
+#: ../src/cocon-su.c:150 ../src/cocon-su.c:181
 msgid "Administrator rights"
 msgstr "Yönetici hakları"
 
-#: ../src/cocon-su.c:162
+#: ../src/cocon-su.c:182
 msgid "To run"
 msgstr "Çalıştırılacak uygulama"
 
-#: ../src/cocon-su.c:175
+#: ../src/cocon-su.c:195
 #, c-format
 msgid "Type the password of <b>your account</b> (%s)."
 msgstr "<b>(%s) hesabının</b> şifresini girin."
 
-#: ../src/cocon-su.c:178
+#: ../src/cocon-su.c:198
 msgid ""
 "Type the password of the <b>root</b> account (system administrator), not "
 "yours."
 msgstr "<b>root</b> (sistem yöneticisi) şifresini girin, sizin değil."
 
-#: ../src/cocon-su.c:192
+#: ../src/cocon-su.c:202
+#, c-format
+msgid "Live system: the password is <b>%s</b>."
+msgstr ""
+
+#: ../src/cocon-su.c:204
+#, c-format
+msgid "Live system: the root password is <b>%s</b>."
+msgstr ""
+
+#: ../src/cocon-su.c:223
 #, c-format
 msgid "Password of %s"
 msgstr "%s şifresi"
 
-#: ../src/cocon-su.c:196
+#: ../src/cocon-su.c:227
 msgid "Root password"
 msgstr "Root şifresi"
 
-#: ../src/cocon-su.c:206
+#: ../src/cocon-su.c:237
 msgid "_Cancel"
 msgstr "_Vazgeç"
 
-#: ../src/cocon-su.c:208
+#: ../src/cocon-su.c:239
 msgid "_OK"
 msgstr "_Taman"
 
-#: ../src/cocon-su.c:455
+#: ../src/cocon-su.c:486
 msgid "Wrong password, try again."
 msgstr "Yanlış şifre, tekrar deneyin."
