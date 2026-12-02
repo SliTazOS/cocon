@@ -94,7 +94,7 @@ msgstr "Sessiz"
 #: ../src/cocon-ctrl.c:1810
 #, c-format
 msgid "%d%%"
-msgstr "%d%%"
+msgstr "%%%d"
 
 #: ../src/cocon-ctrl.c:1618
 msgid "Charging"

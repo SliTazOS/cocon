@@ -228,7 +228,7 @@ msgstr "Boşluk"
 
 #: ../src/cocon-image.c:1992
 msgid "Page Down"
-msgstr "Sayfa Aşağı"
+msgstr "PAge Down"
 
 #: ../src/cocon-image.c:1992 ../src/cocon-image.c:2228
 msgid "Next image"
@@ -236,11 +236,11 @@ msgstr "Sonraki resim"
 
 #: ../src/cocon-image.c:1993
 msgid "Backspace"
-msgstr "Geri"
+msgstr "Backspace"
 
 #: ../src/cocon-image.c:1993
 msgid "Page Up"
-msgstr "Sayfa Yukarı"
+msgstr "PAge Up"
 
 #: ../src/cocon-image.c:1993 ../src/cocon-image.c:2227
 msgid "Previous image"
@@ -248,11 +248,11 @@ msgstr "Önceki resim"
 
 #: ../src/cocon-image.c:1994
 msgid "Home"
-msgstr "Ev"
+msgstr "Home"
 
 #: ../src/cocon-image.c:1994
 msgid "End"
-msgstr "Son"
+msgstr "End"
 
 #: ../src/cocon-image.c:1994
 msgid "First and last image"
@@ -288,7 +288,7 @@ msgstr "Normal boyut"
 
 #: ../src/cocon-image.c:2000
 msgid "Move a zoomed image"
-msgstr "Yakınlaştırılmış bir resmi taşı"
+msgstr "Yakınlaştırılmış resmi taşı"
 
 #: ../src/cocon-image.c:2001
 msgid "View"
@@ -308,7 +308,7 @@ msgstr "Esc"
 
 #: ../src/cocon-image.c:2004
 msgid "Leave the fullscreen or the slideshow"
-msgstr "Tam ekrandan veya slayt gösterisinden çık"
+msgstr "Tam ekrandan/slayttan çık"
 
 #: ../src/cocon-image.c:2005
 msgid "Keyboard shortcuts"
@@ -357,7 +357,7 @@ msgstr "Dikey ve yatay döndür"
 
 #: ../src/cocon-image.c:2016
 msgid "Enter"
-msgstr "Giriş"
+msgstr "Enter"
 
 #: ../src/cocon-image.c:2016
 msgid "Crop to the selection"
@@ -385,11 +385,11 @@ msgstr "Farklı kaydet"
 
 #: ../src/cocon-image.c:2022
 msgid "Selection as a new image"
-msgstr "Seçim yeni bir resim olarak"
+msgstr "Seçimden yeni resim yap"
 
 #: ../src/cocon-image.c:2023
 msgid "Copy the selection or the image"
-msgstr "Seçimi veya resmi kopyalay"
+msgstr "Seçimi veya resmi kopyala"
 
 #: ../src/cocon-image.c:2024
 msgid "Delete"
