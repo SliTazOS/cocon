@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Manuel de Cocon</title>
+	<link rel="stylesheet" type="text/css" href="../slitaz-doc.css" />
+	<script type="text/javascript" src="../slitaz-doc.js"></script>
+</head>
+<body>
+
+<header>
+	<h1>Manuel de Cocon</h1>
+</header>
+
+<!-- Start content -->
+<div id="content">
+
+<h2>Le bureau de SliTaz</h2>
+
+<p>
+	Cocon est le bureau de SliTaz : un bureau GTK3 léger construit sur
+	Openbox, avec sa propre session, son gestionnaire de connexion, son
+	panneau, son dock, son menu d'applications, ses réglages rapides, son
+	gestionnaire de fichiers et ses préférences, plus quelques applications
+	du quotidien (éditeur de texte, visionneuse d'images, lecteur
+	multimédia, moniteur système, capture d'écran, connexion à distance).
+	Il fonctionne en tant que session <strong>Cocon Desktop</strong>, à côté
+	du classique <strong>LXDE Desktop</strong>, qui reste intact. Cocon
+	s'appelait LXTaz jusqu'à fin 2026.
+</p>
+<p>
+	Chaque outil est un petit programme en C, avec un paquet par outil,
+	nommé comme son binaire : <code>cocon-&lt;tool&gt;</code>. Le méta-paquet
+	<code>cocon</code> les installe tous et ajoute la session :
+</p>
+<pre>
+# spk-add cocon
+</pre>
+<p>
+	Ce manuel s'adresse aux utilisateurs et aux administrateurs. Les bogues
+	de Cocon relèvent de SliTaz (bugs.slitaz.org, forum.slitaz.org), pas de
+	LXDE.
+</p>
+
+<ul class="toc">
+	<li><a href="#programs">Les programmes</a></li>
+	<li><a href="#config">Fichiers de configuration</a></li>
+	<li><a href="#session">cocon-session et cocon-setup</a></li>
+	<li><a href="#dm">cocon-dm : gestionnaire de connexion</a></li>
+	<li><a href="#panel">cocon-panel : panneau supérieur</a></li>
+	<li><a href="#dash">cocon-dash : menu d'applications</a></li>
+	<li><a href="#dock">cocon-dock : dock</a></li>
+	<li><a href="#ctrl">cocon-ctrl : réglages rapides</a></li>
+	<li><a href="#files">cocon-files : fichiers et bureau</a></li>
+	<li><a href="#prefs">cocon-prefs : préférences du bureau</a></li>
+	<li><a href="#lock">cocon-lock et cocon-lock-watch</a></li>
+	<li><a href="#logout">cocon-logout</a></li>
+	<li><a href="#su">cocon-su : droits root</a></li>
+	<li><a href="#edit">cocon-edit : éditeur de texte</a></li>
+	<li><a href="#image">cocon-image : visionneuse d'images</a></li>
+	<li><a href="#player">cocon-player : lecteur multimédia</a></li>
+	<li><a href="#mon">cocon-mon : moniteur système</a></li>
+	<li><a href="#shot">cocon-shot : capture d'écran</a></li>
+	<li><a href="#remote">cocon-remote : connexion à distance</a></li>
+	<li><a href="#welcome">cocon-welcome</a></li>
+	<li><a href="#debug">Variables de débogage</a></li>
+	<li><a href="#about">À propos</a></li>
+</ul>
+
+<!-- Programs -->
+<h3 id="programs">Les programmes</h3>
+<table>
+	<tr><th>Programme</th><th>Paquet</th><th>Rôle</th></tr>
+	<tr><td><a href="#session">cocon-session</a>, cocon-setup</td><td>cocon</td>
+		<td>Chef de session (environnement, réglages, gestionnaire de
+		fenêtres, démarrage automatique) ; vérification et réparation de la
+		configuration du bureau</td></tr>
+	<tr><td><a href="#dm">cocon-dm</a></td><td>cocon-dm</td>
+		<td>Gestionnaire de connexion, remplace slim (en test)</td></tr>
+	<tr><td><a href="#panel">cocon-panel</a></td><td>cocon-panel</td>
+		<td>Barre supérieure : fenêtres, horloge, état, notifications, zone de
+		notification</td></tr>
+	<tr><td><a href="#dash">cocon-dash</a></td><td>cocon-dash</td>
+		<td>Menu d'applications plein écran, touche Super</td></tr>
+	<tr><td><a href="#dock">cocon-dock</a></td><td>cocon-dock</td>
+		<td>Dock en bas de l'écran avec les lanceurs favoris</td></tr>
+	<tr><td><a href="#ctrl">cocon-ctrl</a></td><td>cocon-ctrl</td>
+		<td>Volet déroulant de réglages rapides, Ctrl+Super</td></tr>
+	<tr><td><a href="#files">cocon-files</a></td><td>cocon-files</td>
+		<td>Gestionnaire de fichiers, icônes du bureau et fond d'écran</td></tr>
+	<tr><td><a href="#prefs">cocon-prefs</a></td><td>cocon-prefs</td>
+		<td>Préférences du bureau, en une seule fenêtre</td></tr>
+	<tr><td><a href="#lock">cocon-lock</a>, cocon-lock-watch</td><td>cocon-lock</td>
+		<td>Verrouillage de l'écran, extinction et verrouillage après
+		inactivité</td></tr>
+	<tr><td><a href="#logout">cocon-logout</a></td><td>cocon-logout</td>
+		<td>Verrouiller, mettre en veille, se déconnecter, redémarrer,
+		éteindre</td></tr>
+	<tr><td><a href="#su">cocon-su</a></td><td>cocon-su</td>
+		<td>Fenêtre de mot de passe pour lancer une commande en root</td></tr>
+	<tr><td><a href="#edit">cocon-edit</a></td><td>cocon-edit</td>
+		<td>Éditeur de texte et de code, visionneuse Markdown</td></tr>
+	<tr><td><a href="#image">cocon-image</a></td><td>cocon-image</td>
+		<td>Visionneuse et éditeur d'images léger</td></tr>
+	<tr><td><a href="#player">cocon-player</a></td><td>cocon-player</td>
+		<td>Lecteur vidéo et audio</td></tr>
+	<tr><td><a href="#mon">cocon-mon</a></td><td>cocon-mon</td>
+		<td>Moniteur système et liste des processus</td></tr>
+	<tr><td><a href="#shot">cocon-shot</a></td><td>cocon-shot</td>
+		<td>Capture de l'écran, d'une fenêtre ou d'une zone</td></tr>
+	<tr><td><a href="#remote">cocon-remote</a></td><td>cocon-remote</td>
+		<td>Terminal SSH et copie de fichiers</td></tr>
+	<tr><td><a href="#welcome">cocon-welcome</a></td><td>cocon-welcome</td>
+		<td>Fenêtre d'accueil à la première connexion</td></tr>
+	<tr><td>—</td><td>cocon-icons, cocon-wallpapers</td>
+		<td>Tuiles d'icônes <code>cocon-*</code> partagées ; les fonds d'écran
+		<code>slitaz-dark.jpg</code> et <code>slitaz-light.jpg</code>
+		dans <code>/usr/share/cocon/wallpapers</code></td></tr>
+</table>
+<p>
+	Les outils du bureau (panneau, dash, dock, démon ctrl, bureau de files,
+	surveillance du verrouillage) démarrent depuis
+	<code>/etc/xdg/autostart</code> avec <code>OnlyShowIn=Cocon</code> : ils
+	ne tournent que dans la session Cocon.
+</p>
+
+<!-- Config -->
+<h3 id="config">Fichiers de configuration</h3>
+<p>
+	Chaque outil a son propre fichier dans <code>~/.config/cocon/</code>, en
+	texte brut, modifiable à la main ; la plupart des outils le rechargent
+	aussitôt. <a href="#prefs">cocon-prefs</a> les écrit pour vous. Une
+	valeur par défaut système peut se trouver dans
+	<code>/etc/xdg/cocon/</code> (saveur ou administrateur).
+</p>
+<table>
+	<tr><th>Fichier</th><th>Utilisé par</th></tr>
+	<tr><td>session.conf</td><td>cocon-session (gestionnaire de fenêtres)</td></tr>
+	<tr><td>panel.conf</td><td>cocon-panel</td></tr>
+	<tr><td>favorites</td><td>cocon-dash, cocon-dock, cocon-prefs</td></tr>
+	<tr><td>dock.conf</td><td>cocon-dock</td></tr>
+	<tr><td>ctrl.conf</td><td>cocon-ctrl (contrôle du son, couleur d'accent)</td></tr>
+	<tr><td>files.conf</td><td>cocon-files (affichage, fond d'écran du bureau)</td></tr>
+	<tr><td>desktop.conf</td><td>cocon-prefs (pavé tactile)</td></tr>
+	<tr><td>lock.conf</td><td>cocon-lock-watch, cocon-logout</td></tr>
+	<tr><td>edit.conf, edit/syntax/, edit/tools/</td><td>cocon-edit</td></tr>
+	<tr><td>image.conf, image/plugins/</td><td>cocon-image</td></tr>
+	<tr><td>player.conf, player.m3u</td><td>cocon-player</td></tr>
+	<tr><td>remote.conf</td><td>cocon-remote</td></tr>
+	<tr><td>welcome-hide</td><td>cocon-welcome</td></tr>
+</table>
+<p>
+	L'apparence (thème, icônes, police, curseur) se trouve dans le fichier
+	GTK <code>~/.config/gtk-3.0/settings.ini</code> ; les applications par
+	défaut dans <code>~/.config/slitaz/applications.conf</code>.
+</p>
+
+<!-- Session -->
+<h3 id="session">cocon-session et cocon-setup</h3>
+<p>
+	<code>cocon-session</code> est lancé par le gestionnaire de connexion
+	(session <em>Cocon Desktop</em>,
+	<code>/usr/share/xsessions/Cocon.desktop</code>) ou par startx. Il
+	remplace lxsession dans la session Cocon.
+</p>
+<pre>
+cocon-session            démarrer la session
+cocon-session --reload   republier settings.ini
+cocon-session --logout   terminer la session en cours
+cocon-session --version
+</pre>
+<p>Au démarrage, il :</p>
+<ol>
+	<li>charge <code>/etc/profile.d/*.sh</code>, lance un bus de session
+		D-Bus s'il n'y en a aucun, définit
+		<code>XDG_CURRENT_DESKTOP=Cocon</code>,
+		<code>DESKTOP_SESSION=Cocon</code>, <code>XDG_MENU_PREFIX=lxde-</code>
+		et <code>COCON_SESSION_PID</code> ;</li>
+	<li>lance <code>cocon-setup --migrate</code> et
+		<code>--fix-openbox</code> sur le répertoire personnel ;</li>
+	<li>publie <code>/etc/xdg/gtk-3.0/settings.ini</code> puis le
+		<code>settings.ini</code> de l'utilisateur sous forme de XSETTINGS,
+		et suit le fichier utilisateur : un changement de thème atteint
+		aussitôt les applications ouvertes ;</li>
+	<li>lance le gestionnaire de fenêtres, <code>wm=</code> de
+		<code>~/.config/cocon/session.conf</code>, sinon de
+		<code>/etc/cocon/session.conf</code> (par défaut
+		<code>openbox</code>, <code>none</code> quand un autre programme le
+		lance) ;</li>
+	<li>exécute les entrées de démarrage automatique XDG une fois le
+		gestionnaire de fenêtres prêt (3 s au plus) :
+		<code>~/.config/autostart</code> masque une entrée système de même
+		nom ; <code>Hidden</code>, <code>OnlyShowIn</code>/<code>NotShowIn</code>,
+		<code>TryExec</code> et <code>X-GNOME-Autostart-enabled=false</code>
+		sont respectés.</li>
+</ol>
+<p>
+	Une entrée avec <code>X-Cocon-Respawn=true</code> (panneau, dock, dash,
+	ctrl, bureau de files, surveillance du verrouillage) et le gestionnaire
+	de fenêtres sont relancés s'ils plantent, 3 fois par minute au plus. Un
+	programme qui se termine avec le code 0 ou qui est tué par TERM, KILL,
+	INT ou HUP n'est pas relancé. Une sortie propre du gestionnaire de
+	fenêtres (<em>Exit</em> d'Openbox) termine la session. Le fichier
+	<code>autostart</code> de lxsession (lignes <code>@command</code>) n'est
+	pas lu : utilisez <code>~/.config/autostart</code>.
+</p>
+
+<h4>cocon-setup</h4>
+<pre>
+$ cocon-setup            vérifier, une ligne ok / fail / note par élément
+$ cocon-setup --fix      réparer
+# cocon-setup --fix      la partie système aussi
+</pre>
+<table>
+	<tr><th>Qui</th><th>Vérifié</th></tr>
+	<tr><td>utilisateur</td><td><code>WINDOW_MANAGER="cocon-session"</code> dans
+		<code>~/.config/slitaz/applications.conf</code> (slim, startx)</td></tr>
+	<tr><td>utilisateur</td><td>anciennes copies des entrées cocon, lxpanel et
+		pcmanfm dans <code>~/.config/autostart</code> : renommées
+		<code>*.desktop.old</code></td></tr>
+	<tr><td>utilisateur</td><td>raccourcis Openbox d'un <code>rc.xml</code>
+		utilisateur : Super+E fichiers, Alt+F2 exécuter, Ctrl+Alt+T terminal,
+		Ctrl+Alt+Delete déconnexion, Super+L verrouillage (ancien fichier
+		conservé en <code>rc.xml.old</code>)</td></tr>
+	<tr><td>root</td><td><code>LOGIN_MANAGER="cocon-dm"</code> dans
+		<code>/etc/rcS.conf</code> quand cocon-dm est installé (ancien fichier
+		conservé en <code>/etc/rcS.conf.&lt;old&gt;</code>)</td></tr>
+	<tr><td>root</td><td><code>default-session=cocon</code> dans
+		<code>/etc/cocon/dm.conf</code> (un autre choix explicite est
+		conservé)</td></tr>
+	<tr><td>root</td><td>les <code>applications.conf</code> du système et de
+		skel</td></tr>
+</table>
+<p>
+	<code>cocon-setup --migrate</code> renomme ce qu'a laissé un système
+	LXTaz (<code>~/.config/lxtaz</code>, caches, copies d'autostart, noms
+	dans mimeapps.list, rc.xml, applications.conf ; en root
+	<code>/etc/lxtaz/dm.conf</code>, <code>/etc/xdg/lxtaz</code>, l'état du
+	dm et <code>LOGIN_MANAGER</code>).
+</p>
+
+<!-- DM -->
+<h3 id="dm">cocon-dm : gestionnaire de connexion</h3>
+<p>
+	Un gestionnaire de connexion qui remplace slim, en test. L'écran
+	d'accueil prend ses couleurs dans le thème GTK : horloge, date, une
+	carte avec l'initiale de l'utilisateur, utilisateur et mot de passe, et
+	une barre en bas avec le nom d'hôte, la liste des sessions, Restart et
+	Shut down. Escape efface le mot de passe. Sur un système live, la carte
+	indique l'utilisateur et le mot de passe live tant qu'ils sont ceux par
+	défaut. Les mots de passe sont vérifiés dans <code>/etc/shadow</code>
+	(pas de PAM) ; un compte sans mot de passe se connecte sans en
+	demander.
+</p>
+<pre>
+# sed -i 's/^LOGIN_MANAGER=.*/LOGIN_MANAGER="cocon-dm"/' /etc/rcS.conf
+# /etc/init.d/cocon-dm start|stop|restart
+$ cocon-dm --test        écran d'accueil seul, affiche le choix, sans connexion
+</pre>
+<p>
+	Le démon accepte <code>-d</code> (arrière-plan) et
+	<code>--config FILE</code>. Sa configuration est
+	<code>/etc/cocon/dm.conf</code>, groupe <code>[dm]</code> :
+</p>
+<table>
+	<tr><td>xserver, xserver-args, display, vt</td><td>serveur X
+		(<code>/usr/bin/Xorg</code>, <code>-nolisten tcp</code>,
+		<code>:0</code>, <code>7</code> ; vt=0 ne passe pas d'argument
+		vtN)</td></tr>
+	<tr><td>autologin-user, autologin-session</td><td>connecte un utilisateur
+		une fois par démarrage sans écran d'accueil ; session vide = la
+		dernière utilisée</td></tr>
+	<tr><td>default-session</td><td>présélectionnée quand aucune connexion
+		n'est mémorisée (<code>cocon</code>) ; un identifiant comme
+		<code>x11/openbox</code>, <code>wayland/labwc</code> ou un simple
+		nom</td></tr>
+	<tr><td>session-start</td><td>commande root à chaque connexion
+		(<code>/usr/bin/reprise --mark-good</code>)</td></tr>
+	<tr><td>poweroff, reboot</td><td>commandes des boutons
+		d'alimentation</td></tr>
+	<tr><td>xsessions, wayland-sessions</td><td>répertoires des sessions</td></tr>
+</table>
+<p>
+	Les sessions X11 passent par <code>~/.xinitrc</code> s'il existe, sinon
+	par <code>sh -l -c</code>. Pour une session Wayland, X est arrêté,
+	<code>seatd</code> est lancé s'il ne tourne pas, et la session tourne
+	sous <code>dbus-run-session</code> s'il est disponible. Fichiers :
+	dernier utilisateur et dernière session dans
+	<code>/var/lib/cocon-dm/state</code>, journal du démon
+	<code>/var/log/cocon-dm.log</code>, sortie de la session
+	<code>~/.cache/cocon-dm-session.log</code>. La connexion automatique de
+	cocon-prefs (<a href="#prefs">page login</a>) écrit ce fichier.
+</p>
+
+<!-- Panel -->
+<h3 id="panel">cocon-panel : panneau supérieur</h3>
+<p>
+	La barre supérieure de la session Cocon, une par écran ; elle y remplace
+	<code>lxpanel</code> (lancée à la main dans une session Cocon en cours,
+	elle arrête lxpanel). Les fenêtres maximisées s'arrêtent sous elle.
+</p>
+<pre>
+$ cocon-panel &amp;
+$ cocon-panel --reload   relire panel.conf (aussi automatique)
+$ cocon-panel --quit
+</pre>
+<table>
+	<tr><th>Zone</th><th>Utilisation</th></tr>
+	<tr><td>Bouton SliTaz</td><td>ouvre cocon-dash</td></tr>
+	<tr><td>Points des bureaux</td><td>clic pour changer de bureau ; la molette
+		n'importe où dans la zone de gauche change de bureau ; masqués avec un
+		seul bureau</td></tr>
+	<tr><td>Boutons des fenêtres</td><td>clic : activer, ou réduire la fenêtre
+		active ; clic du milieu : fermer ; clic droit : Minimize/Restore,
+		Maximize, Move to desktop, Close</td></tr>
+	<tr><td>Horloge</td><td>clic : calendrier avec l'historique des
+		notifications et un interrupteur Ne pas déranger. Dans le calendrier :
+		Page Up/Left et Page Down/Right changent de mois, Home ou un clic sur le
+		titre revient à aujourd'hui, Escape ferme. Une cloche barrée indique Ne
+		pas déranger, un point des notifications non lues</td></tr>
+	<tr><td>Zone de notification</td><td>icônes XEmbed et StatusNotifierItem,
+		sur l'écran principal</td></tr>
+	<tr><td>État</td><td>réseau, Bluetooth, son, batterie ; un clic ouvre
+		cocon-ctrl, la molette change le volume de 5 %, le clic du milieu coupe
+		le son</td></tr>
+</table>
+<p>
+	Le panneau est le serveur de notifications : jusqu'à 3 bulles en haut à
+	droite, le survol suspend le délai, les critiques restent jusqu'à leur
+	fermeture, les 20 dernières vont dans l'historique (en mémoire
+	seulement). Un clic droit sur une partie vide du panneau donne
+	<em>Panel Preferences</em> (cocon-prefs). Configuration
+	<code>~/.config/cocon/panel.conf</code>, sinon
+	<code>/etc/xdg/cocon/panel.conf</code> ; valeurs par défaut :
+</p>
+<pre>
+[panel]
+height=30          # 24 à 48
+[clock]
+date=true
+seconds=false
+format=            # format strftime, vide = celui de la locale
+weeks=false        # numéros de semaine dans le calendrier
+right=false        # horloge tout à droite au lieu du centre
+[windows]
+titles=true
+all-desktops=false
+[notify]
+enabled=true
+timeout=5
+</pre>
+<p class="note">GKeyFile n'accepte pas de commentaire en fin de ligne :
+dans le vrai fichier, mettez chaque commentaire sur sa propre ligne.</p>
+
+<!-- Dash -->
+<h3 id="dash">cocon-dash : menu d'applications</h3>
+<p>
+	Un menu plein écran : champ de recherche, catégories, grille
+	d'applications. Dans la session, le démon
+	(<code>cocon-dash --daemon</code>, autostart) l'ouvre sur un appui seul
+	de <strong>Super</strong> ; Super avec une autre touche ou avec Ctrl,
+	Alt ou Shift est laissé à Openbox et à cocon-ctrl.
+</p>
+<pre>
+cocon-dash --toggle | --show | --hide | --daemon | --quit
+</pre>
+<ul>
+	<li>Tapez pour filtrer (tous les mots, nom, description, commande, mots
+		clés) ; Enter lance le premier résultat ; Super ou Escape ferme ; un
+		clic sur le fond ferme.</li>
+	<li>Clic droit sur une tuile : ajouter aux favoris ou les en retirer. Les
+		tuiles peuvent être glissées sur le dock.</li>
+	<li>En haut à droite : Packages (spk-gui) et le bouton d'alimentation
+		(cocon-logout), affichés s'ils sont installés. Quand aucune application
+		ne correspond, <em>Search ... in packages</em> (ou Enter) lance
+		<code>spk-gui</code> sur le texte.</li>
+	<li>Les applications ajoutées ou supprimées apparaissent à l'ouverture
+		suivante.</li>
+</ul>
+<p>
+	Les favoris sont partagés avec le dock :
+	<code>~/.config/cocon/favorites</code>, sinon
+	<code>/etc/xdg/cocon/favorites</code>, sinon
+	<code>/usr/share/cocon/favorites</code>, un identifiant desktop par
+	ligne.
+</p>
+
+<!-- Dock -->
+<h3 id="dock">cocon-dock : dock</h3>
+<p>
+	Une barre centrée de lanceurs favoris en bas de l'écran principal. En
+	mode démon, il s'affiche sur un bureau vide, se masque quand une fenêtre
+	est ouverte et revient quand le pointeur touche le bord inférieur ; il
+	reste masqué au-dessus d'une fenêtre plein écran.
+</p>
+<pre>
+cocon-dock --daemon       masquage automatique (autostart)
+cocon-dock --toggle | --show | --hide | --quit
+cocon-dock --size 64      taille des icônes pour cette exécution
+cocon-dock --prefs        lance cocon-prefs dock
+</pre>
+<ul>
+	<li>Clic droit sur une icône : Preferences, Remove from favorites.</li>
+	<li>Déposez un fichier <code>.desktop</code> ou une tuile du dash sur la
+		barre pour l'ajouter.</li>
+	<li><code>~/.config/cocon/dock.conf</code>, <code>[dock]</code> :
+		<code>size=</code> (32 à 96, 48 par défaut ; <code>--size</code> et
+		<code>COCON_DOCK_SIZE</code> l'emportent), <code>enabled=false</code>
+		désactive le dock : le démon lancé en autostart s'arrête alors
+		aussitôt.</li>
+</ul>
+
+<!-- Ctrl -->
+<h3 id="ctrl">cocon-ctrl : réglages rapides</h3>
+<p>
+	Un volet déroulant en haut à droite, ouvert par
+	<strong>Ctrl+Super</strong> (le démon <code>cocon-ctrl --daemon</code>,
+	autostart) ou par le bloc d'état du panneau. Il se ferme avec Escape,
+	Ctrl+Super ou quand il perd le focus.
+</p>
+<pre>
+cocon-ctrl --toggle | --show | --hide | --daemon | --quit
+cocon-ctrl --theme dark|light
+cocon-ctrl --accent '#3584e4'     # ou default
+</pre>
+<table>
+	<tr><th>Ligne</th><th>Action</th></tr>
+	<tr><td>Wi-Fi</td><td>interrupteur ; <em>Networks…</em> ouvre trame-gui sur
+		sa page Wi-Fi en root. Masquée sans matériel Wi-Fi</td></tr>
+	<tr><td>Bluetooth</td><td>interrupteur (nécessite trame) ;
+		<em>Devices…</em> ouvre trame-gui Bluetooth. Masquée sans puce</td></tr>
+	<tr><td>Mode sombre</td><td>bascule les thèmes GTK2/3, icônes, Openbox,
+		couleurs du panneau, TazTerm et sakura, ainsi que le fond d'écran (un
+		par mode)</td></tr>
+	<tr><td>Son</td><td>curseur (rétablit le son) ; l'icône du haut-parleur
+		ouvre alsamixer dans un terminal, le clic droit coupe le son ; sans
+		PulseAudio, un sélecteur choisit le contrôle ALSA</td></tr>
+	<tr><td>Luminosité</td><td>curseur du rétroéclairage, minimum 5 %, pour les
+		utilisateurs du groupe <code>video</code> ; masquée sans
+		rétroéclairage</td></tr>
+	<tr><td>Batterie, Réseau, Mémoire</td><td>affichage seulement</td></tr>
+	<tr><td>Engrenage, Packages, System, Monitor</td><td>cocon-prefs, spk-gui,
+		trame-gui, cocon-mon (affichés s'ils sont installés)</td></tr>
+	<tr><td>Lock, Log Out, Restart, Shut Down</td><td>cocon-lock,
+		cocon-logout</td></tr>
+</table>
+<p>
+	Le démon alerte à 15 % et à 5 % de batterie, et à 3 % lance
+	<code>cocon-logout halt</code> (fenêtre de 5 s, Escape annule).
+	<code>~/.config/cocon/ctrl.conf</code> conserve
+	<code>[sound] control=</code> et <code>[theme] accent=</code> ; une
+	autre couleur d'accent que l'orange est une copie du thème dans
+	<code>~/.themes/SliTaz-Dark-&lt;rrggbb&gt;</code> (ou Light). Les
+	actions privilégiées lancent <code>/usr/libexec/cocon-ctrl-helper</code>
+	via cocon-su (<code>wifi on|off IFACE</code>, <code>bt on|off</code>,
+	<code>suspend</code>, <code>can-suspend</code>,
+	<code>mount DEV [USER]</code>, <code>umount DEV</code>).
+</p>
+
+<!-- Files -->
+<h3 id="files">cocon-files : fichiers et bureau</h3>
+<pre>
+$ cocon-files [FOLDER|FILE...]
+$ cocon-files --desktop      fond d'écran et icônes de ~/Desktop (autostart)
+</pre>
+<p>
+	Une fenêtre par dossier : précédent/suivant, barre de chemin, recherche,
+	grille ou liste, panneau latéral des emplacements (dossier personnel,
+	signets, disques, corbeille, serveurs). Copier, déplacer, lier, mettre à
+	la corbeille et supprimer se font en arrière-plan, avec une ligne de
+	progression et une fenêtre de conflit (Skip, Keep Both, Replace/Merge,
+	Apply to all). Le clic droit donne Open, Open With, Extract Here,
+	Compress…, Cut, Copy, Paste, Rename, Move to Trash, Properties ; sur le
+	fond New Folder, New Empty File, Paste, Show Hidden Files, Open Terminal
+	Here, Open as Root (avec cocon-su).
+</p>
+<table>
+	<tr><th>Touche</th><th>Action</th></tr>
+	<tr><td>Ctrl+L, /, ~</td><td>saisir un emplacement ou une adresse de
+		serveur</td></tr>
+	<tr><td>Ctrl+D</td><td>ajouter le dossier aux signets</td></tr>
+	<tr><td>saisie, Ctrl+F</td><td>filtrer le dossier</td></tr>
+	<tr><td>Backspace, Alt+Up</td><td>dossier parent</td></tr>
+	<tr><td>Alt+Left / Alt+Right / Alt+Home</td><td>précédent / suivant /
+		dossier personnel</td></tr>
+	<tr><td>Ctrl+C / Ctrl+X / Ctrl+V</td><td>copier / couper / coller</td></tr>
+	<tr><td>Delete / Shift+Delete</td><td>corbeille / supprimer
+		définitivement</td></tr>
+	<tr><td>F2, Ctrl+Shift+N</td><td>renommer, nouveau dossier</td></tr>
+	<tr><td>Ctrl+H</td><td>fichiers cachés</td></tr>
+	<tr><td>Ctrl+1 / Ctrl+2, Ctrl+= / Ctrl+- / Ctrl+0</td><td>grille / liste,
+		zoom</td></tr>
+	<tr><td>F4, Alt+Enter, F5</td><td>terminal, propriétés, recharger</td></tr>
+	<tr><td>Ctrl+N, Ctrl+W, Ctrl+Q</td><td>nouvelle fenêtre, fermer, tout
+		quitter</td></tr>
+</table>
+<p>
+	<strong>Glisser-déposer</strong> : sur le même système de fichiers on
+	déplace, sur un autre on copie ; Ctrl copie, Shift déplace, Ctrl+Shift
+	crée un lien ; sur la corbeille, on met à la corbeille.
+</p>
+<p>
+	<strong>Archives</strong> : tar (gz, bz2, xz, lzma), zip (un mot de passe
+	est demandé si besoin), cpio, tazpkg, deb, rpm et les fichiers
+	compressés seuls sont décompressés avec les outils de base ; un élément
+	unique arrive à côté de l'archive, plusieurs dans un dossier qui porte
+	son nom, rien n'est remplacé. Compress… crée du tar.gz ou du tar, et du
+	tar.xz, tar.bz2, zip quand xz, bzip2, zip sont installés.
+</p>
+<p>
+	<strong>Clés USB</strong> sans gvfs : les partitions USB s'affichent sous
+	les emplacements ; un clic les monte via l'assistant de cocon-ctrl dans
+	<code>/media/USER/LABEL</code>, le bouton d'éjection les démonte.
+	<strong>Serveurs</strong> : <em>Connect to Server…</em> accepte
+	<code>sftp://user@host/folder</code>, <code>user@host</code> ou
+	<code>ftp://host/</code> (paquet gvfs) ; avec dropbear, une clé d'hôte
+	inconnue est d'abord affichée pour confirmation.
+</p>
+<p>
+	<strong>Bureau</strong> (<code>--desktop</code>) : fond d'écran sur
+	chaque écran, icônes de <code>~/Desktop</code> sur l'écran principal.
+	Clic droit : New Folder, New Empty File, Paste, Select All, Open Terminal
+	Here, Add / Remove a Desktop (Openbox), Desktop Background
+	(cocon-prefs), Take a Screenshot.
+</p>
+<p>
+	<code>~/.config/cocon/files.conf</code> : <code>[files]</code>
+	<code>view</code>, <code>icon-size</code>, <code>show-hidden</code>,
+	<code>sort</code>, <code>sort-reversed</code>, <code>width</code>,
+	<code>height</code>, <code>sidebar</code>, <code>archive</code>,
+	<code>terminal</code> (par défaut <code>terminal</code>) ;
+	<code>[desktop]</code> <code>wallpaper</code>,
+	<code>wallpaper-mode</code> (fill, fit, center, tile, stretch, color),
+	<code>background</code>.
+</p>
+
+<!-- Prefs -->
+<h3 id="prefs">cocon-prefs : préférences du bureau</h3>
+<p>
+	Une fenêtre avec un panneau latéral ; chaque changement est appliqué
+	aussitôt dans le fichier propre à l'outil. Une page ne s'affiche que si
+	son outil est installé. S'ouvre aussi par l'engrenage de cocon-ctrl.
+</p>
+<pre>
+$ cocon-prefs [PAGE]
+$ cocon-prefs --apply     souris, clavier, pavé tactile (autostart à la connexion)
+</pre>
+<table>
+	<tr><th>Page</th><th>Réglages</th></tr>
+	<tr><td>appearance</td><td>clair/sombre, accent, un fond d'écran par mode,
+		police, hinting, curseur</td></tr>
+	<tr><td>panel</td><td>panel.conf</td></tr>
+	<tr><td>dock</td><td>activé/désactivé, taille des icônes, favoris (ordre,
+		ajout, retrait)</td></tr>
+	<tr><td>apps</td><td>navigateur web, terminal, éditeur de texte
+		(applications.conf)</td></tr>
+	<tr><td>input</td><td>vitesse du pointeur, gaucher, tapotement et
+		défilement naturel du pavé tactile, répétition des touches</td></tr>
+	<tr><td>lock</td><td>délai d'extinction de l'écran, délai de
+		verrouillage, verrouillage avant la mise en veille</td></tr>
+	<tr><td>windows</td><td>Openbox : coins arrondis, focus qui suit la souris,
+		nombre de bureaux, obconf</td></tr>
+	<tr><td>startup</td><td>activer ou désactiver chaque entrée d'autostart,
+		ajouter une application</td></tr>
+	<tr><td>memory</td><td>mémoire utilisée par chaque outil Cocon en cours
+		(lecture seule)</td></tr>
+	<tr><td>login</td><td>utilisateur et session de connexion automatique de
+		cocon-dm ; Save demande le mot de passe administrateur</td></tr>
+	<tr><td>shortcuts</td><td>les raccourcis clavier les plus utilisés (lecture
+		seule)</td></tr>
+</table>
+<p>
+	La disposition du clavier est un réglage système de trame. Désactiver
+	une entrée de démarrage écrit une copie utilisateur avec
+	<code>Hidden=true</code>.
+</p>
+
+<!-- Lock -->
+<h3 id="lock">cocon-lock et cocon-lock-watch</h3>
+<p>
+	Un écran noir et un champ de mot de passe ; la session et ses fenêtres
+	restent ouvertes. Super+L, les boutons Lock de cocon-ctrl et de
+	cocon-logout, ou :
+</p>
+<pre>
+$ cocon-lock
+$ cocon-lock trame power suspend     verrouiller, puis lancer la commande
+</pre>
+<p>
+	Enter vérifie le mot de passe, Backspace efface un caractère, Escape ou
+	Ctrl+U vide le champ. Après un mot de passe erroné, les touches attendent
+	1 s, puis 2, 4… jusqu'à 30 s. L'invite se masque au bout de 30 s, une
+	touche ou un mouvement de souris la fait revenir. Code de sortie 0 une
+	fois déverrouillé, 1 si l'écran n'a pas pu être verrouillé. cocon-lock
+	n'est setuid root que pour lire le hash de l'utilisateur lui-même, et
+	refuse un compte dont le mot de passe est verrouillé. Comme tout
+	verrouilleur d'écran X, le changement de console virtuelle reste
+	possible.
+</p>
+<p>
+	<code>cocon-lock-watch</code> (autostart) lit
+	<code>~/.config/cocon/lock.conf</code>, sinon
+	<code>/etc/xdg/cocon/lock.conf</code>, et le suit :
+</p>
+<pre>
+[screen]
+off=10       # minutes avant l'extinction de l'écran, 0 = jamais
+[lock]
+idle=10      # minutes avant le verrouillage de la session, 0 = jamais
+suspend=true # verrouiller avant la mise en veille (cocon-logout)
+</pre>
+
+<!-- Logout -->
+<h3 id="logout">cocon-logout</h3>
+<pre>
+cocon-logout                     fenêtre de choix
+cocon-logout lock                cocon-lock, sans confirmation
+cocon-logout suspend             verrouillé d'abord (lock.conf), sans confirmation
+cocon-logout exit|reboot|halt    confirmation de 5 s
+cocon-logout halt --force        sans confirmation
+cocon-logout exit --dry-run      fenêtres seulement, rien n'est fait
+</pre>
+<p>
+	Alias : <code>logout</code> = exit, <code>shutdown</code> et
+	<code>poweroff</code> = halt. Escape annule. La mise en veille n'est
+	proposée que si <code>doas -n /usr/libexec/cocon-ctrl-helper can-suspend</code>
+	réussit (administrateurs du groupe wheel, noyau capable de se mettre en
+	veille).
+</p>
+
+<!-- Su -->
+<h3 id="su">cocon-su : droits root</h3>
+<pre>
+$ cocon-su spk-gui
+</pre>
+<p>
+	Une fenêtre de mot de passe plein écran devant <code>doas</code> : les
+	membres du groupe <code>wheel</code> tapent leur propre mot de passe,
+	les règles nopass n'en demandent aucun. Quand doas refuse ou est absent,
+	le <code>su</code> de busybox demande le mot de passe root. Trois
+	essais ; Escape annule. Rien n'est conservé, et cocon-su n'est pas
+	setuid. Les outils Cocon passent par lui pour leurs entrées
+	<code>tazbox su</code> quand il est installé.
+</p>
+
+<!-- Edit -->
+<h3 id="edit">cocon-edit : éditeur de texte</h3>
+<pre>
+$ cocon-edit notes.txt main.c:120:8
+$ cocon-edit -r /etc/fstab        lecture seule
+$ cocon-edit -v README.md         Markdown en mode vue
+</pre>
+<p>
+	Une fenêtre à onglets ; un second appel y ouvre ses fichiers. F1 affiche
+	le guide complet. Fonctions : coloration syntaxique, vue Markdown avec
+	plan (F9) et cases à cocher cliquables, recherche et remplacement avec
+	expressions régulières, bascule des commentaires, UTF-8 ou ISO-8859-1
+	et LF ou CRLF conservés, <em>Edit as Root</em> pour les fichiers que
+	vous ne pouvez pas écrire. Un fichier modifié par un autre programme est
+	rechargé sur place (lignes modifiées en ambre, un Ctrl+Z rend l'ancien
+	texte) ; avec des modifications non enregistrées, une barre propose
+	Reload ou Keep Mine.
+</p>
+<table>
+	<tr><th>Touche</th><th>Action</th></tr>
+	<tr><td>Ctrl+N, Ctrl+T / Ctrl+O / Ctrl+S / Ctrl+Shift+S</td><td>nouvel
+		onglet / ouvrir / enregistrer / enregistrer sous</td></tr>
+	<tr><td>Ctrl+W, Ctrl+Q</td><td>fermer l'onglet, quitter</td></tr>
+	<tr><td>Ctrl+Z, Ctrl+Shift+Z ou Ctrl+Y</td><td>annuler, rétablir</td></tr>
+	<tr><td>Ctrl+F, Ctrl+H, Ctrl+L</td><td>rechercher, remplacer, aller à la
+		ligne</td></tr>
+	<tr><td>Ctrl+G, F3 / Ctrl+Shift+G, Shift+F3</td><td>occurrence suivante /
+		précédente</td></tr>
+	<tr><td>Ctrl+/</td><td>commenter / décommenter</td></tr>
+	<tr><td>Ctrl+E, F9</td><td>vue / source Markdown, plan</td></tr>
+	<tr><td>F7, Shift+F7, F8</td><td>vérifier, formater, panneau de
+		sortie</td></tr>
+	<tr><td>Ctrl+Shift+D</td><td>insérer la date</td></tr>
+	<tr><td>Ctrl+Tab, Alt+1…9, F1</td><td>changer d'onglet, aide</td></tr>
+</table>
+<p>
+	Les syntaxes sont des fichiers nanorc :
+	<code>~/.config/cocon/edit/syntax/</code>, puis
+	<code>/usr/share/cocon-edit/syntax/</code>, puis celles de nano s'il est
+	installé. Les outils (menu <em>Tools</em>) sont des exécutables placés
+	dans <code>~/.config/cocon/edit/tools/</code> ou
+	<code>/usr/share/cocon-edit/tools/</code>, avec un en-tête :
+</p>
+<pre>
+#!/bin/sh
+# Name: Trim Trailing Spaces
+# Input: selection          (selection | document | none)
+# Output: replace           (replace | insert | panel | message | none)
+# Key: &lt;Ctrl&gt;&lt;Alt&gt;t         (facultatif)
+# Syntax: sh c              (facultatif)
+sed 's/[[:blank:]]*$//'
+</pre>
+<p>
+	Ils reçoivent <code>COCON_EDIT_FILE</code>, <code>COCON_EDIT_LINE</code>,
+	<code>COCON_EDIT_COLUMN</code>, <code>COCON_EDIT_SYNTAX</code> ; Stop ou
+	30 s les arrêtent. Les réglages (Preferences…) sont conservés dans
+	<code>~/.config/cocon/edit.conf</code> : <code>[edit]</code> font,
+	tab-width, spaces, wrap, line-numbers, outline, markdown-view, session
+	(rouvrir les derniers fichiers), taille de la fenêtre, fichiers
+	récents.
+</p>
+
+<!-- Image -->
+<h3 id="image">cocon-image : visionneuse d'images</h3>
+<pre>
+$ cocon-image photo.jpg        cette image, puis les autres de son dossier
+$ cocon-image ~/Images         les images d'un dossier
+$ cocon-image -f photo.jpg     plein écran
+$ cocon-image -s ~/Images      diaporama
+$ cocon-image --convert resize:50% in.jpg out.jpg
+</pre>
+<table>
+	<tr><th>Touche, souris</th><th>Action</th></tr>
+	<tr><td>Right, Space, Page Down, N / Left, BackSpace, Page Up, P</td>
+		<td>image suivante / précédente (les flèches déplacent une image
+		zoomée)</td></tr>
+	<tr><td>Home / End</td><td>première / dernière</td></tr>
+	<tr><td>+ / -, molette ; 0 ; 1</td><td>zoom ; ajuster ; 100 %</td></tr>
+	<tr><td>F, F11, double clic ; S, F5 ; Escape</td><td>plein écran ;
+		diaporama ; quitter le mode</td></tr>
+	<tr><td>Delete</td><td>mettre à la corbeille</td></tr>
+	<tr><td>R / Shift+R, H / V</td><td>rotation à droite / à gauche,
+		miroir</td></tr>
+	<tr><td>E ; M, D, I ; [ ]</td><td>mode édition ; sélection, crayon, pipette ;
+		épaisseur du crayon</td></tr>
+	<tr><td>Enter, Ctrl+N, Ctrl+C, Ctrl+Z</td><td>recadrer, sélection comme
+		nouvelle image, copier, annuler</td></tr>
+	<tr><td>Ctrl+S, Ctrl+Shift+S</td><td>enregistrer, enregistrer sous (PNG,
+		JPEG...)</td></tr>
+	<tr><td>F1, Q</td><td>raccourcis, quitter</td></tr>
+</table>
+<p>
+	Les greffons sont des exécutables placés dans
+	<code>~/.config/cocon/image/plugins/</code> ou
+	<code>/usr/share/cocon-image/plugins/</code>, appelés avec
+	<code>IN.png OUT.png</code> et une réponse (commentaires d'en-tête
+	<code>Name</code>, <code>Ask</code>, <code>Default</code>,
+	<code>Key</code>) ; fournis : Grayscale, Invert Colors, Pixelate, Resize.
+	<code>--convert</code> accepte gray, invert, pixelate:SIZE,
+	resize:WIDTH ou resize:PERCENT%. Le délai du diaporama ainsi que la
+	couleur et l'épaisseur du crayon sont conservés dans
+	<code>~/.config/cocon/image.conf</code>.
+</p>
+
+<!-- Player -->
+<h3 id="player">cocon-player : lecteur multimédia</h3>
+<pre>
+$ cocon-player movie.mkv
+$ cocon-player ~/Music/Album mix.m3u
+$ cocon-player               dernière liste, prête à lire
+$ cocon-player --audio       vue musique sur la dernière liste
+</pre>
+<p>
+	Décode avec ffmpeg-lite et joue via ALSA. Une vidéo s'affiche dans la
+	fenêtre, la liste de lecture à sa droite ; un fichier audio affiche la
+	pochette, le titre, l'artiste et l'album au-dessus de la liste (P la
+	replie en mini-lecteur).
+</p>
+<table>
+	<tr><th>Touche</th><th>Action</th></tr>
+	<tr><td>Space, K, clic sur la vidéo</td><td>lecture / pause</td></tr>
+	<tr><td>Left / Right, Home</td><td>-10 s / +10 s, début</td></tr>
+	<tr><td>Up / Down, molette, M</td><td>volume, muet</td></tr>
+	<tr><td>F, F11, double clic ; Escape</td><td>plein écran ; en
+		sortir</td></tr>
+	<tr><td>Page Up / Page Down</td><td>fichier précédent / suivant</td></tr>
+	<tr><td>L</td><td>boucle : désactivée, tous les fichiers, ce fichier</td></tr>
+	<tr><td>P, Delete</td><td>liste de lecture, retirer le fichier
+		sélectionné</td></tr>
+	<tr><td>Ctrl+O, Ctrl+S, F1, Q</td><td>ouvrir (ajoute), enregistrer la liste
+		de lecture, raccourcis, quitter</td></tr>
+</table>
+<p>
+	Les listes de lecture sont enregistrées en .m3u dans
+	<code>~/Music/Playlists</code> s'il existe, sinon dans
+	<code>~/Music</code>. Le volume, le mode de boucle et le fichier en cours
+	vont dans <code>~/.config/cocon/player.conf</code>, la dernière liste
+	dans <code>~/.config/cocon/player.m3u</code>.
+	<code>COCON_PLAYER_DEVICE</code> choisit un autre périphérique ALSA.
+</p>
+
+<!-- Mon -->
+<h3 id="mon">cocon-mon : moniteur système</h3>
+<p>
+	Quatre cartes avec des graphiques sur 60 s (processeur, mémoire, réseau,
+	disques) et une page <em>Processes</em> : les applications avec leur nom
+	de menu et leur icône, leurs processus auxiliaires sur la même ligne.
+	Cochez <em>All processes</em> pour les autres utilisateurs et les
+	threads du noyau. <em>End Process</em> ou Delete envoie SIGTERM après
+	confirmation. Ctrl+F recherche, Escape vide la recherche puis revient en
+	arrière, Alt+Left revient en arrière, Ctrl+Q quitte.
+</p>
+
+<!-- Shot -->
+<h3 id="shot">cocon-shot : capture d'écran</h3>
+<pre>
+cocon-shot                 fenêtre d'options : délai, Screen / Window / Area
+cocon-shot -f | -w | -a    écran, fenêtre active, zone (Escape annule)
+cocon-shot -a -d 5         attendre 5 secondes
+cocon-shot -o shot.png     enregistrer, sans aperçu (.png ou .jpg)
+cocon-shot -w -c           copier dans le presse-papiers, sans aperçu
+</pre>
+<p>
+	L'aperçu enregistre dans <code>~/Images/Screenshot-DATE.png</code> (nom
+	et dossier modifiables ; <code>.jpg</code> donne du JPEG), copie, ouvre
+	avec une application ou refait la capture. Touches Openbox : Print,
+	Alt+Print, Shift+Print. Code de sortie 1 en cas d'annulation. X11
+	uniquement.
+</p>
+
+<!-- Remote -->
+<h3 id="remote">cocon-remote : connexion à distance</h3>
+<pre>
+$ cocon-remote [user@]host[:port]
+</pre>
+<p>
+	Les serveurs enregistrés à gauche ; hôte, utilisateur, port, clé SSH,
+	options supplémentaires et chemin distant à droite. <em>Open
+	Terminal</em> (ou Enter) lance <code>ssh</code> ; <em>Send Files</em>,
+	<em>Send Folder</em> et <em>Download</em> lancent <code>scp -r</code>,
+	dans le terminal de Cocon Files. Fonctionne avec dropbear et openssh. Le
+	mot de passe est demandé par ssh dans le terminal et n'est jamais
+	enregistré. Les serveurs vont dans
+	<code>~/.config/cocon/remote.conf</code> (30 conservés).
+</p>
+
+<!-- Welcome -->
+<h3 id="welcome">cocon-welcome</h3>
+<p>
+	Fenêtre de première connexion avec des boutons pour installer des
+	logiciels, les réglages, Install SliTaz (en live seulement), un
+	terminal, signaler un problème, les fichiers, et des liens vers le
+	forum, la documentation (le manuel local quand slitaz-handbook est
+	installé) et les notes de version. Décocher <em>Show at startup</em>
+	crée <code>~/.config/cocon/welcome-hide</code> ;
+	<code>cocon-welcome --autostart</code> n'affiche alors plus rien.
+</p>
+
+<!-- Debug -->
+<h3 id="debug">Variables de débogage</h3>
+<p>
+	Chaque outil affiche des détails sur stderr avec
+	<code>COCON_&lt;TOOL&gt;_DEBUG=1</code> : COCON_DASH_DEBUG,
+	COCON_CTRL_DEBUG, COCON_DOCK_DEBUG, COCON_FILES_DEBUG, COCON_PANEL_DEBUG,
+	COCON_LOCK_DEBUG (cocon-lock-watch), COCON_LOGOUT_DEBUG, COCON_SU_DEBUG,
+	COCON_EDIT_DEBUG, COCON_IMAGE_DEBUG, COCON_PLAYER_DEBUG, COCON_MON_DEBUG,
+	COCON_SHOT_DEBUG, COCON_REMOTE_DEBUG, COCON_WELCOME_DEBUG.
+	<code>LC_ALL=C</code> affiche les textes en anglais.
+</p>
+
+<!-- About -->
+<h3 id="about">À propos</h3>
+<p>
+	Cocon est un logiciel libre sous licence BSD. Sources :
+	<a href="https://hg.slitaz.org/cocon">hg.slitaz.org/cocon</a>, un
+	répertoire par outil ; les recettes des paquets se trouvent dans le wok
+	de SliTaz.
+</p>
+
+<!-- End content -->
+</div>
+
+<footer>
+	Copyright &copy; 2026
+	<a href="http://www.slitaz.org/">SliTaz GNU/Linux</a>
+</footer>
+
+</body>
+</html>
