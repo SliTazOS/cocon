@@ -1,7 +1,7 @@
 # Cocon — the SliTaz desktop
 
-Cocon is the desktop of SliTaz: a light GTK3 desktop built on Openbox and
-lxsession, with its own panel, dock, app menu, quick settings, file
+Cocon is the desktop of SliTaz: a light GTK3 desktop built on Openbox,
+with its own session, panel, dock, app menu, quick settings, file
 manager, login manager and preferences. It runs as the "Cocon Desktop"
 session, next to the classic "LXDE Desktop" that stays untouched.
 
@@ -17,9 +17,8 @@ of SliTaz, and grew, one tool at a time, into a full desktop. It owes a
 lot to the projects it stands on:
 
 - **LXDE**: for many years the light desktop of SliTaz. Cocon keeps its
-  spirit (small, fast, one tool per job) and still runs on its parts:
-  lxsession starts the session, lxappearance and the LXDE session itself
-  stay available. The `LX` in the name is a nod to it.
+  spirit (small, fast, one tool per job), and the LXDE session itself
+  stays available next to Cocon.
 - **Openbox**: the window manager underneath, with obconf for its themes.
 - **GTK** and **GLib**, which every tool is written with.
 
@@ -102,7 +101,7 @@ cocon/
 | `panel/` | `cocon-panel` | Top panel: SliTaz button, desktops, window list, clock at the exact center with calendar and notification history, status block (network, Bluetooth, sound, battery), notification server, XEmbed tray; replaces lxpanel in the Cocon session | In test |
 | `prefs/` | `cocon-prefs` | Desktop preferences: one window for appearance (light/dark, wallpaper), panel, dock, default applications, mouse/keyboard/touchpad, Openbox windows, startup entries and login (cocon-dm); each tool keeps its own config file (spec in `prefs/README.md`); opened from the cocon-ctrl gear | In test |
 | `lock/` | `cocon-lock` | Screen lock: black screen and a password field, the session and its windows stay open; checks the user's own password in /etc/shadow (setuid root, root dropped at once), Xlib + Xft, no GTK; `cocon-lock COMMAND` runs a command once locked (suspend) | In progress |
-| `session/` | `cocon` | "Cocon Desktop" session next to the classic "LXDE Desktop": `cocon-session` runs lxsession with the Cocon profile, the Cocon tools autostart only there; meta package pulling every tool | In test |
+| `session/` | `cocon` | "Cocon Desktop" session next to the classic "LXDE Desktop": `cocon-session` (C, replaces lxsession: environment, XSETTINGS from settings.ini, window manager, autostart, respawn), the Cocon tools autostart only there; meta package pulling every tool | In test |
 | `wallpapers/` | `cocon-wallpapers` | SliTaz dark and light wallpapers in `/usr/share/cocon/wallpapers`, no dependencies: used by cocon-files, cocon-ctrl dark mode and the `/usr/share/images` links of slitaz-configs | Done |
 | … | `cocon-…` | Future desktop tools go here | Planned |
 

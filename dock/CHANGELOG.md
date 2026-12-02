@@ -1,6 +1,8 @@
 # CHANGELOG — cocon-dock
 
 ## [Unreleased]
+- Autostart entry: `X-Cocon-Respawn=true`, cocon-session restarts the
+  dock after a crash.
 - LXTaz is now **Cocon**: lxtaz-dock becomes cocon-dock (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - No OpenGL: GTK 3 loaded libGL and the Mesa driver (swrast) when it

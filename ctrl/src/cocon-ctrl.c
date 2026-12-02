@@ -1354,9 +1354,12 @@ static void theme_apply(gboolean dark) {
      * these talk to the real session whatever $HOME says. */
     if (getenv("COCON_CTRL_TEST_THEME"))
         return;
-    /* xsettings first (theme + icon theme), give GTK clients a moment to
-     * pick them up, then the window manager and the panel */
-    run_async("sh -c 'lxsession -r 2>/dev/null || true"
+    /* xsettings first (theme + icon theme: cocon-session follows
+     * settings.ini, lxsession in LXDE reads desktop.conf), give GTK
+     * clients a moment to pick them up, then the window manager and the
+     * panel */
+    run_async("sh -c 'cocon-session --reload 2>/dev/null"
+        " || lxsession -r 2>/dev/null || true"
         "; sleep 1"
         "; openbox --reconfigure 2>/dev/null || true"
         "; lxpanelctl restart 2>/dev/null || true'");

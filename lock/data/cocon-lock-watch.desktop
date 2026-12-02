@@ -12,3 +12,4 @@ Icon=cocon-lock
 Exec=cocon-lock-watch
 OnlyShowIn=Cocon;
 NoDisplay=true
+X-Cocon-Respawn=true

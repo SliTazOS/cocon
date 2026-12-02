@@ -58,7 +58,7 @@ Backends (identical to `tazbox logout`):
 
 | Action | Command |
 |--------|---------|
-| exit | LXDE: `kill $_LXSESSION_PID` + `openbox --exit`; openbox: `openbox --exit`; compiz: `killall compiz`; else `jwm -exit`, fallback `openbox --exit` |
+| exit | Cocon: `kill $COCON_SESSION_PID` (checked to be cocon-session), which ends its children and the window manager; LXDE: `kill $_LXSESSION_PID` + `openbox --exit`; openbox: `openbox --exit`; compiz: `killall compiz`; else `jwm -exit`, fallback `openbox --exit` |
 | lock | `exec cocon-lock` (button hidden when cocon-lock is not installed) |
 | suspend | `cocon-lock doas -n /usr/libexec/cocon-ctrl-helper suspend` (without `cocon-lock` when `[lock] suspend=false` in lock.conf); button shown only when `doas -n … can-suspend` passes |
 | reboot | `reboot \|\| reboot -f` |
@@ -71,9 +71,10 @@ Debug: `COCON_LOGOUT_DEBUG=1` logs the chosen backend to stderr.
 
 Never run a real action path (`exit`/`reboot`/`halt` without
 `--dry-run`) from a shell that inherits the live session environment:
-`_LXSESSION_PID` would kill the real lxsession even with `DISPLAY`
-pointed elsewhere (Sep 2026 incident). Tests always use `--dry-run`
-plus a sanitized env (`env -u _LXSESSION_PID -u XDG_CURRENT_DESKTOP`).
+`COCON_SESSION_PID` (`_LXSESSION_PID` in LXDE) would end the real
+session even with `DISPLAY` pointed elsewhere (Sep 2026 incident). Tests
+always use `--dry-run` plus a sanitized env (`env -u COCON_SESSION_PID
+-u _LXSESSION_PID -u XDG_CURRENT_DESKTOP`).
 
 ## Migration plan (after validation)
 

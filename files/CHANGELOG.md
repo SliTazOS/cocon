@@ -1,6 +1,8 @@
 # cocon-files changelog
 
 ## [Unreleased]
+- Autostart entry (`--desktop`): `X-Cocon-Respawn=true`, cocon-session
+  restarts the desktop after a crash.
 - LXTaz is now **Cocon**: lxtaz-files becomes cocon-files (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - USB drives without gvfs: a plugged key was never offered (GIO alone

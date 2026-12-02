@@ -14,3 +14,4 @@ Exec=cocon-files --desktop
 Icon=cocon-files
 NoDisplay=true
 OnlyShowIn=Cocon;
+X-Cocon-Respawn=true

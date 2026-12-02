@@ -1,6 +1,8 @@
 # CHANGELOG — cocon-logout
 
 ## [Unreleased]
+- exit in Cocon: SIGTERM to `$COCON_SESSION_PID` (cocon-session ends its
+  children and the window manager), checked to be cocon-session first.
 - LXTaz is now **Cocon**: lxtaz-logout becomes cocon-logout (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Suspend: second button of the dialog and `lxtaz-logout suspend`, no

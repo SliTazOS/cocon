@@ -26,3 +26,4 @@ syntax: glob
 */src/cocon-lock-watch
 */src/cocon-image
 */src/cocon-welcome
+*/src/cocon-session

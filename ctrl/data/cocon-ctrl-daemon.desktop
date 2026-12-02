@@ -18,3 +18,4 @@ NoDisplay=true
 OnlyShowIn=Cocon;
 X-GNOME-Autostart-enabled=true
 X-LXDE-Autostart-enabled=true
+X-Cocon-Respawn=true

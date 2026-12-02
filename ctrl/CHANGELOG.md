@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Dark mode switch: `cocon-session --reload` (Cocon) before
+  `lxsession -r` (LXDE). Autostart entry: `X-Cocon-Respawn=true`,
+  cocon-session restarts the daemon after a crash.
 - LXTaz is now **Cocon**: lxtaz-ctrl becomes cocon-ctrl (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - cocon-ctrl-helper: `mount DEV [USER]` and `umount DEV` for the USB

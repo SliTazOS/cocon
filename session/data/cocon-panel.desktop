@@ -14,3 +14,4 @@ Exec=cocon-panel
 TryExec=cocon-panel
 NoDisplay=true
 OnlyShowIn=Cocon;
+X-Cocon-Respawn=true

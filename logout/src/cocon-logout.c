@@ -16,7 +16,8 @@
  *   Aliases: shutdown|poweroff = halt, logout = exit.
  *
  * Backend parity with the old `tazbox logout`:
- *   exit   -> LXDE, Cocon: kill $_LXSESSION_PID + `openbox --exit`;
+ *   exit   -> Cocon: kill $COCON_SESSION_PID (cocon-session ends the WM);
+ *             LXDE: kill $_LXSESSION_PID + `openbox --exit`;
  *             openbox: `openbox --exit`; compiz: killall; else jwm/openbox.
  *   reboot -> `reboot || reboot -f`
  *   halt   -> `poweroff || poweroff -f`
@@ -62,9 +63,21 @@ static void do_exit(void) {
     const char *desk = g_getenv("XDG_CURRENT_DESKTOP");
     const char *lxpid = g_getenv("_LXSESSION_PID");
     const char *dsess = g_getenv("DESKTOP_SESSION");
+    const char *cpid = g_getenv("COCON_SESSION_PID");
     if (dbg())
         g_printerr("cocon-logout: exit (XDG_CURRENT_DESKTOP=%s)\n",
                    desk ? desk : "(unset)");
+    /* cocon-session: SIGTERM ends its children, the WM included */
+    if (cpid && atoi(cpid) > 1) {
+        char *path = g_strdup_printf("/proc/%d/comm", atoi(cpid));
+        char *comm = NULL;
+        gboolean ours = g_file_get_contents(path, &comm, NULL, NULL)
+            && g_str_has_prefix(comm, "cocon-session\n");
+        g_free(path);
+        g_free(comm);
+        if (ours && kill((pid_t)atoi(cpid), SIGTERM) == 0)
+            _exit(0);
+    }
     if (desk && (strcmp(desk, "LXDE") == 0 || strcmp(desk, "Cocon") == 0)) {
         if (lxpid && lxpid[0])
             kill((pid_t)atoi(lxpid), SIGTERM);
@@ -191,7 +204,7 @@ static void run_action(Action a) {
         a == ACT_LOCK ? "lock" : a == ACT_SUSPEND ? "suspend" : "halt";
     if (opt_dryrun) {
         /* NEVER execute in test mode: the live desktop shares our env
-         * (_LXSESSION_PID would kill the real session). */
+         * (COCON_SESSION_PID would end the real session). */
         g_printerr("cocon-logout: DRY-RUN %s (not executed)\n", name);
         return;
     }

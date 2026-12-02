@@ -1,6 +1,8 @@
 # CHANGELOG — cocon-lock
 
 ## [Unreleased]
+- Autostart entry (cocon-lock-watch): `X-Cocon-Respawn=true`,
+  cocon-session restarts it after a crash.
 - Live system: under the field, "Live system: the password is tux" while
   the password is still the login, as bootopts.sh sets it (#1091).
 - LXTaz is now **Cocon**: lxtaz-lock becomes cocon-lock (binary, ids, icons,

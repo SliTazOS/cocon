@@ -304,14 +304,6 @@ if [ "$(id -u)" = 0 ]; then
 		esac
 	fi
 
-	# One lxsession config for LXDE and Cocon
-	if [ -e /etc/xdg/lxsession/Cocon ]; then
-		ok "/etc/xdg/lxsession/Cocon"
-	else
-		bad "/etc/xdg/lxsession/Cocon: missing"
-		[ "$fix" ] && ln -sfn LXDE /etc/xdg/lxsession/Cocon
-	fi
-
 	# Root reads the system file, new users get the skel copy
 	check_wm /etc/slitaz/applications.conf
 	[ -f /etc/skel/.config/slitaz/applications.conf ] &&
@@ -329,7 +321,7 @@ check_openbox
 
 # A user autostart entry replaces the system one of the same name. Copies
 # made before the Cocon session (no Cocon in *ShowIn=) break the session
-# split: moved aside to name.desktop.old, which lxsession ignores.
+# split: moved aside to name.desktop.old, which the session ignores.
 auto="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
 for name in cocon-files-desktop cocon-dock-daemon cocon-dash-daemon \
 	cocon-ctrl-daemon cocon-panel lxpanel pcmanfm; do
@@ -349,6 +341,13 @@ for name in cocon-files-desktop cocon-dock-daemon cocon-dash-daemon \
 		[ "$fix" ] && mv -f "$f" "$f.old"
 	fi
 done
+
+# The lxsession autostart file (@command lines) is LXDE only since
+# cocon-session: its commands belong in ~/.config/autostart now.
+lxauto="${XDG_CONFIG_HOME:-$HOME/.config}/lxsession/LXDE/autostart"
+if grep -q '[^[:space:]]' "$lxauto" 2>/dev/null; then
+	note "$lxauto: run by the LXDE session only, not by Cocon"
+fi
 
 if [ "$errors" -gt 0 ]; then
 	echo "$errors item(s) to fix: cocon-setup --fix"

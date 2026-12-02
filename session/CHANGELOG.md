@@ -1,6 +1,16 @@
 # CHANGELOG — cocon (session)
 
 ## [Unreleased]
+- New: **cocon-session** in C (libX11 only) replaces lxsession in the
+  Cocon session: profile.d and D-Bus environment, XSETTINGS from
+  `gtk-3.0/settings.ini` followed with inotify (live theme change, no
+  reload command), window manager from `/etc/cocon/session.conf`
+  (`wm=openbox`), XDG autostart once the window manager is up, respawn
+  of the `X-Cocon-Respawn=true` entries after a crash, SIGTERM ends the
+  session (`--logout`), `--reload`. 0.3 MB of RAM instead of 0.6 MB; the
+  `cocon` package no longer needs lxsession046. `cocon-setup` drops the
+  `/etc/xdg/lxsession/Cocon` check and notes a non-empty lxsession
+  `autostart` file (LXDE only now).
 - LXTaz is now **Cocon**: `cocon-session`, `cocon-setup`, `Cocon.desktop`,
   `XDG_CURRENT_DESKTOP=Cocon`. `cocon-setup --migrate` (run at login by
   `cocon-session`, and as root by the package) renames what an LXTaz

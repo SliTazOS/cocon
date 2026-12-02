@@ -8,20 +8,22 @@ BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 
 all:
+	$(MAKE) -C src
 
-install:
-	install -Dm755 cocon-session $(DESTDIR)$(BINDIR)/cocon-session
+install: all
+	install -Dm755 src/cocon-session $(DESTDIR)$(BINDIR)/cocon-session
 	install -Dm755 cocon-setup $(DESTDIR)$(BINDIR)/cocon-setup
+	install -Dm644 data/session.conf $(DESTDIR)/etc/cocon/session.conf
 	install -Dm644 data/Cocon.desktop $(DESTDIR)$(DATADIR)/xsessions/Cocon.desktop
 	install -Dm644 data/cocon-panel.desktop $(DESTDIR)/etc/xdg/autostart/cocon-panel.desktop
-	# one lxsession config (desktop.conf) for LXDE and Cocon
-	mkdir -p $(DESTDIR)/etc/xdg/lxsession
-	ln -sfn LXDE $(DESTDIR)/etc/xdg/lxsession/Cocon
+
+clean:
+	$(MAKE) -C src clean
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/cocon-session $(DESTDIR)$(BINDIR)/cocon-setup \
+		$(DESTDIR)/etc/cocon/session.conf \
 		$(DESTDIR)$(DATADIR)/xsessions/Cocon.desktop \
-		$(DESTDIR)/etc/xdg/autostart/cocon-panel.desktop \
-		$(DESTDIR)/etc/xdg/lxsession/Cocon
+		$(DESTDIR)/etc/xdg/autostart/cocon-panel.desktop
 
-.PHONY: all install uninstall
+.PHONY: all install clean uninstall
