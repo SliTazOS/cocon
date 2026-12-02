@@ -431,6 +431,185 @@ static void on_files_conf(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent
         wall_sync();
 }
 
+/* ---------- fonts and cursor (gtk-3.0/settings.ini) ----------
+ * The GTK settings of the user: cocon-session publishes them as
+ * XSETTINGS and follows the file, so a change reaches the running
+ * applications at once (GTK2 ones too). Theme and icons stay with the
+ * light/dark mode of cocon-ctrl. */
+
+static char *gtk_ini(void) {
+    return g_build_filename(g_get_user_config_dir(), "gtk-3.0", "settings.ini", NULL);
+}
+
+static char *gset_get(const char *key, const char *def) {
+    char *path = gtk_ini();
+    GKeyFile *kf = kf_open(path, "/etc/xdg/gtk-3.0/settings.ini");
+    char *v = g_key_file_get_string(kf, "Settings", key, NULL);
+    g_key_file_free(kf);
+    g_free(path);
+    if (v) g_strstrip(v);
+    if (!v || !*v) { g_free(v); v = g_strdup(def); }
+    return v;
+}
+
+/* the user file is created from the system one on the first change */
+static void gset_set(const char *key, const char *val) {
+    char *path = gtk_ini();
+    GKeyFile *kf = kf_open(path, "/etc/xdg/gtk-3.0/settings.ini");
+    g_key_file_set_string(kf, "Settings", key, val);
+    kf_save(kf, path);
+    g_key_file_free(kf);
+    g_free(path);
+}
+
+static void on_font_set(GtkFontButton *b, gpointer u) {
+    (void)u;
+    char *f = gtk_font_chooser_get_font(GTK_FONT_CHOOSER(b));
+    if (f) gset_set("gtk-font-name", f);
+    g_free(f);
+}
+
+static void on_antialias(GObject *o, GParamSpec *ps, gpointer u) {
+    (void)ps; (void)u;
+    gset_set("gtk-xft-antialias", gtk_switch_get_active(GTK_SWITCH(o)) ? "1" : "0");
+}
+
+static const char *hint_ids[] = { "hintnone", "hintslight", "hintmedium", "hintfull", NULL };
+static const char *rgba_ids[] = { "none", "rgb", "bgr", "vrgb", "vbgr", NULL };
+
+static void on_hinting(GtkComboBox *c, gpointer u) {
+    (void)u;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (!id) return;
+    gset_set("gtk-xft-hinting", strcmp(id, "hintnone") ? "1" : "0");
+    gset_set("gtk-xft-hintstyle", id);
+}
+
+static void on_rgba(GtkComboBox *c, gpointer u) {
+    (void)u;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (id) gset_set("gtk-xft-rgba", id);
+}
+
+static GtkWidget *id_combo(const char **ids, const char **labels, const char *cur) {
+    GtkWidget *c = gtk_combo_box_text_new();
+    for (int i = 0; ids[i]; i++)
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), ids[i], _(labels[i]));
+    if (!gtk_combo_box_set_active_id(GTK_COMBO_BOX(c), cur))
+        gtk_combo_box_set_active(GTK_COMBO_BOX(c), 0);
+    return c;
+}
+
+static void fonts_section(GtkWidget *box) {
+    static const char *hint_names[] = { N_("None"), N_("Slight"), N_("Medium"), N_("Full") };
+    static const char *rgba_names[] = { N_("None"), N_("RGB (most screens)"), N_("BGR"),
+        N_("Vertical RGB"), N_("Vertical BGR") };
+    GtkWidget *list = section(box, _("Fonts"));
+
+    char *font = gset_get("gtk-font-name", "DejaVu Sans 11");
+    GtkWidget *fb = gtk_font_button_new_with_font(font);
+    g_free(font);
+    g_signal_connect(fb, "font-set", G_CALLBACK(on_font_set), NULL);
+    row(list, _("Interface font"), _("Menus, buttons and window text"), fb);
+
+    char *aa = gset_get("gtk-xft-antialias", "1");
+    GtkWidget *sw = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(sw), strcmp(aa, "0") && strcmp(aa, "false"));
+    g_free(aa);
+    g_signal_connect(sw, "notify::active", G_CALLBACK(on_antialias), NULL);
+    row(list, _("Smooth edges"), _("Antialiasing"), sw);
+
+    char *hint = gset_get("gtk-xft-hintstyle", "hintfull");
+    char *hinting = gset_get("gtk-xft-hinting", "1");
+    if (!strcmp(hinting, "0") || !strcmp(hinting, "false")) {
+        g_free(hint);
+        hint = g_strdup("hintnone");
+    }
+    GtkWidget *hc = id_combo(hint_ids, hint_names, hint);
+    g_free(hint);
+    g_free(hinting);
+    g_signal_connect(hc, "changed", G_CALLBACK(on_hinting), NULL);
+    row(list, _("Hinting"), _("Fits the letters to the pixel grid: sharper, less faithful"), hc);
+
+    char *rgba = gset_get("gtk-xft-rgba", "none");
+    GtkWidget *rc = id_combo(rgba_ids, rgba_names, rgba);
+    g_free(rgba);
+    g_signal_connect(rc, "changed", G_CALLBACK(on_rgba), NULL);
+    row(list, _("Subpixel"), _("Order of the color dots of the screen; none for a projector or a CRT"), rc);
+}
+
+static void on_cursor_theme(GtkComboBox *c, gpointer u) {
+    (void)u;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (id) gset_set("gtk-cursor-theme-name", id);
+}
+
+static void on_cursor_size(GtkComboBox *c, gpointer u) {
+    (void)u;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (id) gset_set("gtk-cursor-theme-size", id);
+}
+
+/* Cursor themes: icon theme folders with a cursors/ directory */
+static void cursor_scan(GtkComboBoxText *c, GHashTable *seen, const char *dir) {
+    GDir *d = g_dir_open(dir, 0, NULL);
+    const char *n;
+    if (!d) return;
+    while ((n = g_dir_read_name(d))) {
+        char *cur = g_build_filename(dir, n, "cursors", NULL);
+        if (strcmp(n, "default") && g_file_test(cur, G_FILE_TEST_IS_DIR)
+            && !g_hash_table_contains(seen, n)) {
+            char *idx = g_build_filename(dir, n, "index.theme", NULL);
+            GKeyFile *kf = g_key_file_new();
+            char *name = NULL;
+            if (g_key_file_load_from_file(kf, idx, G_KEY_FILE_KEEP_TRANSLATIONS, NULL))
+                name = g_key_file_get_locale_string(kf, "Icon Theme", "Name", NULL, NULL);
+            g_hash_table_add(seen, g_strdup(n));
+            gtk_combo_box_text_append(c, n, name && *name ? name : n);
+            g_free(name);
+            g_key_file_free(kf);
+            g_free(idx);
+        }
+        g_free(cur);
+    }
+    g_dir_close(d);
+}
+
+static void cursor_section(GtkWidget *box) {
+    GtkWidget *list = section(box, _("Cursor"));
+    GtkWidget *tc = gtk_combo_box_text_new();
+    GHashTable *seen = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    char *home = g_build_filename(g_get_home_dir(), ".icons", NULL);
+    char *local = g_build_filename(g_get_user_data_dir(), "icons", NULL);
+    cursor_scan(GTK_COMBO_BOX_TEXT(tc), seen, home);
+    cursor_scan(GTK_COMBO_BOX_TEXT(tc), seen, local);
+    cursor_scan(GTK_COMBO_BOX_TEXT(tc), seen, "/usr/share/icons");
+    g_free(home);
+    g_free(local);
+    g_hash_table_destroy(seen);
+    char *theme = gset_get("gtk-cursor-theme-name", "");
+    if (!gtk_combo_box_set_active_id(GTK_COMBO_BOX(tc), theme) && *theme) {
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(tc), theme, theme);
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(tc), theme);
+    }
+    g_free(theme);
+    g_signal_connect(tc, "changed", G_CALLBACK(on_cursor_theme), NULL);
+    row(list, _("Theme"), _("The desktop and the window frames follow at the next login"), tc);
+
+    static const char *sizes[] = { "16", "18", "24", "32", "48", NULL };
+    char *size = gset_get("gtk-cursor-theme-size", "18");
+    GtkWidget *sc = gtk_combo_box_text_new();
+    for (int i = 0; sizes[i]; i++)
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(sc), sizes[i], sizes[i]);
+    if (!gtk_combo_box_set_active_id(GTK_COMBO_BOX(sc), size)) {
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(sc), size, size);
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(sc), size);
+    }
+    g_free(size);
+    g_signal_connect(sc, "changed", G_CALLBACK(on_cursor_size), NULL);
+    row(list, _("Size"), NULL, sc);
+}
+
 static void page_appearance(void) {
     GtkWidget *box;
     page_new("appearance", _("Appearance"), &box);
@@ -449,10 +628,10 @@ static void page_appearance(void) {
         g_signal_connect(gtk_settings_get_default(), "notify::gtk-theme-name",
                          G_CALLBACK(on_theme_notify), NULL);
         row(list, _("Mode"), _("Windows, icons, panel and terminals"), bb);
-        if (have("lxappearance"))
-            row(list, _("Theme, icons and font"), _("Every GTK theme setting"),
-                run_button(_("More options…"), "lxappearance"));
     }
+
+    fonts_section(box);
+    cursor_section(box);
 
     if (have("cocon-files")) {
         g_walls[1].dark = TRUE;

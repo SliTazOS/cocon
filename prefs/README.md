@@ -47,7 +47,7 @@ when its tool is installed (no Dock page without cocon-dock).
 
 | Page | Settings | File | Version |
 |------|----------|------|---------|
-| Appearance | light/dark (through `cocon-ctrl --theme`), a wallpaper per mode (image, placement, background color: the mode in use and the slot cocon-ctrl swaps in); "More options…" runs lxappearance (theme, icons, font) | cocon-ctrl's theme files, `files.conf [desktop]` | v1 |
+| Appearance | light/dark (through `cocon-ctrl --theme`), a wallpaper per mode (image, placement, background color: the mode in use and the slot cocon-ctrl swaps in); interface font, smooth edges, hinting, subpixel order; cursor theme and size | cocon-ctrl's theme files, `files.conf [desktop]`, `gtk-3.0/settings.ini` (cocon-session publishes it live) | v1 |
 | Panel | height, date, seconds, week numbers, window titles, windows of every desktop, notifications (on, duration) | `panel.conf` | v1 |
 | Dock | on/off (starts or stops the dock), icon size, favorites: up, down, remove, add from a searchable list of apps | `dock.conf`, `favorites` (shared with the dash) | v1 |
 | Applications | browser, terminal, text editor (no file manager: Cocon always opens folders in Cocon Files, `FILE_MANAGER` only serves the `file-manager` script of plain Openbox and LXDE) | `~/.config/slitaz/applications.conf` | v1 |
@@ -61,10 +61,11 @@ when its tool is installed (no Dock page without cocon-dock).
 
 Keyboard **layout** stays in trame-gui (console and X, system-wide); the
 Mouse and keyboard page only holds per-user feel. Pointer acceleration
-and key repeat reuse the keys lxsession already applies at login
-(`[Mouse] AccFactor/AccThreshold/LeftHanded`, `[Keyboard] Delay/Interval`;
-the Cocon lxsession profile is a link to LXDE, so both sessions share
-them); prefs also applies them at once (Xlib, like lxinput). Touchpad
+and key repeat reuse the keys of the LXDE `desktop.conf`
+(`[Mouse] AccFactor/AccThreshold/LeftHanded`, `[Keyboard] Delay/Interval`),
+so both sessions share them: lxsession applies them in LXDE,
+`cocon-prefs --apply` at the Cocon login; prefs also applies them at once
+(Xlib, like lxinput). Touchpad
 tap and natural scrolling have no lxsession key: `synclient` (synaptics
 driver, the one Xorg picks on SliTaz), applied at login by
 `cocon-prefs --apply` (autostart, `OnlyShowIn=Cocon`) and only once the
@@ -120,7 +121,7 @@ out of reach between two releases.
 | lxrandr | trame-gui (screens) | prefs v1 |
 | lxsession-default-apps | prefs, Applications | prefs v1 |
 | lxinput | prefs, Mouse and keyboard | prefs v1 |
-| lxappearance | prefs, Appearance | prefs v1 (still run by "More options…") |
+| lxappearance | prefs, Appearance (theme and icons follow the light/dark mode) | prefs v1, no "More options…" button since cocon-session |
 | lxsession-edit | prefs, Startup | prefs v1 |
 | obconf | — | **kept**: Openbox themes and the full window manager setup stay there; the prefs Windows page only holds a few common options and offers "More options…" |
 

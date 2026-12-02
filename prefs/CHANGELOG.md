@@ -2,6 +2,11 @@
 
 ## Unreleased (2026-11-29)
 
+- Appearance: Fonts (interface font, smooth edges, hinting, subpixel
+  order) and Cursor (theme, size) sections, written to
+  `gtk-3.0/settings.ini`: cocon-session publishes them live. The
+  "More options…" button (lxappearance) is gone; theme and icons stay
+  with the light/dark mode.
 - LXTaz is now **Cocon**: lxtaz-prefs becomes cocon-prefs (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Screen and lock page (X11, when lxtaz-lock is installed): screen off
