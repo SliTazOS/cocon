@@ -150,3 +150,11 @@ msgstr "패널 설정"
 #: ../src/cocon-panel.c:2823
 msgid "Applications"
 msgstr "프로그램"
+
+#, no-c-format
+msgid "%-d %B %Y"
+msgstr "%Y년 %B %-d일"
+
+#, no-c-format
+msgid "%B %Y"
+msgstr "%Y년 %B"

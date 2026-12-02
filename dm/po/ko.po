@@ -57,3 +57,7 @@ msgstr "끄기"
 #: ../src/cocon-dm.c:558
 msgid "Restart"
 msgstr "다시 시작"
+
+#, no-c-format
+msgid "%A %-d %B"
+msgstr "%B %-d일 %A"

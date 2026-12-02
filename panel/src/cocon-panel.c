@@ -1490,7 +1490,8 @@ static void cal_fill(void) {
     int ty, tm, td;
     g_date_time_get_ymd(now, &ty, &tm, &td);
     GDateTime *first = g_date_time_new_local(g_cal_y, g_cal_m, 1, 12, 0, 0);
-    char *title = tfmt(first, "%B %Y");
+    /* TRANSLATORS: calendar month header, strftime format (order of month, year). xgettext:no-c-format */
+    char *title = tfmt(first, _("%B %Y"));
     gtk_label_set_text(GTK_LABEL(g_cal_title), title);
     g_free(title);
 
@@ -1542,7 +1543,8 @@ static void cal_today(void) {
     int d;
     g_date_time_get_ymd(now, &g_cal_y, &g_cal_m, &d);
     char *wd = tfmt(now, "%A");
-    char *dt = tfmt(now, "%-d %B %Y");
+    /* TRANSLATORS: calendar date, strftime format (order of day, month, year). xgettext:no-c-format */
+    char *dt = tfmt(now, _("%-d %B %Y"));
     gtk_label_set_text(GTK_LABEL(g_cal_wday), wd);
     gtk_label_set_text(GTK_LABEL(g_cal_date), dt);
     g_free(wd);

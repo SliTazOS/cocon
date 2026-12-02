@@ -255,7 +255,8 @@ static gboolean clock_tick(gpointer data) {
      * needs its own glib20.mo catalog that the ISO does not ship */
     char d[128];
     time_t s = time(NULL);
-    if (!strftime(d, sizeof(d), "%A %-d %B", localtime(&s)))
+    /* TRANSLATORS: login screen date, strftime format (order of weekday, day, month). xgettext:no-c-format */
+    if (!strftime(d, sizeof(d), _("%A %-d %B"), localtime(&s)))
         d[0] = '\0';
     gtk_label_set_text(GTK_LABEL(g->clock), t);
     gtk_label_set_text(GTK_LABEL(g->date), d);
