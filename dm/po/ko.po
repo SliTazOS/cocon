@@ -48,7 +48,7 @@ msgstr "로그인"
 #: ../src/cocon-dm.c:539
 #, c-format
 msgid "Live system: user %s, password %s"
-msgstr ""
+msgstr "라이브 시스템: 사용자 %s, 비밀번호 %s"
 
 #: ../src/cocon-dm.c:556
 msgid "Shut down"

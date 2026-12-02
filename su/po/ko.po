@@ -40,12 +40,12 @@ msgstr ""
 #: ../src/cocon-su.c:202
 #, c-format
 msgid "Live system: the password is <b>%s</b>."
-msgstr ""
+msgstr "라이브 시스템: 비밀번호는 <b>%s</b>입니다."
 
 #: ../src/cocon-su.c:204
 #, c-format
 msgid "Live system: the root password is <b>%s</b>."
-msgstr ""
+msgstr "라이브 시스템: root 비밀번호는 <b>%s</b>입니다."
 
 #: ../src/cocon-su.c:223
 #, c-format

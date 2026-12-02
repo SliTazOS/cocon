@@ -99,11 +99,11 @@ msgstr "빈 폴더"
 
 #: ../src/cocon-files.c:1467 ../src/cocon-files.c:1651
 msgid "Not connected"
-msgstr ""
+msgstr "연결되지 않음"
 
 #: ../src/cocon-files.c:1599
 msgid "The server key changed while connecting"
-msgstr ""
+msgstr "연결 중 서버 키가 변경되었습니다"
 
 #: ../src/cocon-files.c:1617
 #, c-format
@@ -112,15 +112,18 @@ msgid ""
 "was reinstalled. If its administrator confirms a new key, remove the old "
 "line for %s from ~/.ssh/known_hosts."
 msgstr ""
+"%s의 키가 기존에 저장된 키와 다릅니다. 누군가 중간에서 연결을 가로채고 있거"
+"나, 서버가 재설치되었을 수 있습니다. 서버 관리자가 새 키가 맞다고 확인해 주"
+"면 ~/.ssh/known_hosts에서 %s의 이전 줄을 삭제하세요."
 
 #: ../src/cocon-files.c:1621 ../src/cocon-files.c:1624
 msgid "The server key changed"
-msgstr ""
+msgstr "서버 키가 변경되었습니다"
 
 #: ../src/cocon-files.c:1633
 #, c-format
 msgid "First connection to %s"
-msgstr ""
+msgstr "%s 첫 연결"
 
 #: ../src/cocon-files.c:1640
 #, c-format
@@ -132,37 +135,45 @@ msgid ""
 "Connect if it is the one its administrator gave you. It is remembered for "
 "the next times."
 msgstr ""
+"서버가 다음 키로 신원을 증명합니다:\n"
+"\n"
+"%s\n"
+"\n"
+"서버 관리자가 알려 준 키와 일치하면 연결하세요. 이후 연결을 위해 이 키를 기억"
+"합니다."
 
 #: ../src/cocon-files.c:1644 ../src/cocon-files.c:1671
 msgid "C_onnect"
-msgstr ""
+msgstr "연결(_O)"
 
 #: ../src/cocon-files.c:1669
 msgid "Connect to Server"
-msgstr ""
+msgstr "서버에 연결"
 
 #: ../src/cocon-files.c:1676
 msgid "Server _address"
-msgstr ""
+msgstr "서버 주소(_A)"
 
 #: ../src/cocon-files.c:1685
 msgid ""
 "SSH servers (sftp://, the default) and ftp://. Add to Bookmarks (Ctrl+D) to "
 "come back later."
 msgstr ""
+"SSH 서버(sftp://, 기본값)와 ftp://를 지원합니다. 나중에 다시 연결하려면 책갈"
+"피에 추가(Ctrl+D)하세요."
 
 #: ../src/cocon-files.c:1705
 msgid "Not a server address"
-msgstr ""
+msgstr "올바른 서버 주소가 아닙니다"
 
 #: ../src/cocon-files.c:1738
 #, c-format
 msgid "%s on %s"
-msgstr ""
+msgstr "%2$s의 %1$s"
 
 #: ../src/cocon-files.c:1751
 msgid "Could not add the bookmark"
-msgstr ""
+msgstr "책갈피를 추가할 수 없습니다"
 
 #: ../src/cocon-files.c:1898
 msgid "Could not open the file"
@@ -532,23 +543,23 @@ msgstr "root로 열기(_R)"
 #: ../src/cocon-files.c:4814
 #, c-format
 msgid "%s Volume"
-msgstr ""
+msgstr "%s 볼륨"
 
 #: ../src/cocon-files.c:4816
 msgid "USB drive"
-msgstr ""
+msgstr "USB 드라이브"
 
 #: ../src/cocon-files.c:4964 ../src/cocon-files.c:4979
 msgid "Could not mount the drive"
-msgstr ""
+msgstr "드라이브를 마운트할 수 없습니다"
 
 #: ../src/cocon-files.c:4965 ../src/cocon-files.c:4980
 msgid "Could not unmount the drive"
-msgstr ""
+msgstr "드라이브 마운트를 해제할 수 없습니다"
 
 #: ../src/cocon-files.c:5028
 msgid "Unmount"
-msgstr ""
+msgstr "마운트 해제"
 
 #: ../src/cocon-files.c:5344
 msgid "Simple and fast file manager for SliTaz"
@@ -568,11 +579,11 @@ msgstr "새 창(_W)"
 
 #: ../src/cocon-files.c:5407
 msgid "Add to _Bookmarks"
-msgstr ""
+msgstr "책갈피에 추가(_B)"
 
 #: ../src/cocon-files.c:5408
 msgid "Connect to _Server…"
-msgstr ""
+msgstr "서버에 연결(_S)…"
 
 #: ../src/cocon-files.c:5418
 msgid "Sort by _Name"

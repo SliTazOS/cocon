@@ -41,7 +41,7 @@ msgstr "Caps Lock이 켜져 있습니다"
 #: ../src/cocon-lock.c:340
 #, c-format
 msgid "Live system: the password is %s"
-msgstr ""
+msgstr "라이브 시스템: 비밀번호는 %s입니다"
 
 #: ../src/cocon-lock.c:414
 msgid "cannot grab the keyboard: already locked, or a menu is open"
