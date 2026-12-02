@@ -12,7 +12,7 @@ LIBS    := $(shell pkg-config --libs gtk+-3.0 gio-unix-2.0 x11) -lm
 PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
-VERSION ?= 0.1
+VERSION ?= dev
 
 GETTEXT_PACKAGE ?= cocon-files
 LOCALEDIR ?= $(PREFIX)/share/locale

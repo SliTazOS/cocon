@@ -2,8 +2,9 @@
  *
  * One window = one folder. Header bar with back/forward, a breadcrumb
  * path bar (Ctrl+L or typing "/" or "~" turns it into a location entry),
- * search, grid/list toggle and a small menu. Local places sidebar
- * (GtkPlacesSidebar: bookmarks, drives, trash; no network locations).
+ * search, grid/list toggle and a small menu. Places sidebar
+ * (GtkPlacesSidebar: bookmarks, drives, trash, connected servers; no
+ * network browsing, servers by address: sftp://, ftp://).
  * Grid or list view sharing one model, live folder monitor, image
  * thumbnails from/to the freedesktop cache (~/.cache/thumbnails/normal).
  *
@@ -60,7 +61,7 @@
 #define LOCALEDIR "/usr/share/locale"
 #endif
 #ifndef VERSION
-#define VERSION "0.1"
+#define VERSION "dev"
 #endif
 
 #define APP_ID      "org.slitaz.cocon.files"
@@ -123,6 +124,7 @@ struct Win {
     GList *back, *fwd;
     char *search, *select_after, *error;
     gboolean list, loading;
+    gboolean mounted;           /* remote folder just mounted: no retry */
     guint load_timer, status_idle;
     /* drag source / click handling */
     gboolean drag_armed, pending_ctrl;
@@ -170,6 +172,7 @@ static void act_background(Win *w);
 static void win_open(Win *w, GFile *dir, gboolean history);
 static void load_dir(Win *w);
 static void usb_select(Win *w);
+static void remote_mount(Win *w);
 static void status_later(Win *w);
 static void dbg_layout(Win *w);
 static void op_start(Win *w, OpKind kind, GList *files, GFile *dest);
@@ -346,6 +349,21 @@ static char *display_name(GFile *f) {
         g_object_unref(i);
     if (!s && in_trash(f))
         s = g_strdup(_("Trash"));
+    if (!s && !g_file_is_native(f)) {     /* server not mounted (yet) */
+        GFile *p = g_file_get_parent(f);
+        if (p) {
+            s = g_file_get_basename(f);
+            g_object_unref(p);
+        } else {
+            char *uri = g_file_get_uri(f), *h = strstr(uri, "://");
+            if (h) {
+                h += 3;
+                h[strcspn(h, "/")] = 0;
+                s = g_uri_unescape_string(h, NULL);
+            }
+            g_free(uri);
+        }
+    }
     return s ? s : g_file_get_parse_name(f);
 }
 
@@ -1113,6 +1131,7 @@ static void set_models(Win *w, GtkTreeModel *m) {
 
 static void load_finish(Win *w, GError *err) {
     w->loading = FALSE;
+    w->mounted = FALSE;
     if (w->load_timer) {
         g_source_remove(w->load_timer);
         w->load_timer = 0;
@@ -1185,6 +1204,11 @@ static void enum_ready(GObject *src, GAsyncResult *res, gpointer data) {
         return;
     }
     Win *w = data;
+    if (!e && g_error_matches(err, G_IO_ERROR, G_IO_ERROR_NOT_MOUNTED) && !w->mounted) {
+        g_error_free(err);
+        remote_mount(w);
+        return;
+    }
     if (!e) {
         load_finish(w, err);
         g_error_free(err);
@@ -1395,6 +1419,345 @@ static void go_home(Win *w) {
     g_object_unref(h);
 }
 
+/* ---------- servers (sftp://, ftp://: the gvfs backends) ----------
+ * A folder that is not mounted yet gets mounted on open, GtkMountOperation
+ * asks the password. gvfsd-sftp runs "ssh", which is dropbear's dbclient on
+ * SliTaz without OpenSSH: dbclient asks about an unknown host key in its
+ * own words and gvfs waits forever. So with dropbear we check the key
+ * first (no tty, BatchMode): unknown -> show the fingerprint, accepted ->
+ * "ssh -y" stores it in ~/.ssh/known_hosts; changed -> refuse. */
+
+typedef struct {
+    guint win;
+    GFile *dir;
+    char *user, *host, *port, *fp;
+} Remote;
+
+static void remote_free(Remote *r) {
+    g_object_unref(r->dir);
+    g_free(r->user);
+    g_free(r->host);
+    g_free(r->port);
+    g_free(r->fp);
+    g_free(r);
+}
+
+/* The window, when it still shows r->dir */
+static Win *remote_win(Remote *r) {
+    Win *w = win_by_id(r->win);
+    return w && w->dir && g_file_equal(w->dir, r->dir) ? w : NULL;
+}
+
+static void remote_fail(Remote *r, const char *msg) {
+    Win *w = remote_win(r);
+    if (w) {
+        GError *e = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_FAILED, msg);
+        load_finish(w, e);
+        g_error_free(e);
+    }
+    remote_free(r);
+}
+
+static void mount_done(GObject *src, GAsyncResult *res, gpointer data) {
+    Remote *r = data;
+    GError *e = NULL;
+    if (!g_file_mount_enclosing_volume_finish(G_FILE(src), res, &e)
+        && !g_error_matches(e, G_IO_ERROR, G_IO_ERROR_ALREADY_MOUNTED)) {
+        remote_fail(r, g_error_matches(e, G_IO_ERROR, G_IO_ERROR_FAILED_HANDLED)
+                       ? _("Not connected") : e->message);
+        g_error_free(e);
+        return;
+    }
+    g_clear_error(&e);
+    Win *w = remote_win(r);
+    if (w) {
+        char *t = display_name(w->dir);
+        gtk_window_set_title(GTK_WINDOW(w->window), t);
+        g_free(t);
+        pathbar_rebuild(w);
+        w->mounted = TRUE;
+        load_dir(w);
+    }
+    remote_free(r);
+}
+
+static void remote_do_mount(Remote *r) {
+    Win *w = remote_win(r);
+    if (!w) {
+        remote_free(r);
+        return;
+    }
+    GMountOperation *op = gtk_mount_operation_new(GTK_WINDOW(w->window));
+    g_file_mount_enclosing_volume(r->dir, G_MOUNT_MOUNT_NONE, op, NULL, mount_done, r);
+    g_object_unref(op);
+}
+
+/* sftp://[user@]host[:port]/... -> user, host, port (NULL when absent) */
+static gboolean uri_server(GFile *f, char **user, char **host, char **port) {
+    char *uri = g_file_get_uri(f), *p = strstr(uri, "://");
+    *user = *host = *port = NULL;
+    if (p) {
+        p += 3;
+        char *end = strchr(p, '/'), *at;
+        if (end)
+            *end = 0;
+        if ((at = strrchr(p, '@'))) {
+            *at = 0;
+            *user = g_uri_unescape_string(p, NULL);
+            p = at + 1;
+        }
+        char *colon = p[0] == '[' ? strstr(p, "]:") : strrchr(p, ':');
+        if (colon) {
+            if (p[0] == '[')
+                colon++;
+            *port = g_strdup(colon + 1);
+            *colon = 0;
+        }
+        if (p[0] == '[') {
+            p++;
+            p[strcspn(p, "]")] = 0;
+        }
+        *host = g_uri_unescape_string(p, NULL);
+    }
+    g_free(uri);
+    return *host && **host;
+}
+
+/* "ssh" is dbclient (dropbear): it says so on -V */
+static gboolean ssh_is_dropbear(void) {
+    static int r = -1;
+    if (r < 0) {
+        char *out = NULL, *err = NULL, *argv[] = { "ssh", "-V", NULL };
+        r = g_spawn_sync(NULL, argv, NULL, G_SPAWN_SEARCH_PATH,
+                         NULL, NULL, &out, &err, NULL, NULL)
+            && ((out && strstr(out, "Dropbear")) || (err && strstr(err, "Dropbear")));
+        g_free(out);
+        g_free(err);
+    }
+    return r;
+}
+
+/* Fingerprint dbclient prints: "(ssh-ed25519 fingerprint SHA256:...)" */
+static char *key_fingerprint(const char *msg) {
+    const char *p = msg ? strstr(msg, " fingerprint ") : NULL;
+    if (!p)
+        return NULL;
+    const char *b = p;
+    while (b > msg && b[-1] != '(' && b[-1] != '\n')
+        b--;
+    return g_strndup(b, strcspn(b, ")\n"));
+}
+
+static void setsid_child(gpointer d) {
+    (void)d;
+    setsid();       /* no controlling tty: dbclient may not ask there */
+}
+
+static void hostkey_run(Remote *r, gboolean accept, GAsyncReadyCallback cb) {
+    /* stdin is /dev/null by default */
+    GSubprocessLauncher *l = g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDOUT_SILENCE
+                                                       | G_SUBPROCESS_FLAGS_STDERR_PIPE);
+    g_subprocess_launcher_set_child_setup(l, setsid_child, NULL, NULL);
+    GPtrArray *a = g_ptr_array_new();
+    g_ptr_array_add(a, "ssh");
+    if (accept)
+        g_ptr_array_add(a, "-y");
+    g_ptr_array_add(a, "-T");
+    g_ptr_array_add(a, "-oBatchMode yes");
+    if (r->port) {
+        g_ptr_array_add(a, "-p");
+        g_ptr_array_add(a, r->port);
+    }
+    if (r->user) {
+        g_ptr_array_add(a, "-l");
+        g_ptr_array_add(a, r->user);
+    }
+    g_ptr_array_add(a, r->host);
+    g_ptr_array_add(a, "true");
+    g_ptr_array_add(a, NULL);
+    GError *e = NULL;
+    GSubprocess *p = g_subprocess_launcher_spawnv(l, (const char *const *)a->pdata, &e);
+    g_ptr_array_free(a, TRUE);
+    g_object_unref(l);
+    if (!p) {       /* no ssh at all: gvfs will say it */
+        g_error_free(e);
+        remote_do_mount(r);
+        return;
+    }
+    g_subprocess_communicate_utf8_async(p, NULL, NULL, cb, r);
+    g_object_unref(p);
+}
+
+static void hostkey_accepted(GObject *src, GAsyncResult *res, gpointer data) {
+    Remote *r = data;
+    char *err = NULL;
+    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(src), res, NULL, &err, NULL);
+    char *fp = key_fingerprint(err);
+    g_free(err);
+    if (!fp || strcmp(fp, r->fp)) {
+        g_free(fp);
+        remote_fail(r, _("The server key changed while connecting"));
+        return;
+    }
+    g_free(fp);
+    remote_do_mount(r);
+}
+
+static void hostkey_checked(GObject *src, GAsyncResult *res, gpointer data) {
+    Remote *r = data;
+    char *err = NULL;
+    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(src), res, NULL, &err, NULL);
+    Win *w = remote_win(r);
+    if (!w) {
+        g_free(err);
+        remote_free(r);
+        return;
+    }
+    if (err && strstr(err, "host key mismatch")) {
+        char *d = g_strdup_printf(_("The key of %s is not the one known: someone may be "
+            "in between, or the server was reinstalled. If its administrator confirms "
+            "a new key, remove the old line for %s from ~/.ssh/known_hosts."),
+            r->host, r->host);
+        error_dialog(GTK_WINDOW(w->window), _("The server key changed"), d);
+        g_free(d);
+        g_free(err);
+        remote_fail(r, _("The server key changed"));
+        return;
+    }
+    if (!err || !strstr(err, "not in the trusted hosts") || !(r->fp = key_fingerprint(err))) {
+        g_free(err);    /* known key, or an error gvfs reports better */
+        remote_do_mount(r);
+        return;
+    }
+    g_free(err);
+    char *msg = g_strdup_printf(_("First connection to %s"), r->host);
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(w->window),
+        GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+        GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", msg);
+    g_free(msg);
+    gtk_window_set_title(GTK_WINDOW(d), g_get_application_name());
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d),
+        _("The server identifies itself with this key:\n\n%s\n\n"
+          "Connect if it is the one its administrator gave you. "
+          "It is remembered for the next times."), r->fp);
+    gtk_dialog_add_button(GTK_DIALOG(d), _("_Cancel"), GTK_RESPONSE_CANCEL);
+    gtk_dialog_add_button(GTK_DIALOG(d), _("C_onnect"), GTK_RESPONSE_ACCEPT);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_CANCEL);
+    gboolean ok = gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT;
+    gtk_widget_destroy(d);
+    if (ok && remote_win(r))
+        hostkey_run(r, TRUE, hostkey_accepted);
+    else
+        remote_fail(r, _("Not connected"));
+}
+
+static void remote_mount(Win *w) {
+    Remote *r = g_new0(Remote, 1);
+    r->win = w->id;
+    r->dir = g_object_ref(w->dir);
+    if (g_file_has_uri_scheme(r->dir, "sftp") && ssh_is_dropbear()
+        && uri_server(r->dir, &r->user, &r->host, &r->port))
+        hostkey_run(r, FALSE, hostkey_checked);
+    else
+        remote_do_mount(r);
+}
+
+/* Connect to Server: an address, sftp:// when none is given. Opening it
+ * mounts it (see above). */
+static void act_connect(Win *w) {
+    static char *last;
+    GtkWidget *d = gtk_dialog_new_with_buttons(_("Connect to Server"), GTK_WINDOW(w->window),
+        GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+        _("_Cancel"), GTK_RESPONSE_CANCEL, _("C_onnect"), GTK_RESPONSE_ACCEPT, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+    GtkWidget *box = gtk_dialog_get_content_area(GTK_DIALOG(d));
+    gtk_container_set_border_width(GTK_CONTAINER(box), 12);
+    gtk_box_set_spacing(GTK_BOX(box), 6);
+    GtkWidget *l = gtk_label_new_with_mnemonic(_("Server _address"));
+    gtk_label_set_xalign(GTK_LABEL(l), 0);
+    GtkWidget *e = gtk_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(e), "sftp://user@host/folder");
+    gtk_entry_set_width_chars(GTK_ENTRY(e), 40);
+    gtk_entry_set_activates_default(GTK_ENTRY(e), TRUE);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(l), e);
+    if (last)
+        gtk_entry_set_text(GTK_ENTRY(e), last);
+    GtkWidget *h = gtk_label_new(_("SSH servers (sftp://, the default) and ftp://. "
+                                   "Add to Bookmarks (Ctrl+D) to come back later."));
+    gtk_label_set_xalign(GTK_LABEL(h), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(h), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(h), 40);
+    gtk_style_context_add_class(gtk_widget_get_style_context(h), "dim-label");
+    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), e, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), h, FALSE, FALSE, 0);
+    gtk_widget_show_all(box);
+    char *t = NULL;
+    if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT)
+        t = g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(e))));
+    gtk_widget_destroy(d);
+    if (t && *t) {
+        char *uri = strstr(t, "://") ? g_strdup(t) : g_strconcat("sftp://", t, NULL);
+        g_free(last);
+        last = g_strdup(t);
+        GFile *f = g_file_new_for_uri(uri);
+        if (g_file_is_native(f) || in_trash(f))
+            error_dialog(GTK_WINDOW(w->window), _("Not a server address"), uri);
+        else
+            win_open(w, f, TRUE);
+        g_object_unref(f);
+        g_free(uri);
+    }
+    g_free(t);
+}
+
+/* Add to Bookmarks: the folder shown, in GTK's file (the sidebars follow) */
+static void act_bookmark(Win *w) {
+    if (!w->dir || in_trash(w->dir))
+        return;
+    char *path = g_build_filename(g_get_user_config_dir(), "gtk-3.0", "bookmarks", NULL);
+    char *uri = g_file_get_uri(w->dir), *old = NULL;
+    g_file_get_contents(path, &old, NULL, NULL);
+    gboolean have = FALSE;
+    char **lines = g_strsplit(old ? old : "", "\n", -1);
+    for (char **l = lines; *l && !have; l++) {
+        size_t n = strcspn(*l, " ");
+        have = n == strlen(uri) && !strncmp(*l, uri, n);
+    }
+    g_strfreev(lines);
+    if (!have) {
+        char *dir = g_path_get_dirname(path);
+        g_mkdir_with_parents(dir, 0700);
+        g_free(dir);
+        size_t n = old ? strlen(old) : 0;
+        /* a server folder says where it is: "pankso on foyer" */
+        char *label = NULL, *user = NULL, *host = NULL, *port = NULL;
+        if (!g_file_is_native(w->dir) && uri_server(w->dir, &user, &host, &port)) {
+            GFile *p = g_file_get_parent(w->dir);
+            char *base = p ? g_file_get_basename(w->dir) : NULL;
+            label = base ? g_strdup_printf(_("%s on %s"), base, host) : g_strdup(host);
+            g_free(base);
+            if (p)
+                g_object_unref(p);
+        }
+        g_free(user);
+        g_free(host);
+        g_free(port);
+        char *s = g_strconcat(old ? old : "", n && old[n - 1] != '\n' ? "\n" : "",
+                              uri, label ? " " : "", label ? label : "", "\n", NULL);
+        g_free(label);
+        GError *e = NULL;
+        if (!g_file_set_contents(path, s, -1, &e)) {
+            error_dialog(GTK_WINDOW(w->window), _("Could not add the bookmark"), e->message);
+            g_error_free(e);
+        }
+        g_free(s);
+    }
+    g_free(old);
+    g_free(uri);
+    g_free(path);
+}
+
 static void location_show(Win *w, const char *text) {
     GtkEntry *e = GTK_ENTRY(w->location);
     gtk_stack_set_visible_child_name(GTK_STACK(w->path_stack), "entry");
@@ -1420,6 +1783,9 @@ static void location_activate(GtkEntry *e, Win *w) {
         f = g_file_resolve_relative_path(w->dir, exp);
     g_free(exp);
     GFileType ft = g_file_query_file_type(f, G_FILE_QUERY_INFO_NONE, NULL);
+    /* a server not mounted yet: opening it connects */
+    if (ft == G_FILE_TYPE_UNKNOWN && !g_file_is_native(f) && !in_trash(f))
+        ft = G_FILE_TYPE_DIRECTORY;
     if (ft == G_FILE_TYPE_DIRECTORY || ft == G_FILE_TYPE_MOUNTABLE) {
         location_hide(w);
         win_open(w, f, TRUE);
@@ -4477,14 +4843,38 @@ static int sb_section(GtkListBoxRow *row) {
     return sec;
 }
 
+/* A server bookmark, mounted, gets the plain folder icon from GTK: give
+ * it the remote one, as when it is not mounted. */
+static void sb_remote_icon(GtkListBoxRow *row) {
+    char *uri = NULL;
+    g_object_get(row, "uri", &uri, NULL);
+    if (uri && !g_str_has_prefix(uri, "file:") && !g_str_has_prefix(uri, "trash:")) {
+        GIcon *cur = NULL;
+        if (g_object_class_find_property(G_OBJECT_GET_CLASS(row), "start-icon"))
+            g_object_get(row, "start-icon", &cur, NULL);
+        const char *const *names = G_IS_THEMED_ICON(cur)
+            ? g_themed_icon_get_names(G_THEMED_ICON(cur)) : NULL;
+        if (cur && !(names && !strcmp(names[0], "folder-remote-symbolic"))) {
+            GIcon *i = g_themed_icon_new("folder-remote-symbolic");
+            g_object_set(row, "start-icon", i, NULL);
+            g_object_unref(i);
+        }
+        g_clear_object(&cur);
+    }
+    g_free(uri);
+}
+
 /* Bookmarks sidebar (d set): its section only. The other one: all but
  * the bookmarks, and not GIO's own row for a USB mount in /media, ours
  * stands for it. */
 static gboolean sb_row_visible(GtkListBoxRow *row, gpointer d) {
     if (!g_object_class_find_property(G_OBJECT_GET_CLASS(row), "uri"))
         return TRUE;
-    if (d || sb_section(row) == SECTION_BOOKMARKS)
+    if (d || sb_section(row) == SECTION_BOOKMARKS) {
+        if (d && sb_section(row) == SECTION_BOOKMARKS)
+            sb_remote_icon(row);
         return d && sb_section(row) == SECTION_BOOKMARKS;
+    }
     char *uri = NULL, *path = NULL;
     g_object_get(row, "uri", &uri, NULL);
     gboolean show = TRUE;
@@ -4818,6 +5208,7 @@ static gboolean on_key(GtkWidget *win, GdkEventKey *ev, Win *w) {
     if (mods == GDK_CONTROL_MASK) {
         switch (k) {
         case GDK_KEY_l: location_show(w, NULL); return TRUE;
+        case GDK_KEY_d: act_bookmark(w); return TRUE;
         case GDK_KEY_f:
             gtk_search_bar_set_search_mode(GTK_SEARCH_BAR(w->search_bar),
                 !gtk_search_bar_get_search_mode(GTK_SEARCH_BAR(w->search_bar)));
@@ -4955,6 +5346,18 @@ static void a_about(GSimpleAction *a, GVariant *v, gpointer d) {
         "authors", authors, NULL);
 }
 
+static void a_connect(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a;
+    (void)v;
+    act_connect(d);
+}
+
+static void a_bookmark(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a;
+    (void)v;
+    act_bookmark(d);
+}
+
 static const GActionEntry win_actions[] = {
     { "new-folder", a_new_folder, NULL, NULL, NULL, { 0 } },
     { "new-file", a_new_file, NULL, NULL, NULL, { 0 } },
@@ -4967,6 +5370,8 @@ static const GActionEntry win_actions[] = {
     { "sort", NULL, "s", "'name'", a_sort, { 0 } },
     { "reverse", NULL, NULL, "false", a_reverse, { 0 } },
     { "about", a_about, NULL, NULL, NULL, { 0 } },
+    { "connect", a_connect, NULL, NULL, NULL, { 0 } },
+    { "bookmark", a_bookmark, NULL, NULL, NULL, { 0 } },
 };
 
 static GMenuModel *header_menu(void) {
@@ -4995,6 +5400,12 @@ static GMenuModel *header_menu(void) {
     g_menu_append(s, _("Open _Terminal Here"), "win.terminal");
     if (can_root())
         g_menu_append(s, _("Open as _Root"), "win.root");
+    g_menu_append_section(m, NULL, G_MENU_MODEL(s));
+    g_object_unref(s);
+
+    s = g_menu_new();
+    g_menu_append(s, _("Add to _Bookmarks"), "win.bookmark");
+    g_menu_append(s, _("Connect to _Server…"), "win.connect");
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
 

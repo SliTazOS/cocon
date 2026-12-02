@@ -22,9 +22,9 @@ files/
 - Header bar: back/forward, breadcrumb path bar (keeps the deeper trail
   when going up), search, grid/list toggle, one small menu.
 - Places sidebar (GtkPlacesSidebar): home, desktop, bookmarks
-  (`~/.config/gtk-3.0/bookmarks`, shared with pcmanfm), drives, trash.
-  No network browsing, by design (local-only mode is off only because
-  GTK hides the trash with it).
+  (`~/.config/gtk-3.0/bookmarks`, shared with pcmanfm; Add to Bookmarks,
+  Ctrl+D), drives, trash, connected servers. No network browsing, by
+  design: a server is reached by its address (see Servers).
 - Grid (zoom 32-128, Ctrl+wheel) or list (sortable columns), folders
   first, live folder monitor, image thumbnails from/to the freedesktop
   cache `~/.cache/thumbnails/normal`.
@@ -79,6 +79,35 @@ A drive keeps its row whatever its state.
 - Off when gvfs-udisks2 is installed (its volume monitor does it all),
   for a root window, and without cocon-ctrl-helper.
 
+## Servers
+
+Connect to Server… (menu) takes an address: `sftp://user@host/folder`,
+`user@host` (sftp is the default) or `ftp://host/`. Ctrl+L takes full
+addresses, and a server folder bookmarked with Ctrl+D comes back
+with a click. Opening a folder that is not mounted mounts it with
+`g_file_mount_enclosing_volume`: GtkMountOperation asks the password,
+the server shows in the sidebar with an eject button, its bookmarks
+with the remote icon and "folder on host" as name. Copy, move, rename
+work as on a local folder (GIO). No trash there (not supported by
+gvfs): Delete asks once to delete the items permanently, as on a FAT
+key. Thumbnails, Compress and Extract stay local only.
+
+The work is done by the gvfs package (gvfsd-sftp, gvfsd-ftp), no other
+dependency. gvfsd-sftp runs `ssh`: OpenSSH, or dropbear's dbclient on a
+SliTaz without OpenSSH. dbclient ignores the OpenSSH options of gvfs and
+works, but it asks about an unknown host key in its own words and gvfs
+waits forever. So when `ssh -V` says Dropbear, files checks the key
+first (`ssh -T -oBatchMode\ yes host true`, no tty):
+
+- unknown key: a dialog shows its fingerprint; Connect runs `ssh -y` to
+  store it in `~/.ssh/known_hosts` (the fingerprint must be the same),
+  then mounts;
+- changed key: refused, with how to remove the old line;
+- known key or any other error: straight to the mount (gvfs reports).
+
+The server needs an SFTP server: OpenSSH has one, dropbear uses
+`sftp-server` (our `sftp-server` package).
+
 ## Drag and drop
 
 Done by hand so a multi-selection always drags: a press on a selected
@@ -99,7 +128,8 @@ or a sidebar place.
 
 | Key | Action |
 |-----|--------|
-| Ctrl+L, `/`, `~` | type a location |
+| Ctrl+L, `/`, `~` | type a location (or a server address) |
+| Ctrl+D | add the folder to the bookmarks |
 | typing | filter the current folder (Ctrl+F) |
 | Backspace, Alt+Up | parent folder |
 | Alt+Left / Alt+Right / Alt+Home | back / forward / home |
