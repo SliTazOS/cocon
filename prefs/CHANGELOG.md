@@ -2,6 +2,10 @@
 
 ## Unreleased (2026-11-29)
 
+- Appearance: Accent row under Mode, six dots (SliTaz orange, blue,
+  green, purple, burgundy, slate) running `cocon-ctrl --accent`; the dot
+  in use follows the theme name. Wallpaper sections moved up, right
+  under Style.
 - Appearance: Fonts (interface font, smooth edges, hinting, subpixel
   order) and Cursor (theme, size) sections, written to
   `gtk-3.0/settings.ini`: cocon-session publishes them live. The

@@ -43,6 +43,7 @@ Runtime deps: `gtk+3`, X11 — already present on SliTaz LXDE.
 ./src/cocon-ctrl            # toggle the panel (single-instance)
 ./src/cocon-ctrl --toggle   # same
 ./src/cocon-ctrl --theme dark   # or light: the dark mode switch, from scripts and cocon-prefs
+./src/cocon-ctrl --accent '#3584e4'   # or default: accent color of both modes
 ./src/cocon-ctrl --show     # force show
 ./src/cocon-ctrl --hide     # hide
 ./src/cocon-ctrl --daemon   # background + Ctrl+Super (default via autostart)

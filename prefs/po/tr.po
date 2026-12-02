@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:25+0100\n"
+"POT-Creation-Date: 2026-12-02 13:50+0100\n"
 "PO-Revision-Date: 2026-11-30 11:59+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -19,283 +19,316 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-prefs.c:362
+#: ../src/cocon-prefs.c:272
+msgid "SliTaz orange"
+msgstr ""
+
+#: ../src/cocon-prefs.c:272
+msgid "Blue"
+msgstr ""
+
+#: ../src/cocon-prefs.c:273
+#, fuzzy
+msgid "Green"
+msgstr "Ekran"
+
+#: ../src/cocon-prefs.c:273
+msgid "Purple"
+msgstr ""
+
+#: ../src/cocon-prefs.c:274
+msgid "Burgundy"
+msgstr ""
+
+#: ../src/cocon-prefs.c:274
+msgid "Slate"
+msgstr ""
+
+#: ../src/cocon-prefs.c:438
 msgid "Dark mode (in use)"
 msgstr "Koyu mod (kullanımda)"
 
-#: ../src/cocon-prefs.c:362
+#: ../src/cocon-prefs.c:438
 msgid "Light mode (in use)"
 msgstr "Açık modu (kullanımda)"
 
-#: ../src/cocon-prefs.c:363
+#: ../src/cocon-prefs.c:439
 msgid "Dark mode"
 msgstr "Koyu mod"
 
-#: ../src/cocon-prefs.c:363
+#: ../src/cocon-prefs.c:439
 msgid "Light mode"
 msgstr "Açık mod"
 
-#: ../src/cocon-prefs.c:408
+#: ../src/cocon-prefs.c:484
 msgid "Choose a wallpaper"
 msgstr "Duvar kağıdı seçin"
 
-#: ../src/cocon-prefs.c:410
+#: ../src/cocon-prefs.c:486
 msgid "Images"
 msgstr "Görseller"
 
-#: ../src/cocon-prefs.c:416
+#: ../src/cocon-prefs.c:492
 msgid "Image"
 msgstr "Resim"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Fill"
 msgstr "Doldur"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Fit"
 msgstr "Yerleştir"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Center"
 msgstr "Ortala"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Tile"
 msgstr "Döşe"
 
-#: ../src/cocon-prefs.c:419
+#: ../src/cocon-prefs.c:495
 msgid "Stretch"
 msgstr "Uzat"
 
-#: ../src/cocon-prefs.c:419
+#: ../src/cocon-prefs.c:495
 msgid "Color only"
 msgstr "Yalnızca renk"
 
-#: ../src/cocon-prefs.c:422
+#: ../src/cocon-prefs.c:498
 msgid "Placement"
 msgstr "Yerleşim"
 
-#: ../src/cocon-prefs.c:424
+#: ../src/cocon-prefs.c:500
 msgid "Background color"
 msgstr "Arka plan rengi"
 
-#: ../src/cocon-prefs.c:424
+#: ../src/cocon-prefs.c:500
 msgid "Around the image, or alone"
 msgstr "Resim etrafında veya tek başına"
 
-#: ../src/cocon-prefs.c:504 ../src/cocon-prefs.c:505
+#: ../src/cocon-prefs.c:580 ../src/cocon-prefs.c:581
 msgid "None"
 msgstr ""
 
-#: ../src/cocon-prefs.c:504
+#: ../src/cocon-prefs.c:580
 msgid "Slight"
 msgstr ""
 
-#: ../src/cocon-prefs.c:504
+#: ../src/cocon-prefs.c:580
 msgid "Medium"
 msgstr ""
 
-#: ../src/cocon-prefs.c:504
+#: ../src/cocon-prefs.c:580
 msgid "Full"
 msgstr ""
 
-#: ../src/cocon-prefs.c:505
+#: ../src/cocon-prefs.c:581
 msgid "RGB (most screens)"
 msgstr ""
 
-#: ../src/cocon-prefs.c:505
+#: ../src/cocon-prefs.c:581
 msgid "BGR"
 msgstr ""
 
-#: ../src/cocon-prefs.c:506
+#: ../src/cocon-prefs.c:582
 msgid "Vertical RGB"
 msgstr ""
 
-#: ../src/cocon-prefs.c:506
+#: ../src/cocon-prefs.c:582
 msgid "Vertical BGR"
 msgstr ""
 
-#: ../src/cocon-prefs.c:507
+#: ../src/cocon-prefs.c:583
 msgid "Fonts"
 msgstr ""
 
-#: ../src/cocon-prefs.c:513
+#: ../src/cocon-prefs.c:589
 msgid "Interface font"
 msgstr ""
 
-#: ../src/cocon-prefs.c:513
+#: ../src/cocon-prefs.c:589
 msgid "Menus, buttons and window text"
 msgstr ""
 
-#: ../src/cocon-prefs.c:520
+#: ../src/cocon-prefs.c:596
 msgid "Smooth edges"
 msgstr ""
 
-#: ../src/cocon-prefs.c:520
+#: ../src/cocon-prefs.c:596
 msgid "Antialiasing"
 msgstr ""
 
-#: ../src/cocon-prefs.c:532
+#: ../src/cocon-prefs.c:608
 msgid "Hinting"
 msgstr ""
 
-#: ../src/cocon-prefs.c:532
+#: ../src/cocon-prefs.c:608
 msgid "Fits the letters to the pixel grid: sharper, less faithful"
 msgstr ""
 
-#: ../src/cocon-prefs.c:538
+#: ../src/cocon-prefs.c:614
 msgid "Subpixel"
 msgstr ""
 
-#: ../src/cocon-prefs.c:538
+#: ../src/cocon-prefs.c:614
 msgid "Order of the color dots of the screen; none for a projector or a CRT"
 msgstr ""
 
-#: ../src/cocon-prefs.c:579
+#: ../src/cocon-prefs.c:655
 msgid "Cursor"
 msgstr ""
 
-#: ../src/cocon-prefs.c:597
+#: ../src/cocon-prefs.c:673
 msgid "Theme"
 msgstr ""
 
-#: ../src/cocon-prefs.c:597
+#: ../src/cocon-prefs.c:673
 msgid "The desktop and the window frames follow at the next login"
 msgstr ""
 
-#: ../src/cocon-prefs.c:610
+#: ../src/cocon-prefs.c:686
 msgid "Size"
 msgstr ""
 
-#: ../src/cocon-prefs.c:615
+#: ../src/cocon-prefs.c:691
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: ../src/cocon-prefs.c:618
+#: ../src/cocon-prefs.c:694
 msgid "Style"
 msgstr "Stil"
 
-#: ../src/cocon-prefs.c:621
+#: ../src/cocon-prefs.c:697
 msgid "Light"
 msgstr "Açık"
 
-#: ../src/cocon-prefs.c:622
+#: ../src/cocon-prefs.c:698
 msgid "Dark"
 msgstr "Koyu"
 
-#: ../src/cocon-prefs.c:630
+#: ../src/cocon-prefs.c:706
 msgid "Mode"
 msgstr "Mod"
 
-#: ../src/cocon-prefs.c:630
+#: ../src/cocon-prefs.c:706
 msgid "Windows, icons, panel and terminals"
 msgstr "Pencereler, simgeler, panel ve uçbirimler"
 
-#: ../src/cocon-prefs.c:670 ../src/cocon-prefs.c:671 ../src/cocon-prefs.c:2061
+#: ../src/cocon-prefs.c:707
+msgid "Accent"
+msgstr ""
+
+#: ../src/cocon-prefs.c:707
+msgid "Selections, menus and highlights"
+msgstr ""
+
+#: ../src/cocon-prefs.c:747 ../src/cocon-prefs.c:748 ../src/cocon-prefs.c:2138
 msgid "Panel"
 msgstr "Panel"
 
-#: ../src/cocon-prefs.c:672
+#: ../src/cocon-prefs.c:749
 msgid "Height"
 msgstr "Yükseklik"
 
-#: ../src/cocon-prefs.c:672 ../src/cocon-prefs.c:1001
+#: ../src/cocon-prefs.c:749 ../src/cocon-prefs.c:1078
 msgid "In pixels"
 msgstr "Piksel olarak"
 
-#: ../src/cocon-prefs.c:673
+#: ../src/cocon-prefs.c:750
 msgid "Clock"
 msgstr "Saat"
 
-#: ../src/cocon-prefs.c:674
+#: ../src/cocon-prefs.c:751
 msgid "Date"
 msgstr "Tarih"
 
-#: ../src/cocon-prefs.c:674
+#: ../src/cocon-prefs.c:751
 msgid "Short date before the time"
 msgstr "Zamandan önceki kısa tarih"
 
-#: ../src/cocon-prefs.c:675
+#: ../src/cocon-prefs.c:752
 msgid "Seconds"
 msgstr "Saniye"
 
-#: ../src/cocon-prefs.c:676
+#: ../src/cocon-prefs.c:753
 msgid "Week numbers"
 msgstr "Hafta sırası"
 
-#: ../src/cocon-prefs.c:676
+#: ../src/cocon-prefs.c:753
 msgid "In the calendar"
 msgstr "Takvimde"
 
-#: ../src/cocon-prefs.c:677
+#: ../src/cocon-prefs.c:754
 msgid "On the right"
 msgstr "Sağda"
 
-#: ../src/cocon-prefs.c:677
+#: ../src/cocon-prefs.c:754
 msgid "Off: at the center of the panel"
 msgstr "Kapalı: panelin ortasında"
 
-#: ../src/cocon-prefs.c:679 ../src/cocon-prefs.c:1611 ../src/cocon-prefs.c:1612
+#: ../src/cocon-prefs.c:756 ../src/cocon-prefs.c:1688 ../src/cocon-prefs.c:1689
 msgid "Windows"
 msgstr "Pencereler"
 
-#: ../src/cocon-prefs.c:680
+#: ../src/cocon-prefs.c:757
 msgid "Window titles"
 msgstr "Pencere başlıkları"
 
-#: ../src/cocon-prefs.c:680
+#: ../src/cocon-prefs.c:757
 msgid "Off: icons only"
 msgstr "Kapalı: yalnızca simgeler"
 
-#: ../src/cocon-prefs.c:681
+#: ../src/cocon-prefs.c:758
 msgid "Windows of every desktop"
 msgstr "Pencereler her masaüstünde"
 
-#: ../src/cocon-prefs.c:682
+#: ../src/cocon-prefs.c:759
 msgid "Notifications"
 msgstr "Bildirimler"
 
-#: ../src/cocon-prefs.c:683
+#: ../src/cocon-prefs.c:760
 msgid "Show notifications"
 msgstr "Bildirimleri göster"
 
-#: ../src/cocon-prefs.c:684
+#: ../src/cocon-prefs.c:761
 msgid "Off: another notification daemon can be used"
 msgstr "Kapalı: başka bir bildirim arka plan programı kullanılabilir"
 
-#: ../src/cocon-prefs.c:685
+#: ../src/cocon-prefs.c:762
 msgid "Duration"
 msgstr "Süre"
 
-#: ../src/cocon-prefs.c:685
+#: ../src/cocon-prefs.c:762
 msgid "Seconds on screen, unless the app sets it"
 msgstr "Uygulama ayarlamadığı sürece ekranda, saniye"
 
-#: ../src/cocon-prefs.c:699
+#: ../src/cocon-prefs.c:776
 msgid "Screen and lock"
 msgstr "Ekran ve kilit"
 
-#: ../src/cocon-prefs.c:700
+#: ../src/cocon-prefs.c:777
 msgid "Screen"
 msgstr "Ekran"
 
-#: ../src/cocon-prefs.c:701
+#: ../src/cocon-prefs.c:778
 msgid "Turn the screen off after"
 msgstr "Ekran kapanma süresi"
 
-#: ../src/cocon-prefs.c:701
+#: ../src/cocon-prefs.c:778
 msgid "Minutes without input, 0 = never"
 msgstr "Dakika olarak hareketsiz kalırsa, 0 = asla"
 
-#: ../src/cocon-prefs.c:703 ../src/cocon-prefs.c:1842
+#: ../src/cocon-prefs.c:780 ../src/cocon-prefs.c:1919
 msgid "Session"
 msgstr "Oturum"
 
-#: ../src/cocon-prefs.c:704
+#: ../src/cocon-prefs.c:781
 msgid "Lock the session after"
 msgstr "Ekranı kilitleme süresi"
 
-#: ../src/cocon-prefs.c:705
+#: ../src/cocon-prefs.c:782
 msgid ""
 "Minutes without input, 0 = never. Your windows stay open, your password "
 "unlocks"
@@ -303,343 +336,346 @@ msgstr ""
 "Dakika olarak hareketsiz kalırsa, 0 = asla. Uygulamalarınız açık kalır, "
 "şifreniz kilidi açar"
 
-#: ../src/cocon-prefs.c:707
+#: ../src/cocon-prefs.c:784
 msgid "Lock before suspend"
 msgstr "Askıya almadan önce kilitle"
 
-#: ../src/cocon-prefs.c:707
+#: ../src/cocon-prefs.c:784
 msgid "From the logout dialog"
 msgstr "Çıkış menüsünde seçilirse"
 
-#: ../src/cocon-prefs.c:709
+#: ../src/cocon-prefs.c:786
 msgid "Lock now"
 msgstr "Şimdi kilitle"
 
-#: ../src/cocon-prefs.c:709
+#: ../src/cocon-prefs.c:786
 msgid "Also with Super+L"
 msgstr "Ayrıca Süper+L tuşuyla"
 
-#: ../src/cocon-prefs.c:710
+#: ../src/cocon-prefs.c:787
 msgid "Lock"
 msgstr "Kilitle"
 
-#: ../src/cocon-prefs.c:911
+#: ../src/cocon-prefs.c:988
 msgid "Add an application"
 msgstr "Uygulama ekle"
 
-#: ../src/cocon-prefs.c:916
+#: ../src/cocon-prefs.c:993
 msgid "Search applications…"
 msgstr "Uygulamaları ara…"
 
-#: ../src/cocon-prefs.c:959
+#: ../src/cocon-prefs.c:1036
 msgid "Move up"
 msgstr "Yukarı taşı"
 
-#: ../src/cocon-prefs.c:961
+#: ../src/cocon-prefs.c:1038
 msgid "Move down"
 msgstr "Aşağı taşı"
 
-#: ../src/cocon-prefs.c:968
+#: ../src/cocon-prefs.c:1045
 msgid "Remove from the dock"
 msgstr "Çekmeceden kaldır"
 
-#: ../src/cocon-prefs.c:972
+#: ../src/cocon-prefs.c:1049
 msgid "No favorite yet: add one below"
 msgstr "Henüz favori yok: aşağıdan ekleyin"
 
-#: ../src/cocon-prefs.c:984
+#: ../src/cocon-prefs.c:1061
 msgid "Add to the dock"
 msgstr "Çekmeceye ekle"
 
-#: ../src/cocon-prefs.c:995 ../src/cocon-prefs.c:996 ../src/cocon-prefs.c:2062
+#: ../src/cocon-prefs.c:1072 ../src/cocon-prefs.c:1073
+#: ../src/cocon-prefs.c:2139
 msgid "Dock"
 msgstr "Çekmece"
 
-#: ../src/cocon-prefs.c:1000
+#: ../src/cocon-prefs.c:1077
 msgid "Show the dock"
 msgstr "Çekmeceyi göster"
 
-#: ../src/cocon-prefs.c:1000
+#: ../src/cocon-prefs.c:1077
 msgid "At the bottom, hidden when a window covers it"
 msgstr "Altta, üstüne pencere geldiğinde gizlenir"
 
-#: ../src/cocon-prefs.c:1001
+#: ../src/cocon-prefs.c:1078
 msgid "Icon size"
 msgstr "Simge boyutu"
 
-#: ../src/cocon-prefs.c:1003
+#: ../src/cocon-prefs.c:1080
 msgid "Favorites"
 msgstr "Favoriler"
 
-#: ../src/cocon-prefs.c:1004
+#: ../src/cocon-prefs.c:1081
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "Çerçeve ile paylaşımlı: Aynı liste Favoriler bölümünde gösterilir"
 
-#: ../src/cocon-prefs.c:1031
+#: ../src/cocon-prefs.c:1108
 msgid "Web browser"
 msgstr "Web tarayıcısı"
 
-#: ../src/cocon-prefs.c:1032
+#: ../src/cocon-prefs.c:1109
 msgid "Terminal"
 msgstr "Uçbirim"
 
-#: ../src/cocon-prefs.c:1033
+#: ../src/cocon-prefs.c:1110
 msgid "Text editor"
 msgstr "Metin editörü"
 
-#: ../src/cocon-prefs.c:1150 ../src/cocon-prefs.c:2064
+#: ../src/cocon-prefs.c:1227 ../src/cocon-prefs.c:2141
 msgid "Applications"
 msgstr "Uygulamalar"
 
-#: ../src/cocon-prefs.c:1151
+#: ../src/cocon-prefs.c:1228
 msgid "Default applications"
 msgstr "Varsayılan uygulamalar"
 
-#: ../src/cocon-prefs.c:1356
+#: ../src/cocon-prefs.c:1433
 msgid "Mouse and keyboard"
 msgstr "Fare ve klavye"
 
-#: ../src/cocon-prefs.c:1358
+#: ../src/cocon-prefs.c:1435
 msgid "Mouse"
 msgstr "Fare"
 
-#: ../src/cocon-prefs.c:1359 ../src/cocon-prefs.c:1383
+#: ../src/cocon-prefs.c:1436 ../src/cocon-prefs.c:1460
 msgid "Slow"
 msgstr "Yavaş"
 
-#: ../src/cocon-prefs.c:1359 ../src/cocon-prefs.c:1383
+#: ../src/cocon-prefs.c:1436 ../src/cocon-prefs.c:1460
 msgid "Fast"
 msgstr "Hızlı"
 
-#: ../src/cocon-prefs.c:1361
+#: ../src/cocon-prefs.c:1438
 msgid "Pointer speed"
 msgstr "İşaretçi hızı"
 
-#: ../src/cocon-prefs.c:1365
+#: ../src/cocon-prefs.c:1442
 msgid "Left-handed"
 msgstr "Solak"
 
-#: ../src/cocon-prefs.c:1365
+#: ../src/cocon-prefs.c:1442
 msgid "Swap the left and right buttons"
 msgstr "Sol ve sağ düğmelerin yerini değiştir"
 
-#: ../src/cocon-prefs.c:1368
+#: ../src/cocon-prefs.c:1445
 msgid "Touchpad"
 msgstr "Dokunmatik yüzey"
 
-#: ../src/cocon-prefs.c:1372
+#: ../src/cocon-prefs.c:1449
 msgid "Tap to click"
 msgstr "Tıklamak için dokunun"
 
-#: ../src/cocon-prefs.c:1376
+#: ../src/cocon-prefs.c:1453
 msgid "Natural scrolling"
 msgstr "Doğal kaydırma"
 
-#: ../src/cocon-prefs.c:1376
+#: ../src/cocon-prefs.c:1453
 msgid "Content follows the fingers"
 msgstr "İçerik parmakları takip eder"
 
-#: ../src/cocon-prefs.c:1379
+#: ../src/cocon-prefs.c:1456
 msgid "Keyboard"
 msgstr "Klavye"
 
-#: ../src/cocon-prefs.c:1380
+#: ../src/cocon-prefs.c:1457
 msgid "Short"
 msgstr "Kısa"
 
-#: ../src/cocon-prefs.c:1380
+#: ../src/cocon-prefs.c:1457
 msgid "Long"
 msgstr "Uzun"
 
-#: ../src/cocon-prefs.c:1382
+#: ../src/cocon-prefs.c:1459
 msgid "Repeat delay"
 msgstr "Tekrar gecikmesi"
 
-#: ../src/cocon-prefs.c:1382
+#: ../src/cocon-prefs.c:1459
 msgid "Before a held key repeats"
 msgstr "Basılı tuş değeri tekrarlanmadan önce"
 
-#: ../src/cocon-prefs.c:1385
+#: ../src/cocon-prefs.c:1462
 msgid "Repeat speed"
 msgstr "Tekrar hızı"
 
-#: ../src/cocon-prefs.c:1386
+#: ../src/cocon-prefs.c:1463
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "Klavye düzeni bir sistem ayarıdır: bkz trame."
 
-#: ../src/cocon-prefs.c:1545
+#: ../src/cocon-prefs.c:1622
 msgid "Applications (Dash)"
 msgstr "Uygulamalar (Çerçeve)"
 
-#: ../src/cocon-prefs.c:1546 ../src/cocon-prefs.c:2063
+#: ../src/cocon-prefs.c:1623 ../src/cocon-prefs.c:2140
 msgid "Quick settings"
 msgstr "Hızlı ayarlar"
 
-#: ../src/cocon-prefs.c:1547
+#: ../src/cocon-prefs.c:1624
 msgid "Switch between windows"
 msgstr "Pencereler arasında geçiş yap"
 
-#: ../src/cocon-prefs.c:1548
+#: ../src/cocon-prefs.c:1625
 msgid "Close the window"
 msgstr "Pencereyi kapat"
 
-#: ../src/cocon-prefs.c:1549
+#: ../src/cocon-prefs.c:1626
 msgid "Show the desktop"
 msgstr "Masaüstünü göster"
 
-#: ../src/cocon-prefs.c:1550
+#: ../src/cocon-prefs.c:1627
 msgid "Lock the screen"
 msgstr "Ekranı kilitle"
 
-#: ../src/cocon-prefs.c:1551
+#: ../src/cocon-prefs.c:1628
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "Ekran görüntüsü (Alt ile: pencere, Shift ile: alan)"
 
-#: ../src/cocon-prefs.c:1552
+#: ../src/cocon-prefs.c:1629
 msgid "Go to desktop 1 to 4"
 msgstr "Masaüstü 1 ile 4 arası git"
 
-#: ../src/cocon-prefs.c:1553
+#: ../src/cocon-prefs.c:1630
 msgid "Previous or next desktop"
 msgstr "Önceki veya sonraki masaüstü"
 
-#: ../src/cocon-prefs.c:1554
+#: ../src/cocon-prefs.c:1631
 msgid "On the desktop: previous or next desktop"
 msgstr "Masaüstünde: önceki veya sonraki masaüstü"
 
-#: ../src/cocon-prefs.c:1555
+#: ../src/cocon-prefs.c:1632
 msgid "On a window: previous or next desktop"
 msgstr "Pencere üstünde: önceki veya sonraki masaüstü"
 
-#: ../src/cocon-prefs.c:1558
+#. key names that differ on French keyboards (Maj, Impr. écran…)
+#: ../src/cocon-prefs.c:1635
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/cocon-prefs.c:1558
+#: ../src/cocon-prefs.c:1635
 msgid "Print"
 msgstr "Print Scr"
 
-#: ../src/cocon-prefs.c:1558
+#: ../src/cocon-prefs.c:1635
 msgid "Wheel"
 msgstr "Teker"
 
-#: ../src/cocon-prefs.c:1587
+#: ../src/cocon-prefs.c:1664
 msgid "Shortcuts"
 msgstr "Kısayollar"
 
-#: ../src/cocon-prefs.c:1589
+#: ../src/cocon-prefs.c:1666
 msgid "Most used"
 msgstr "Sık kullanılanlar"
 
-#: ../src/cocon-prefs.c:1595
+#. the one thing a new user cannot guess
+#: ../src/cocon-prefs.c:1672
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Süper, Ctrl ve Alt arasında Windows logolu tuştur."
 
-#: ../src/cocon-prefs.c:1603
+#: ../src/cocon-prefs.c:1680
 msgid "More help"
 msgstr "Daha fazla yardım"
 
-#: ../src/cocon-prefs.c:1604 ../src/cocon-prefs.c:2068
+#: ../src/cocon-prefs.c:1681 ../src/cocon-prefs.c:2145
 msgid "Welcome to SliTaz"
 msgstr "SliTaz'a hoş geldiniz"
 
-#: ../src/cocon-prefs.c:1604
+#: ../src/cocon-prefs.c:1681
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "Nereden başlamalı, el kitabı, forum, sorun bildirme"
 
-#: ../src/cocon-prefs.c:1605
+#: ../src/cocon-prefs.c:1682
 msgid "Open"
 msgstr "Aç"
 
-#: ../src/cocon-prefs.c:1618
+#: ../src/cocon-prefs.c:1695
 msgid "Rounded corners"
 msgstr "Yuvarlatılmış köşeler"
 
-#: ../src/cocon-prefs.c:1618
+#: ../src/cocon-prefs.c:1695
 msgid "Maximized windows keep square corners"
 msgstr "Büyütülmüş pencereler kare köşeleri korur"
 
-#: ../src/cocon-prefs.c:1624
+#: ../src/cocon-prefs.c:1701
 msgid "Focus follows the mouse"
 msgstr "Odaklanma fareyi takip eder"
 
-#: ../src/cocon-prefs.c:1625
+#: ../src/cocon-prefs.c:1702
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "İşaretçi üzerindeyken klavyeyi pencere devralır"
 
-#: ../src/cocon-prefs.c:1626
+#: ../src/cocon-prefs.c:1703
 msgid "Desktops"
 msgstr "Masaüstleri"
 
-#: ../src/cocon-prefs.c:1632
+#: ../src/cocon-prefs.c:1709
 msgid "Number of desktops"
 msgstr "Masaüstü sayısı"
 
-#: ../src/cocon-prefs.c:1632
+#: ../src/cocon-prefs.c:1709
 msgid "Shown as buttons in the panel"
 msgstr "Panelde düğme olarak gösterilir"
 
-#: ../src/cocon-prefs.c:1634
+#: ../src/cocon-prefs.c:1711
 msgid "More"
 msgstr "Fazlası"
 
-#: ../src/cocon-prefs.c:1635
+#: ../src/cocon-prefs.c:1712
 msgid "Openbox settings"
 msgstr "Openbox ayarları"
 
-#: ../src/cocon-prefs.c:1635
+#: ../src/cocon-prefs.c:1712
 msgid "Window themes, title bar, margins…"
 msgstr "Pencere temaları, başlık çubuğu, kenar boşlukları…"
 
-#: ../src/cocon-prefs.c:1636
+#: ../src/cocon-prefs.c:1713
 msgid "More options…"
 msgstr "Daha fazla seçenek…"
 
-#: ../src/cocon-prefs.c:1748
+#: ../src/cocon-prefs.c:1825
 msgid "Saved"
 msgstr "Kaydedildi"
 
-#: ../src/cocon-prefs.c:1748
+#: ../src/cocon-prefs.c:1825
 msgid "Not saved"
 msgstr "Kaydedilmedi"
 
-#: ../src/cocon-prefs.c:1829
+#: ../src/cocon-prefs.c:1906
 msgid "Login"
 msgstr "Giriş"
 
-#: ../src/cocon-prefs.c:1830
+#: ../src/cocon-prefs.c:1907
 msgid "Automatic login"
 msgstr "Otomatik giriş"
 
-#: ../src/cocon-prefs.c:1832
+#: ../src/cocon-prefs.c:1909
 msgid "Nobody"
 msgstr "Hiç kimse"
 
-#: ../src/cocon-prefs.c:1840
+#: ../src/cocon-prefs.c:1917
 msgid "User"
 msgstr "Kullanıcı"
 
-#: ../src/cocon-prefs.c:1840
+#: ../src/cocon-prefs.c:1917
 msgid "Logged in without a password, once per boot"
 msgstr "Her önyüklemede bir kez şifre sormadan oturum açılır"
 
-#: ../src/cocon-prefs.c:1841
+#: ../src/cocon-prefs.c:1918
 msgid "Last session used"
 msgstr "Kullanılan son oturum"
 
-#: ../src/cocon-prefs.c:1842
+#: ../src/cocon-prefs.c:1919
 msgid "The desktop it opens: Cocon, LXDE, Openbox…"
 msgstr "Açılacak masaüstü: Cocon, LXDE, Openbox…"
 
-#: ../src/cocon-prefs.c:1846
+#: ../src/cocon-prefs.c:1923
 msgid "Save"
 msgstr "Kaydet"
 
-#: ../src/cocon-prefs.c:1851
+#: ../src/cocon-prefs.c:1928
 msgid "Needs the administrator password"
 msgstr "Yönetici şifresine ihtiyaç var"
 
-#: ../src/cocon-prefs.c:1860
+#: ../src/cocon-prefs.c:1937
 msgid ""
 "The login manager is not cocon-dm: these settings apply once "
 "LOGIN_MANAGER=\"cocon-dm\" is set in /etc/rcS.conf."
@@ -647,76 +683,76 @@ msgstr ""
 "Oturum açma yöneticisi cocon-dm değil: bu ayarlar /etc/rcS.conf dosyasında "
 "LOGIN_MANAGER='cocon-dm' girişi varsa uygulanır."
 
-#: ../src/cocon-prefs.c:2007
+#: ../src/cocon-prefs.c:2084
 msgid "Remove from startup"
 msgstr "Başlangıçtan kaldır"
 
-#: ../src/cocon-prefs.c:2020
+#: ../src/cocon-prefs.c:2097
 msgid "Nothing to start besides the desktop itself"
 msgstr "Masaüstünden başka başlayacak bir şey yok"
 
-#: ../src/cocon-prefs.c:2032
+#: ../src/cocon-prefs.c:2109
 msgid "Start with the session"
 msgstr "Oturumla başlatılanlar"
 
-#: ../src/cocon-prefs.c:2043
+#: ../src/cocon-prefs.c:2120
 msgid "Startup"
 msgstr "Başlangıç"
 
-#: ../src/cocon-prefs.c:2044
+#: ../src/cocon-prefs.c:2121
 msgid "Started with the session"
 msgstr "Oturumla beraber başladı"
 
-#: ../src/cocon-prefs.c:2060
+#: ../src/cocon-prefs.c:2137
 msgid "Files and desktop"
 msgstr "Dosyalar ve Masaüstü"
 
-#: ../src/cocon-prefs.c:2065
+#: ../src/cocon-prefs.c:2142
 msgid "System Monitor"
 msgstr "Sistem Gözlemi"
 
-#: ../src/cocon-prefs.c:2066
+#: ../src/cocon-prefs.c:2143
 msgid "Media Player"
 msgstr "Ortam Oynatıcı"
 
-#: ../src/cocon-prefs.c:2067
+#: ../src/cocon-prefs.c:2144
 msgid "Screenshot"
 msgstr "Ekran Görüntüsü"
 
-#: ../src/cocon-prefs.c:2178
+#: ../src/cocon-prefs.c:2255
 #, c-format
 msgid "%.1f MiB"
 msgstr "%.1f MB"
 
-#: ../src/cocon-prefs.c:2212
+#: ../src/cocon-prefs.c:2289
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] "%s, %d işlem"
 msgstr[1] "%s, %d işlem"
 
-#: ../src/cocon-prefs.c:2221
+#: ../src/cocon-prefs.c:2298
 msgid "No Cocon tool is running"
 msgstr "Çalışan Cocon aracı yok"
 
-#: ../src/cocon-prefs.c:2224
+#: ../src/cocon-prefs.c:2301
 msgid "Total"
 msgstr "Toplam"
 
-#: ../src/cocon-prefs.c:2241
+#: ../src/cocon-prefs.c:2318
 #, c-format
 msgid "%s, %.1f %% of the RAM"
 msgstr "%s, belleğin %% %.1f kadarı"
 
-#: ../src/cocon-prefs.c:2267
+#: ../src/cocon-prefs.c:2344
 msgid "Memory"
 msgstr "Bellek"
 
-#: ../src/cocon-prefs.c:2269
+#: ../src/cocon-prefs.c:2346
 msgid "Cocon desktop"
 msgstr "Cocon masaüstü"
 
-#: ../src/cocon-prefs.c:2270
+#: ../src/cocon-prefs.c:2347
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
 "what the Cocon desktop really uses. What you do not need can be turned off "
@@ -726,7 +762,7 @@ msgstr ""
 "toplam kısmında yazan Cocon masaüstünün gerçek kullanımı gösterirİhtiyacınız "
 "olmayanları Başlangıçtan kapatabilirsiniz."
 
-#: ../src/cocon-prefs.c:2299
+#: ../src/cocon-prefs.c:2376
 msgid "Cocon Desktop Preferences"
 msgstr "Cocon Masaüstü Ayarları"
 

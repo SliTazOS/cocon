@@ -261,9 +261,88 @@ static GtkWidget *g_light_btn, *g_dark_btn;
 static gboolean theme_is_dark(void) {
     char *name = NULL;
     g_object_get(gtk_settings_get_default(), "gtk-theme-name", &name, NULL);
-    gboolean dark = name && !strcmp(name, THEME_DARK);
+    gboolean dark = name && g_str_has_prefix(name, THEME_DARK);
     g_free(name);
     return dark;
+}
+
+/* Accent: cocon-ctrl names the theme of an accent <theme>-<rrggbb>, the
+ * SliTaz orange keeps the plain name. The dots show the one in use. */
+static const struct { const char *hex, *name; } accents[] = {
+    { "#fcaf3e", N_("SliTaz orange") }, { "#3584e4", N_("Blue") },
+    { "#2ec27e", N_("Green") },         { "#9141ac", N_("Purple") },
+    { "#8c1d40", N_("Burgundy") },      { "#6d7380", N_("Slate") },
+};
+#define N_ACCENTS G_N_ELEMENTS(accents)
+static GtkWidget *g_accent_dot[N_ACCENTS];
+
+static int accent_current(void) {
+    char *name = NULL;
+    g_object_get(gtk_settings_get_default(), "gtk-theme-name", &name, NULL);
+    const char *dash = name ? strrchr(name, '-') : NULL;
+    int cur = 0;
+    if (dash && strlen(dash + 1) == 6)
+        for (unsigned i = 1; i < N_ACCENTS; i++)
+            if (!g_ascii_strcasecmp(dash + 1, accents[i].hex + 1))
+                cur = i;
+    g_free(name);
+    return cur;
+}
+
+static gboolean on_dot_draw(GtkWidget *w, cairo_t *cr, gpointer u) {
+    int i = GPOINTER_TO_INT(u);
+    double cx = gtk_widget_get_allocated_width(w) / 2.0;
+    double cy = gtk_widget_get_allocated_height(w) / 2.0;
+    GdkRGBA c;
+    gdk_rgba_parse(&c, accents[i].hex);
+    if (i == accent_current()) {           /* ring in the text color */
+        GdkRGBA fg;
+        gtk_style_context_get_color(gtk_widget_get_style_context(w),
+                                    gtk_widget_get_state_flags(w), &fg);
+        gdk_cairo_set_source_rgba(cr, &fg);
+        cairo_set_line_width(cr, 2);
+        cairo_arc(cr, cx, cy, 13, 0, 2 * G_PI);
+        cairo_stroke(cr);
+    }
+    gdk_cairo_set_source_rgba(cr, &c);
+    cairo_arc(cr, cx, cy, 10, 0, 2 * G_PI);
+    cairo_fill(cr);
+    return FALSE;
+}
+
+static void accent_sync(void) {
+    for (unsigned i = 0; i < N_ACCENTS; i++)
+        if (g_accent_dot[i]) gtk_widget_queue_draw(g_accent_dot[i]);
+}
+
+static void on_accent(GtkButton *b, gpointer u) {
+    (void)b;
+    int i = GPOINTER_TO_INT(u);
+    if (i == accent_current()) return;
+    /* argv, not a command line: a word starting with # is a comment there */
+    char *argv[] = { "cocon-ctrl", "--accent", (char *)(i ? accents[i].hex : "default"), NULL };
+    GError *e = NULL;
+    if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &e)) {
+        g_printerr("cocon-prefs: cocon-ctrl: %s\n", e->message);
+        g_error_free(e);
+    }
+}
+
+static GtkWidget *accent_dots(void) {
+    GtkWidget *bb = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+    for (unsigned i = 0; i < N_ACCENTS; i++) {
+        GtkWidget *b = gtk_button_new();
+        gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+        gtk_widget_set_tooltip_text(b, _(accents[i].name));
+        GtkWidget *d = gtk_drawing_area_new();
+        gtk_widget_set_size_request(d, 30, 30);
+        g_signal_connect(d, "draw", G_CALLBACK(on_dot_draw), GINT_TO_POINTER(i));
+        gtk_container_add(GTK_CONTAINER(b), d);
+        g_signal_connect(b, "clicked", G_CALLBACK(on_accent), GINT_TO_POINTER(i));
+        gtk_box_pack_start(GTK_BOX(bb), b, FALSE, FALSE, 0);
+        g_accent_dot[i] = d;
+    }
+    return bb;
 }
 
 /* follows cocon-ctrl too: the theme reaches us through xsettings */
@@ -280,6 +359,7 @@ static void wall_sync(void);
 static void on_theme_notify(GObject *o, GParamSpec *ps, gpointer u) {
     (void)o; (void)ps; (void)u;
     if (g_dark_btn) style_sync();
+    accent_sync();
     wall_sync();                          /* "(in use)" follows the mode */
 }
 
@@ -628,10 +708,8 @@ static void page_appearance(void) {
         g_signal_connect(gtk_settings_get_default(), "notify::gtk-theme-name",
                          G_CALLBACK(on_theme_notify), NULL);
         row(list, _("Mode"), _("Windows, icons, panel and terminals"), bb);
+        row(list, _("Accent"), _("Selections, menus and highlights"), accent_dots());
     }
-
-    fonts_section(box);
-    cursor_section(box);
 
     if (have("cocon-files")) {
         g_walls[1].dark = TRUE;
@@ -651,6 +729,9 @@ static void page_appearance(void) {
         g_object_unref(f);
         g_free(path);
     }
+
+    fonts_section(box);
+    cursor_section(box);
 }
 
 /* ---------- Panel ---------- */

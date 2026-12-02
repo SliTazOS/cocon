@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:25+0100\n"
+"POT-Creation-Date: 2026-12-02 13:50+0100\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
 "Last-Translator: SliTaz Chinese translation contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -17,625 +17,660 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-prefs.c:362
+#: ../src/cocon-prefs.c:272
+msgid "SliTaz orange"
+msgstr ""
+
+#: ../src/cocon-prefs.c:272
+msgid "Blue"
+msgstr ""
+
+#: ../src/cocon-prefs.c:273
+msgid "Green"
+msgstr ""
+
+#: ../src/cocon-prefs.c:273
+msgid "Purple"
+msgstr ""
+
+#: ../src/cocon-prefs.c:274
+msgid "Burgundy"
+msgstr ""
+
+#: ../src/cocon-prefs.c:274
+msgid "Slate"
+msgstr ""
+
+#: ../src/cocon-prefs.c:438
 msgid "Dark mode (in use)"
 msgstr "深色模式（当前使用）"
 
-#: ../src/cocon-prefs.c:362
+#: ../src/cocon-prefs.c:438
 msgid "Light mode (in use)"
 msgstr "浅色模式（当前使用）"
 
-#: ../src/cocon-prefs.c:363
+#: ../src/cocon-prefs.c:439
 msgid "Dark mode"
 msgstr "深色模式"
 
-#: ../src/cocon-prefs.c:363
+#: ../src/cocon-prefs.c:439
 msgid "Light mode"
 msgstr "浅色模式"
 
-#: ../src/cocon-prefs.c:408
+#: ../src/cocon-prefs.c:484
 msgid "Choose a wallpaper"
 msgstr "选择壁纸"
 
-#: ../src/cocon-prefs.c:410
+#: ../src/cocon-prefs.c:486
 msgid "Images"
 msgstr "图片"
 
-#: ../src/cocon-prefs.c:416
+#: ../src/cocon-prefs.c:492
 msgid "Image"
 msgstr "图像"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Fill"
 msgstr "填充"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Fit"
 msgstr "适应"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Center"
 msgstr "居中"
 
-#: ../src/cocon-prefs.c:418
+#: ../src/cocon-prefs.c:494
 msgid "Tile"
 msgstr "平铺"
 
-#: ../src/cocon-prefs.c:419
+#: ../src/cocon-prefs.c:495
 msgid "Stretch"
 msgstr "拉伸"
 
-#: ../src/cocon-prefs.c:419
+#: ../src/cocon-prefs.c:495
 msgid "Color only"
 msgstr "纯色"
 
-#: ../src/cocon-prefs.c:422
+#: ../src/cocon-prefs.c:498
 msgid "Placement"
 msgstr "位置"
 
-#: ../src/cocon-prefs.c:424
+#: ../src/cocon-prefs.c:500
 msgid "Background color"
 msgstr "背景颜色"
 
-#: ../src/cocon-prefs.c:424
+#: ../src/cocon-prefs.c:500
 msgid "Around the image, or alone"
 msgstr "图像周围或纯色背景"
 
-#: ../src/cocon-prefs.c:504 ../src/cocon-prefs.c:505
+#: ../src/cocon-prefs.c:580 ../src/cocon-prefs.c:581
 msgid "None"
 msgstr ""
 
-#: ../src/cocon-prefs.c:504
+#: ../src/cocon-prefs.c:580
 msgid "Slight"
 msgstr ""
 
-#: ../src/cocon-prefs.c:504
+#: ../src/cocon-prefs.c:580
 msgid "Medium"
 msgstr ""
 
-#: ../src/cocon-prefs.c:504
+#: ../src/cocon-prefs.c:580
 msgid "Full"
 msgstr ""
 
-#: ../src/cocon-prefs.c:505
+#: ../src/cocon-prefs.c:581
 msgid "RGB (most screens)"
 msgstr ""
 
-#: ../src/cocon-prefs.c:505
+#: ../src/cocon-prefs.c:581
 msgid "BGR"
 msgstr ""
 
-#: ../src/cocon-prefs.c:506
+#: ../src/cocon-prefs.c:582
 msgid "Vertical RGB"
 msgstr ""
 
-#: ../src/cocon-prefs.c:506
+#: ../src/cocon-prefs.c:582
 msgid "Vertical BGR"
 msgstr ""
 
-#: ../src/cocon-prefs.c:507
+#: ../src/cocon-prefs.c:583
 msgid "Fonts"
 msgstr ""
 
-#: ../src/cocon-prefs.c:513
+#: ../src/cocon-prefs.c:589
 msgid "Interface font"
 msgstr ""
 
-#: ../src/cocon-prefs.c:513
+#: ../src/cocon-prefs.c:589
 msgid "Menus, buttons and window text"
 msgstr ""
 
-#: ../src/cocon-prefs.c:520
+#: ../src/cocon-prefs.c:596
 msgid "Smooth edges"
 msgstr ""
 
-#: ../src/cocon-prefs.c:520
+#: ../src/cocon-prefs.c:596
 msgid "Antialiasing"
 msgstr ""
 
-#: ../src/cocon-prefs.c:532
+#: ../src/cocon-prefs.c:608
 msgid "Hinting"
 msgstr ""
 
-#: ../src/cocon-prefs.c:532
+#: ../src/cocon-prefs.c:608
 msgid "Fits the letters to the pixel grid: sharper, less faithful"
 msgstr ""
 
-#: ../src/cocon-prefs.c:538
+#: ../src/cocon-prefs.c:614
 msgid "Subpixel"
 msgstr ""
 
-#: ../src/cocon-prefs.c:538
+#: ../src/cocon-prefs.c:614
 msgid "Order of the color dots of the screen; none for a projector or a CRT"
 msgstr ""
 
-#: ../src/cocon-prefs.c:579
+#: ../src/cocon-prefs.c:655
 msgid "Cursor"
 msgstr ""
 
-#: ../src/cocon-prefs.c:597
+#: ../src/cocon-prefs.c:673
 msgid "Theme"
 msgstr ""
 
-#: ../src/cocon-prefs.c:597
+#: ../src/cocon-prefs.c:673
 msgid "The desktop and the window frames follow at the next login"
 msgstr ""
 
-#: ../src/cocon-prefs.c:610
+#: ../src/cocon-prefs.c:686
 msgid "Size"
 msgstr ""
 
-#: ../src/cocon-prefs.c:615
+#: ../src/cocon-prefs.c:691
 msgid "Appearance"
 msgstr "外观"
 
-#: ../src/cocon-prefs.c:618
+#: ../src/cocon-prefs.c:694
 msgid "Style"
 msgstr "样式"
 
-#: ../src/cocon-prefs.c:621
+#: ../src/cocon-prefs.c:697
 msgid "Light"
 msgstr "浅色"
 
-#: ../src/cocon-prefs.c:622
+#: ../src/cocon-prefs.c:698
 msgid "Dark"
 msgstr "深色"
 
-#: ../src/cocon-prefs.c:630
+#: ../src/cocon-prefs.c:706
 msgid "Mode"
 msgstr "模式"
 
-#: ../src/cocon-prefs.c:630
+#: ../src/cocon-prefs.c:706
 msgid "Windows, icons, panel and terminals"
 msgstr "窗口、图标、面板和终端"
 
-#: ../src/cocon-prefs.c:670 ../src/cocon-prefs.c:671 ../src/cocon-prefs.c:2061
+#: ../src/cocon-prefs.c:707
+msgid "Accent"
+msgstr ""
+
+#: ../src/cocon-prefs.c:707
+msgid "Selections, menus and highlights"
+msgstr ""
+
+#: ../src/cocon-prefs.c:747 ../src/cocon-prefs.c:748 ../src/cocon-prefs.c:2138
 msgid "Panel"
 msgstr "面板"
 
-#: ../src/cocon-prefs.c:672
+#: ../src/cocon-prefs.c:749
 msgid "Height"
 msgstr "高度"
 
-#: ../src/cocon-prefs.c:672 ../src/cocon-prefs.c:1001
+#: ../src/cocon-prefs.c:749 ../src/cocon-prefs.c:1078
 msgid "In pixels"
 msgstr "像素"
 
-#: ../src/cocon-prefs.c:673
+#: ../src/cocon-prefs.c:750
 msgid "Clock"
 msgstr "时钟"
 
-#: ../src/cocon-prefs.c:674
+#: ../src/cocon-prefs.c:751
 msgid "Date"
 msgstr "日期"
 
-#: ../src/cocon-prefs.c:674
+#: ../src/cocon-prefs.c:751
 msgid "Short date before the time"
 msgstr "时间前显示简短日期"
 
-#: ../src/cocon-prefs.c:675
+#: ../src/cocon-prefs.c:752
 msgid "Seconds"
 msgstr "秒"
 
-#: ../src/cocon-prefs.c:676
+#: ../src/cocon-prefs.c:753
 msgid "Week numbers"
 msgstr "周数"
 
-#: ../src/cocon-prefs.c:676
+#: ../src/cocon-prefs.c:753
 msgid "In the calendar"
 msgstr "在日历中"
 
-#: ../src/cocon-prefs.c:677
+#: ../src/cocon-prefs.c:754
 msgid "On the right"
 msgstr "靠右"
 
-#: ../src/cocon-prefs.c:677
+#: ../src/cocon-prefs.c:754
 msgid "Off: at the center of the panel"
 msgstr "关闭：在面板中央显示"
 
-#: ../src/cocon-prefs.c:679 ../src/cocon-prefs.c:1611 ../src/cocon-prefs.c:1612
+#: ../src/cocon-prefs.c:756 ../src/cocon-prefs.c:1688 ../src/cocon-prefs.c:1689
 msgid "Windows"
 msgstr "窗口"
 
-#: ../src/cocon-prefs.c:680
+#: ../src/cocon-prefs.c:757
 msgid "Window titles"
 msgstr "窗口标题"
 
-#: ../src/cocon-prefs.c:680
+#: ../src/cocon-prefs.c:757
 msgid "Off: icons only"
 msgstr "关闭：仅显示图标"
 
-#: ../src/cocon-prefs.c:681
+#: ../src/cocon-prefs.c:758
 msgid "Windows of every desktop"
 msgstr "显示所有桌面的窗口"
 
-#: ../src/cocon-prefs.c:682
+#: ../src/cocon-prefs.c:759
 msgid "Notifications"
 msgstr "通知"
 
-#: ../src/cocon-prefs.c:683
+#: ../src/cocon-prefs.c:760
 msgid "Show notifications"
 msgstr "显示通知"
 
-#: ../src/cocon-prefs.c:684
+#: ../src/cocon-prefs.c:761
 msgid "Off: another notification daemon can be used"
 msgstr "关闭：可使用其他通知服务"
 
-#: ../src/cocon-prefs.c:685
+#: ../src/cocon-prefs.c:762
 msgid "Duration"
 msgstr "时长"
 
-#: ../src/cocon-prefs.c:685
+#: ../src/cocon-prefs.c:762
 msgid "Seconds on screen, unless the app sets it"
 msgstr "屏幕上显示的秒数，应用另有设置时除外"
 
-#: ../src/cocon-prefs.c:699
+#: ../src/cocon-prefs.c:776
 msgid "Screen and lock"
 msgstr ""
 
-#: ../src/cocon-prefs.c:700
+#: ../src/cocon-prefs.c:777
 msgid "Screen"
 msgstr ""
 
-#: ../src/cocon-prefs.c:701
+#: ../src/cocon-prefs.c:778
 msgid "Turn the screen off after"
 msgstr ""
 
-#: ../src/cocon-prefs.c:701
+#: ../src/cocon-prefs.c:778
 msgid "Minutes without input, 0 = never"
 msgstr ""
 
-#: ../src/cocon-prefs.c:703 ../src/cocon-prefs.c:1842
+#: ../src/cocon-prefs.c:780 ../src/cocon-prefs.c:1919
 msgid "Session"
 msgstr "会话"
 
-#: ../src/cocon-prefs.c:704
+#: ../src/cocon-prefs.c:781
 msgid "Lock the session after"
 msgstr ""
 
-#: ../src/cocon-prefs.c:705
+#: ../src/cocon-prefs.c:782
 msgid ""
 "Minutes without input, 0 = never. Your windows stay open, your password "
 "unlocks"
 msgstr ""
 
-#: ../src/cocon-prefs.c:707
+#: ../src/cocon-prefs.c:784
 msgid "Lock before suspend"
 msgstr ""
 
-#: ../src/cocon-prefs.c:707
+#: ../src/cocon-prefs.c:784
 msgid "From the logout dialog"
 msgstr ""
 
-#: ../src/cocon-prefs.c:709
+#: ../src/cocon-prefs.c:786
 msgid "Lock now"
 msgstr ""
 
-#: ../src/cocon-prefs.c:709
+#: ../src/cocon-prefs.c:786
 msgid "Also with Super+L"
 msgstr ""
 
-#: ../src/cocon-prefs.c:710
+#: ../src/cocon-prefs.c:787
 msgid "Lock"
 msgstr ""
 
-#: ../src/cocon-prefs.c:911
+#: ../src/cocon-prefs.c:988
 msgid "Add an application"
 msgstr "添加应用程序"
 
-#: ../src/cocon-prefs.c:916
+#: ../src/cocon-prefs.c:993
 msgid "Search applications…"
 msgstr "搜索应用程序…"
 
-#: ../src/cocon-prefs.c:959
+#: ../src/cocon-prefs.c:1036
 msgid "Move up"
 msgstr "上移"
 
-#: ../src/cocon-prefs.c:961
+#: ../src/cocon-prefs.c:1038
 msgid "Move down"
 msgstr "下移"
 
-#: ../src/cocon-prefs.c:968
+#: ../src/cocon-prefs.c:1045
 msgid "Remove from the dock"
 msgstr "从 Dock 移除"
 
-#: ../src/cocon-prefs.c:972
+#: ../src/cocon-prefs.c:1049
 msgid "No favorite yet: add one below"
 msgstr "还没有收藏项：请在下方添加"
 
-#: ../src/cocon-prefs.c:984
+#: ../src/cocon-prefs.c:1061
 msgid "Add to the dock"
 msgstr "添加到 Dock"
 
-#: ../src/cocon-prefs.c:995 ../src/cocon-prefs.c:996 ../src/cocon-prefs.c:2062
+#: ../src/cocon-prefs.c:1072 ../src/cocon-prefs.c:1073
+#: ../src/cocon-prefs.c:2139
 msgid "Dock"
 msgstr ""
 
-#: ../src/cocon-prefs.c:1000
+#: ../src/cocon-prefs.c:1077
 msgid "Show the dock"
 msgstr "显示 Dock"
 
-#: ../src/cocon-prefs.c:1000
+#: ../src/cocon-prefs.c:1077
 msgid "At the bottom, hidden when a window covers it"
 msgstr "位于底部，被窗口遮挡时自动隐藏"
 
-#: ../src/cocon-prefs.c:1001
+#: ../src/cocon-prefs.c:1078
 msgid "Icon size"
 msgstr "图标大小"
 
-#: ../src/cocon-prefs.c:1003
+#: ../src/cocon-prefs.c:1080
 msgid "Favorites"
 msgstr "收藏夹"
 
-#: ../src/cocon-prefs.c:1004
+#: ../src/cocon-prefs.c:1081
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "与 Dash 共用：同一列表也会显示在其收藏夹中"
 
-#: ../src/cocon-prefs.c:1031
+#: ../src/cocon-prefs.c:1108
 msgid "Web browser"
 msgstr "网页浏览器"
 
-#: ../src/cocon-prefs.c:1032
+#: ../src/cocon-prefs.c:1109
 msgid "Terminal"
 msgstr "终端"
 
-#: ../src/cocon-prefs.c:1033
+#: ../src/cocon-prefs.c:1110
 msgid "Text editor"
 msgstr "文本编辑器"
 
-#: ../src/cocon-prefs.c:1150 ../src/cocon-prefs.c:2064
+#: ../src/cocon-prefs.c:1227 ../src/cocon-prefs.c:2141
 msgid "Applications"
 msgstr "应用程序"
 
-#: ../src/cocon-prefs.c:1151
+#: ../src/cocon-prefs.c:1228
 msgid "Default applications"
 msgstr "默认应用程序"
 
-#: ../src/cocon-prefs.c:1356
+#: ../src/cocon-prefs.c:1433
 msgid "Mouse and keyboard"
 msgstr "鼠标和键盘"
 
-#: ../src/cocon-prefs.c:1358
+#: ../src/cocon-prefs.c:1435
 msgid "Mouse"
 msgstr "鼠标"
 
-#: ../src/cocon-prefs.c:1359 ../src/cocon-prefs.c:1383
+#: ../src/cocon-prefs.c:1436 ../src/cocon-prefs.c:1460
 msgid "Slow"
 msgstr "慢"
 
-#: ../src/cocon-prefs.c:1359 ../src/cocon-prefs.c:1383
+#: ../src/cocon-prefs.c:1436 ../src/cocon-prefs.c:1460
 msgid "Fast"
 msgstr "快"
 
-#: ../src/cocon-prefs.c:1361
+#: ../src/cocon-prefs.c:1438
 msgid "Pointer speed"
 msgstr "指针速度"
 
-#: ../src/cocon-prefs.c:1365
+#: ../src/cocon-prefs.c:1442
 msgid "Left-handed"
 msgstr "左手习惯"
 
-#: ../src/cocon-prefs.c:1365
+#: ../src/cocon-prefs.c:1442
 msgid "Swap the left and right buttons"
 msgstr "交换左右键"
 
-#: ../src/cocon-prefs.c:1368
+#: ../src/cocon-prefs.c:1445
 msgid "Touchpad"
 msgstr "触摸板"
 
-#: ../src/cocon-prefs.c:1372
+#: ../src/cocon-prefs.c:1449
 msgid "Tap to click"
 msgstr "轻触以单击"
 
-#: ../src/cocon-prefs.c:1376
+#: ../src/cocon-prefs.c:1453
 msgid "Natural scrolling"
 msgstr "自然滚动"
 
-#: ../src/cocon-prefs.c:1376
+#: ../src/cocon-prefs.c:1453
 msgid "Content follows the fingers"
 msgstr "内容跟随手指滚动"
 
-#: ../src/cocon-prefs.c:1379
+#: ../src/cocon-prefs.c:1456
 msgid "Keyboard"
 msgstr "键盘"
 
-#: ../src/cocon-prefs.c:1380
+#: ../src/cocon-prefs.c:1457
 msgid "Short"
 msgstr "短"
 
-#: ../src/cocon-prefs.c:1380
+#: ../src/cocon-prefs.c:1457
 msgid "Long"
 msgstr "长"
 
-#: ../src/cocon-prefs.c:1382
+#: ../src/cocon-prefs.c:1459
 msgid "Repeat delay"
 msgstr "重复延迟"
 
-#: ../src/cocon-prefs.c:1382
+#: ../src/cocon-prefs.c:1459
 msgid "Before a held key repeats"
 msgstr "按住按键后开始重复前的延迟"
 
-#: ../src/cocon-prefs.c:1385
+#: ../src/cocon-prefs.c:1462
 msgid "Repeat speed"
 msgstr "重复速度"
 
-#: ../src/cocon-prefs.c:1386
+#: ../src/cocon-prefs.c:1463
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "键盘布局属于系统设置，请查看 trame。"
 
-#: ../src/cocon-prefs.c:1545
+#: ../src/cocon-prefs.c:1622
 msgid "Applications (Dash)"
 msgstr "应用程序菜单（Dash）"
 
-#: ../src/cocon-prefs.c:1546 ../src/cocon-prefs.c:2063
+#: ../src/cocon-prefs.c:1623 ../src/cocon-prefs.c:2140
 msgid "Quick settings"
 msgstr "快捷设置"
 
-#: ../src/cocon-prefs.c:1547
+#: ../src/cocon-prefs.c:1624
 msgid "Switch between windows"
 msgstr "切换窗口"
 
-#: ../src/cocon-prefs.c:1548
+#: ../src/cocon-prefs.c:1625
 msgid "Close the window"
 msgstr "关闭窗口"
 
-#: ../src/cocon-prefs.c:1549
+#: ../src/cocon-prefs.c:1626
 msgid "Show the desktop"
 msgstr "显示桌面"
 
-#: ../src/cocon-prefs.c:1550
+#: ../src/cocon-prefs.c:1627
 msgid "Lock the screen"
 msgstr ""
 
-#: ../src/cocon-prefs.c:1551
+#: ../src/cocon-prefs.c:1628
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "屏幕截图（按 Alt 截取窗口，按 Shift 选择区域）"
 
-#: ../src/cocon-prefs.c:1552
+#: ../src/cocon-prefs.c:1629
 msgid "Go to desktop 1 to 4"
 msgstr "切换到桌面 1 至 4"
 
-#: ../src/cocon-prefs.c:1553
+#: ../src/cocon-prefs.c:1630
 msgid "Previous or next desktop"
 msgstr "上一个或下一个桌面"
 
-#: ../src/cocon-prefs.c:1554
+#: ../src/cocon-prefs.c:1631
 msgid "On the desktop: previous or next desktop"
 msgstr "在桌面上：切换到上一个或下一个桌面"
 
-#: ../src/cocon-prefs.c:1555
+#: ../src/cocon-prefs.c:1632
 msgid "On a window: previous or next desktop"
 msgstr "在窗口上：将窗口移至上一个或下一个桌面"
 
-#: ../src/cocon-prefs.c:1558
+#. key names that differ on French keyboards (Maj, Impr. écran…)
+#: ../src/cocon-prefs.c:1635
 msgid "Shift"
 msgstr ""
 
-#: ../src/cocon-prefs.c:1558
+#: ../src/cocon-prefs.c:1635
 msgid "Print"
 msgstr ""
 
-#: ../src/cocon-prefs.c:1558
+#: ../src/cocon-prefs.c:1635
 msgid "Wheel"
 msgstr "滚轮"
 
-#: ../src/cocon-prefs.c:1587
+#: ../src/cocon-prefs.c:1664
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: ../src/cocon-prefs.c:1589
+#: ../src/cocon-prefs.c:1666
 msgid "Most used"
 msgstr "最常用"
 
-#: ../src/cocon-prefs.c:1595
+#. the one thing a new user cannot guess
+#: ../src/cocon-prefs.c:1672
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Super 键带有 Windows 标志，位于 Ctrl 和 Alt 之间。"
 
-#: ../src/cocon-prefs.c:1603
+#: ../src/cocon-prefs.c:1680
 msgid "More help"
 msgstr "更多帮助"
 
-#: ../src/cocon-prefs.c:1604 ../src/cocon-prefs.c:2068
+#: ../src/cocon-prefs.c:1681 ../src/cocon-prefs.c:2145
 msgid "Welcome to SliTaz"
 msgstr "欢迎使用 SliTaz"
 
-#: ../src/cocon-prefs.c:1604
+#: ../src/cocon-prefs.c:1681
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "入门指南、手册、论坛和问题反馈"
 
-#: ../src/cocon-prefs.c:1605
+#: ../src/cocon-prefs.c:1682
 msgid "Open"
 msgstr "打开"
 
-#: ../src/cocon-prefs.c:1618
+#: ../src/cocon-prefs.c:1695
 msgid "Rounded corners"
 msgstr "圆角"
 
-#: ../src/cocon-prefs.c:1618
+#: ../src/cocon-prefs.c:1695
 msgid "Maximized windows keep square corners"
 msgstr "最大化窗口仍使用直角"
 
-#: ../src/cocon-prefs.c:1624
+#: ../src/cocon-prefs.c:1701
 msgid "Focus follows the mouse"
 msgstr "焦点跟随鼠标"
 
-#: ../src/cocon-prefs.c:1625
+#: ../src/cocon-prefs.c:1702
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "指针进入窗口时，该窗口获得键盘焦点"
 
-#: ../src/cocon-prefs.c:1626
+#: ../src/cocon-prefs.c:1703
 msgid "Desktops"
 msgstr "桌面"
 
-#: ../src/cocon-prefs.c:1632
+#: ../src/cocon-prefs.c:1709
 msgid "Number of desktops"
 msgstr "桌面数量"
 
-#: ../src/cocon-prefs.c:1632
+#: ../src/cocon-prefs.c:1709
 msgid "Shown as buttons in the panel"
 msgstr "以按钮形式显示在面板上"
 
-#: ../src/cocon-prefs.c:1634
+#: ../src/cocon-prefs.c:1711
 msgid "More"
 msgstr "更多"
 
-#: ../src/cocon-prefs.c:1635
+#: ../src/cocon-prefs.c:1712
 msgid "Openbox settings"
 msgstr "Openbox 设置"
 
-#: ../src/cocon-prefs.c:1635
+#: ../src/cocon-prefs.c:1712
 msgid "Window themes, title bar, margins…"
 msgstr "窗口主题、标题栏、边距…"
 
-#: ../src/cocon-prefs.c:1636
+#: ../src/cocon-prefs.c:1713
 msgid "More options…"
 msgstr "更多选项…"
 
-#: ../src/cocon-prefs.c:1748
+#: ../src/cocon-prefs.c:1825
 msgid "Saved"
 msgstr "已保存"
 
-#: ../src/cocon-prefs.c:1748
+#: ../src/cocon-prefs.c:1825
 msgid "Not saved"
 msgstr "未保存"
 
-#: ../src/cocon-prefs.c:1829
+#: ../src/cocon-prefs.c:1906
 msgid "Login"
 msgstr "登录"
 
-#: ../src/cocon-prefs.c:1830
+#: ../src/cocon-prefs.c:1907
 msgid "Automatic login"
 msgstr "自动登录"
 
-#: ../src/cocon-prefs.c:1832
+#: ../src/cocon-prefs.c:1909
 msgid "Nobody"
 msgstr "不自动登录"
 
-#: ../src/cocon-prefs.c:1840
+#: ../src/cocon-prefs.c:1917
 msgid "User"
 msgstr "用户"
 
-#: ../src/cocon-prefs.c:1840
+#: ../src/cocon-prefs.c:1917
 msgid "Logged in without a password, once per boot"
 msgstr "每次启动时无需密码登录一次"
 
-#: ../src/cocon-prefs.c:1841
+#: ../src/cocon-prefs.c:1918
 msgid "Last session used"
 msgstr "上次使用的会话"
 
-#: ../src/cocon-prefs.c:1842
+#: ../src/cocon-prefs.c:1919
 msgid "The desktop it opens: Cocon, LXDE, Openbox…"
 msgstr "登录后启动的桌面：Cocon、LXDE、Openbox…"
 
-#: ../src/cocon-prefs.c:1846
+#: ../src/cocon-prefs.c:1923
 msgid "Save"
 msgstr "保存"
 
-#: ../src/cocon-prefs.c:1851
+#: ../src/cocon-prefs.c:1928
 msgid "Needs the administrator password"
 msgstr "需要管理员密码"
 
-#: ../src/cocon-prefs.c:1860
+#: ../src/cocon-prefs.c:1937
 msgid ""
 "The login manager is not cocon-dm: these settings apply once "
 "LOGIN_MANAGER=\"cocon-dm\" is set in /etc/rcS.conf."
@@ -643,75 +678,75 @@ msgstr ""
 "当前登录管理器不是 cocon-dm。只有在 /etc/rcS.conf 中将 LOGIN_MANAGER=\"cocon-"
 "dm\" 后，这些设置才会生效。"
 
-#: ../src/cocon-prefs.c:2007
+#: ../src/cocon-prefs.c:2084
 msgid "Remove from startup"
 msgstr "从启动项中移除"
 
-#: ../src/cocon-prefs.c:2020
+#: ../src/cocon-prefs.c:2097
 msgid "Nothing to start besides the desktop itself"
 msgstr "除桌面本身外没有其他启动项"
 
-#: ../src/cocon-prefs.c:2032
+#: ../src/cocon-prefs.c:2109
 msgid "Start with the session"
 msgstr "随会话启动"
 
-#: ../src/cocon-prefs.c:2043
+#: ../src/cocon-prefs.c:2120
 msgid "Startup"
 msgstr "启动项"
 
-#: ../src/cocon-prefs.c:2044
+#: ../src/cocon-prefs.c:2121
 msgid "Started with the session"
 msgstr "随会话启动"
 
-#: ../src/cocon-prefs.c:2060
+#: ../src/cocon-prefs.c:2137
 msgid "Files and desktop"
 msgstr "文件和桌面"
 
-#: ../src/cocon-prefs.c:2065
+#: ../src/cocon-prefs.c:2142
 msgid "System Monitor"
 msgstr "系统监视器"
 
-#: ../src/cocon-prefs.c:2066
+#: ../src/cocon-prefs.c:2143
 msgid "Media Player"
 msgstr "媒体播放器"
 
-#: ../src/cocon-prefs.c:2067
+#: ../src/cocon-prefs.c:2144
 msgid "Screenshot"
 msgstr "屏幕截图"
 
-#: ../src/cocon-prefs.c:2178
+#: ../src/cocon-prefs.c:2255
 #, c-format
 msgid "%.1f MiB"
 msgstr ""
 
-#: ../src/cocon-prefs.c:2212
+#: ../src/cocon-prefs.c:2289
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] "%s，%d 个进程"
 
-#: ../src/cocon-prefs.c:2221
+#: ../src/cocon-prefs.c:2298
 msgid "No Cocon tool is running"
 msgstr "没有正在运行的 Cocon 工具"
 
-#: ../src/cocon-prefs.c:2224
+#: ../src/cocon-prefs.c:2301
 msgid "Total"
 msgstr "总计"
 
-#: ../src/cocon-prefs.c:2241
+#: ../src/cocon-prefs.c:2318
 #, c-format
 msgid "%s, %.1f %% of the RAM"
 msgstr "%s，占内存 %.1f%%"
 
-#: ../src/cocon-prefs.c:2267
+#: ../src/cocon-prefs.c:2344
 msgid "Memory"
 msgstr "内存"
 
-#: ../src/cocon-prefs.c:2269
+#: ../src/cocon-prefs.c:2346
 msgid "Cocon desktop"
 msgstr "Cocon 桌面"
 
-#: ../src/cocon-prefs.c:2270
+#: ../src/cocon-prefs.c:2347
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
 "what the Cocon desktop really uses. What you do not need can be turned off "
@@ -720,7 +755,7 @@ msgstr ""
 "多个程序共享的内存会在程序间分摊，因此此处总量反映 Cocon 桌面的实际占用。你可"
 "以在“启动”中关闭不需要的项目。"
 
-#: ../src/cocon-prefs.c:2299
+#: ../src/cocon-prefs.c:2376
 msgid "Cocon Desktop Preferences"
 msgstr "Cocon 桌面首选项"
 

@@ -47,7 +47,7 @@ when its tool is installed (no Dock page without cocon-dock).
 
 | Page | Settings | File | Version |
 |------|----------|------|---------|
-| Appearance | light/dark (through `cocon-ctrl --theme`), a wallpaper per mode (image, placement, background color: the mode in use and the slot cocon-ctrl swaps in); interface font, smooth edges, hinting, subpixel order; cursor theme and size | cocon-ctrl's theme files, `files.conf [desktop]`, `gtk-3.0/settings.ini` (cocon-session publishes it live) | v1 |
+| Appearance | light/dark (through `cocon-ctrl --theme`), accent color (six dots, through `cocon-ctrl --accent`), a wallpaper per mode (image, placement, background color: the mode in use and the slot cocon-ctrl swaps in); interface font, smooth edges, hinting, subpixel order; cursor theme and size | cocon-ctrl's theme files, `files.conf [desktop]`, `gtk-3.0/settings.ini` (cocon-session publishes it live) | v1 |
 | Panel | height, date, seconds, week numbers, window titles, windows of every desktop, notifications (on, duration) | `panel.conf` | v1 |
 | Dock | on/off (starts or stops the dock), icon size, favorites: up, down, remove, add from a searchable list of apps | `dock.conf`, `favorites` (shared with the dash) | v1 |
 | Applications | browser, terminal, text editor (no file manager: Cocon always opens folders in Cocon Files, `FILE_MANAGER` only serves the `file-manager` script of plain Openbox and LXDE) | `~/.config/slitaz/applications.conf` | v1 |

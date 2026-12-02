@@ -1049,7 +1049,7 @@ static gboolean theme_is_dark(void) {
         char *name = NULL;
         if (s)
             g_object_get(s, "gtk-theme-name", &name, NULL);
-        dark = name && !strcmp(name, THEME_DARK);
+        dark = name && g_str_has_prefix(name, THEME_DARK);
         g_free(name);
     }
     g_free(c);
@@ -1133,8 +1133,233 @@ out:
     g_free(lf);
 }
 
+/* ---------- Accent color ----------
+ * The SliTaz themes paint their accent with one value, ACCENT_DEF, and a
+ * darker shade, ACCENT_SHADE, and a lighter one, ACCENT_LIGHT (GTK2,
+ * GTK3 and Openbox alike). Another
+ * accent is a copy of the system theme in ~/.themes/<theme>-<rrggbb>
+ * with those values replaced: GTK2 only looks in ~/.themes, GTK3 and
+ * Openbox look there too. The new name is what makes running GTK apps
+ * reload their theme (the same name again reloads nothing). The
+ * warning_color line keeps the orange: a warning stays a warning. */
+#define ACCENT_DEF   "#fcaf3e"
+#define ACCENT_SHADE "#e89a2d"
+#define ACCENT_LIGHT "#ffc56a"      /* hover of a suggested button, dark theme */
+#define SEL_FG       "#1a1c20"      /* text on the accent, dark */
+
+/* "#rrggbb" lowercased, NULL for the default accent */
+static char *accent_get(void) {
+    char *path = home_path(CTRL_CONF);
+    GKeyFile *kf = g_key_file_new();
+    char *a = NULL;
+    if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL))
+        a = g_key_file_get_string(kf, "theme", "accent", NULL);
+    g_key_file_free(kf);
+    g_free(path);
+    if (a) {
+        g_strstrip(a);
+        char *l = g_ascii_strdown(a, -1);
+        g_free(a);
+        a = l;
+        gboolean ok = strlen(a) == 7 && a[0] == '#';
+        for (int i = 1; ok && i < 7; i++)
+            ok = g_ascii_isxdigit(a[i]);
+        if (!ok || !strcmp(a, ACCENT_DEF)) {
+            g_free(a);
+            a = NULL;
+        }
+    }
+    return a;
+}
+
+static void accent_save(const char *hex) {
+    char *path = home_path(CTRL_CONF);
+    char *dir = g_path_get_dirname(path);
+    g_mkdir_with_parents(dir, 0755);
+    GKeyFile *kf = g_key_file_new();
+    g_key_file_load_from_file(kf, path, G_KEY_FILE_KEEP_COMMENTS, NULL);
+    g_key_file_set_string(kf, "theme", "accent", hex);
+    g_key_file_save_to_file(kf, path, NULL);
+    g_key_file_free(kf);
+    g_free(dir);
+    g_free(path);
+}
+
+/* The accent with its darker shade, the text color on it, and its ink:
+ * the accent drawn as text or glyph (Openbox menu title, button hover),
+ * half way to white on a dark theme when the accent is dark too. */
+typedef struct { char acc[8], shade[8], light[8], fg[8], ink[8]; } Accent;
+
+static void accent_colors(const char *acc, gboolean dark, Accent *a) {
+    unsigned r, g, b;
+    sscanf(acc + 1, "%2x%2x%2x", &r, &g, &b);
+    unsigned luma = (r * 299 + g * 587 + b * 114) / 1000;
+    g_strlcpy(a->acc, acc, 8);
+    g_snprintf(a->shade, 8, "#%02x%02x%02x", r * 9 / 10, g * 9 / 10, b * 9 / 10);
+    g_snprintf(a->light, 8, "#%02x%02x%02x", r + (255 - r) / 4, g + (255 - g) / 4,
+               b + (255 - b) / 4);
+    /* light accent (orange, green): dark text, else white */
+    g_strlcpy(a->fg, luma > 140 ? SEL_FG : "#ffffff", 8);
+    if (dark && luma < 120)
+        g_snprintf(a->ink, 8, "#%02x%02x%02x", (r + 255) / 2, (g + 255) / 2, (b + 255) / 2);
+    else
+        g_strlcpy(a->ink, acc, 8);
+}
+
+static char *str_swap(const char *s, const char *from, const char *to) {
+    char **v = g_strsplit(s, from, -1);
+    char *r = g_strjoinv(to, v);
+    g_strfreev(v);
+    return r;
+}
+
+/* line by line: the accent and its shade everywhere but on warning_color,
+ * the text on the accent where it is set */
+static char *accent_text(const char *c, const Accent *a) {
+    GString *gs = g_string_new(NULL);
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        char *l = g_strdup(lines[i]), *t;
+        if (strstr(l, "text.color:") || strstr(l, "image.color:")) {
+            t = str_swap(l, ACCENT_DEF, a->ink); g_free(l); l = t;
+            t = str_swap(l, ACCENT_SHADE, a->ink); g_free(l); l = t;
+        }
+        if (!strstr(l, "warning_color")) {
+            t = str_swap(l, ACCENT_DEF, a->acc); g_free(l); l = t;
+            t = str_swap(l, ACCENT_SHADE, a->shade); g_free(l); l = t;
+            t = str_swap(l, ACCENT_LIGHT, a->light); g_free(l); l = t;
+        }
+        if (strstr(l, "selected_fg_color") || strstr(l, "menu.items.active.text.color")) {
+            t = str_swap(l, SEL_FG, a->fg); g_free(l); l = t;
+        }
+        g_string_append(gs, l);
+        if (lines[i + 1])
+            g_string_append_c(gs, '\n');
+        g_free(l);
+    }
+    g_strfreev(lines);
+    return g_string_free(gs, FALSE);
+}
+
+/* copy a theme tree, recoloring its text files (css, gtkrc, themerc) */
+static void accent_copy(const char *src, const char *dst, const Accent *a) {
+    GDir *d = g_dir_open(src, 0, NULL);
+    const char *n;
+    if (!d)
+        return;
+    g_mkdir_with_parents(dst, 0755);
+    while ((n = g_dir_read_name(d))) {
+        char *s = g_build_filename(src, n, NULL), *t = g_build_filename(dst, n, NULL);
+        if (g_file_test(s, G_FILE_TEST_IS_DIR)) {
+            accent_copy(s, t, a);
+        } else {
+            char *c = NULL;
+            gsize len = 0;
+            if (g_file_get_contents(s, &c, &len, NULL)) {
+                if (g_str_has_suffix(n, ".css") || !strcmp(n, "gtkrc")
+                    || !strcmp(n, "themerc")) {
+                    char *r = accent_text(c, a);
+                    g_file_set_contents(t, r, -1, NULL);
+                    g_free(r);
+                } else {
+                    g_file_set_contents(t, c, len, NULL);
+                }
+                g_free(c);
+            }
+        }
+        g_free(s);
+        g_free(t);
+    }
+    g_dir_close(d);
+}
+
+static void tree_remove(const char *path) {
+    GDir *d = g_dir_open(path, 0, NULL);
+    const char *n;
+    if (d) {
+        while ((n = g_dir_read_name(d))) {
+            char *p = g_build_filename(path, n, NULL);
+            if (g_file_test(p, G_FILE_TEST_IS_DIR) && !g_file_test(p, G_FILE_TEST_IS_SYMLINK))
+                tree_remove(p);
+            else
+                g_unlink(p);
+            g_free(p);
+        }
+        g_dir_close(d);
+    }
+    g_rmdir(path);
+}
+
+/* <base>-<6 hex digits>: a theme of ours */
+static gboolean accent_theme_dir(const char *n) {
+    const char *base[] = { THEME_DARK "-", THEME_LIGHT "-" };
+    for (int b = 0; b < 2; b++) {
+        size_t bl = strlen(base[b]);
+        if (strncmp(n, base[b], bl) || strlen(n + bl) != 6)
+            continue;
+        for (int i = 0; i < 6; i++)
+            if (!g_ascii_isxdigit(n[bl + i]))
+                return FALSE;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* The theme name for a mode with the accent of ctrl.conf: generates the
+ * user copy, drops the ones of other accents. */
+static char *theme_name(gboolean dark) {
+    const char *base = dark ? THEME_DARK : THEME_LIGHT;
+    char *acc = accent_get();
+    char *name = g_strdup(base);
+    char *sys = g_build_filename("/usr/share/themes", base, NULL);
+    char *themes = home_path(".themes");
+    if (acc && g_file_test(sys, G_FILE_TEST_IS_DIR)) {
+        g_free(name);
+        name = g_strdup_printf("%s-%s", base, acc + 1);
+        char *dst = g_build_filename(themes, name, NULL);
+        Accent a;
+        accent_colors(acc, dark, &a);
+        accent_copy(sys, dst, &a);
+        g_free(dst);
+    }
+    GDir *d = g_dir_open(themes, 0, NULL);
+    const char *n;
+    while (d && (n = g_dir_read_name(d))) {
+        if (accent_theme_dir(n) && strcmp(n, name)) {
+            char *p = g_build_filename(themes, n, NULL);
+            tree_remove(p);
+            g_free(p);
+        }
+    }
+    if (d)
+        g_dir_close(d);
+    g_free(themes);
+    g_free(sys);
+    g_free(acc);
+    return name;
+}
+
+/* rc.xml: <name> of a SliTaz theme, accent suffix or not ("SliTaz" is
+ * the classic theme, turned dark only) */
+static void ob_theme_set(const char *ob, gboolean dark, const char *T) {
+    char *c = NULL;
+    if (!g_file_get_contents(ob, &c, NULL, NULL))
+        return;
+    GRegex *re = g_regex_new(dark
+        ? "<name>SliTaz(-Dark|-Light)?(-[0-9a-fA-F]{6})?</name>"
+        : "<name>SliTaz-(Dark|Light)(-[0-9a-fA-F]{6})?</name>", 0, 0, NULL);
+    char *to = g_strdup_printf("<name>%s</name>", T);
+    char *r = g_regex_replace_literal(re, c, -1, 0, to, 0, NULL);
+    if (r && strcmp(r, c))
+        g_file_set_contents(ob, r, -1, NULL);
+    g_free(r);
+    g_free(to);
+    g_regex_unref(re);
+    g_free(c);
+}
+
 static void theme_apply(gboolean dark) {
-    const char *T = dark ? THEME_DARK : THEME_LIGHT;
+    char *T = theme_name(dark);
     const char *I = dark ? ICONS_DARK : ICONS_LIGHT;
     /* read before settings.ini is rewritten: the wallpaper slots need
      * the theme we leave */
@@ -1266,12 +1491,7 @@ static void theme_apply(gboolean dark) {
         g_free(c);
         g_free(so);
     }
-    if (dark) {
-        file_replace(ob, "<name>" THEME_LIGHT "</name>", "<name>" THEME_DARK "</name>");
-        file_replace(ob, "<name>SliTaz</name>", "<name>" THEME_DARK "</name>"); /* classic theme */
-    } else {
-        file_replace(ob, "<name>" THEME_DARK "</name>", "<name>" THEME_LIGHT "</name>");
-    }
+    ob_theme_set(ob, dark, T);
     g_free(ob);
 
     /* lxpanel colors (flip exact known values both ways, touch nothing else) */
@@ -1352,6 +1572,7 @@ static void theme_apply(gboolean dark) {
 
     /* Live reload (best effort, like apply.sh). Skipped in staging mode:
      * these talk to the real session whatever $HOME says. */
+    g_free(T);
     if (getenv("COCON_CTRL_TEST_THEME"))
         return;
     /* xsettings first (theme + icon theme: cocon-session follows
@@ -2376,7 +2597,14 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer 
     char **argv = g_application_command_line_get_arguments(cl, &argc);
     gboolean do_toggle = FALSE, do_show = FALSE, do_hide = FALSE, do_quit = FALSE;
     int theme = -1;
+    char *accent = NULL;
     for (int i = 1; i < argc; i++) {
+        /* --accent #rrggbb|default: cocon-prefs (Appearance) */
+        if (!strcmp(argv[i], "--accent") && i + 1 < argc) {
+            g_free(accent);
+            accent = g_strdup(argv[++i]);
+            continue;
+        }
         /* --theme dark|light: cocon-prefs (Appearance) uses this mode */
         if (!strcmp(argv[i], "--theme") && i + 1 < argc) {
             theme = !strcmp(argv[++i], "dark");
@@ -2395,8 +2623,15 @@ static gint on_cmdline(GApplication *app, GApplicationCommandLine *cl, gpointer 
     }
     g_strfreev(argv);
     if (do_quit) {
+        g_free(accent);
         g_application_quit(app);
         return 0;
+    }
+    if (accent) {
+        accent_save(strcmp(accent, "default") ? accent : ACCENT_DEF);
+        g_free(accent);
+        if (theme < 0)
+            theme = theme_is_dark();
     }
     if (theme >= 0) {
         theme_apply(theme);

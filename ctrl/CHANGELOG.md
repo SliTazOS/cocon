@@ -3,6 +3,14 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Accent color: `--accent #rrggbb|default`, saved in `ctrl.conf`
+  (`[theme] accent`). Another accent than the SliTaz orange is a copy of
+  the system theme in `~/.themes/SliTaz-Dark-<rrggbb>` (or Light) with
+  the accent replaced in GTK2, GTK3 and Openbox; the new theme name makes
+  running GTK apps reload it, Openbox follows on `--reconfigure`.
+  `warning_color` keeps the orange; white text on a dark accent, a lighter
+  ink for Openbox glyphs on the dark theme. Copies of other accents are
+  removed; the dark mode test matches the theme name as a prefix.
 - Dark mode switch: `cocon-session --reload` (Cocon) before
   `lxsession -r` (LXDE). Autostart entry: `X-Cocon-Respawn=true`,
   cocon-session restarts the daemon after a crash.
