@@ -478,7 +478,7 @@ msgstr "_Buraya çıkar"
 
 #: ../src/cocon-files.c:3945
 msgid "Compr_ess…"
-msgstr "Sıkış_tır"
+msgstr "Sıkış_tır…"
 
 #: ../src/cocon-files.c:3947
 msgid "Cu_t"

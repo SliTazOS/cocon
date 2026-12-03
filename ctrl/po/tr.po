@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-ctrl 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:14+0100\n"
-"PO-Revision-Date: 2026-12-02 12:13+0300\n"
+"POT-Creation-Date: 2026-12-03 08:26+0300\n"
+"PO-Revision-Date: 2026-12-03 08:28+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -36,167 +36,167 @@ msgstr "Pil seviyesi kritik"
 msgid "Battery low"
 msgstr "Pil seviyesi düşük"
 
-#: ../src/cocon-ctrl.c:1450
+#: ../src/cocon-ctrl.c:1674
 msgid "Easier on the eyes"
 msgstr "Görmesi kolay"
 
-#: ../src/cocon-ctrl.c:1450
+#: ../src/cocon-ctrl.c:1674
 msgid "Bright and clear"
 msgstr "Parlak ve berrak"
 
-#: ../src/cocon-ctrl.c:1504
+#: ../src/cocon-ctrl.c:1728
 #, c-format
 msgid "%s · %d%%"
 msgstr "%s · %%%d"
 
-#: ../src/cocon-ctrl.c:1507 ../src/cocon-ctrl.c:1567 ../src/cocon-ctrl.c:1576
-#: ../src/cocon-ctrl.c:1703
+#: ../src/cocon-ctrl.c:1731 ../src/cocon-ctrl.c:1791 ../src/cocon-ctrl.c:1800
+#: ../src/cocon-ctrl.c:1927
 msgid "On"
 msgstr "Açık"
 
-#: ../src/cocon-ctrl.c:1507 ../src/cocon-ctrl.c:1567 ../src/cocon-ctrl.c:1576
-#: ../src/cocon-ctrl.c:1703
+#: ../src/cocon-ctrl.c:1731 ../src/cocon-ctrl.c:1791 ../src/cocon-ctrl.c:1800
+#: ../src/cocon-ctrl.c:1927
 msgid "Off"
 msgstr "Kapalı"
 
-#: ../src/cocon-ctrl.c:1517
+#: ../src/cocon-ctrl.c:1741
 msgid "Offline"
 msgstr "Çevrimdışı"
 
-#: ../src/cocon-ctrl.c:1527
+#: ../src/cocon-ctrl.c:1751
 #, c-format
 msgid "Wired · %d Gb/s"
 msgstr "Kablolu · %d Gb/s"
 
-#: ../src/cocon-ctrl.c:1528
+#: ../src/cocon-ctrl.c:1752
 #, c-format
 msgid "Wired · %d Mb/s"
 msgstr "Kablolu · %d Mb/s"
 
-#: ../src/cocon-ctrl.c:1529
+#: ../src/cocon-ctrl.c:1753
 msgid "Wired"
 msgstr "Kablolu"
 
-#: ../src/cocon-ctrl.c:1543
+#: ../src/cocon-ctrl.c:1767
 #, c-format
 msgid "%.1f / %.1f GB"
 msgstr "%.1f / %.1f GB"
 
-#: ../src/cocon-ctrl.c:1586
+#: ../src/cocon-ctrl.c:1810
 msgid "No sound device"
 msgstr "Ses cihazı yok"
 
-#: ../src/cocon-ctrl.c:1590
+#: ../src/cocon-ctrl.c:1814
 msgid "Muted"
 msgstr "Sessiz"
 
-#: ../src/cocon-ctrl.c:1591 ../src/cocon-ctrl.c:1606 ../src/cocon-ctrl.c:1748
-#: ../src/cocon-ctrl.c:1810
+#: ../src/cocon-ctrl.c:1815 ../src/cocon-ctrl.c:1830 ../src/cocon-ctrl.c:1972
+#: ../src/cocon-ctrl.c:2034
 #, c-format
 msgid "%d%%"
 msgstr "%%%d"
 
-#: ../src/cocon-ctrl.c:1618
+#: ../src/cocon-ctrl.c:1842
 msgid "Charging"
 msgstr "Şarjda"
 
-#: ../src/cocon-ctrl.c:1619
+#: ../src/cocon-ctrl.c:1843
 msgid "Discharging"
-msgstr "Boşalıyor"
+msgstr "Azalıyor"
 
-#: ../src/cocon-ctrl.c:1620
+#: ../src/cocon-ctrl.c:1844
 msgid "Full"
 msgstr "Dolu"
 
-#: ../src/cocon-ctrl.c:1620
+#: ../src/cocon-ctrl.c:1844
 msgid "Unknown"
 msgstr "Bilinmiyor"
 
-#: ../src/cocon-ctrl.c:1622
+#: ../src/cocon-ctrl.c:1846
 #, c-format
 msgid "%d%% · %s"
 msgstr "%%%d · %s"
 
-#: ../src/cocon-ctrl.c:2067
+#: ../src/cocon-ctrl.c:2291
 msgid "Networks…"
 msgstr "Ağlar…"
 
-#: ../src/cocon-ctrl.c:2072
+#: ../src/cocon-ctrl.c:2296
 msgid "Wi-Fi"
 msgstr "Kablosuz"
 
-#: ../src/cocon-ctrl.c:2080
+#: ../src/cocon-ctrl.c:2304
 msgid "Devices…"
 msgstr "Cihazlar…"
 
-#: ../src/cocon-ctrl.c:2085
+#: ../src/cocon-ctrl.c:2309
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../src/cocon-ctrl.c:2093
+#: ../src/cocon-ctrl.c:2317
 msgid "Dark mode"
 msgstr "Koyu mod"
 
-#: ../src/cocon-ctrl.c:2099
+#: ../src/cocon-ctrl.c:2323
 msgid "Theme not installed"
 msgstr "Tema yüklenmemiş"
 
-#: ../src/cocon-ctrl.c:2114
+#: ../src/cocon-ctrl.c:2338
 msgid "Open mixer (right-click: mute)"
 msgstr "Ses ayarını aç (sağ-tık : sessiz)"
 
-#: ../src/cocon-ctrl.c:2119
+#: ../src/cocon-ctrl.c:2343
 msgid "Sound"
 msgstr "Ses"
 
-#: ../src/cocon-ctrl.c:2126
+#: ../src/cocon-ctrl.c:2350
 msgid "Mixer control driven by the slider"
-msgstr "Kaydırıcının ayarladığı ses denetimi"
+msgstr "Ses denetimi kaydırıcı ile ayarlı"
 
-#: ../src/cocon-ctrl.c:2139
+#: ../src/cocon-ctrl.c:2363
 msgid "Brightness"
 msgstr "Parlaklık"
 
-#: ../src/cocon-ctrl.c:2149
+#: ../src/cocon-ctrl.c:2373
 msgid "Battery"
 msgstr "Pil"
 
-#: ../src/cocon-ctrl.c:2151
+#: ../src/cocon-ctrl.c:2375
 msgid "Network"
 msgstr "Ağ"
 
-#: ../src/cocon-ctrl.c:2152
+#: ../src/cocon-ctrl.c:2376
 msgid "Memory"
 msgstr "Bellek"
 
-#: ../src/cocon-ctrl.c:2170
+#: ../src/cocon-ctrl.c:2394
 msgid "Desktop Preferences"
 msgstr "Masaüstü Tercihleri"
 
-#: ../src/cocon-ctrl.c:2175
+#: ../src/cocon-ctrl.c:2400
 msgid "Packages"
 msgstr "Paketler"
 
-#: ../src/cocon-ctrl.c:2176
+#: ../src/cocon-ctrl.c:2401
 msgid "System"
 msgstr "Sistem"
 
-#: ../src/cocon-ctrl.c:2177
+#: ../src/cocon-ctrl.c:2402
 msgid "Monitor"
 msgstr "Gözlem"
 
-#: ../src/cocon-ctrl.c:2198
+#: ../src/cocon-ctrl.c:2423
 msgid "Lock Screen"
 msgstr "Ekranı kilitle"
 
-#: ../src/cocon-ctrl.c:2213
+#: ../src/cocon-ctrl.c:2438
 msgid "Log Out"
 msgstr "Çık"
 
-#: ../src/cocon-ctrl.c:2214
+#: ../src/cocon-ctrl.c:2439
 msgid "Restart"
 msgstr "Yeniden başlat"
 
-#: ../src/cocon-ctrl.c:2215
+#: ../src/cocon-ctrl.c:2440
 msgid "Shut Down"
 msgstr "Kapat"

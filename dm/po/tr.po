@@ -7,54 +7,59 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-dm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 01:14+0100\n"
-"PO-Revision-Date: 2026-11-05 08:53+0300\n"
-"Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
+"POT-Creation-Date: 2026-12-03 08:14+0300\n"
+"PO-Revision-Date: 2026-12-03 08:26+0300\n"
+"Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Poedit 3.7\n"
+"X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-dm.c:304
+#: ../src/cocon-dm.c:259
+#, no-c-format
+msgid "%A %-d %B"
+msgstr "%-d %B %Y, %A"
+
+#: ../src/cocon-dm.c:305
 msgid "Enter a user name"
 msgstr "Bir kullanıcı adı girin"
 
-#: ../src/cocon-dm.c:310 ../src/cocon-dm.c:330
+#: ../src/cocon-dm.c:311 ../src/cocon-dm.c:331
 msgid "Wrong password"
 msgstr "Yanlış şifre"
 
-#: ../src/cocon-dm.c:320
+#: ../src/cocon-dm.c:321
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
-#: ../src/cocon-dm.c:394
+#: ../src/cocon-dm.c:395
 msgid "Session"
 msgstr "Oturum"
 
-#: ../src/cocon-dm.c:514
+#: ../src/cocon-dm.c:515
 msgid "User"
 msgstr "Kullanıcı"
 
-#: ../src/cocon-dm.c:523
+#: ../src/cocon-dm.c:524
 msgid "Password"
 msgstr "Şifre"
 
-#: ../src/cocon-dm.c:527
+#: ../src/cocon-dm.c:528
 msgid "Log in"
 msgstr "Giriş yap"
 
-#: ../src/cocon-dm.c:539
+#: ../src/cocon-dm.c:540
 #, c-format
 msgid "Live system: user %s, password %s"
 msgstr "Canlı sistem: kullanıcı %s, şifre %s"
 
-#: ../src/cocon-dm.c:556
+#: ../src/cocon-dm.c:557
 msgid "Shut down"
 msgstr "Kapat"
 
-#: ../src/cocon-dm.c:558
+#: ../src/cocon-dm.c:559
 msgid "Restart"
 msgstr "Yeniden başlat"
