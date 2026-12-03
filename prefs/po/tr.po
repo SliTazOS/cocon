@@ -217,11 +217,11 @@ msgstr "Pencereler, simgeler, panel ve uçbirimler"
 
 #: ../src/cocon-prefs.c:711
 msgid "Accent"
-msgstr ""
+msgstr "Renk"
 
 #: ../src/cocon-prefs.c:711
 msgid "Selections, menus and highlights"
-msgstr ""
+msgstr "Seçimler, menüler ve dikkat çekilenler"
 
 #: ../src/cocon-prefs.c:751 ../src/cocon-prefs.c:752 ../src/cocon-prefs.c:2142
 msgid "Panel"
