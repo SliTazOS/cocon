@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-02 13:50+0100\n"
-"PO-Revision-Date: 2026-12-01 12:08+0900\n"
+"PO-Revision-Date: 2026-12-03 09:30+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -19,28 +19,27 @@ msgstr ""
 
 #: ../src/cocon-prefs.c:272
 msgid "SliTaz orange"
-msgstr ""
+msgstr "SliTaz 주황"
 
 #: ../src/cocon-prefs.c:272
 msgid "Blue"
-msgstr ""
+msgstr "파랑"
 
 #: ../src/cocon-prefs.c:273
-#, fuzzy
 msgid "Green"
-msgstr "화면"
+msgstr "초록"
 
 #: ../src/cocon-prefs.c:273
 msgid "Purple"
-msgstr ""
+msgstr "보라"
 
 #: ../src/cocon-prefs.c:274
 msgid "Burgundy"
-msgstr ""
+msgstr "버건디"
 
 #: ../src/cocon-prefs.c:274
 msgid "Slate"
-msgstr ""
+msgstr "청회색"
 
 #: ../src/cocon-prefs.c:438
 msgid "Dark mode (in use)"
@@ -108,87 +107,87 @@ msgstr "그림 둘레 또는 색만"
 
 #: ../src/cocon-prefs.c:580 ../src/cocon-prefs.c:581
 msgid "None"
-msgstr ""
+msgstr "없음"
 
 #: ../src/cocon-prefs.c:580
 msgid "Slight"
-msgstr ""
+msgstr "약함"
 
 #: ../src/cocon-prefs.c:580
 msgid "Medium"
-msgstr ""
+msgstr "중간"
 
 #: ../src/cocon-prefs.c:580
 msgid "Full"
-msgstr ""
+msgstr "강함"
 
 #: ../src/cocon-prefs.c:581
 msgid "RGB (most screens)"
-msgstr ""
+msgstr "RGB (대부분의 화면)"
 
 #: ../src/cocon-prefs.c:581
 msgid "BGR"
-msgstr ""
+msgstr "BGR"
 
 #: ../src/cocon-prefs.c:582
 msgid "Vertical RGB"
-msgstr ""
+msgstr "세로 RGB"
 
 #: ../src/cocon-prefs.c:582
 msgid "Vertical BGR"
-msgstr ""
+msgstr "세로 BGR"
 
 #: ../src/cocon-prefs.c:583
 msgid "Fonts"
-msgstr ""
+msgstr "글꼴"
 
 #: ../src/cocon-prefs.c:589
 msgid "Interface font"
-msgstr ""
+msgstr "화면 글꼴"
 
 #: ../src/cocon-prefs.c:589
 msgid "Menus, buttons and window text"
-msgstr ""
+msgstr "메뉴, 버튼, 창 글자"
 
 #: ../src/cocon-prefs.c:596
 msgid "Smooth edges"
-msgstr ""
+msgstr "가장자리 부드럽게"
 
 #: ../src/cocon-prefs.c:596
 msgid "Antialiasing"
-msgstr ""
+msgstr "안티에일리어싱"
 
 #: ../src/cocon-prefs.c:608
 msgid "Hinting"
-msgstr ""
+msgstr "힌팅"
 
 #: ../src/cocon-prefs.c:608
 msgid "Fits the letters to the pixel grid: sharper, less faithful"
-msgstr ""
+msgstr "글자를 픽셀 격자에 맞춤: 더 선명하지만 원래 모양에서 다소 벗어남"
 
 #: ../src/cocon-prefs.c:614
 msgid "Subpixel"
-msgstr ""
+msgstr "서브픽셀"
 
 #: ../src/cocon-prefs.c:614
 msgid "Order of the color dots of the screen; none for a projector or a CRT"
-msgstr ""
+msgstr "화면 색상 점의 배열 순서. 프로젝터나 CRT에서는 '없음' 선택"
 
 #: ../src/cocon-prefs.c:655
 msgid "Cursor"
-msgstr ""
+msgstr "커서"
 
 #: ../src/cocon-prefs.c:673
 msgid "Theme"
-msgstr ""
+msgstr "테마"
 
 #: ../src/cocon-prefs.c:673
 msgid "The desktop and the window frames follow at the next login"
-msgstr ""
+msgstr "바탕화면과 창 테두리는 다음 로그인 시 적용"
 
 #: ../src/cocon-prefs.c:686
 msgid "Size"
-msgstr ""
+msgstr "크기"
 
 #: ../src/cocon-prefs.c:691
 msgid "Appearance"
@@ -216,11 +215,11 @@ msgstr "창, 아이콘, 패널, 터미널"
 
 #: ../src/cocon-prefs.c:707
 msgid "Accent"
-msgstr ""
+msgstr "강조색"
 
 #: ../src/cocon-prefs.c:707
 msgid "Selections, menus and highlights"
-msgstr ""
+msgstr "선택 영역, 메뉴, 강조 표시"
 
 #: ../src/cocon-prefs.c:747 ../src/cocon-prefs.c:748 ../src/cocon-prefs.c:2138
 msgid "Panel"
@@ -453,7 +452,7 @@ msgstr "왼손잡이"
 
 #: ../src/cocon-prefs.c:1442
 msgid "Swap the left and right buttons"
-msgstr "왼쪽과 오른쪽 단추 바꾸기"
+msgstr "좌우 버튼 바꾸기"
 
 #: ../src/cocon-prefs.c:1445
 msgid "Touchpad"
@@ -611,7 +610,7 @@ msgstr "데스크톱 수"
 
 #: ../src/cocon-prefs.c:1709
 msgid "Shown as buttons in the panel"
-msgstr "패널에 단추로 표시"
+msgstr "패널에 버튼으로 표시"
 
 #: ../src/cocon-prefs.c:1711
 msgid "More"
