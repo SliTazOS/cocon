@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: cocon-edit 1.0\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-29 21:15+0100\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 12:06+0300\n"
 "PO-Revision-Date: 2026-12-02 12:12+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -17,8 +17,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-edit.c:440 ../src/cocon-edit.c:2980 ../src/cocon-edit.c:5227
-#: ../src/cocon-edit.c:5356 ../src/cocon-edit.c:5397
+#: ../src/cocon-edit.c:440 ../src/cocon-edit.c:2980 ../src/cocon-edit.c:5231
+#: ../src/cocon-edit.c:5360 ../src/cocon-edit.c:5401
 msgid "Read only"
 msgstr "Salt okunur"
 
@@ -26,9 +26,9 @@ msgstr "Salt okunur"
 msgid "New file"
 msgstr "Yeni dosya"
 
-#: ../src/cocon-edit.c:446 ../src/cocon-edit.c:5777
+#: ../src/cocon-edit.c:446 ../src/cocon-edit.c:5781
 msgid "Cocon Edit"
-msgstr "Cocon Düzenle"
+msgstr "Cocon Metin"
 
 #: ../src/cocon-edit.c:468
 #, c-format
@@ -71,14 +71,16 @@ msgid "%d of %u"
 msgstr "%d / %u"
 
 #: ../src/cocon-edit.c:787
-#, c-format
 msgid "%u match"
-msgstr "%u sonuç"
+msgid_plural "%u matches"
+msgstr[0] "%u sonuç"
+msgstr[1] "%u sonuç"
 
 #: ../src/cocon-edit.c:939
-#, c-format
 msgid "%d replaced"
-msgstr "%d değiştirildi"
+msgid_plural "%d replaced"
+msgstr[0] "%d değiştirildi"
+msgstr[1] "%d değiştirildi"
 
 #: ../src/cocon-edit.c:1607
 msgid "No comment syntax for this file"
@@ -113,7 +115,7 @@ msgstr "Cocon-su başlatılamadı"
 msgid "You cannot change this file, it is opened read only."
 msgstr "Bu dosyayı değiştiremezsiniz, salt okunur olarak açılır."
 
-#: ../src/cocon-edit.c:3391 ../src/cocon-edit.c:5741
+#: ../src/cocon-edit.c:3391 ../src/cocon-edit.c:5745
 msgid "Edit as _Root"
 msgstr "_Root olarak düzenle"
 
@@ -144,11 +146,11 @@ msgstr "%s kaydedilemedi"
 msgid "_Cancel"
 msgstr "_İptal"
 
-#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:3901 ../src/cocon-edit.c:5862
+#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:3901 ../src/cocon-edit.c:5866
 msgid "_Save"
 msgstr "_Kaydet"
 
-#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:4278 ../src/cocon-edit.c:5838
+#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:4278 ../src/cocon-edit.c:5842
 msgid "_Open"
 msgstr "_Aç"
 
@@ -219,7 +221,7 @@ msgid "Open"
 msgstr "Aç"
 
 #: ../src/cocon-edit.c:4382 ../src/cocon-edit.c:4403 ../src/cocon-edit.c:4482
-#: ../src/cocon-edit.c:5908
+#: ../src/cocon-edit.c:5912
 msgid "Plain Text"
 msgstr "Düz Metin"
 
@@ -231,262 +233,262 @@ msgstr "Süzgeç"
 msgid "_Edit"
 msgstr "_Düzenle"
 
-#: ../src/cocon-edit.c:4509 ../src/cocon-edit.c:5858
+#: ../src/cocon-edit.c:4509 ../src/cocon-edit.c:5862
 msgid "_View"
 msgstr "_Önizleme"
 
-#: ../src/cocon-edit.c:4660
+#: ../src/cocon-edit.c:4664
 msgid "Preferences"
 msgstr "Tercihler"
 
-#: ../src/cocon-edit.c:4670
+#: ../src/cocon-edit.c:4674
 msgid "_Font"
 msgstr "_Yazı tipi"
 
-#: ../src/cocon-edit.c:4679
+#: ../src/cocon-edit.c:4683
 msgid "_Tab width"
 msgstr "_Sekme genişliği"
 
-#: ../src/cocon-edit.c:4691
+#: ../src/cocon-edit.c:4695
 msgid "Insert _spaces for Tab"
 msgstr "Sekme yerine boşluk ekle"
 
-#: ../src/cocon-edit.c:4692
+#: ../src/cocon-edit.c:4696
 msgid "_Wrap lines"
 msgstr "_Satırları sar"
 
-#: ../src/cocon-edit.c:4693
+#: ../src/cocon-edit.c:4697
 msgid "Line _numbers"
 msgstr "Satır _numarası"
 
-#: ../src/cocon-edit.c:4694
+#: ../src/cocon-edit.c:4698
 msgid "Open Markdown files in the _view"
 msgstr "Markdown dosyalarını önizlemede aç"
 
-#: ../src/cocon-edit.c:4695
+#: ../src/cocon-edit.c:4699
 msgid "Markdown _outline"
 msgstr "Markdown başlıkları"
 
-#: ../src/cocon-edit.c:4696
+#: ../src/cocon-edit.c:4700
 msgid "_Reopen the last files when started without any"
 msgstr "_Başlatıldığında son dosyaları yeniden aç"
 
-#: ../src/cocon-edit.c:4747
+#: ../src/cocon-edit.c:4751
 msgid "The help is not installed"
 msgstr "Yardım yüklü değil"
 
-#: ../src/cocon-edit.c:4757
+#: ../src/cocon-edit.c:4761
 msgid "Light text and code editor with a Markdown viewer"
 msgstr "Hafif metin ve kod düzenleyici, Markdown görüntüleyiciyle beraber"
 
-#: ../src/cocon-edit.c:4759
+#: ../src/cocon-edit.c:4763
 msgid "translator-credits"
 msgstr "translator-credits"
 
-#: ../src/cocon-edit.c:4906
+#: ../src/cocon-edit.c:4910
 msgid "_Check"
 msgstr "_Kontrol et"
 
-#: ../src/cocon-edit.c:4907
+#: ../src/cocon-edit.c:4911
 msgid "_Format"
 msgstr "_Biçim"
 
-#: ../src/cocon-edit.c:4924
+#: ../src/cocon-edit.c:4928
 msgid "Output _Panel"
 msgstr "Çıktı _Paneli"
 
-#: ../src/cocon-edit.c:4925
+#: ../src/cocon-edit.c:4929
 msgid "Open the Tools _Folder"
 msgstr "Araçlar _Dizinini Aç"
 
-#: ../src/cocon-edit.c:4926
+#: ../src/cocon-edit.c:4930
 msgid "_Reload the Tools"
 msgstr "_Araçları Yeniden Yükle"
 
-#: ../src/cocon-edit.c:5184
+#: ../src/cocon-edit.c:5188
 #, c-format
 msgid "%s: stopped after %d s"
 msgstr "%s: %d sn sonra durdu"
 
-#: ../src/cocon-edit.c:5185
+#: ../src/cocon-edit.c:5189
 #, c-format
 msgid "%s: stopped"
 msgstr "%s: durdu"
 
-#: ../src/cocon-edit.c:5187
+#: ../src/cocon-edit.c:5191
 #, c-format
 msgid "%s: exit status %d"
 msgstr "%s: çıkış durumu %d"
 
-#: ../src/cocon-edit.c:5191
+#: ../src/cocon-edit.c:5195
 msgid "Check: no problems found"
 msgstr "Kontrol: sorun bulunamadı"
 
-#: ../src/cocon-edit.c:5194
+#: ../src/cocon-edit.c:5198
 #, c-format
 msgid "Check: %s"
 msgstr "Kontrol: %s"
 
-#: ../src/cocon-edit.c:5207
+#: ../src/cocon-edit.c:5211
 msgid "Formatted"
 msgstr "Biçimlendirilmiş"
 
-#: ../src/cocon-edit.c:5209
+#: ../src/cocon-edit.c:5213
 msgid "Format: nothing to change"
 msgstr "Biçim: değiştirilecek bir şey yok"
 
-#: ../src/cocon-edit.c:5215
+#: ../src/cocon-edit.c:5219
 #, c-format
 msgid "Format: %s"
 msgstr "Biçim: %s"
 
-#: ../src/cocon-edit.c:5233 ../src/cocon-edit.c:5256
+#: ../src/cocon-edit.c:5237 ../src/cocon-edit.c:5260
 msgid "Nothing to change"
 msgstr "Değiştirilecek birşey yok"
 
-#: ../src/cocon-edit.c:5317
+#: ../src/cocon-edit.c:5321
 #, c-format
 msgid "Running %s…"
 msgstr "%s çalıştırılıyor…"
 
-#: ../src/cocon-edit.c:5335
+#: ../src/cocon-edit.c:5339
 msgid "An action is already running"
 msgstr "Bir eylem zaten yürütülüyor"
 
-#: ../src/cocon-edit.c:5349
+#: ../src/cocon-edit.c:5353
 #, c-format
 msgid "%s is not for this syntax"
 msgstr "%s bu sözdizimi için değil"
 
-#: ../src/cocon-edit.c:5356
+#: ../src/cocon-edit.c:5360
 msgid "Switch to the source to edit (Ctrl+E)"
 msgstr "Düzenlemek için kaynağa geç (Ctrl+E)"
 
-#: ../src/cocon-edit.c:5394
+#: ../src/cocon-edit.c:5398
 msgid "No checker for this syntax"
 msgstr "Bu sözdizimi için denetleyici yok"
 
-#: ../src/cocon-edit.c:5394
+#: ../src/cocon-edit.c:5398
 msgid "No formatter for this syntax"
 msgstr "Bu sözdizimi için biçimlendirici yok"
 
-#: ../src/cocon-edit.c:5462
+#: ../src/cocon-edit.c:5466
 #, c-format
 msgid "%u tools"
 msgstr "%u araçları"
 
-#: ../src/cocon-edit.c:5493
+#: ../src/cocon-edit.c:5497
 msgid "_Stop"
 msgstr "_Durdur"
 
-#: ../src/cocon-edit.c:5498
+#: ../src/cocon-edit.c:5502
 msgid "Close the panel (Escape)"
 msgstr "Paneli kapat (Kaçış)"
 
-#: ../src/cocon-edit.c:5677
+#: ../src/cocon-edit.c:5681
 msgid "Find"
 msgstr "Bul"
 
-#: ../src/cocon-edit.c:5686
+#: ../src/cocon-edit.c:5690
 msgid "Previous match (Shift+Enter)"
 msgstr "Önceki sonuç (Shift+Enter)"
 
-#: ../src/cocon-edit.c:5688
+#: ../src/cocon-edit.c:5692
 msgid "Next match (Enter)"
 msgstr "Sonraki sonuç (Enter)"
 
-#: ../src/cocon-edit.c:5691
+#: ../src/cocon-edit.c:5695
 msgid "_Match case"
 msgstr "_Tam eşleşme"
 
-#: ../src/cocon-edit.c:5694
+#: ../src/cocon-edit.c:5698
 msgid "Re_gular expression"
 msgstr "Düzenli ifade"
 
-#: ../src/cocon-edit.c:5705
+#: ../src/cocon-edit.c:5709
 msgid "Close (Escape)"
 msgstr "Kapat (Esc)"
 
-#: ../src/cocon-edit.c:5711
+#: ../src/cocon-edit.c:5715
 msgid "Replace with"
 msgstr "Şununla değiştir"
 
-#: ../src/cocon-edit.c:5716
+#: ../src/cocon-edit.c:5720
 msgid "_Replace"
 msgstr "_Değiştir"
 
-#: ../src/cocon-edit.c:5719
+#: ../src/cocon-edit.c:5723
 msgid "Replace _All"
 msgstr "_Tümünü Değiştir"
 
-#: ../src/cocon-edit.c:5740
+#: ../src/cocon-edit.c:5744
 msgid "Save _As…"
 msgstr "_Farklı Kaydet…"
 
-#: ../src/cocon-edit.c:5745
+#: ../src/cocon-edit.c:5749
 msgid "_Find…"
 msgstr "_Bul…"
 
-#: ../src/cocon-edit.c:5746
+#: ../src/cocon-edit.c:5750
 msgid "Find and Re_place…"
 msgstr "Bul ve Değiştir…"
 
-#: ../src/cocon-edit.c:5747
+#: ../src/cocon-edit.c:5751
 msgid "_Go to Line…"
 msgstr "_Satıra Git…"
 
-#: ../src/cocon-edit.c:5751
+#: ../src/cocon-edit.c:5755
 msgid "Toggle _Comment"
 msgstr "_Yorum aç/kapa"
 
-#: ../src/cocon-edit.c:5753
+#: ../src/cocon-edit.c:5757
 msgid "_Tools"
 msgstr "_Araçlar"
 
-#: ../src/cocon-edit.c:5757
+#: ../src/cocon-edit.c:5761
 msgid "_Preferences…"
 msgstr "_Tercihler…"
 
-#: ../src/cocon-edit.c:5761
+#: ../src/cocon-edit.c:5765
 msgid "_Help"
 msgstr "_Yardım"
 
-#: ../src/cocon-edit.c:5762
+#: ../src/cocon-edit.c:5766
 msgid "_About"
 msgstr "_Hakkında"
 
-#: ../src/cocon-edit.c:5839
+#: ../src/cocon-edit.c:5843
 msgid "Open a file (Ctrl+O)"
 msgstr "Dosya aç (Ctrl+O)"
 
-#: ../src/cocon-edit.c:5843
+#: ../src/cocon-edit.c:5847
 msgid "Recent files"
 msgstr "Son dosyalar"
 
-#: ../src/cocon-edit.c:5850
+#: ../src/cocon-edit.c:5854
 msgid "New tab (Ctrl+N)"
 msgstr "Yeni sekme (Ctrl+N)"
 
-#: ../src/cocon-edit.c:5859
+#: ../src/cocon-edit.c:5863
 msgid "Markdown view or source (Ctrl+E)"
 msgstr "Markdown görünümü veya kaynak (Ctrl+E)"
 
-#: ../src/cocon-edit.c:5863
+#: ../src/cocon-edit.c:5867
 msgid "Save (Ctrl+S)"
 msgstr "Kaydet (Ctrl+S)"
 
-#: ../src/cocon-edit.c:5897
+#: ../src/cocon-edit.c:5901
 msgid "Go to line (Ctrl+L)"
 msgstr "Satıra git (Ctrl+L)"
 
-#: ../src/cocon-edit.c:5906
+#: ../src/cocon-edit.c:5910
 msgid "Syntax highlighting"
 msgstr "Sözdizimi vurgulama"
 
-#: ../src/cocon-edit.c:5916
+#: ../src/cocon-edit.c:5920
 msgid "_Line"
 msgstr "_Satır"
 
-#: ../src/cocon-edit.c:5919
+#: ../src/cocon-edit.c:5923
 msgid "line:col"
 msgstr "satır:sütun"
