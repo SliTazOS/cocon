@@ -2690,7 +2690,10 @@ static gpointer op_thread(gpointer data) {
         case OP_TRASH:
             op_label(op, s);
             if (!g_file_trash(s, op->cancel, &e)) {
-                if (g_error_matches(e, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
+                /* glib < 2.60 reports "Unable to find or create trash
+                 * directory" (read-only or root-owned mount) as FAILED */
+                if (g_error_matches(e, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED)
+                    || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_FAILED))
                     op->untrashable = g_list_append(op->untrashable, g_object_ref(s));
                 else
                     op_error(op, s, e);
