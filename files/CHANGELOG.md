@@ -1,6 +1,9 @@
 # cocon-files changelog
 
 ## [Unreleased]
+- No phantom drive: an fstab entry whose device does not exist (the live
+  `/dev/cdrom` on a machine without an optical drive) is no longer shown
+  in the sidebar.
 - Autostart entry (`--desktop`): `X-Cocon-Respawn=true`, cocon-session
   restarts the desktop after a crash.
 - LXTaz is now **Cocon**: lxtaz-files becomes cocon-files (binary, ids, icons,

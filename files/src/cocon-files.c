@@ -4864,17 +4864,52 @@ static void sb_remote_icon(GtkListBoxRow *row) {
     g_free(uri);
 }
 
-/* Bookmarks sidebar (d set): its section only. The other one: all but
- * the bookmarks, and not GIO's own row for a USB mount in /media, ours
- * stands for it. */
+/* An fstab entry whose device is not there: the live fstab lists
+ * /dev/cdrom, which /init links only when the machine has an optical
+ * drive. GIO still shows it, a "cdrom" that cannot mount. */
+static gboolean sb_phantom(GtkListBoxRow *row) {
+    GObjectClass *k = G_OBJECT_GET_CLASS(row);
+    GVolume *v = NULL;
+    GDrive *dr = NULL;
+    char *dev = NULL;
+    if (g_object_class_find_property(k, "volume"))
+        g_object_get(row, "volume", &v, NULL);
+    if (g_object_class_find_property(k, "drive"))
+        g_object_get(row, "drive", &dr, NULL);
+    if (v)
+        dev = g_volume_get_identifier(v, G_VOLUME_IDENTIFIER_KIND_UNIX_DEVICE);
+    else if (dr)
+        dev = g_drive_get_identifier(dr, "unix-device");    /* KIND macro: GLib 2.58 */
+    gboolean gone = dev && g_str_has_prefix(dev, "/dev/") && access(dev, F_OK) != 0;
+    g_free(dev);
+    g_clear_object(&v);
+    g_clear_object(&dr);
+    return gone;
+}
+
+/* Which rows a sidebar shows: all of them (one sidebar), all but the
+ * bookmarks (the one above the USB drives), the bookmarks only. */
+enum { SB_ALL, SB_NO_BM, SB_BM_ONLY };
+
+/* Bookmarks sidebar: its section only. The other ones: no phantom
+ * drive, and with the USB section, no bookmarks and not GIO's own row
+ * for a USB mount in /media, ours stands for it. */
 static gboolean sb_row_visible(GtkListBoxRow *row, gpointer d) {
+    int mode = GPOINTER_TO_INT(d);
     if (!g_object_class_find_property(G_OBJECT_GET_CLASS(row), "uri"))
         return TRUE;
-    if (d || sb_section(row) == SECTION_BOOKMARKS) {
-        if (d && sb_section(row) == SECTION_BOOKMARKS)
-            sb_remote_icon(row);
-        return d && sb_section(row) == SECTION_BOOKMARKS;
+    if (mode == SB_BM_ONLY) {
+        if (sb_section(row) != SECTION_BOOKMARKS)
+            return FALSE;
+        sb_remote_icon(row);
+        return TRUE;
     }
+    if (sb_phantom(row))
+        return FALSE;
+    if (mode == SB_ALL)
+        return TRUE;
+    if (sb_section(row) == SECTION_BOOKMARKS)
+        return FALSE;
     char *uri = NULL, *path = NULL;
     g_object_get(row, "uri", &uri, NULL);
     gboolean show = TRUE;
@@ -5121,7 +5156,7 @@ static GtkWidget *usb_side(Win *w) {
         GtkWidget *lb = find_list_box(sbs[i]);
         if (lb)
             gtk_list_box_set_filter_func(GTK_LIST_BOX(lb), sb_row_visible,
-                                         GINT_TO_POINTER(i), NULL);
+                                         GINT_TO_POINTER(i ? SB_BM_ONLY : SB_NO_BM), NULL);
     }
     gtk_box_pack_start(GTK_BOX(box), w->sidebar, FALSE, FALSE, 0);
     w->usb_list = gtk_list_box_new();
@@ -5691,7 +5726,15 @@ static Win *win_new(GFile *loc) {
     w->paned = gtk_paned_new(GTK_ORIENTATION_HORIZONTAL);
     gtk_box_pack_start(GTK_BOX(vbox), w->paned, TRUE, TRUE, 0);
     w->sidebar = sidebar_new(w);
-    GtkWidget *side = usb_on ? usb_side(w) : w->sidebar;
+    GtkWidget *side = w->sidebar;
+    if (usb_on) {
+        side = usb_side(w);
+    } else {
+        GtkWidget *lb = find_list_box(w->sidebar);
+        if (lb)
+            gtk_list_box_set_filter_func(GTK_LIST_BOX(lb), sb_row_visible,
+                                         GINT_TO_POINTER(SB_ALL), NULL);
+    }
     gtk_paned_pack1(GTK_PANED(w->paned), side, FALSE, FALSE);
 
     GtkWidget *right = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
