@@ -137,26 +137,34 @@ static gboolean read_cpu(guint64 *total, guint64 *idle) {
     return TRUE;
 }
 
-typedef struct { guint64 total, avail, swap_total, swap_free; } Mem;
+typedef struct { guint64 total, used, swap_total, swap_free; } Mem;
 
+/* Used RAM as free(1) counts it: total - free - buffers - cache, cache
+ * being Cached + SReclaimable. Total - MemAvailable says more (the
+ * kernel keeps its reserves out of it): 2 GiB where free says 1.4. */
 static void read_mem(Mem *m) {
     FILE *f = fopen("/proc/meminfo", "r");
     char line[128];
-    guint64 kb;
+    guint64 kb, fr = 0, cache = 0;
     memset(m, 0, sizeof(*m));
     if (!f)
         return;
     while (fgets(line, sizeof(line), f)) {
         if (sscanf(line, "MemTotal: %" G_GUINT64_FORMAT, &kb) == 1)
             m->total = kb * 1024;
-        else if (sscanf(line, "MemAvailable: %" G_GUINT64_FORMAT, &kb) == 1)
-            m->avail = kb * 1024;
+        else if (sscanf(line, "MemFree: %" G_GUINT64_FORMAT, &kb) == 1)
+            fr += kb * 1024;
+        else if (sscanf(line, "Buffers: %" G_GUINT64_FORMAT, &kb) == 1
+                 || sscanf(line, "Cached: %" G_GUINT64_FORMAT, &kb) == 1
+                 || sscanf(line, "SReclaimable: %" G_GUINT64_FORMAT, &kb) == 1)
+            cache += kb * 1024;
         else if (sscanf(line, "SwapTotal: %" G_GUINT64_FORMAT, &kb) == 1)
             m->swap_total = kb * 1024;
         else if (sscanf(line, "SwapFree: %" G_GUINT64_FORMAT, &kb) == 1)
             m->swap_free = kb * 1024;
     }
     fclose(f);
+    m->used = m->total > fr + cache ? m->total - fr - cache : 0;
 }
 
 /* Sum of all interfaces but loopback. */
@@ -808,7 +816,7 @@ static gboolean tick(gpointer data) {
     /* Memory */
     read_mem(&m);
     if (m.total) {
-        guint64 used = m.total - m.avail;
+        guint64 used = m.used;
         char *u = g_format_size_full(used, G_FORMAT_SIZE_IEC_UNITS);
         char *t = g_format_size_full(m.total, G_FORMAT_SIZE_IEC_UNITS);
         card_push(&c_mem, 100.0 * used / m.total, 0);

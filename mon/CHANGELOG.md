@@ -2,6 +2,9 @@
 
 ## 1.0 (2026-10-31, unreleased)
 
+- Memory: used RAM counted as free(1) does (total - free - buffers -
+  cache), not total - MemAvailable, which showed 2 GiB where free said
+  1.4 GiB.
 - LXTaz is now **Cocon**: lxtaz-mon becomes cocon-mon (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - New tool: GTK3 system monitor, cards with 60 s graphs for processor,
