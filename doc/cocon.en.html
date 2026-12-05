@@ -19,7 +19,7 @@
 <h2>The SliTaz desktop</h2>
 
 <p>
-	Cocon is the desktop of SliTaz: a light GTK3 desktop built on Openbox,
+	Cocon is the desktop of SliTaz: a light GTK3 desktop built on Openbox
 	with its own session, login manager, panel, dock, application menu,
 	quick settings, file manager and preferences, plus a few everyday
 	applications (text editor, image viewer, media player, system monitor,
@@ -529,7 +529,7 @@ $ cocon-prefs --apply     mouse, keyboard, touchpad (login autostart)
 <h3 id="lock">cocon-lock and cocon-lock-watch</h3>
 <p>
 	A black screen and a password field; the session and its windows stay
-	open. Super+L, the Lock buttons of cocon-ctrl and cocon-logout, or:
+	open. Super+L, the Lock buttons of cocon-ctrl and cocon-logout or:
 </p>
 <pre>
 $ cocon-lock
@@ -540,7 +540,7 @@ $ cocon-lock trame power suspend     lock, then run the command
 	After a wrong password keys wait 1 s, then 2, 4… up to 30 s. The prompt
 	hides after 30 s, a key or mouse move brings it back. Exit status 0 when
 	unlocked, 1 when the screen could not be locked. cocon-lock is setuid
-	root only to read the user's own hash, and refuses an account with a
+	root only to read the user's own hash and refuses an account with a
 	locked password. Like any X screen locker, VT switching stays open.
 </p>
 <p>
@@ -582,7 +582,7 @@ $ cocon-su spk-gui
 	A fullscreen password dialog in front of <code>doas</code>: members of
 	group <code>wheel</code> type their own password, nopass rules need
 	none. When doas refuses or is missing, busybox <code>su</code> asks the
-	root password. Three tries; Escape cancels. Nothing is stored, and
+	root password. Three tries; Escape cancels. Nothing is stored and
 	cocon-su is not setuid. The Cocon tools run their <code>tazbox su</code>
 	entries through it when installed.
 </p>
