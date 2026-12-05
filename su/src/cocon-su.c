@@ -10,6 +10,10 @@
  *   pty (doas and su read it from a tty) and is wiped. cocon-su is not
  *   setuid, doas/su do all the privileged work.
  * - The dialog only shows up when the backend prints its password prompt.
+ * - The command output goes to stderr as it comes, LF line ends, and its
+ *   exit status is ours: a GUI can run `cocon-su cmd` and read the log.
+ *   SIGTERM/INT/HUP hang the command up (it is root, our kill cannot
+ *   reach it) and exit 128+sig.
  *
  * Usage: cocon-su COMMAND [ARGS...]
  *
@@ -37,6 +41,14 @@ enum { R_DONE, R_AUTHFAIL, R_DENIED, R_CANCEL };
 
 static gboolean g_gtk;
 static int g_status;            /* exit status of the command (R_DONE) */
+static volatile sig_atomic_t g_term;    /* SIGTERM/INT/HUP received */
+
+/* A caller (a GUI Stop button) ends cocon-su: the command runs as root
+ * and cannot get our signal, so run() closes the pty instead and the
+ * kernel hangs it up (SIGHUP). No SA_RESTART: poll() wakes up. */
+static void on_term(int sig) {
+    g_term = sig;
+}
 
 #define ROOT_RUNDIR "/run/user/0"
 
@@ -99,6 +111,14 @@ static gboolean ui_grab(gpointer u) {
             NULL, NULL, NULL, NULL) == GDK_GRAB_SUCCESS)
         return G_SOURCE_REMOVE;
     return ++tries < 20 ? G_SOURCE_CONTINUE : G_SOURCE_REMOVE;
+}
+
+/* Signal while the dialog is up: cancel it */
+static gboolean ui_term(gpointer u) {
+    (void)u;
+    if (g_term)
+        ui_done(GTK_RESPONSE_CANCEL);
+    return G_SOURCE_CONTINUE;
 }
 
 static void ui_ungrab(void) {
@@ -270,7 +290,9 @@ static char *ask(int bk, char **cmd, const char *err) {
     gtk_widget_grab_focus(ui.entry);
     g_timeout_add(50, ui_grab, NULL);
     ui.resp = GTK_RESPONSE_CANCEL;
+    guint watch = g_timeout_add(100, ui_term, NULL);
     gtk_main();
+    g_source_remove(watch);
 
     char *pw = NULL;
     if (ui.resp == GTK_RESPONSE_OK)
@@ -334,8 +356,24 @@ static gboolean is_prompt(const char *tail) {
     return n && p[n - 1] == ':';
 }
 
+/* Forward command output to stderr, live, with the pty's CRLF line ends
+ * (onlcr) back to LF: a reader splits lines on \n. */
+static void out(const char *b, size_t n) {
+    static gboolean cr;
+    for (size_t i = 0; i < n; i++) {
+        if (cr && b[i] != '\n')
+            fputc('\r', stderr);
+        cr = b[i] == '\r';
+        if (!cr)
+            fputc(b[i], stderr);
+    }
+    fflush(stderr);
+}
+
 /* One backend run in a pty: answer its prompt with the dialog, forward
- * the command output to stderr, wait for it. */
+ * the command output to stderr as it comes, wait for it. Output before
+ * any prompt (doas nopass) streams from its first full line, unless it
+ * is the "doas: ..." refusal that sends us to su. */
 static int run(int bk, char **cmd, const char *err) {
     char **argv = backend_argv(bk, cmd);
     /* root gets its own XDG_RUNTIME_DIR below: give it the absolute
@@ -374,12 +412,18 @@ static int run(int bk, char **cmd, const char *err) {
 
     GString *log = g_string_new(NULL);   /* first LOG_MAX bytes */
     GString *tail = g_string_new(NULL);  /* since the last newline */
-    gboolean asked = FALSE, exited = FALSE;
+    GString *pre = g_string_new(NULL);   /* held until we know what it is */
+    gboolean asked = FALSE, exited = FALSE, streamed = FALSE;
     int st = 0, res = R_DONE;
     char buf[1024];
     for (;;) {
         struct pollfd p = { fd, POLLIN, 0 };
         int r = poll(&p, 1, 500);
+        if (g_term) {
+            close(fd);          /* hang the command up */
+            fd = -1;
+            break;
+        }
         if (r < 0 && errno != EINTR)
             break;
         if (r > 0) {
@@ -388,8 +432,17 @@ static int run(int bk, char **cmd, const char *err) {
                 break;
             if (log->len < LOG_MAX)
                 g_string_append_len(log, buf, MIN((gsize)n, LOG_MAX - log->len));
-            if (asked)
-                fwrite(buf, 1, n, stderr);
+            if (asked || streamed) {
+                out(buf, n);
+            } else {
+                g_string_append_len(pre, buf, n);
+                if (memchr(buf, '\n', n) && !(bk == BK_DOAS
+                        && g_str_has_prefix(pre->str, "doas: "))) {
+                    streamed = TRUE;
+                    out(pre->str, pre->len);
+                    g_string_truncate(pre, 0);
+                }
+            }
             for (ssize_t i = 0; i < n; i++) {
                 if (buf[i] == '\n' || buf[i] == '\r')
                     g_string_truncate(tail, 0);
@@ -399,6 +452,7 @@ static int run(int bk, char **cmd, const char *err) {
             if (!asked && is_prompt(tail->str)) {
                 asked = TRUE;
                 g_string_truncate(tail, 0);
+                g_string_truncate(pre, 0);      /* the prompt itself */
                 char *pw = ask(bk, cmd, err);
                 if (!pw) {
                     kill(pid, SIGTERM);
@@ -418,9 +472,17 @@ static int run(int bk, char **cmd, const char *err) {
             break;
         }
     }
-    if (!exited)
+    if (fd >= 0)
+        close(fd);
+    if (!exited && !g_term)
         waitpid(pid, &st, 0);
-    close(fd);
+    /* Hung up: give the command 5 s to go, it may ignore SIGHUP */
+    for (int i = 0; !exited && g_term && i < 50; i++) {
+        if (waitpid(pid, &st, WNOHANG) == pid)
+            exited = TRUE;
+        else
+            g_usleep(100000);
+    }
     if (dbg())
         g_printerr("cocon-su: backend output:\n%s\n", log->str);
 
@@ -431,14 +493,15 @@ static int run(int bk, char **cmd, const char *err) {
         if (code == 1 && asked && (strstr(log->str, "Authentication failed")
                 || strstr(log->str, "incorrect password")))
             res = R_AUTHFAIL;
-        else if (code == 1 && !asked && bk == BK_DOAS
+        else if (code == 1 && !asked && !streamed && bk == BK_DOAS
                 && strstr(log->str, "doas: "))
             res = R_DENIED;     /* not permitted, no or bad doas.conf */
-        else if (!asked)
-            fwrite(log->str, 1, log->len, stderr);
+        else if (!asked && !streamed)
+            out(pre->str, pre->len);
     }
     g_string_free(log, TRUE);
     g_string_free(tail, TRUE);
+    g_string_free(pre, TRUE);
     return res;
 }
 
@@ -466,12 +529,21 @@ int main(int argc, char **argv) {
         return 127;
     }
 
+    struct sigaction sa = { 0 };
+    sa.sa_handler = on_term;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGTERM, &sa, NULL);
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGHUP, &sa, NULL);
+
     char *doas = g_find_program_in_path("doas");
     int bk = doas ? BK_DOAS : BK_SU;
     g_free(doas);
     const char *err = NULL;
     for (int i = 0; i < TRIES; i++) {
         int r = run(bk, cmd, err);
+        if (g_term)
+            return 128 + g_term;
         if (r == R_DENIED && bk == BK_DOAS) {
             if (dbg())
                 g_printerr("cocon-su: doas refused, trying su\n");
