@@ -150,8 +150,20 @@ static void sessions_scan(const char *dir, gboolean wayland) {
         g_dir_close(d);
 }
 
+static void session_free(gpointer p) {
+    Session *s = p;
+    g_free(s->id);
+    g_free(s->name);
+    g_free(s->exec);
+    g_free(s);
+}
+
+/* called again by the daemon before each login: sessions installed
+ * after boot (xfce4...) are offered by the greeter, so must be known */
 static void sessions_load(void) {
-    sessions = g_ptr_array_new();
+    if (sessions)
+        g_ptr_array_free(sessions, TRUE);
+    sessions = g_ptr_array_new_with_free_func(session_free);
     sessions_scan(conf.xsessions, FALSE);
     sessions_scan(conf.wayland_sessions, TRUE);
     g_ptr_array_sort(sessions, session_cmp);
@@ -1073,12 +1085,18 @@ static int daemon_main(gboolean background) {
             return 1;
         }
         struct passwd *pw = getpwnam(user);
+        sessions_load();
         Session *s = session_find(sid);
-        if (!s)
+        if (!s) {
+            logmsg("unknown session %s, using the default", sid ? sid : "(none)");
             s = session_find(conf.default_session);
-        if (!s)
+        }
+        if (!s && sessions->len)
             s = sessions->pdata[0];
-        if (pw) {
+        if (!s) {
+            logmsg("no session in %s or %s", conf.xsessions, conf.wayland_sessions);
+            stop_x();
+        } else if (pw) {
             state_save(user, s->id);
             if (s->wayland) {
                 stop_x();
