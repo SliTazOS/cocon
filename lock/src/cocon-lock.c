@@ -681,6 +681,13 @@ int main(int argc, char **argv) {
     case E_LOCKED:
         die(_("this account has no usable password, not locking"));
     }
+    /* Live system, password still login:login: a lock before a suspend
+     * guards nothing, the command runs alone (report 292). */
+    if (argc > 1 && *live_pass) {
+        wipe(hash, strlen(hash));
+        execvp(argv[1], argv + 1);
+        die(_("cannot run the command"));
+    }
 
     setup_x();
     draw();
