@@ -5078,6 +5078,21 @@ static GSubprocess *helper_run(const char *helper, const char *action, const cha
         G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE, e);
 }
 
+/* A drive pulled out without unmount: the helper drops its dead mount
+ * and the empty folders left in /media/USER. doas -n, no dialog: it is
+ * a nopass rule for admins, nothing happens for others. */
+static void helper_clean(void) {
+    if (!have_prog("doas"))
+        return;
+    const char *argv[] = { "doas", "-n", CTRL_HELPER, "clean", g_get_user_name(), NULL };
+    GSubprocess *p = g_subprocess_newv(argv,
+        G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, NULL);
+    if (p) {
+        g_subprocess_wait_async(p, NULL, NULL, NULL);
+        g_object_unref(p);
+    }
+}
+
 typedef struct { guint win; char *dev; gboolean mount; } UsbOp;
 
 static void usb_done(GObject *src, GAsyncResult *res, gpointer data) {
@@ -5215,8 +5230,11 @@ static void usb_dev_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEve
     (void)d;
     char *name = g_file_get_basename(f);
     if (ev == G_FILE_MONITOR_EVENT_CREATED || ev == G_FILE_MONITOR_EVENT_DELETED)
-        if (g_str_has_prefix(name, "sd") || g_str_has_prefix(name, "mmcblk"))
+        if (g_str_has_prefix(name, "sd") || g_str_has_prefix(name, "mmcblk")) {
+            if (ev == G_FILE_MONITOR_EVENT_DELETED)
+                helper_clean();     /* the mount change rescans after */
             usb_changed();
+        }
     g_free(name);
 }
 
@@ -5288,6 +5306,7 @@ static void usb_init(void) {
         || g_file_test(GVFS_UDISKS, G_FILE_TEST_EXISTS))
         return;
     usb_on = TRUE;
+    helper_clean();     /* leftovers of a drive pulled out earlier */
     GFile *dev = g_file_new_for_path("/dev");
     GFileMonitor *m = g_file_monitor_directory(dev, G_FILE_MONITOR_NONE, NULL, NULL);
     if (m)      /* lives as long as the instance */

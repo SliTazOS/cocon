@@ -11,6 +11,7 @@
 #        cocon-ctrl-helper can-suspend   exit 0 when the kernel can
 #        cocon-ctrl-helper mount DEV [USER]   (cocon-files, USB drives)
 #        cocon-ctrl-helper umount DEV
+#        cocon-ctrl-helper clean [USER]       (after a drive is pulled out)
 #        cocon-disk-helper mount DEV [USER]   (internal disks)
 #
 # mount/umount take a block name from /sys/class/block (sdb1), never a
@@ -35,7 +36,7 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 usage() {
 	echo "Usage: $(basename $0) wifi on|off IFACE | bt on|off | suspend | can-suspend" >&2
-	echo "       $(basename $0) mount DEV [USER] | umount DEV" >&2
+	echo "       $(basename $0) mount DEV [USER] | umount DEV | clean [USER]" >&2
 	exit 1
 }
 
@@ -154,6 +155,24 @@ usb_umount() {
 	umount "$mp" && rmdir "$mp"
 }
 
+# A drive pulled out without unmount leaves a dead mount: drop the mounts
+# in /media/*/ whose device is gone, then the empty folders of the user
+# in /media/USER (never one of another user: they may be in use).
+media_clean() {
+	awk '$1 ~ "^/dev/" && $2 ~ "^/media/[^/]+/[^/]+$" { print $1, $2 }' \
+		/proc/mounts | while read dev mp; do
+		[ -e "$dev" ] || umount -l "$mp"
+	done
+	user="${DOAS_USER:-$1}"
+	case "$user" in ''|root|*/*|-*|.*) return ;; esac
+	dir="/media/$user"
+	[ -d "$dir" ] && ! mountpoint -q "$dir" || return 0
+	for d in "$dir"/*/; do
+		[ -d "$d" ] && ! mountpoint -q "$d" && rmdir "$d" 2>/dev/null
+	done
+	return 0
+}
+
 [ "$(id -u)" -eq 0 ] || { echo "$(basename $0): must be root" >&2; exit 1; }
 
 case "$1 $2" in
@@ -181,6 +200,8 @@ case "$1 $2" in
 		usb_mount "$2" "$3" ;;
 	umount\ *)
 		usb_umount "$2" ;;
+	clean\ *)
+		media_clean "$2" ;;
 	*)
 		usage ;;
 esac
