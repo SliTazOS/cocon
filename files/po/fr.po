@@ -559,6 +559,9 @@ msgstr "Volume de %s"
 msgid "USB drive"
 msgstr "Clé USB"
 
+msgid "Internal disk"
+msgstr "Disque interne"
+
 #: ../src/cocon-files.c:4964 ../src/cocon-files.c:4979
 msgid "Could not mount the drive"
 msgstr "Impossible de monter le lecteur"

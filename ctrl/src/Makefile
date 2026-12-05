@@ -30,6 +30,8 @@ install: cocon-ctrl
 	install -Dm755 cocon-ctrl $(DESTDIR)$(BINDIR)/cocon-ctrl
 	install -Dm644 ../data/cocon-ctrl.desktop $(DESTDIR)$(DATADIR)/applications/cocon-ctrl.desktop
 	install -Dm755 ../stuff/cocon-ctrl-helper $(DESTDIR)$(PREFIX)/libexec/cocon-ctrl-helper
+	# internal disks: another path, outside the doas nopass rule
+	ln -sf cocon-ctrl-helper $(DESTDIR)$(PREFIX)/libexec/cocon-disk-helper
 	install -Dm644 ../data/cocon-ctrl-daemon.desktop $(DESTDIR)/etc/xdg/autostart/cocon-ctrl-daemon.desktop
 
 .PHONY: all clean install

@@ -4675,7 +4675,7 @@ static GtkWidget *sidebar_new(Win *w) {
     return wid;
 }
 
-/* ---------- USB drives without gvfs ----------
+/* ---------- USB drives and internal disks without gvfs ----------
  *
  * GtkPlacesSidebar shows the drives of the GIO volume monitor: without
  * gvfs-udisks2, only what is already mounted. So the USB partitions get
@@ -4683,7 +4683,11 @@ static GtkWidget *sidebar_new(Win *w) {
  * /dev/disk/by-label), mounted or not, each keeping its place: a click
  * mounts through cocon-ctrl-helper (cocon-su: doas, no password for
  * admins) in /media/USER/LABEL and opens it, the eject button unmounts
- * through it. GIO would list the mount a second time in the sidebar
+ * through it. The partitions of the internal disks follow (another
+ * system, a data disk): they mount through cocon-disk-helper, the same
+ * script outside the doas nopass rule, so the admin types a password
+ * as with udisks. Not the EFI partition, a swap or what /etc/fstab
+ * already mounts. GIO would list the mount a second time in the sidebar
  * (its own unmount runs a plain umount, refused to a user): that row is
  * filtered out. The drives go with Computer and the bookmarks come last:
  * a second GtkPlacesSidebar below the drives shows only the bookmarks
@@ -4692,12 +4696,13 @@ static GtkWidget *sidebar_new(Win *w) {
  * here runs. */
 
 #define CTRL_HELPER     "/usr/libexec/cocon-ctrl-helper"
+#define DISK_HELPER     "/usr/libexec/cocon-disk-helper"
 #define GVFS_UDISKS     "/usr/share/gvfs/remote-volume-monitors/udisks2.monitor"
 
 static gboolean usb_on;
 static guint usb_timer;
 
-typedef struct { char *dev, *name, *tip, *dir; } Usb;
+typedef struct { char *dev, *name, *tip, *dir; gboolean internal; } Usb;
 
 static void usb_free(Usb *u) {
     g_free(u->dev);
@@ -4707,7 +4712,12 @@ static void usb_free(Usb *u) {
     g_free(u);
 }
 
-static int usb_cmp(const Usb *a, const Usb *b) { return strcmp(a->dev, b->dev); }
+/* USB first, then the internal disks, by device name */
+static int usb_cmp(const Usb *a, const Usb *b) {
+    if (a->internal != b->internal)
+        return a->internal - b->internal;
+    return strcmp(a->dev, b->dev);
+}
 
 static char *sys_read(const char *dir, const char *file) {
     char *p = g_build_filename(dir, file, NULL), *c = NULL;
@@ -4723,6 +4733,87 @@ static gboolean is_usb(const char *dev) {
     free(r);
     g_free(p);
     return usb;
+}
+
+/* udev property of a block device (ID_FS_TYPE...), readable by users */
+static char *udev_prop(const char *dev, const char *key) {
+    char *p = g_build_filename("/sys/class/block", dev, NULL);
+    char *mm = sys_read(p, "dev"), *data = NULL, *v = NULL;
+    g_free(p);
+    if (!mm)
+        return NULL;
+    p = g_strdup_printf("/run/udev/data/b%s", mm);
+    if (g_file_get_contents(p, &data, NULL, NULL)) {
+        char *k = g_strdup_printf("E:%s=", key);
+        char **lines = g_strsplit(data, "\n", -1);
+        for (int i = 0; lines[i] && !v; i++)
+            if (g_str_has_prefix(lines[i], k))
+                v = g_strdup(lines[i] + strlen(k));
+        g_strfreev(lines);
+        g_free(k);
+    }
+    g_free(data);
+    g_free(p);
+    g_free(mm);
+    return v;
+}
+
+/* Block names /etc/fstab names (/dev/x, UUID=, PARTUUID=, LABEL=) */
+static GHashTable *fstab_devs(void) {
+    GHashTable *h = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    static const char *const tags[][2] = {
+        { "UUID=", "/dev/disk/by-uuid/" }, { "PARTUUID=", "/dev/disk/by-partuuid/" },
+        { "LABEL=", "/dev/disk/by-label/" } };
+    char *c = NULL;
+    if (!g_file_get_contents("/etc/fstab", &c, NULL, NULL))
+        return h;
+    char **lines = g_strsplit(c, "\n", -1);
+    for (int i = 0; lines[i]; i++) {
+        char spec[256], *path = NULL;
+        if (sscanf(lines[i], "%255s", spec) != 1 || spec[0] == '#')
+            continue;
+        if (g_str_has_prefix(spec, "/dev/"))
+            path = g_strdup(spec);
+        for (guint t = 0; t < G_N_ELEMENTS(tags) && !path; t++)
+            if (g_str_has_prefix(spec, tags[t][0]))
+                path = g_strconcat(tags[t][1], spec + strlen(tags[t][0]), NULL);
+        char *r = path ? realpath(path, NULL) : NULL;
+        if (r)
+            g_hash_table_add(h, g_path_get_basename(r));
+        free(r);
+        g_free(path);
+    }
+    g_strfreev(lines);
+    g_free(c);
+    return h;
+}
+
+/* Internal disks worth a look: no loop, ram, device mapper, RAID, optical */
+static gboolean is_disk(const char *disk) {
+    static const char *const no[] = { "loop", "ram", "zram", "dm-", "md", "sr", "fd", "nbd" };
+    for (guint i = 0; i < G_N_ELEMENTS(no); i++)
+        if (g_str_has_prefix(disk, no[i]))
+            return FALSE;
+    return TRUE;
+}
+
+/* An internal partition to offer: a file system the helper mounts, not
+ * the EFI partition, not in fstab (that one has its own mount point) */
+static gboolean internal_ok(const char *dev, GHashTable *fstab) {
+    static const char *const fs[] = { "vfat", "exfat", "ntfs", "ext2", "ext3", "ext4",
+        "btrfs", "xfs", "f2fs", "hfsplus" };
+    char *type = udev_prop(dev, "ID_FS_TYPE"), *part = udev_prop(dev, "ID_PART_ENTRY_TYPE");
+    gboolean ok = FALSE;
+    for (guint i = 0; type && i < G_N_ELEMENTS(fs); i++)
+        ok = ok || !strcmp(type, fs[i]);
+    if (part && (!g_ascii_strcasecmp(part, "c12a7328-f81f-11d2-ba4b-00a0c93ec93b")
+                 || !strcmp(part, "0xef")))
+        ok = FALSE;
+    if (g_hash_table_contains(fstab, dev))
+        ok = FALSE;
+    g_free(type);
+    g_free(part);
+    return ok;
 }
 
 /* Mounted block devices: block name (sda1) -> mount point */
@@ -4776,16 +4867,17 @@ static GHashTable *dev_labels(void) {
     return h;
 }
 
-/* Partitions of the USB disks, the disk itself when it has no partition
- * table. Mounted ones carry their mount point (only in /media: the
- * helper unmounts nothing else, so others are left out). */
+/* Partitions of the USB and internal disks, the disk itself when it has
+ * no partition table. Mounted ones carry their mount point (only in
+ * /media: the helper unmounts nothing else, so others are left out). */
 static GList *usb_scan(void) {
     GList *out = NULL;
-    GHashTable *mnt = mounts_read(), *labels = dev_labels();
+    GHashTable *mnt = mounts_read(), *labels = dev_labels(), *fstab = fstab_devs();
     GDir *d = g_dir_open("/sys/block", 0, NULL);
     const char *disk;
     while (d && (disk = g_dir_read_name(d))) {
-        if (!is_usb(disk))
+        gboolean internal = !is_usb(disk);
+        if (internal && !is_disk(disk))
             continue;
         char *sys = g_build_filename("/sys/block", disk, NULL);
         char *model = sys_read(sys, "device/model");
@@ -4807,8 +4899,10 @@ static GList *usb_scan(void) {
             char *ps = g_build_filename("/sys/class/block", dev, NULL), *sz = sys_read(ps, "size");
             guint64 bytes = sz ? g_ascii_strtoull(sz, NULL, 10) * 512 : 0;
             /* an extended partition is 1 KiB, an empty card reader 0 */
-            if (bytes >= 1024 * 1024 && (!dir || g_str_has_prefix(dir, "/media/"))) {
+            if (bytes >= 1024 * 1024 && (!dir || g_str_has_prefix(dir, "/media/"))
+                && (!internal || internal_ok(dev, fstab))) {
                 Usb *u = g_new0(Usb, 1);
+                u->internal = internal;
                 char *size = g_format_size(bytes);
                 const char *label = g_hash_table_lookup(labels, dev);
                 u->dev = g_strdup(dev);
@@ -4816,7 +4910,8 @@ static GList *usb_scan(void) {
                 /* TRANSLATORS: %s is a size, "16 GB Volume" */
                 u->name = label && *label ? g_strdup(label) : g_strdup_printf(_("%s Volume"), size);
                 u->tip = g_strdup_printf("%s\n/dev/%s, %s%s%s",
-                    model && *model ? model : _("USB drive"), dev, size,
+                    model && *model ? model : internal ? _("Internal disk") : _("USB drive"),
+                    dev, size,
                     dir ? "\n" : "", dir ? dir : "");
                 out = g_list_insert_sorted(out, u, (GCompareFunc)usb_cmp);
                 g_free(size);
@@ -4832,6 +4927,7 @@ static GList *usb_scan(void) {
         g_dir_close(d);
     g_hash_table_destroy(mnt);
     g_hash_table_destroy(labels);
+    g_hash_table_destroy(fstab);
     return out;
 }
 
@@ -4918,14 +5014,15 @@ static gboolean sb_row_visible(GtkListBoxRow *row, gpointer d) {
     gboolean show = TRUE;
     if (uri && g_str_has_prefix(uri, "file:///media/")
         && (path = g_filename_from_uri(uri, NULL, NULL))) {
-        GHashTable *mnt = mounts_read();
+        GHashTable *mnt = mounts_read(), *fstab = fstab_devs();
         GHashTableIter it;
         gpointer dev, dir;
         g_hash_table_iter_init(&it, mnt);
         while (show && g_hash_table_iter_next(&it, &dev, &dir))
-            if (!strcmp(dir, path) && is_usb(dev))
+            if (!strcmp(dir, path) && (is_usb(dev) || internal_ok(dev, fstab)))
                 show = FALSE;
         g_hash_table_destroy(mnt);
+        g_hash_table_destroy(fstab);
     }
     g_free(path);
     g_free(uri);
@@ -4970,10 +5067,11 @@ static void usb_select(Win *w) {
 
 /* cocon-su (doas, or su with the root password), doas -n without it.
  * The helper reads the user from doas, the argument is for su. */
-static GSubprocess *helper_run(const char *action, const char *dev, GError **e) {
-    const char *argv[] = { "cocon-su", CTRL_HELPER, action, dev, g_get_user_name(), NULL, NULL };
+static GSubprocess *helper_run(const char *helper, const char *action, const char *dev,
+                               GError **e) {
+    const char *argv[] = { "cocon-su", helper, action, dev, g_get_user_name(), NULL, NULL };
     if (!have_prog("cocon-su")) {
-        const char *doas[] = { "doas", "-n", CTRL_HELPER, action, dev, g_get_user_name(), NULL };
+        const char *doas[] = { "doas", "-n", helper, action, dev, g_get_user_name(), NULL };
         memcpy(argv, doas, sizeof doas);
     }
     return g_subprocess_newv(argv,
@@ -5010,9 +5108,12 @@ static void usb_done(GObject *src, GAsyncResult *res, gpointer data) {
     g_free(op);
 }
 
-static void usb_op(Win *w, const char *dev, gboolean mount) {
+/* An internal disk mounts through the helper that asks a password; any
+ * unmount (only in /media) goes through the one that does not. */
+static void usb_op(Win *w, const char *dev, gboolean mount, gboolean internal) {
     GError *e = NULL;
-    GSubprocess *p = helper_run(mount ? "mount" : "umount", dev, &e);
+    GSubprocess *p = helper_run(mount && internal ? DISK_HELPER : CTRL_HELPER,
+                                mount ? "mount" : "umount", dev, &e);
     if (!p) {
         error_dialog(GTK_WINDOW(w->window), mount ? _("Could not mount the drive")
                      : _("Could not unmount the drive"), e->message);
@@ -5028,7 +5129,7 @@ static void usb_op(Win *w, const char *dev, gboolean mount) {
 }
 
 static void usb_eject(GtkButton *b, Win *w) {
-    usb_op(w, g_object_get_data(G_OBJECT(b), "dev"), FALSE);
+    usb_op(w, g_object_get_data(G_OBJECT(b), "dev"), FALSE, FALSE);
 }
 
 static void usb_activated(GtkListBox *lb, GtkListBoxRow *row, Win *w) {
@@ -5037,7 +5138,8 @@ static void usb_activated(GtkListBox *lb, GtkListBoxRow *row, Win *w) {
     if (f)
         win_open(w, f, TRUE);
     else
-        usb_op(w, g_object_get_data(G_OBJECT(row), "dev"), TRUE);
+        usb_op(w, g_object_get_data(G_OBJECT(row), "dev"), TRUE,
+               GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), "internal")));
 }
 
 static void usb_fill(Win *w, GList *devs) {
@@ -5052,12 +5154,14 @@ static void usb_fill(Win *w, GList *devs) {
         GtkWidget *row = gtk_list_box_row_new();
         GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
         GtkWidget *label = gtk_label_new(u->name);
-        gtk_box_pack_start(GTK_BOX(box), gtk_image_new_from_icon_name(
-            "drive-removable-media-symbolic", GTK_ICON_SIZE_MENU), FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(box), gtk_image_new_from_icon_name(u->internal
+            ? "drive-harddisk-symbolic" : "drive-removable-media-symbolic",
+            GTK_ICON_SIZE_MENU), FALSE, FALSE, 0);
         gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
         gtk_label_set_xalign(GTK_LABEL(label), 0);
         gtk_box_pack_start(GTK_BOX(box), label, TRUE, TRUE, 0);
         g_object_set_data_full(G_OBJECT(row), "dev", g_strdup(u->dev), g_free);
+        g_object_set_data(G_OBJECT(row), "internal", GINT_TO_POINTER(u->internal));
         if (u->dir) {
             GtkWidget *b = gtk_button_new_from_icon_name("media-eject-symbolic", GTK_ICON_SIZE_MENU);
             gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);

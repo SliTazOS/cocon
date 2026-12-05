@@ -11,11 +11,18 @@
 #        cocon-ctrl-helper can-suspend   exit 0 when the kernel can
 #        cocon-ctrl-helper mount DEV [USER]   (cocon-files, USB drives)
 #        cocon-ctrl-helper umount DEV
+#        cocon-disk-helper mount DEV [USER]   (internal disks)
 #
 # mount/umount take a block name from /sys/class/block (sdb1), never a
-# path, and only USB devices. The mount goes in /media/USER/LABEL,
-# nosuid,nodev, owned by USER on vfat/exfat/ntfs. USER is the doas
-# caller; the argument is only read without doas (root password, su).
+# path. The mount goes in /media/USER/LABEL, nosuid,nodev, owned by
+# USER on vfat/exfat/ntfs. USER is the doas caller; the argument is only
+# read without doas (root password, su).
+#
+# USB devices mount with no password: doas.conf has a nopass rule for
+# this path. An internal partition mounts only when the helper runs as
+# cocon-disk-helper, a link outside that rule: doas asks the admin's
+# password, as udisks does. Never the EFI partition, a swap or a
+# partition /etc/fstab already knows.
 #
 # Copyright (C) 2026 SliTaz GNU/Linux - BSD License
 # Author: Christophe Lincoln <pankso@slitaz.org>
@@ -37,14 +44,54 @@ die() {
 	exit 1
 }
 
-# Block name of a USB disk or partition, never a path or an option
-usb_dev() {
+# Block name of a disk or partition, never a path or an option
+block_dev() {
 	case "$1" in ''|*/*|-*|.*) usage ;; esac
 	[ -e "/sys/class/block/$1" ] || die "$1: no such device"
+}
+
+is_usb() {
 	case "$(readlink -f /sys/class/block/$1)" in
-		*/usb*) ;;
-		*) die "$1: not a USB device" ;;
+		*/usb*) return 0 ;;
 	esac
+	return 1
+}
+
+# udev property of /dev/$1 (ID_PART_ENTRY_TYPE...)
+udev_prop() {
+	sed -n "s/^E:$2=//p" "/run/udev/data/b$(cat /sys/class/block/$1/dev)" \
+		2>/dev/null
+}
+
+# /dev/$1 named by a line of /etc/fstab (/dev/x, UUID=, PARTUUID=, LABEL=)
+in_fstab() {
+	for spec in $(awk '$1 !~ /^#/ { print $1 }' /etc/fstab 2>/dev/null); do
+		case "$spec" in
+			UUID=*) spec="/dev/disk/by-uuid/${spec#UUID=}" ;;
+			PARTUUID=*) spec="/dev/disk/by-partuuid/${spec#PARTUUID=}" ;;
+			LABEL=*) spec="/dev/disk/by-label/${spec#LABEL=}" ;;
+			/dev/*) ;;
+			*) continue ;;
+		esac
+		[ "$(readlink -f "$spec")" = "/dev/$1" ] && return 0
+	done
+	return 1
+}
+
+# USB, or internal through cocon-disk-helper only
+mount_allowed() {
+	block_dev "$1"
+	is_usb "$1" && return
+	[ "$(basename $0)" = 'cocon-disk-helper' ] || die "$1: not a USB device"
+	case "$1" in
+		loop*|ram*|zram*|dm-*|md*|sr*|fd*|nbd*) die "$1: not a disk" ;;
+	esac
+	case "$(udev_prop $1 ID_PART_ENTRY_TYPE)" in
+		c12a7328-f81f-11d2-ba4b-00a0c93ec93b|0xef)
+			die "$1: EFI system partition" ;;
+	esac
+	in_fstab "$1" && die "$1: in /etc/fstab"
+	return 0
 }
 
 # Mount point of /dev/$1, empty when not mounted
@@ -57,7 +104,7 @@ blkid_tag() {
 }
 
 usb_mount() {
-	usb_dev "$1"
+	mount_allowed "$1"
 	[ -z "$(mount_point $1)" ] || die "$1: already mounted"
 	user="${DOAS_USER:-$2}"
 	case "$user" in ''|root|*/*|-*|.*) die "no user to mount for" ;; esac
@@ -83,7 +130,9 @@ usb_mount() {
 		exfat) mount -t exfat -o "$opts,$own" "/dev/$1" "$mp" ;;
 		ntfs)
 			# kernel ntfs3 first, ntfs-3g (fuse) when installed
+			# read-only when Windows left it hibernated (fast boot)
 			mount -t ntfs3 -o "$opts,$own" "/dev/$1" "$mp" 2>/dev/null ||
+			mount -t ntfs3 -o "ro,$opts,$own" "/dev/$1" "$mp" 2>/dev/null ||
 			{ which ntfs-3g >/dev/null &&
 			  ntfs-3g -o "$opts,$own" "/dev/$1" "$mp"; } ;;
 		# no exotic kernel driver probed by a crafted key
@@ -95,7 +144,7 @@ usb_mount() {
 }
 
 usb_umount() {
-	usb_dev "$1"
+	block_dev "$1"
 	mp=$(mount_point $1)
 	case "$mp" in
 		/media/*/*) ;;
