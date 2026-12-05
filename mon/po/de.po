@@ -1,0 +1,155 @@
+# German translation of cocon-mon.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-mon package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-mon 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05 12:00+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-mon.c:256
+#, c-format
+msgid "%s/s"
+msgstr "%s/s"
+
+#: ../src/cocon-mon.c:802
+#, c-format
+msgid "%d cores · %d °C · load %.2f"
+msgstr "%d Kerne · %d °C · Last %.2f"
+
+#: ../src/cocon-mon.c:805
+#, c-format
+msgid "%d cores · load %.2f"
+msgstr "%d Kerne · Last %.2f"
+
+#: ../src/cocon-mon.c:829
+#, c-format
+msgid "%s of %s · swap %s"
+msgstr "%s von %s · Swap %s"
+
+#: ../src/cocon-mon.c:832
+#, c-format
+msgid "%s of %s"
+msgstr "%s von %s"
+
+#: ../src/cocon-mon.c:856
+#, c-format
+msgid "Down %s"
+msgstr "Empfangen %s"
+
+#: ../src/cocon-mon.c:859
+#, c-format
+msgid "Up %s"
+msgstr "Gesendet %s"
+
+#: ../src/cocon-mon.c:872
+#, c-format
+msgid "Read %s"
+msgstr "Gelesen %s"
+
+#: ../src/cocon-mon.c:875
+#, c-format
+msgid "Write %s"
+msgstr "Geschrieben %s"
+
+#: ../src/cocon-mon.c:1015
+msgid "Name"
+msgstr "Name"
+
+#: ../src/cocon-mon.c:1083
+#, c-format
+msgid "End “%s”?"
+msgstr "„%s“ beenden?"
+
+#: ../src/cocon-mon.c:1086
+#, c-format
+msgid "%u process will be stopped. Unsaved data will be lost."
+msgid_plural "%u processes will be stopped. Unsaved data will be lost."
+msgstr[0] "%u Prozess wird beendet. Nicht gespeicherte Daten gehen verloren."
+msgstr[1] "%u Prozesse werden beendet. Nicht gespeicherte Daten gehen verloren."
+
+#: ../src/cocon-mon.c:1091
+msgid "Unsaved data in this program will be lost."
+msgstr "Nicht gespeicherte Daten dieses Programms gehen verloren."
+
+#: ../src/cocon-mon.c:1092
+msgid "_Cancel"
+msgstr "_Abbrechen"
+
+#: ../src/cocon-mon.c:1093 ../src/cocon-mon.c:1248
+msgid "_End Process"
+msgstr "_Beenden erzwingen"
+
+#: ../src/cocon-mon.c:1107
+#, c-format
+msgid "Could not end “%s”"
+msgstr "„%s“ konnte nicht beendet werden"
+
+#: ../src/cocon-mon.c:1109
+msgid "This process belongs to another user."
+msgstr "Dieser Prozess gehört einem anderen Benutzer."
+
+#: ../src/cocon-mon.c:1216
+msgid "Processor"
+msgstr "Prozessor"
+
+#: ../src/cocon-mon.c:1218 ../src/cocon-mon.c:1273
+msgid "Memory"
+msgstr "Arbeitsspeicher"
+
+#: ../src/cocon-mon.c:1220
+msgid "Network"
+msgstr "Netzwerk"
+
+#: ../src/cocon-mon.c:1222
+msgid "Disks"
+msgstr "Datenträger"
+
+#: ../src/cocon-mon.c:1226
+msgid "_Processes"
+msgstr "_Prozesse"
+
+#: ../src/cocon-mon.c:1227
+msgid "Running applications and processes"
+msgstr "Laufende Anwendungen und Prozesse"
+
+#: ../src/cocon-mon.c:1240
+msgid "_Back"
+msgstr "_Zurück"
+
+#: ../src/cocon-mon.c:1241
+msgid "Back to the graphs (Esc)"
+msgstr "Zurück zu den Diagrammen (Esc)"
+
+#: ../src/cocon-mon.c:1244
+msgid "Search an application or a process"
+msgstr "Anwendung oder Prozess suchen"
+
+#: ../src/cocon-mon.c:1246
+msgid "_All processes"
+msgstr "_Alle Prozesse"
+
+#: ../src/cocon-mon.c:1271
+msgid "User"
+msgstr "Benutzer"
+
+#: ../src/cocon-mon.c:1272
+msgid "CPU"
+msgstr "CPU"
+
+#: ../src/cocon-mon.c:1274
+msgid "ID"
+msgstr "ID"
+
+#: ../src/cocon-mon.c:1290
+msgid "System Monitor"
+msgstr "Systemüberwachung"

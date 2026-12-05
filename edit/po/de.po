@@ -1,0 +1,496 @@
+# German translation of cocon-edit.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-edit package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-edit 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-12-05 12:00+0100\n"
+"PO-Revision-Date: 2026-12-05 12:00+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-edit.c:440 ../src/cocon-edit.c:2980 ../src/cocon-edit.c:5231
+#: ../src/cocon-edit.c:5360 ../src/cocon-edit.c:5401
+msgid "Read only"
+msgstr "Schreibgeschützt"
+
+#: ../src/cocon-edit.c:442
+msgid "New file"
+msgstr "Neue Datei"
+
+#: ../src/cocon-edit.c:446 ../src/cocon-edit.c:5781
+msgid "Cocon Edit"
+msgstr "Cocon Edit"
+
+#: ../src/cocon-edit.c:468
+#, c-format
+msgid "Ln %d, Col %d"
+msgstr "Z. %d, Sp. %d"
+
+#: ../src/cocon-edit.c:474
+#, c-format
+msgid "Spaces: %d"
+msgstr "Leerzeichen: %d"
+
+#: ../src/cocon-edit.c:474
+#, c-format
+msgid "Tab width: %d"
+msgstr "Tabulator: %d"
+
+#: ../src/cocon-edit.c:480
+msgid "OVR"
+msgstr "ÜBR"
+
+#: ../src/cocon-edit.c:480
+msgid "INS"
+msgstr "EINF"
+
+#: ../src/cocon-edit.c:531
+msgid "No recent file"
+msgstr "Keine zuletzt verwendete Datei"
+
+#: ../src/cocon-edit.c:733
+msgid "Invalid pattern"
+msgstr "Ungültiges Muster"
+
+#: ../src/cocon-edit.c:765
+msgid "No match"
+msgstr "Kein Treffer"
+
+#: ../src/cocon-edit.c:786
+#, c-format
+msgid "%d of %u"
+msgstr "%d von %u"
+
+#: ../src/cocon-edit.c:787
+#, c-format
+msgid "%u match"
+msgid_plural "%u matches"
+msgstr[0] "%u Treffer"
+msgstr[1] "%u Treffer"
+
+#: ../src/cocon-edit.c:939
+#, c-format
+msgid "%d replaced"
+msgid_plural "%d replaced"
+msgstr[0] "%d ersetzt"
+msgstr[1] "%d ersetzt"
+
+#: ../src/cocon-edit.c:1607
+msgid "No comment syntax for this file"
+msgstr "Keine Kommentarsyntax für diese Datei"
+
+#: ../src/cocon-edit.c:2246
+msgid "Code copied"
+msgstr "Code kopiert"
+
+#: ../src/cocon-edit.c:2287
+msgid "Copy"
+msgstr "Kopieren"
+
+#: ../src/cocon-edit.c:2291
+msgid "Copy the code"
+msgstr "Code kopieren"
+
+#: ../src/cocon-edit.c:2947
+#, c-format
+msgid "No such file: %s"
+msgstr "Datei nicht gefunden: %s"
+
+#: ../src/cocon-edit.c:3197
+msgid "The viewer is for Markdown files"
+msgstr "Die Ansicht ist nur für Markdown-Dateien verfügbar"
+
+#: ../src/cocon-edit.c:3374
+msgid "Could not start cocon-su"
+msgstr "cocon-su konnte nicht gestartet werden"
+
+#: ../src/cocon-edit.c:3386
+msgid "You cannot change this file, it is opened read only."
+msgstr "Sie können diese Datei nicht ändern, sie ist schreibgeschützt geöffnet."
+
+#: ../src/cocon-edit.c:3391 ../src/cocon-edit.c:5745
+msgid "Edit as _Root"
+msgstr "Als _Root bearbeiten"
+
+#: ../src/cocon-edit.c:3427
+#, c-format
+msgid "Untitled %d"
+msgstr "Unbenannt %d"
+
+#: ../src/cocon-edit.c:3428 ../src/cocon-edit.c:3557
+msgid "Untitled"
+msgstr "Unbenannt"
+
+#: ../src/cocon-edit.c:3442
+msgid "This is not a text file."
+msgstr "Dies ist keine Textdatei."
+
+#. a char ISO-8859-1 lacks: UTF-8 now
+#: ../src/cocon-edit.c:3519
+msgid "Saved as UTF-8: the text does not fit in ISO-8859-1"
+msgstr "Als UTF-8 gespeichert: Der Text passt nicht in ISO-8859-1"
+
+#: ../src/cocon-edit.c:3534
+#, c-format
+msgid "Could not save %s"
+msgstr "%s konnte nicht gespeichert werden"
+
+#: ../src/cocon-edit.c:3549 ../src/cocon-edit.c:3900 ../src/cocon-edit.c:4277
+msgid "_Cancel"
+msgstr "_Abbrechen"
+
+#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:3901 ../src/cocon-edit.c:5866
+msgid "_Save"
+msgstr "_Speichern"
+
+#: ../src/cocon-edit.c:3550 ../src/cocon-edit.c:4278 ../src/cocon-edit.c:5842
+msgid "_Open"
+msgstr "_Öffnen"
+
+#: ../src/cocon-edit.c:3574 ../src/cocon-edit.c:3584
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: ../src/cocon-edit.c:3575
+msgid "Save As"
+msgstr "Speichern unter"
+
+#: ../src/cocon-edit.c:3753
+msgid "This file was deleted or moved. Save to keep it."
+msgstr "Diese Datei wurde gelöscht oder verschoben. Speichern Sie, um sie zu behalten."
+
+#: ../src/cocon-edit.c:3754
+msgid "This file changed on disk, and your changes are not saved."
+msgstr "Diese Datei wurde auf dem Datenträger geändert, und Ihre Änderungen sind nicht gespeichert."
+
+#: ../src/cocon-edit.c:3759
+msgid "_Reload"
+msgstr "_Neu laden"
+
+#: ../src/cocon-edit.c:3760
+msgid "_Keep Mine"
+msgstr "Meine _behalten"
+
+#: ../src/cocon-edit.c:3817
+msgid "Reloaded: the file changed on disk"
+msgstr "Neu geladen: Die Datei wurde auf dem Datenträger geändert"
+
+#: ../src/cocon-edit.c:3895
+#, c-format
+msgid "Save the changes to “%s” before closing?"
+msgstr "Änderungen an „%s“ vor dem Schließen speichern?"
+
+#: ../src/cocon-edit.c:3897
+msgid "Your changes are lost if you do not save them."
+msgstr "Ihre Änderungen gehen verloren, wenn Sie sie nicht speichern."
+
+#: ../src/cocon-edit.c:3899
+msgid "Close _without Saving"
+msgstr "Schließen _ohne Speichern"
+
+#: ../src/cocon-edit.c:3971 ../src/cocon-edit.c:3985
+#, c-format
+msgid "Could not open %s"
+msgstr "%s konnte nicht geöffnet werden"
+
+#: ../src/cocon-edit.c:3972
+msgid "This is a folder."
+msgstr "Dies ist ein Ordner."
+
+#: ../src/cocon-edit.c:4078
+msgid "_Redo"
+msgstr "_Wiederholen"
+
+#: ../src/cocon-edit.c:4082
+msgid "_Undo"
+msgstr "_Rückgängig"
+
+#: ../src/cocon-edit.c:4202
+msgid "Close"
+msgstr "Schließen"
+
+#: ../src/cocon-edit.c:4276
+msgid "Open"
+msgstr "Öffnen"
+
+#: ../src/cocon-edit.c:4382 ../src/cocon-edit.c:4403 ../src/cocon-edit.c:4482
+#: ../src/cocon-edit.c:5912
+msgid "Plain Text"
+msgstr "Nur-Text"
+
+#: ../src/cocon-edit.c:4461
+msgid "Filter"
+msgstr "Filtern"
+
+#: ../src/cocon-edit.c:4509
+msgid "_Edit"
+msgstr "_Bearbeiten"
+
+#: ../src/cocon-edit.c:4509 ../src/cocon-edit.c:5862
+msgid "_View"
+msgstr "_Ansicht"
+
+#: ../src/cocon-edit.c:4664
+msgid "Preferences"
+msgstr "Einstellungen"
+
+#: ../src/cocon-edit.c:4674
+msgid "_Font"
+msgstr "_Schrift"
+
+#: ../src/cocon-edit.c:4683
+msgid "_Tab width"
+msgstr "_Tabulatorbreite"
+
+#: ../src/cocon-edit.c:4695
+msgid "Insert _spaces for Tab"
+msgstr "_Leerzeichen statt Tabulator einfügen"
+
+#: ../src/cocon-edit.c:4696
+msgid "_Wrap lines"
+msgstr "_Zeilenumbruch"
+
+#: ../src/cocon-edit.c:4697
+msgid "Line _numbers"
+msgstr "Z_eilennummern"
+
+#: ../src/cocon-edit.c:4698
+msgid "Open Markdown files in the _view"
+msgstr "Markdown-Dateien in der _Ansicht öffnen"
+
+#: ../src/cocon-edit.c:4699
+msgid "Markdown _outline"
+msgstr "Markdown-_Gliederung"
+
+#: ../src/cocon-edit.c:4700
+msgid "_Reopen the last files when started without any"
+msgstr "Beim Start ohne Datei die letzten Dateien wieder _öffnen"
+
+#: ../src/cocon-edit.c:4751
+msgid "The help is not installed"
+msgstr "Die Hilfe ist nicht installiert"
+
+#: ../src/cocon-edit.c:4761
+msgid "Light text and code editor with a Markdown viewer"
+msgstr "Leichter Text- und Code-Editor mit Markdown-Ansicht"
+
+#: ../src/cocon-edit.c:4763
+msgid "translator-credits"
+msgstr "Christophe Lincoln <pankso@slitaz.org>"
+
+#: ../src/cocon-edit.c:4910
+msgid "_Check"
+msgstr "_Prüfen"
+
+#: ../src/cocon-edit.c:4911
+msgid "_Format"
+msgstr "_Formatieren"
+
+#: ../src/cocon-edit.c:4928
+msgid "Output _Panel"
+msgstr "_Ausgabebereich"
+
+#: ../src/cocon-edit.c:4929
+msgid "Open the Tools _Folder"
+msgstr "Werkzeug_ordner öffnen"
+
+#: ../src/cocon-edit.c:4930
+msgid "_Reload the Tools"
+msgstr "Werkzeuge _neu laden"
+
+#: ../src/cocon-edit.c:5188
+#, c-format
+msgid "%s: stopped after %d s"
+msgstr "%s: nach %d s angehalten"
+
+#: ../src/cocon-edit.c:5189
+#, c-format
+msgid "%s: stopped"
+msgstr "%s: angehalten"
+
+#: ../src/cocon-edit.c:5191
+#, c-format
+msgid "%s: exit status %d"
+msgstr "%s: Beendigungsstatus %d"
+
+#: ../src/cocon-edit.c:5195
+msgid "Check: no problems found"
+msgstr "Prüfung: keine Probleme gefunden"
+
+#: ../src/cocon-edit.c:5198
+#, c-format
+msgid "Check: %s"
+msgstr "Prüfung: %s"
+
+#: ../src/cocon-edit.c:5211
+msgid "Formatted"
+msgstr "Formatiert"
+
+#: ../src/cocon-edit.c:5213
+msgid "Format: nothing to change"
+msgstr "Formatierung: nichts zu ändern"
+
+#: ../src/cocon-edit.c:5219
+#, c-format
+msgid "Format: %s"
+msgstr "Formatierung: %s"
+
+#: ../src/cocon-edit.c:5237 ../src/cocon-edit.c:5260
+msgid "Nothing to change"
+msgstr "Nichts zu ändern"
+
+#: ../src/cocon-edit.c:5321
+#, c-format
+msgid "Running %s…"
+msgstr "%s wird ausgeführt…"
+
+#: ../src/cocon-edit.c:5339
+msgid "An action is already running"
+msgstr "Es läuft bereits eine Aktion"
+
+#: ../src/cocon-edit.c:5353
+#, c-format
+msgid "%s is not for this syntax"
+msgstr "%s ist für diese Syntax nicht geeignet"
+
+#: ../src/cocon-edit.c:5360
+msgid "Switch to the source to edit (Ctrl+E)"
+msgstr "Zum Bearbeiten zum Quelltext wechseln (Strg+E)"
+
+#: ../src/cocon-edit.c:5398
+msgid "No checker for this syntax"
+msgstr "Kein Prüfwerkzeug für diese Syntax"
+
+#: ../src/cocon-edit.c:5398
+msgid "No formatter for this syntax"
+msgstr "Kein Formatierer für diese Syntax"
+
+#: ../src/cocon-edit.c:5466
+#, c-format
+msgid "%u tools"
+msgstr "%u Werkzeuge"
+
+#: ../src/cocon-edit.c:5497
+msgid "_Stop"
+msgstr "_Stopp"
+
+#: ../src/cocon-edit.c:5502
+msgid "Close the panel (Escape)"
+msgstr "Bereich schließen (Esc)"
+
+#: ../src/cocon-edit.c:5681
+msgid "Find"
+msgstr "Suchen"
+
+#: ../src/cocon-edit.c:5690
+msgid "Previous match (Shift+Enter)"
+msgstr "Vorheriger Treffer (Umschalt+Eingabe)"
+
+#: ../src/cocon-edit.c:5692
+msgid "Next match (Enter)"
+msgstr "Nächster Treffer (Eingabe)"
+
+#: ../src/cocon-edit.c:5695
+msgid "_Match case"
+msgstr "_Groß-/Kleinschreibung"
+
+#: ../src/cocon-edit.c:5698
+msgid "Re_gular expression"
+msgstr "Re_gulärer Ausdruck"
+
+#: ../src/cocon-edit.c:5709
+msgid "Close (Escape)"
+msgstr "Schließen (Esc)"
+
+#: ../src/cocon-edit.c:5715
+msgid "Replace with"
+msgstr "Ersetzen durch"
+
+#: ../src/cocon-edit.c:5720
+msgid "_Replace"
+msgstr "_Ersetzen"
+
+#: ../src/cocon-edit.c:5723
+msgid "Replace _All"
+msgstr "_Alle ersetzen"
+
+#: ../src/cocon-edit.c:5744
+msgid "Save _As…"
+msgstr "Speichern _unter…"
+
+#: ../src/cocon-edit.c:5749
+msgid "_Find…"
+msgstr "_Suchen…"
+
+#: ../src/cocon-edit.c:5750
+msgid "Find and Re_place…"
+msgstr "Suchen und _Ersetzen…"
+
+#: ../src/cocon-edit.c:5751
+msgid "_Go to Line…"
+msgstr "_Gehe zu Zeile…"
+
+#: ../src/cocon-edit.c:5755
+msgid "Toggle _Comment"
+msgstr "_Kommentar umschalten"
+
+#: ../src/cocon-edit.c:5757
+msgid "_Tools"
+msgstr "_Werkzeuge"
+
+#: ../src/cocon-edit.c:5761
+msgid "_Preferences…"
+msgstr "Einste_llungen…"
+
+#: ../src/cocon-edit.c:5765
+msgid "_Help"
+msgstr "_Hilfe"
+
+#: ../src/cocon-edit.c:5766
+msgid "_About"
+msgstr "_Info"
+
+#: ../src/cocon-edit.c:5843
+msgid "Open a file (Ctrl+O)"
+msgstr "Datei öffnen (Strg+O)"
+
+#: ../src/cocon-edit.c:5847
+msgid "Recent files"
+msgstr "Zuletzt verwendet"
+
+#: ../src/cocon-edit.c:5854
+msgid "New tab (Ctrl+N)"
+msgstr "Neuer Reiter (Strg+N)"
+
+#: ../src/cocon-edit.c:5863
+msgid "Markdown view or source (Ctrl+E)"
+msgstr "Markdown-Ansicht oder Quelltext (Strg+E)"
+
+#: ../src/cocon-edit.c:5867
+msgid "Save (Ctrl+S)"
+msgstr "Speichern (Strg+S)"
+
+#: ../src/cocon-edit.c:5901
+msgid "Go to line (Ctrl+L)"
+msgstr "Gehe zu Zeile (Strg+L)"
+
+#: ../src/cocon-edit.c:5910
+msgid "Syntax highlighting"
+msgstr "Syntaxhervorhebung"
+
+#: ../src/cocon-edit.c:5920
+msgid "_Line"
+msgstr "_Zeile"
+
+#: ../src/cocon-edit.c:5923
+msgid "line:col"
+msgstr "Zeile:Spalte"

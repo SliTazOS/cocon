@@ -1,0 +1,201 @@
+# German translation of cocon-ctrl.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-ctrl package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-ctrl 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 05:30+0100\n"
+"PO-Revision-Date: 2026-12-05 05:30+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-ctrl.c:999
+#, c-format
+msgid "%d%% left, the system shuts down now."
+msgstr "%d%% verbleibend, das System wird jetzt heruntergefahren."
+
+#: ../src/cocon-ctrl.c:1000
+#, c-format
+msgid "%d%% left, plug in the charger."
+msgstr "%d%% verbleibend, schließen Sie das Ladegerät an."
+
+#: ../src/cocon-ctrl.c:1002
+msgid "Battery critically low"
+msgstr "Akku fast leer"
+
+#: ../src/cocon-ctrl.c:1002
+msgid "Battery low"
+msgstr "Akku schwach"
+
+#: ../src/cocon-ctrl.c:1674
+msgid "Easier on the eyes"
+msgstr "Augenschonender"
+
+#: ../src/cocon-ctrl.c:1674
+msgid "Bright and clear"
+msgstr "Hell und klar"
+
+#: ../src/cocon-ctrl.c:1728
+#, c-format
+msgid "%s · %d%%"
+msgstr "%s · %d%%"
+
+#: ../src/cocon-ctrl.c:1731 ../src/cocon-ctrl.c:1791 ../src/cocon-ctrl.c:1800
+#: ../src/cocon-ctrl.c:1927
+msgid "On"
+msgstr "An"
+
+#: ../src/cocon-ctrl.c:1731 ../src/cocon-ctrl.c:1791 ../src/cocon-ctrl.c:1800
+#: ../src/cocon-ctrl.c:1927
+msgid "Off"
+msgstr "Aus"
+
+#: ../src/cocon-ctrl.c:1741
+msgid "Offline"
+msgstr "Offline"
+
+#: ../src/cocon-ctrl.c:1751
+#, c-format
+msgid "Wired · %d Gb/s"
+msgstr "Kabelgebunden · %d Gb/s"
+
+#: ../src/cocon-ctrl.c:1752
+#, c-format
+msgid "Wired · %d Mb/s"
+msgstr "Kabelgebunden · %d Mb/s"
+
+#: ../src/cocon-ctrl.c:1753
+msgid "Wired"
+msgstr "Kabelgebunden"
+
+#: ../src/cocon-ctrl.c:1767
+#, c-format
+msgid "%.1f / %.1f GB"
+msgstr "%.1f / %.1f GB"
+
+#: ../src/cocon-ctrl.c:1810
+msgid "No sound device"
+msgstr "Kein Audiogerät"
+
+#: ../src/cocon-ctrl.c:1814
+msgid "Muted"
+msgstr "Stumm"
+
+#: ../src/cocon-ctrl.c:1815 ../src/cocon-ctrl.c:1830 ../src/cocon-ctrl.c:1972
+#: ../src/cocon-ctrl.c:2034
+#, c-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: ../src/cocon-ctrl.c:1842
+msgid "Charging"
+msgstr "Wird geladen"
+
+#: ../src/cocon-ctrl.c:1843
+msgid "Discharging"
+msgstr "Wird entladen"
+
+#: ../src/cocon-ctrl.c:1844
+msgid "Full"
+msgstr "Voll"
+
+#: ../src/cocon-ctrl.c:1844
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: ../src/cocon-ctrl.c:1846
+#, c-format
+msgid "%d%% · %s"
+msgstr "%d%% · %s"
+
+#: ../src/cocon-ctrl.c:2291
+msgid "Networks…"
+msgstr "Netzwerke …"
+
+#: ../src/cocon-ctrl.c:2296
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: ../src/cocon-ctrl.c:2304
+msgid "Devices…"
+msgstr "Geräte …"
+
+#: ../src/cocon-ctrl.c:2309
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../src/cocon-ctrl.c:2317
+msgid "Dark mode"
+msgstr "Dunkler Modus"
+
+#: ../src/cocon-ctrl.c:2323
+msgid "Theme not installed"
+msgstr "Design nicht installiert"
+
+#: ../src/cocon-ctrl.c:2338
+msgid "Open mixer (right-click: mute)"
+msgstr "Mixer öffnen (Rechtsklick: stumm)"
+
+#: ../src/cocon-ctrl.c:2343
+msgid "Sound"
+msgstr "Ton"
+
+#: ../src/cocon-ctrl.c:2350
+msgid "Mixer control driven by the slider"
+msgstr "Mixer-Regler, über den Schieberegler gesteuert"
+
+#: ../src/cocon-ctrl.c:2363
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#: ../src/cocon-ctrl.c:2373
+msgid "Battery"
+msgstr "Akku"
+
+#: ../src/cocon-ctrl.c:2375
+msgid "Network"
+msgstr "Netzwerk"
+
+#: ../src/cocon-ctrl.c:2376
+msgid "Memory"
+msgstr "Speicher"
+
+#: ../src/cocon-ctrl.c:2394
+msgid "Desktop Preferences"
+msgstr "Desktop-Einstellungen"
+
+#: ../src/cocon-ctrl.c:2400
+msgid "Packages"
+msgstr "Pakete"
+
+#: ../src/cocon-ctrl.c:2401
+msgid "System"
+msgstr "System"
+
+#: ../src/cocon-ctrl.c:2402
+msgid "Monitor"
+msgstr "Monitor"
+
+#: ../src/cocon-ctrl.c:2423
+msgid "Lock Screen"
+msgstr "Bildschirm sperren"
+
+#: ../src/cocon-ctrl.c:2438
+msgid "Log Out"
+msgstr "Abmelden"
+
+#: ../src/cocon-ctrl.c:2439
+msgid "Restart"
+msgstr "Neustart"
+
+#: ../src/cocon-ctrl.c:2440
+msgid "Shut Down"
+msgstr "Herunterfahren"

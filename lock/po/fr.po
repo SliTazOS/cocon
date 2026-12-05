@@ -84,3 +84,7 @@ msgstr ""
 #: ../src/cocon-lock.c:646
 msgid "this account has no usable password, not locking"
 msgstr "ce compte n'a pas de mot de passe utilisable, pas de verrouillage"
+
+#: ../src/cocon-lock.c:689
+msgid "cannot run the command"
+msgstr "impossible de lancer la commande"

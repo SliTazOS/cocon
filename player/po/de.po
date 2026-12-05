@@ -1,0 +1,228 @@
+# German translation of cocon-player.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-player package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-player 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05 12:00+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-player.c:631
+msgid "This file cannot be opened."
+msgstr "Diese Datei kann nicht geöffnet werden."
+
+#: ../src/cocon-player.c:645
+msgid "No video or sound this player can decode."
+msgstr "Kein Video und kein Ton, den dieser Player dekodieren kann."
+
+#: ../src/cocon-player.c:655
+msgid "No sound device available."
+msgstr "Kein Audiogerät verfügbar."
+
+#: ../src/cocon-player.c:734
+msgid "Pause"
+msgstr "Pause"
+
+#: ../src/cocon-player.c:734 ../src/cocon-player.c:2219
+msgid "Play"
+msgstr "Wiedergabe"
+
+#: ../src/cocon-player.c:740
+msgid "Playing a video"
+msgstr "Ein Video wird wiedergegeben"
+
+#: ../src/cocon-player.c:809 ../src/cocon-player.c:815
+#: ../src/cocon-player.c:816 ../src/cocon-player.c:2017
+#: ../src/cocon-player.c:2326
+msgid "Media Player"
+msgstr "Medienwiedergabe"
+
+#: ../src/cocon-player.c:1246 ../src/cocon-player.c:2043
+msgid "Save the playlist"
+msgstr "Wiedergabeliste speichern"
+
+#: ../src/cocon-player.c:1247
+msgid "_Save"
+msgstr "_Speichern"
+
+#: ../src/cocon-player.c:1247 ../src/cocon-player.c:1801
+msgid "_Cancel"
+msgstr "_Abbrechen"
+
+#: ../src/cocon-player.c:1251
+msgid "Playlists"
+msgstr "Wiedergabelisten"
+
+#: ../src/cocon-player.c:1266 ../src/cocon-player.c:1390
+#: ../src/cocon-player.c:2037 ../src/cocon-player.c:2148
+msgid "Playlist"
+msgstr "Wiedergabeliste"
+
+#: ../src/cocon-player.c:1287
+msgid "Could not save the playlist"
+msgstr "Die Wiedergabeliste konnte nicht gespeichert werden"
+
+#: ../src/cocon-player.c:1392 ../src/cocon-player.c:1645
+msgid "Open or drop a video or sound file"
+msgstr "Öffnen Sie eine Video- oder Audiodatei oder legen Sie sie hier ab"
+
+#: ../src/cocon-player.c:1399
+msgid "Click or press Space to play"
+msgstr "Klicken Sie oder drücken Sie die Leertaste zur Wiedergabe"
+
+#: ../src/cocon-player.c:1800
+msgid "Open a media file"
+msgstr "Mediendatei öffnen"
+
+#: ../src/cocon-player.c:1801
+msgid "_Open"
+msgstr "_Öffnen"
+
+#: ../src/cocon-player.c:1805
+msgid "Video and sound files"
+msgstr "Video- und Audiodateien"
+
+#: ../src/cocon-player.c:1810
+msgid "All files"
+msgstr "Alle Dateien"
+
+#: ../src/cocon-player.c:1844
+msgid "Loop: off"
+msgstr "Wiederholung: aus"
+
+#: ../src/cocon-player.c:1844
+msgid "Loop: all files"
+msgstr "Wiederholung: alle Dateien"
+
+#: ../src/cocon-player.c:1845
+msgid "Loop: this file"
+msgstr "Wiederholung: diese Datei"
+
+#: ../src/cocon-player.c:2019
+msgid "Light video and music player for SliTaz"
+msgstr "Leichter Video- und Musikplayer für SliTaz"
+
+#: ../src/cocon-player.c:2028
+msgid "Playback"
+msgstr "Wiedergabe"
+
+#: ../src/cocon-player.c:2029
+msgid "Play or pause"
+msgstr "Wiedergabe oder Pause"
+
+#: ../src/cocon-player.c:2030
+msgid "Back 10 seconds"
+msgstr "10 Sekunden zurück"
+
+#: ../src/cocon-player.c:2031
+msgid "Forward 10 seconds"
+msgstr "10 Sekunden vor"
+
+#: ../src/cocon-player.c:2032
+msgid "Back to the start"
+msgstr "Zurück zum Anfang"
+
+#: ../src/cocon-player.c:2033
+msgid "Volume up"
+msgstr "Lauter"
+
+#: ../src/cocon-player.c:2034
+msgid "Volume down"
+msgstr "Leiser"
+
+#: ../src/cocon-player.c:2035
+msgid "Mute"
+msgstr "Stummschalten"
+
+#: ../src/cocon-player.c:2036
+msgid "Loop: off, all files, this file"
+msgstr "Wiederholung: aus, alle Dateien, diese Datei"
+
+#: ../src/cocon-player.c:2038
+msgid "Previous file"
+msgstr "Vorherige Datei"
+
+#: ../src/cocon-player.c:2039
+msgid "Next file"
+msgstr "Nächste Datei"
+
+#: ../src/cocon-player.c:2040
+msgid "Show or hide the playlist"
+msgstr "Wiedergabeliste ein- oder ausblenden"
+
+#: ../src/cocon-player.c:2041
+msgid "Remove the selected file"
+msgstr "Ausgewählte Datei entfernen"
+
+#: ../src/cocon-player.c:2042
+msgid "Open files"
+msgstr "Dateien öffnen"
+
+#: ../src/cocon-player.c:2044
+msgid "Window"
+msgstr "Fenster"
+
+#: ../src/cocon-player.c:2045 ../src/cocon-player.c:2256
+msgid "Fullscreen"
+msgstr "Vollbild"
+
+#: ../src/cocon-player.c:2046
+msgid "Leave fullscreen"
+msgstr "Vollbild beenden"
+
+#: ../src/cocon-player.c:2047
+msgid "Keyboard shortcuts"
+msgstr "Tastenkürzel"
+
+#: ../src/cocon-player.c:2048
+msgid "Quit"
+msgstr "Beenden"
+
+#: ../src/cocon-player.c:2081
+msgid "_Open Files…"
+msgstr "Dateien _öffnen …"
+
+#: ../src/cocon-player.c:2082
+msgid "_Save the Playlist…"
+msgstr "Wiedergabeliste _speichern …"
+
+#: ../src/cocon-player.c:2083
+msgid "_Clear the Playlist"
+msgstr "Wiedergabeliste _leeren"
+
+#: ../src/cocon-player.c:2087
+msgid "Loop _Off"
+msgstr "Wiederholung a_us"
+
+#: ../src/cocon-player.c:2088
+msgid "Loop _All Files"
+msgstr "_Alle Dateien wiederholen"
+
+#: ../src/cocon-player.c:2089
+msgid "Loop _This File"
+msgstr "_Diese Datei wiederholen"
+
+#: ../src/cocon-player.c:2093
+msgid "_Keyboard Shortcuts"
+msgstr "_Tastenkürzel"
+
+#: ../src/cocon-player.c:2094
+msgid "_About Media Player"
+msgstr "_Über Medienwiedergabe"
+
+#: ../src/cocon-player.c:2133
+msgid "Open"
+msgstr "Öffnen"
+
+#: ../src/cocon-player.c:2335
+msgid "Start in the music view, with the last playlist"
+msgstr "In der Musikansicht mit der letzten Wiedergabeliste starten"

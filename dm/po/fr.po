@@ -57,3 +57,9 @@ msgstr "Éteindre"
 #: ../src/cocon-dm.c:558
 msgid "Restart"
 msgstr "Redémarrer"
+
+#. TRANSLATORS: login screen date, strftime format (order of weekday, day, month). xgettext:no-c-format
+#: ../src/cocon-dm.c:271
+#, no-c-format
+msgid "%A %-d %B"
+msgstr "%A %-d %B"

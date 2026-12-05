@@ -142,3 +142,19 @@ msgstr "Préférences du panel"
 #: ../src/cocon-panel.c:2688
 msgid "Applications"
 msgstr "Applications"
+
+#. %a weekday, %-d day, %b month name, %-m month number.
+#: ../src/cocon-panel.c:762
+#, no-c-format
+msgid "%a %-d %b"
+msgstr "%a %-d %b"
+
+#: ../src/cocon-panel.c:1494
+#, no-c-format
+msgid "%B %Y"
+msgstr "%B %Y"
+
+#: ../src/cocon-panel.c:1547
+#, no-c-format
+msgid "%-d %B %Y"
+msgstr "%-d %B %Y"
