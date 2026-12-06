@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-29 00:00+0800\n"
-"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
+"PO-Revision-Date: 2026-12-06 17:00+0100\n"
 "Last-Translator: SliTaz Chinese translation contributors\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_CN\n"
@@ -61,44 +61,50 @@ msgstr "首选项"
 msgid "Development"
 msgstr "开发"
 
-#: ../src/cocon-dash.c:330
+#: ../src/cocon-dash.c:80
+msgid "Documentation"
+msgstr "文档"
+
+#: ../src/cocon-dash.c:331
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
 "%s"
-msgstr "无法启动“%s”：\n%s"
+msgstr ""
+"无法启动“%s”：\n"
+"%s"
 
-#: ../src/cocon-dash.c:436
+#: ../src/cocon-dash.c:437
 msgid "Remove from favorites"
 msgstr "从收藏夹移除"
 
-#: ../src/cocon-dash.c:436
+#: ../src/cocon-dash.c:437
 msgid "Add to favorites"
 msgstr "添加到收藏夹"
 
-#: ../src/cocon-dash.c:552
+#: ../src/cocon-dash.c:553
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "%d 个应用程序"
 
-#: ../src/cocon-dash.c:560
+#: ../src/cocon-dash.c:561
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "在软件包中搜索“%s”…"
 
-#: ../src/cocon-dash.c:913
+#: ../src/cocon-dash.c:940
 msgid "Type to search for an application…"
 msgstr "输入以搜索应用程序…"
 
-#: ../src/cocon-dash.c:921
+#: ../src/cocon-dash.c:948
 msgid "Packages"
 msgstr "软件包"
 
-#: ../src/cocon-dash.c:929
+#: ../src/cocon-dash.c:956
 msgid "Log out, restart or shut down"
 msgstr "注销、重启或关机"
 
-#: ../src/cocon-dash.c:1008
+#: ../src/cocon-dash.c:1035
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
 msgstr "Super：打开/关闭　•　Esc：关闭　•　Enter：启动第一个结果"

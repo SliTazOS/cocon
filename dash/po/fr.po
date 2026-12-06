@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-dash 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-09-15 19:49+0200\n"
-"PO-Revision-Date: 2026-09-15 19:49+0200\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
+"PO-Revision-Date: 2026-12-06 17:00+0100\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -17,47 +17,55 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ../src/cocon-dash.c:53
+#: ../src/cocon-dash.c:69
 msgid "All"
 msgstr "Tout"
 
-#: ../src/cocon-dash.c:54
+#: ../src/cocon-dash.c:70
+msgid "Favorites"
+msgstr "Favoris"
+
+#: ../src/cocon-dash.c:71
 msgid "Multimedia"
 msgstr "Multimédia"
 
-#: ../src/cocon-dash.c:55
+#: ../src/cocon-dash.c:72
 msgid "Internet"
 msgstr "Internet"
 
-#: ../src/cocon-dash.c:56
+#: ../src/cocon-dash.c:73
 msgid "Office"
 msgstr "Bureautique"
 
-#: ../src/cocon-dash.c:57
+#: ../src/cocon-dash.c:74
 msgid "Graphics"
 msgstr "Graphisme"
 
-#: ../src/cocon-dash.c:58
+#: ../src/cocon-dash.c:75
 msgid "Games"
 msgstr "Jeux"
 
-#: ../src/cocon-dash.c:59
+#: ../src/cocon-dash.c:76
 msgid "Accessories"
 msgstr "Accessoires"
 
-#: ../src/cocon-dash.c:60
+#: ../src/cocon-dash.c:77
 msgid "System"
 msgstr "Système"
 
-#: ../src/cocon-dash.c:61
+#: ../src/cocon-dash.c:78
 msgid "Preferences"
 msgstr "Préférences"
 
-#: ../src/cocon-dash.c:62
+#: ../src/cocon-dash.c:79
 msgid "Development"
 msgstr "Développement"
 
-#: ../src/cocon-dash.c:188
+#: ../src/cocon-dash.c:80
+msgid "Documentation"
+msgstr "Documentation"
+
+#: ../src/cocon-dash.c:331
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -66,39 +74,40 @@ msgstr ""
 "Impossible de lancer « %s » :\n"
 "%s"
 
-#: ../src/cocon-dash.c:296
+#: ../src/cocon-dash.c:437
+msgid "Remove from favorites"
+msgstr "Retirer des favoris"
+
+#: ../src/cocon-dash.c:437
+msgid "Add to favorites"
+msgstr "Ajouter aux favoris"
+
+#: ../src/cocon-dash.c:553
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "%d application"
 msgstr[1] "%d applications"
 
-#: ../src/cocon-dash.c:477
-msgid "Type to search for an application…"
-msgstr "Taper pour rechercher une application…"
-
-#: ../src/cocon-dash.c:535
-msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
-msgstr "Super : ouvrir/fermer   •   Échap : fermer   •   Entrée : lancer le 1er résultat"
-
-msgid "Favorites"
-msgstr "Favoris"
-
-msgid "Add to favorites"
-msgstr "Ajouter aux favoris"
-
-msgid "Remove from favorites"
-msgstr "Retirer des favoris"
-
-#: ../src/cocon-dash.c:507
+#: ../src/cocon-dash.c:561
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "Chercher « %s » dans les paquets…"
 
-#: ../src/cocon-dash.c:759
+#: ../src/cocon-dash.c:940
+msgid "Type to search for an application…"
+msgstr "Taper pour rechercher une application…"
+
+#: ../src/cocon-dash.c:948
 msgid "Packages"
 msgstr "Paquets"
 
-#: ../src/cocon-dash.c:767
+#: ../src/cocon-dash.c:956
 msgid "Log out, restart or shut down"
 msgstr "Déconnexion, redémarrage ou arrêt"
+
+#: ../src/cocon-dash.c:1035
+msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
+msgstr ""
+"Super : ouvrir/fermer   •   Échap : fermer   •   Entrée : lancer le 1er "
+"résultat"

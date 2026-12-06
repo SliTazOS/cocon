@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-welcome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,110 +17,120 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-welcome.c:60
+#: ../src/cocon-welcome.c:67
 msgid "Install software"
 msgstr "소프트웨어 설치"
 
-#: ../src/cocon-welcome.c:61
+#: ../src/cocon-welcome.c:68
 msgid "Browse and add thousands of packages"
 msgstr "수천 가지 패키지를 찾아보고 설치"
 
-#: ../src/cocon-welcome.c:63
+#: ../src/cocon-welcome.c:70
 msgid "Settings"
 msgstr "설정"
 
-#: ../src/cocon-welcome.c:64
+#: ../src/cocon-welcome.c:71
 msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
 msgstr "네트워크, 사용자, 언어, 하드웨어... 빠른 설정: Ctrl+Super"
 
-#: ../src/cocon-welcome.c:66
+#: ../src/cocon-welcome.c:73
 msgid "Install SliTaz"
 msgstr "SliTaz 설치"
 
-#: ../src/cocon-welcome.c:67
+#: ../src/cocon-welcome.c:74
 msgid "Copy this live system to a disk or a USB key"
 msgstr "이 라이브 시스템을 디스크나 USB 메모리에 복사"
 
-#: ../src/cocon-welcome.c:69
+#: ../src/cocon-welcome.c:76
 msgid "Terminal"
 msgstr "터미널"
 
-#: ../src/cocon-welcome.c:70
+#: ../src/cocon-welcome.c:77
 msgid "The command line, su for admin tasks"
 msgstr "명령줄, 관리 작업에는 su"
 
-#: ../src/cocon-welcome.c:72
+#: ../src/cocon-welcome.c:79
 msgid "Report a problem"
 msgstr "문제 알리기"
 
-#: ../src/cocon-welcome.c:73
+#: ../src/cocon-welcome.c:80
 msgid "Something broken? Tell us in two clicks"
 msgstr "문제가 생겼나요? 두 번 클릭으로 알려 주세요"
 
-#: ../src/cocon-welcome.c:75
+#: ../src/cocon-welcome.c:82
 msgid "Manage files"
 msgstr "파일 관리"
 
-#: ../src/cocon-welcome.c:76
+#: ../src/cocon-welcome.c:83
 msgid "Browse and open files"
 msgstr "파일 찾아보기 및 열기"
 
-#: ../src/cocon-welcome.c:81
-msgid "Forum"
-msgstr "포럼"
+#: ../src/cocon-welcome.c:88
+msgid "Pocket guide"
+msgstr ""
 
-#: ../src/cocon-welcome.c:82
-msgid "Ask questions, help each other"
-msgstr "질문하고 서로 돕기"
+#: ../src/cocon-welcome.c:89
+msgid "SliTaz essentials on one page, works offline"
+msgstr ""
 
-#: ../src/cocon-welcome.c:84
+#: ../src/cocon-welcome.c:93
 msgid "Documentation"
 msgstr "문서"
 
-#: ../src/cocon-welcome.c:85
+#: ../src/cocon-welcome.c:94
 msgid "Handbook, guides and how-tos"
 msgstr "핸드북, 안내서, 사용법"
 
-#: ../src/cocon-welcome.c:321
+#: ../src/cocon-welcome.c:96
+msgid "Forum"
+msgstr "포럼"
+
+#: ../src/cocon-welcome.c:97
+msgid "Ask questions, help each other"
+msgstr "질문하고 서로 돕기"
+
+#: ../src/cocon-welcome.c:375
 msgid "Welcome to SliTaz"
 msgstr "SliTaz에 오신 것을 환영합니다"
 
-#: ../src/cocon-welcome.c:339
+#: ../src/cocon-welcome.c:393
 #, c-format
 msgid "Welcome to SliTaz %s"
 msgstr "SliTaz %s에 오신 것을 환영합니다"
 
-#: ../src/cocon-welcome.c:345
+#: ../src/cocon-welcome.c:399
 msgid "Small, fast and yours. Here is where to start."
 msgstr "가볍고 빠른 나만의 리눅스, 여기서 시작하세요."
 
 #. Tools, only for what this flavor ships.
-#: ../src/cocon-welcome.c:365
+#: ../src/cocon-welcome.c:419
 msgid "Get started"
 msgstr "시작하기"
 
-#. Help on the web. Release notes only for a numbered release.
-#: ../src/cocon-welcome.c:381
+#. Help. The pocket guide first: local page when installed (clickable
+#. * even without a browser), its web copy otherwise. Release notes only
+#. * for a numbered release.
+#: ../src/cocon-welcome.c:437
 msgid "Help and community"
 msgstr "도움말과 커뮤니티"
 
-#: ../src/cocon-welcome.c:395
+#: ../src/cocon-welcome.c:467
 msgid "Release notes"
 msgstr "릴리스 노트"
 
-#: ../src/cocon-welcome.c:396
+#: ../src/cocon-welcome.c:468
 msgid "What is new in this release"
 msgstr "이번 릴리스에서 새로워진 점"
 
-#: ../src/cocon-welcome.c:402
+#: ../src/cocon-welcome.c:474
 msgid "Show at startup"
 msgstr "시작할 때 보기"
 
-#: ../src/cocon-welcome.c:409
+#: ../src/cocon-welcome.c:481
 msgid "Close"
 msgstr "닫기"
 
-#: ../src/cocon-welcome.c:428
+#: ../src/cocon-welcome.c:500
 msgid ""
 "Usage: cocon-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."

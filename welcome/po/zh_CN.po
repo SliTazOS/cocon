@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-29 00:00+0800\n"
-"PO-Revision-Date: 2026-11-29 00:00+0800\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
+"PO-Revision-Date: 2026-12-06 17:00+0100\n"
 "Last-Translator: SliTaz Chinese translation contributors\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_CN\n"
@@ -17,111 +17,123 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-welcome.c:60
+#: ../src/cocon-welcome.c:67
 msgid "Install software"
 msgstr "安装软件"
 
-#: ../src/cocon-welcome.c:61
+#: ../src/cocon-welcome.c:68
 msgid "Browse and add thousands of packages"
 msgstr "浏览并安装数千种软件包"
 
-#: ../src/cocon-welcome.c:63
+#: ../src/cocon-welcome.c:70
 msgid "Settings"
 msgstr "设置"
 
-#: ../src/cocon-welcome.c:64
+#: ../src/cocon-welcome.c:71
 msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
 msgstr "网络、用户、语言、硬件等……按 Ctrl+Super 打开快捷设置"
 
-#: ../src/cocon-welcome.c:66
+#: ../src/cocon-welcome.c:73
 msgid "Install SliTaz"
 msgstr "安装 SliTaz"
 
-#: ../src/cocon-welcome.c:67
+#: ../src/cocon-welcome.c:74
 msgid "Copy this live system to a disk or a USB key"
 msgstr "将此 Live 系统安装到硬盘或 USB 盘"
 
-#: ../src/cocon-welcome.c:69
+#: ../src/cocon-welcome.c:76
 msgid "Terminal"
 msgstr "终端"
 
-#: ../src/cocon-welcome.c:70
+#: ../src/cocon-welcome.c:77
 msgid "The command line, su for admin tasks"
 msgstr "命令行；执行管理任务时使用 su"
 
-#: ../src/cocon-welcome.c:72
+#: ../src/cocon-welcome.c:79
 msgid "Report a problem"
 msgstr "报告问题"
 
-#: ../src/cocon-welcome.c:73
+#: ../src/cocon-welcome.c:80
 msgid "Something broken? Tell us in two clicks"
 msgstr "遇到问题？只需两步即可反馈"
 
-#: ../src/cocon-welcome.c:75
+#: ../src/cocon-welcome.c:82
 msgid "Manage files"
 msgstr "管理文件"
 
-#: ../src/cocon-welcome.c:76
+#: ../src/cocon-welcome.c:83
 msgid "Browse and open files"
 msgstr "浏览并打开文件"
 
-#: ../src/cocon-welcome.c:81
-msgid "Forum"
-msgstr "论坛"
+#: ../src/cocon-welcome.c:88
+msgid "Pocket guide"
+msgstr "袖珍指南"
 
-#: ../src/cocon-welcome.c:82
-msgid "Ask questions, help each other"
-msgstr "提问并互相帮助"
+#: ../src/cocon-welcome.c:89
+msgid "SliTaz essentials on one page, works offline"
+msgstr "一页掌握 SliTaz 要点，可离线使用"
 
-#: ../src/cocon-welcome.c:84
+#: ../src/cocon-welcome.c:93
 msgid "Documentation"
 msgstr "文档"
 
-#: ../src/cocon-welcome.c:85
+#: ../src/cocon-welcome.c:94
 msgid "Handbook, guides and how-tos"
 msgstr "手册、指南和操作教程"
 
-#: ../src/cocon-welcome.c:321
+#: ../src/cocon-welcome.c:96
+msgid "Forum"
+msgstr "论坛"
+
+#: ../src/cocon-welcome.c:97
+msgid "Ask questions, help each other"
+msgstr "提问并互相帮助"
+
+#: ../src/cocon-welcome.c:375
 msgid "Welcome to SliTaz"
 msgstr "欢迎使用 SliTaz"
 
-#: ../src/cocon-welcome.c:339
+#: ../src/cocon-welcome.c:393
 #, c-format
 msgid "Welcome to SliTaz %s"
 msgstr "欢迎使用 SliTaz %s"
 
-#: ../src/cocon-welcome.c:345
+#: ../src/cocon-welcome.c:399
 msgid "Small, fast and yours. Here is where to start."
 msgstr "小巧、快速，属于你的系统。从这里开始。"
 
 #. Tools, only for what this flavor ships.
-#: ../src/cocon-welcome.c:365
+#: ../src/cocon-welcome.c:419
 msgid "Get started"
 msgstr "开始使用"
 
-#. Help on the web. Release notes only for a numbered release.
-#: ../src/cocon-welcome.c:381
+#. Help. The pocket guide first: local page when installed (clickable
+#. * even without a browser), its web copy otherwise. Release notes only
+#. * for a numbered release.
+#: ../src/cocon-welcome.c:437
 msgid "Help and community"
 msgstr "帮助与社区"
 
-#: ../src/cocon-welcome.c:395
+#: ../src/cocon-welcome.c:467
 msgid "Release notes"
 msgstr "发行说明"
 
-#: ../src/cocon-welcome.c:396
+#: ../src/cocon-welcome.c:468
 msgid "What is new in this release"
 msgstr "此版本的新内容"
 
-#: ../src/cocon-welcome.c:402
+#: ../src/cocon-welcome.c:474
 msgid "Show at startup"
 msgstr "启动时显示"
 
-#: ../src/cocon-welcome.c:409
+#: ../src/cocon-welcome.c:481
 msgid "Close"
 msgstr "关闭"
 
-#: ../src/cocon-welcome.c:428
+#: ../src/cocon-welcome.c:500
 msgid ""
 "Usage: cocon-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."
-msgstr "用法：cocon-welcome [--autostart]\n  如果取消勾选“启动时显示”，--autostart 将不显示窗口。"
+msgstr ""
+"用法：cocon-welcome [--autostart]\n"
+"  如果取消勾选“启动时显示”，--autostart 将不显示窗口。"

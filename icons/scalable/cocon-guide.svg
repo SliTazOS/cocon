@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Pocket guide tile: a small white booklet in a SliTaz orange pocket.
+       Same dark tile as the other Cocon tiles, flat shapes
+       only, readable at 22-24 px. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#22252b"/>
+  <rect x="2.8" y="2.8" width="58.4" height="58.4" rx="13"
+        fill="none" stroke="#3a3e46" stroke-width="1.6"/>
+  <rect x="20" y="9" width="24" height="32" rx="2" fill="#ffffff"/>
+  <g stroke="#22252b" stroke-width="3" stroke-linecap="round">
+    <line x1="25" y1="16" x2="39" y2="16"/><line x1="25" y1="23" x2="35" y2="23"/>
+  </g>
+  <path d="M12 29 H52 V44 C52 50 47 55 41 55 H23 C17 55 12 50 12 44 Z"
+        fill="#f09609"/>
+  <path d="M16 33 H48 V43.5 C48 47.5 45 51 41 51 H23 C19 51 16 47.5 16 43.5 Z"
+        fill="none" stroke="#22252b" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+</svg>

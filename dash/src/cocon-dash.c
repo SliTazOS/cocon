@@ -77,6 +77,7 @@ static const char *CATS[][2] = {
     { "System",        N_("System") },
     { "Settings",      N_("Preferences") },
     { "Development",   N_("Development") },
+    { "Documentation", N_("Documentation") },
     { NULL, NULL }
 };
 

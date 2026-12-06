@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-dash\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 10:41+0900\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -61,7 +61,11 @@ msgstr "설정"
 msgid "Development"
 msgstr "개발"
 
-#: ../src/cocon-dash.c:330
+#: ../src/cocon-dash.c:80
+msgid "Documentation"
+msgstr ""
+
+#: ../src/cocon-dash.c:331
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -70,37 +74,37 @@ msgstr ""
 "'%s'을(를) 실행할 수 없습니다:\n"
 "%s"
 
-#: ../src/cocon-dash.c:436
+#: ../src/cocon-dash.c:437
 msgid "Remove from favorites"
 msgstr "즐겨찾기에서 빼기"
 
-#: ../src/cocon-dash.c:436
+#: ../src/cocon-dash.c:437
 msgid "Add to favorites"
 msgstr "즐겨찾기에 추가"
 
-#: ../src/cocon-dash.c:552
+#: ../src/cocon-dash.c:553
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "프로그램 %d개"
 
-#: ../src/cocon-dash.c:560
+#: ../src/cocon-dash.c:561
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "패키지에서 \"%s\" 검색…"
 
-#: ../src/cocon-dash.c:913
+#: ../src/cocon-dash.c:940
 msgid "Type to search for an application…"
 msgstr "프로그램을 검색하려면 입력하세요…"
 
-#: ../src/cocon-dash.c:921
+#: ../src/cocon-dash.c:948
 msgid "Packages"
 msgstr "패키지"
 
-#: ../src/cocon-dash.c:929
+#: ../src/cocon-dash.c:956
 msgid "Log out, restart or shut down"
 msgstr "로그아웃, 다시 시작 또는 끄기"
 
-#: ../src/cocon-dash.c:1008
+#: ../src/cocon-dash.c:1035
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
 msgstr "Super: 열기/닫기   •   Esc: 닫기   •   Enter: 첫 결과 실행"

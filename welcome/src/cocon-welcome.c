@@ -2,9 +2,11 @@
  *
  * One window, two grids of big buttons pointing new users at the right
  * tools (packages, settings, installer, terminal, bug report) and at
- * help on the web (forum, wiki, release notes). No doc inside: the
- * Documentation button opens the local handbook when the slitaz-handbook
- * package is installed, doc.slitaz.org otherwise.
+ * help (pocket guide, handbook, forum, release notes). No doc inside: the
+ * Pocket guide button opens the local page of the slitaz-pocket-guide
+ * package through the `browser` wrapper (session language, text pager
+ * without a browser), the Documentation button the local handbook when
+ * the slitaz-handbook package is installed; doc.slitaz.org otherwise.
  *
  * Usage:
  *   cocon-welcome              show the window
@@ -13,7 +15,7 @@
  *
  * A button only shows when its program is installed, "Install SliTaz"
  * only on a live system. Web buttons show their address and are only
- * clickable when a browser handles https (core has no browser).
+ * clickable when a browser handles https.
  * Startup choice: ~/.config/cocon/welcome-hide exists = do not autostart.
  *
  * Build: see src/Makefile. Runtime deps: gtk+3 only.
@@ -35,6 +37,11 @@
 #endif
 /* Local handbook (slitaz-handbook package): index.html, translations in
  * <lang>/index.html. */
+/* Local pocket guide (slitaz-pocket-guide package), translations in
+ * pocket-guide.<lang>.html: picked by the browser wrapper. */
+#ifndef POCKET_GUIDE
+#define POCKET_GUIDE "/usr/share/doc/slitaz/pocket-guide.html"
+#endif
 #ifndef HANDBOOK_DIR
 #define HANDBOOK_DIR "/usr/share/doc/slitaz-handbook/handbook"
 #endif
@@ -77,13 +84,18 @@ static const Entry entries[] = {
       "cocon-files", "cocon-files", "cocon-files", FALSE },
 };
 
+static const Link guide = {
+    N_("Pocket guide"),
+    N_("SliTaz essentials on one page, works offline"),
+    "cocon-guide", "https://doc.slitaz.org/pocket/", POCKET_GUIDE };
+
 static const Link links[] = {
-    { N_("Forum"),
-      N_("Ask questions, help each other"),
-      "cocon-forum", "https://maille.slitaz.org/", NULL },
     { N_("Documentation"),
       N_("Handbook, guides and how-tos"),
       "cocon-help", "https://doc.slitaz.org/", HANDBOOK_DIR },
+    { N_("Forum"),
+      N_("Ask questions, help each other"),
+      "cocon-forum", "https://maille.slitaz.org/", NULL },
 };
 
 static gboolean dbg(void) {
@@ -190,6 +202,21 @@ static void on_link_clicked(GtkButton *b, gpointer u) {
     if (app)
         g_object_unref(app);
     g_free(uri);
+}
+
+/* Local pocket guide: through the browser wrapper, which opens the page
+ * in the session language and falls back to a text pager. */
+static void on_guide_clicked(GtkButton *b, gpointer u) {
+    (void)b; (void)u;
+    char *argv[] = { "browser", "file://" POCKET_GUIDE, NULL };
+    GError *err = NULL;
+    if (dbg())
+        g_printerr("cocon-welcome: run 'browser file://%s'\n", POCKET_GUIDE);
+    if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH,
+            NULL, NULL, NULL, &err)) {
+        g_printerr("cocon-welcome: %s\n", err->message);
+        g_error_free(err);
+    }
 }
 
 static void on_startup_toggled(GtkToggleButton *t, gpointer u) {
@@ -404,9 +431,27 @@ static void build_window(void) {
         g_free(path);
     }
 
-    /* Help on the web. Release notes only for a numbered release. */
+    /* Help. The pocket guide first: local page when installed (clickable
+     * even without a browser), its web copy otherwise. Release notes only
+     * for a numbered release. */
     grid = section(sections, _("Help and community"));
     n = 0;
+    char *wrapper = g_find_program_in_path("browser");
+    gboolean pocket = wrapper && g_file_test(POCKET_GUIDE, G_FILE_TEST_IS_REGULAR);
+    g_free(wrapper);
+    if (dbg())
+        g_printerr("cocon-welcome: %s local=%s\n", POCKET_GUIDE,
+                   pocket ? "yes" : "no");
+    if (pocket) {
+        char *d = g_strdup_printf("%s\n%s", _(guide.desc), POCKET_GUIDE);
+        GtkWidget *b = item_button(_(guide.label), d, guide.icon);
+        g_free(d);
+        g_signal_connect(b, "clicked", G_CALLBACK(on_guide_clicked), NULL);
+        grid_add(grid, b, &n);
+    } else {
+        grid_add(grid, link_button(_(guide.label), _(guide.desc),
+            guide.icon, guide.url, browser), &n);
+    }
     for (size_t i = 0; i < G_N_ELEMENTS(links); i++) {
         char *local = links[i].local ? local_index(links[i].local) : NULL;
         if (dbg() && links[i].local)

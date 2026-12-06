@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-dash 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 08:52+0300\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
 "PO-Revision-Date: 2026-11-05 08:53+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -62,7 +62,11 @@ msgstr "Ayarlar"
 msgid "Development"
 msgstr "Geliştirme"
 
-#: ../src/cocon-dash.c:315
+#: ../src/cocon-dash.c:80
+msgid "Documentation"
+msgstr ""
+
+#: ../src/cocon-dash.c:331
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -71,38 +75,38 @@ msgstr ""
 "'%s' çalıştırılamadı :\n"
 "%s"
 
-#: ../src/cocon-dash.c:421
+#: ../src/cocon-dash.c:437
 msgid "Remove from favorites"
 msgstr "Favorilerden çıkar"
 
-#: ../src/cocon-dash.c:421
+#: ../src/cocon-dash.c:437
 msgid "Add to favorites"
 msgstr "Favorilere ekle"
 
-#: ../src/cocon-dash.c:537
+#: ../src/cocon-dash.c:553
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "%d uygulama"
 msgstr[1] "%d uygulama"
 
-#: ../src/cocon-dash.c:545
+#: ../src/cocon-dash.c:561
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "\"%s\" paketlerde ara…"
 
-#: ../src/cocon-dash.c:898
+#: ../src/cocon-dash.c:940
 msgid "Type to search for an application…"
 msgstr "Bir uygulamayı bulmak için yazın…"
 
-#: ../src/cocon-dash.c:906
+#: ../src/cocon-dash.c:948
 msgid "Packages"
 msgstr "Paketler"
 
-#: ../src/cocon-dash.c:914
+#: ../src/cocon-dash.c:956
 msgid "Log out, restart or shut down"
 msgstr "Çık, başlat veya kapat"
 
-#: ../src/cocon-dash.c:993
+#: ../src/cocon-dash.c:1035
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
 msgstr "Süper: aç/kapa   •   Esc: kapa   •   Enter: ilk sonucu çalıştır"

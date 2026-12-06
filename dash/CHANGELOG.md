@@ -1,6 +1,8 @@
 # CHANGELOG — cocon-dash
 
 ## [Unreleased]
+- Documentation category, last in the sidebar: the pocket guide and the
+  tool manuals (spk-doc, tazinst-doc...) were only under All and search.
 - Autostart entry: `X-Cocon-Respawn=true`, cocon-session restarts the
   dash after a crash.
 - LXTaz is now **Cocon**: lxtaz-dash becomes cocon-dash (binary, ids, icons,

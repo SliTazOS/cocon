@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-welcome 1.0\n"
 "Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-10-14 00:08+0200\n"
-"PO-Revision-Date: 2026-10-13 12:00+0200\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
+"PO-Revision-Date: 2026-12-06 17:00+0100\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -17,83 +17,121 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: ../src/cocon-welcome.c:67
 msgid "Install software"
 msgstr "Installer des logiciels"
 
+#: ../src/cocon-welcome.c:68
 msgid "Browse and add thousands of packages"
 msgstr "Parcourir et ajouter des milliers de paquets"
 
+#: ../src/cocon-welcome.c:70
 msgid "Settings"
 msgstr "Réglages"
 
+#: ../src/cocon-welcome.c:71
 msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
 msgstr ""
 "Réseau, utilisateurs, langue, matériel... Réglages rapides : Ctrl+Super"
 
+#: ../src/cocon-welcome.c:73
 msgid "Install SliTaz"
 msgstr "Installer SliTaz"
 
+#: ../src/cocon-welcome.c:74
 msgid "Copy this live system to a disk or a USB key"
 msgstr "Copier ce système live sur un disque ou une clé USB"
 
+#: ../src/cocon-welcome.c:76
 msgid "Terminal"
 msgstr "Terminal"
 
+#: ../src/cocon-welcome.c:77
 msgid "The command line, su for admin tasks"
 msgstr "La ligne de commande, su pour l'administration"
 
+#: ../src/cocon-welcome.c:79
 msgid "Report a problem"
 msgstr "Signaler un problème"
 
+#: ../src/cocon-welcome.c:80
 msgid "Something broken? Tell us in two clicks"
 msgstr "Quelque chose cloche ? Dites-le-nous en deux clics"
 
+#: ../src/cocon-welcome.c:82
 msgid "Manage files"
 msgstr "Gérer les fichiers"
 
+#: ../src/cocon-welcome.c:83
 msgid "Browse and open files"
 msgstr "Parcourir et ouvrir des fichiers"
 
-msgid "Forum"
-msgstr "Forum"
+#: ../src/cocon-welcome.c:88
+msgid "Pocket guide"
+msgstr "Guide de poche"
 
-msgid "Ask questions, help each other"
-msgstr "Poser vos questions, s'entraider"
+#: ../src/cocon-welcome.c:89
+msgid "SliTaz essentials on one page, works offline"
+msgstr "L'essentiel de SliTaz en une page, même hors ligne"
 
+#: ../src/cocon-welcome.c:93
 msgid "Documentation"
 msgstr "Documentation"
 
+#: ../src/cocon-welcome.c:94
 msgid "Handbook, guides and how-tos"
 msgstr "Manuel, guides et tutoriels"
 
+#: ../src/cocon-welcome.c:96
+msgid "Forum"
+msgstr "Forum"
+
+#: ../src/cocon-welcome.c:97
+msgid "Ask questions, help each other"
+msgstr "Poser vos questions, s'entraider"
+
+#: ../src/cocon-welcome.c:375
 msgid "Welcome to SliTaz"
 msgstr "Bienvenue sur SliTaz"
 
+#: ../src/cocon-welcome.c:393
 #, c-format
 msgid "Welcome to SliTaz %s"
 msgstr "Bienvenue sur SliTaz %s"
 
+#: ../src/cocon-welcome.c:399
 msgid "Small, fast and yours. Here is where to start."
 msgstr "Petit, rapide, à vous. Voici par où commencer."
 
+#. Tools, only for what this flavor ships.
+#: ../src/cocon-welcome.c:419
 msgid "Get started"
 msgstr "Pour commencer"
 
+#. Help. The pocket guide first: local page when installed (clickable
+#. * even without a browser), its web copy otherwise. Release notes only
+#. * for a numbered release.
+#: ../src/cocon-welcome.c:437
 msgid "Help and community"
 msgstr "Aide et communauté"
 
+#: ../src/cocon-welcome.c:467
 msgid "Release notes"
 msgstr "Notes de version"
 
+#: ../src/cocon-welcome.c:468
 msgid "What is new in this release"
 msgstr "Les nouveautés de cette version"
 
+#: ../src/cocon-welcome.c:474
 msgid "Show at startup"
 msgstr "Afficher au démarrage"
 
+#: ../src/cocon-welcome.c:481
 msgid "Close"
 msgstr "Fermer"
 
+#: ../src/cocon-welcome.c:500
 msgid ""
 "Usage: cocon-welcome [--autostart]\n"
 "  --autostart shows nothing if \"Show at startup\" was unticked."

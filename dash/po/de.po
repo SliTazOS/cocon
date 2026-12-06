@@ -7,8 +7,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-dash 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-05\n"
-"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"POT-Creation-Date: 2026-12-06 17:01+0100\n"
+"PO-Revision-Date: 2026-12-06 17:00+0100\n"
+"Last-Translator: SliTaz German translation contributors\n"
 "Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -60,7 +61,11 @@ msgstr "Einstellungen"
 msgid "Development"
 msgstr "Entwicklung"
 
-#: ../src/cocon-dash.c:330
+#: ../src/cocon-dash.c:80
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: ../src/cocon-dash.c:331
 #, c-format
 msgid ""
 "Unable to launch '%s':\n"
@@ -69,38 +74,40 @@ msgstr ""
 "»%s« konnte nicht gestartet werden:\n"
 "%s"
 
-#: ../src/cocon-dash.c:436
+#: ../src/cocon-dash.c:437
 msgid "Remove from favorites"
 msgstr "Aus Favoriten entfernen"
 
-#: ../src/cocon-dash.c:436
+#: ../src/cocon-dash.c:437
 msgid "Add to favorites"
 msgstr "Zu Favoriten hinzufügen"
 
-#: ../src/cocon-dash.c:552
+#: ../src/cocon-dash.c:553
 #, c-format
 msgid "%d application"
 msgid_plural "%d applications"
 msgstr[0] "%d Anwendung"
 msgstr[1] "%d Anwendungen"
 
-#: ../src/cocon-dash.c:560
+#: ../src/cocon-dash.c:561
 #, c-format
 msgid "Search \"%s\" in packages…"
 msgstr "Nach „%s“ in Paketen suchen …"
 
-#: ../src/cocon-dash.c:939
+#: ../src/cocon-dash.c:940
 msgid "Type to search for an application…"
 msgstr "Tippen, um eine Anwendung zu suchen …"
 
-#: ../src/cocon-dash.c:947
+#: ../src/cocon-dash.c:948
 msgid "Packages"
 msgstr "Pakete"
 
-#: ../src/cocon-dash.c:955
+#: ../src/cocon-dash.c:956
 msgid "Log out, restart or shut down"
 msgstr "Abmelden, neu starten oder ausschalten"
 
-#: ../src/cocon-dash.c:1034
+#: ../src/cocon-dash.c:1035
 msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
-msgstr "Super: öffnen/schließen   •   Esc: schließen   •   Eingabe: ersten Treffer starten"
+msgstr ""
+"Super: öffnen/schließen   •   Esc: schließen   •   Eingabe: ersten Treffer "
+"starten"

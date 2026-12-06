@@ -12,10 +12,16 @@ Replaces the old `slitaz-doc` HTML quick start (no browser in base/core).
 | Terminal | `terminal` (TazTerm by default) | `terminal` installed |
 | Report a problem | `filature-report-gtk` | `filature-report-gtk` installed |
 
-Help buttons (forum, documentation, release notes for a numbered
-release) show their address and are clickable only when a browser
-handles `https` (insensitive otherwise: core has no browser). Both
-sections are 2-column grids.
+Help buttons (pocket guide, documentation, forum, release notes for a
+numbered release) show their address and are clickable only when a
+browser handles `https` (insensitive otherwise). Both sections are
+2-column grids.
+
+Pocket guide opens `/usr/share/doc/slitaz/pocket-guide.html`
+(`slitaz-pocket-guide` package) with the `browser` wrapper: it picks
+`pocket-guide.<lang>.html` for the session language and shows the page
+as text when no browser is installed, so this button is always
+clickable. Without the package it is https://doc.slitaz.org/pocket/.
 
 Documentation opens the local handbook when the `slitaz-handbook`
 package is installed: `/usr/share/doc/slitaz-handbook/handbook/index.html`, or
