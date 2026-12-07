@@ -173,7 +173,7 @@ msgstr "Altpiksel"
 
 #: ../src/cocon-prefs.c:618
 msgid "Order of the color dots of the screen; none for a projector or a CRT"
-msgstr "REnk noktalarının ekrandaki sırası; projeksiyon veya CRT ekran için yok"
+msgstr "Renk noktalarının ekrandaki sırası; projeksiyon veya CRT ekran için yok"
 
 #: ../src/cocon-prefs.c:659
 msgid "Cursor"
@@ -217,7 +217,7 @@ msgstr "Pencereler, simgeler, panel ve uçbirimler"
 
 #: ../src/cocon-prefs.c:711
 msgid "Accent"
-msgstr "Renk"
+msgstr "Vurgu rengi"
 
 #: ../src/cocon-prefs.c:711
 msgid "Selections, menus and highlights"
