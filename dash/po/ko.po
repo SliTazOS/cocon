@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-dash\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 17:01+0100\n"
-"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"PO-Revision-Date: 2026-12-07 09:30+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -63,7 +63,7 @@ msgstr "개발"
 
 #: ../src/cocon-dash.c:80
 msgid "Documentation"
-msgstr ""
+msgstr "문서"
 
 #: ../src/cocon-dash.c:331
 #, c-format

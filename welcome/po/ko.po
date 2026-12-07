@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: cocon-welcome\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 17:01+0100\n"
-"PO-Revision-Date: 2026-11-23 11:10+0900\n"
+"PO-Revision-Date: 2026-12-07 09:30+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -67,11 +67,11 @@ msgstr "파일 찾아보기 및 열기"
 
 #: ../src/cocon-welcome.c:88
 msgid "Pocket guide"
-msgstr ""
+msgstr "포켓 가이드"
 
 #: ../src/cocon-welcome.c:89
 msgid "SliTaz essentials on one page, works offline"
-msgstr ""
+msgstr "SliTaz 핵심 내용을 한 페이지로 정리(오프라인 열람 가능)"
 
 #: ../src/cocon-welcome.c:93
 msgid "Documentation"
@@ -100,7 +100,7 @@ msgstr "SliTaz %s에 오신 것을 환영합니다"
 
 #: ../src/cocon-welcome.c:399
 msgid "Small, fast and yours. Here is where to start."
-msgstr "가볍고 빠른 나만의 리눅스, 여기서 시작하세요."
+msgstr "가볍고 빠르게, 자유롭게. 지금 바로 시작해 보세요."
 
 #. Tools, only for what this flavor ships.
 #: ../src/cocon-welcome.c:419
