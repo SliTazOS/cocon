@@ -10,8 +10,10 @@ tool lives in its own directory and is packaged as `cocon-<tool>`
 (receipts live in the SliTaz wok only, `cocon-<tool>/receipt`, `VERSION`
 = cocon hg rev).
 
-Source: https://hg.slitaz.org/cocon, with a read-only git mirror at
-https://github.com/SliTazOS/cocon.
+Source: https://hg.slitaz.org/cocon (Mercurial). A read-only git mirror
+is at https://github.com/SliTazOS/cocon: pull requests there are welcome,
+they are read and imported by hand into Mercurial
+(`tools/pr-import.sh`).
 
 ## Origins and thanks
 
