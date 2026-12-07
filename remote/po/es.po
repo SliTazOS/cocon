@@ -1,0 +1,173 @@
+# Spanish translation of cocon-remote.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-remote package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-remote 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05 12:00+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-remote.c:291
+msgid "Done."
+msgstr "Terminado."
+
+#: ../src/cocon-remote.c:292
+msgid "Failed, exit code"
+msgstr "Error, código de salida"
+
+#: ../src/cocon-remote.c:293
+msgid "Press Enter to close."
+msgstr "Pulse Intro para cerrar."
+
+#: ../src/cocon-remote.c:314
+msgid "Could not start the command"
+msgstr "No se pudo iniciar el comando"
+
+#: ../src/cocon-remote.c:337 ../src/cocon-remote.c:342
+msgid "Could not open a terminal"
+msgstr "No se pudo abrir un terminal"
+
+#: ../src/cocon-remote.c:356
+msgid "No server"
+msgstr "Ningún servidor"
+
+#: ../src/cocon-remote.c:356
+msgid "Type the name or the address of the server."
+msgstr "Escriba el nombre o la dirección del servidor."
+
+#: ../src/cocon-remote.c:386 ../src/cocon-remote.c:457
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: ../src/cocon-remote.c:386 ../src/cocon-remote.c:457
+msgid "_Select"
+msgstr "_Seleccionar"
+
+#: ../src/cocon-remote.c:399
+msgid "Folder to Send"
+msgstr "Carpeta que enviar"
+
+#: ../src/cocon-remote.c:400
+msgid "Files to Send"
+msgstr "Archivos que enviar"
+
+#: ../src/cocon-remote.c:428
+msgid "No remote path"
+msgstr "Ninguna ruta remota"
+
+#: ../src/cocon-remote.c:429
+msgid "Type the path of the file or folder to download."
+msgstr "Escriba la ruta del archivo o de la carpeta que descargar."
+
+#: ../src/cocon-remote.c:433
+msgid "Download To"
+msgstr "Descargar en"
+
+#: ../src/cocon-remote.c:455
+msgid "SSH Key"
+msgstr "Clave SSH"
+
+#: ../src/cocon-remote.c:523 ../src/cocon-remote.c:530
+msgid "Remote Connection"
+msgstr "Conexión remota"
+
+#: ../src/cocon-remote.c:531
+msgid "Terminal and file copy over SSH"
+msgstr "Terminal y copia de archivos mediante SSH"
+
+#: ../src/cocon-remote.c:544
+msgid "No saved server"
+msgstr "Ningún servidor guardado"
+
+#: ../src/cocon-remote.c:554
+msgid "New server"
+msgstr "Servidor nuevo"
+
+#: ../src/cocon-remote.c:557
+msgid "Forget this server"
+msgstr "Olvidar este servidor"
+
+#: ../src/cocon-remote.c:571
+msgid "Server"
+msgstr "Servidor"
+
+#: ../src/cocon-remote.c:573
+msgid "_Host"
+msgstr "_Host"
+
+#: ../src/cocon-remote.c:574
+msgid "name or address"
+msgstr "nombre o dirección"
+
+#: ../src/cocon-remote.c:576
+msgid "_User"
+msgstr "_Usuario"
+
+#: ../src/cocon-remote.c:582
+msgid "_Port"
+msgstr "_Puerto"
+
+#: ../src/cocon-remote.c:584
+msgid "SSH _key"
+msgstr "Clave _SSH"
+
+#: ../src/cocon-remote.c:585
+msgid "optional, default keys otherwise"
+msgstr "opcional; si no, las claves predeterminadas"
+
+#: ../src/cocon-remote.c:588
+msgid "Choose a key"
+msgstr "Elegir una clave"
+
+#: ../src/cocon-remote.c:590
+msgid "_Options"
+msgstr "_Opciones"
+
+#: ../src/cocon-remote.c:591
+msgid "extra ssh and scp options"
+msgstr "opciones adicionales de ssh y scp"
+
+#: ../src/cocon-remote.c:592
+msgid "The password is asked in the terminal and never saved."
+msgstr "La contraseña se pide en el terminal y nunca se guarda."
+
+#: ../src/cocon-remote.c:595
+msgid "Open _Terminal"
+msgstr "Abrir _terminal"
+
+#: ../src/cocon-remote.c:602
+msgid "Copy Files"
+msgstr "Copiar archivos"
+
+#: ../src/cocon-remote.c:603
+msgid "_Remote path"
+msgstr "Ruta _remota"
+
+#: ../src/cocon-remote.c:604
+msgid "empty = home folder"
+msgstr "vacío = carpeta personal"
+
+#: ../src/cocon-remote.c:605
+msgid "Where files are sent to, or the file or folder to download."
+msgstr "Dónde se envían los archivos, o el archivo o la carpeta que descargar."
+
+#: ../src/cocon-remote.c:607
+msgid "_Download…"
+msgstr "_Descargar…"
+
+#: ../src/cocon-remote.c:609
+msgid "Send Fo_lder…"
+msgstr "Enviar _carpeta…"
+
+#: ../src/cocon-remote.c:611
+msgid "_Send Files…"
+msgstr "_Enviar archivos…"

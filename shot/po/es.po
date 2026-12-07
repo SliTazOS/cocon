@@ -1,0 +1,153 @@
+# Spanish translation of cocon-shot.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-shot package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-shot 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05 12:00+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-shot.c:266
+msgid "cannot grab the mouse and keyboard"
+msgstr "no se pueden capturar el ratón y el teclado"
+
+#: ../src/cocon-shot.c:299
+msgid "cannot read the screen"
+msgstr "no se puede leer la pantalla"
+
+#. Translators: file name prefix, keep it short and without spaces.
+#: ../src/cocon-shot.c:359 ../src/cocon-shot.c:563
+msgid "Screenshot"
+msgstr "Captura"
+
+#: ../src/cocon-shot.c:448
+#, c-format
+msgid "A file named \"%s\" already exists. Replace it?"
+msgstr "Ya existe un archivo llamado «%s». ¿Desea reemplazarlo?"
+
+#: ../src/cocon-shot.c:449 ../src/cocon-shot.c:760
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: ../src/cocon-shot.c:450
+msgid "_Replace"
+msgstr "_Reemplazar"
+
+#: ../src/cocon-shot.c:461
+msgid "Please enter a file name."
+msgstr "Introduzca un nombre de archivo."
+
+#: ../src/cocon-shot.c:470
+#, c-format
+msgid "Cannot save: %s"
+msgstr "No se puede guardar: %s"
+
+#: ../src/cocon-shot.c:493
+msgid "Copied to the clipboard."
+msgstr "Copiada en el portapapeles."
+
+#: ../src/cocon-shot.c:501
+msgid "Save the screenshot and open it with:"
+msgstr "Guardar la captura y abrirla con:"
+
+#: ../src/cocon-shot.c:587
+msgid "_Name:"
+msgstr "_Nombre:"
+
+#: ../src/cocon-shot.c:595
+msgid "Folder:"
+msgstr "Carpeta:"
+
+#: ../src/cocon-shot.c:597
+msgid "Save in folder"
+msgstr "Guardar en la carpeta"
+
+#: ../src/cocon-shot.c:613
+msgid "_Retake"
+msgstr "_Repetir"
+
+#: ../src/cocon-shot.c:614
+msgid "_Copy"
+msgstr "_Copiar"
+
+#: ../src/cocon-shot.c:615
+msgid "_Open with..."
+msgstr "_Abrir con…"
+
+#: ../src/cocon-shot.c:616
+msgid "_Save"
+msgstr "_Guardar"
+
+#: ../src/cocon-shot.c:639
+#, c-format
+msgid "%d × %d pixels"
+msgstr "%d × %d píxeles"
+
+#: ../src/cocon-shot.c:729
+msgid "Take a Screenshot"
+msgstr "Hacer una captura de pantalla"
+
+#: ../src/cocon-shot.c:743
+msgid "Delay:"
+msgstr "Retardo:"
+
+#: ../src/cocon-shot.c:747
+msgid "seconds"
+msgstr "segundos"
+
+#: ../src/cocon-shot.c:752
+msgid "_Screen"
+msgstr "_Pantalla"
+
+#: ../src/cocon-shot.c:753
+msgid "_Window"
+msgstr "_Ventana"
+
+#: ../src/cocon-shot.c:754
+msgid "_Area"
+msgstr "_Área"
+
+#: ../src/cocon-shot.c:796
+msgid "Grab the whole screen"
+msgstr "Capturar toda la pantalla"
+
+#: ../src/cocon-shot.c:797
+msgid "Grab the active window"
+msgstr "Capturar la ventana activa"
+
+#: ../src/cocon-shot.c:798
+msgid "Select an area with the mouse"
+msgstr "Seleccionar un área con el ratón"
+
+#: ../src/cocon-shot.c:799
+msgid "Wait N seconds before the capture"
+msgstr "Esperar N segundos antes de la captura"
+
+#: ../src/cocon-shot.c:801
+msgid "Save to FILE (.png or .jpg), no preview"
+msgstr "Guardar en ARCHIVO (.png o .jpg), sin vista previa"
+
+#: ../src/cocon-shot.c:801
+msgid "FILE"
+msgstr "ARCHIVO"
+
+#: ../src/cocon-shot.c:803
+msgid "Copy to the clipboard, no preview"
+msgstr "Copiar en el portapapeles, sin vista previa"
+
+#: ../src/cocon-shot.c:825
+msgid "- take a screenshot (no mode: options dialog)"
+msgstr "- hacer una captura de pantalla (sin modo: diálogo de opciones)"
+
+#: ../src/cocon-shot.c:827
+msgid "cannot open display"
+msgstr "no se puede abrir la pantalla"

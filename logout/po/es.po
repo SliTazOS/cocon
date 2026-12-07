@@ -1,0 +1,92 @@
+# Spanish translation of cocon-logout.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-logout package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-logout 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-logout.c:288
+msgid "SliTaz Logout"
+msgstr "Cerrar sesión de SliTaz"
+
+#: ../src/cocon-logout.c:344
+msgid "Closing the X session..."
+msgstr "Cerrando la sesión de X…"
+
+#: ../src/cocon-logout.c:345
+msgid "Rebooting the system..."
+msgstr "Reiniciando el sistema…"
+
+#: ../src/cocon-logout.c:346
+msgid "Shutting down the system..."
+msgstr "Apagando el sistema…"
+
+#: ../src/cocon-logout.c:351
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"Selected action will be executed automatically in %d seconds."
+msgstr ""
+"%s\n"
+"\n"
+"La acción seleccionada se ejecutará automáticamente en %d segundos."
+
+#: ../src/cocon-logout.c:388 ../src/cocon-logout.c:436
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ../src/cocon-logout.c:390
+msgid "OK"
+msgstr "Aceptar"
+
+#: ../src/cocon-logout.c:414
+msgid "SliTaz Logout - Please choose an action:"
+msgstr "Cerrar sesión de SliTaz – Elija una acción:"
+
+#: ../src/cocon-logout.c:420
+msgid "Lock screen"
+msgstr "Bloquear pantalla"
+
+#: ../src/cocon-logout.c:424
+msgid "Suspend"
+msgstr "Suspender"
+
+#: ../src/cocon-logout.c:427
+msgid "Close X session"
+msgstr "Cerrar la sesión de X"
+
+#: ../src/cocon-logout.c:430
+msgid "Reboot system"
+msgstr "Reiniciar el sistema"
+
+#: ../src/cocon-logout.c:433
+msgid "Shutdown system"
+msgstr "Apagar el sistema"
+
+#: ../src/cocon-logout.c:452
+msgid ""
+"Usage: cocon-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
+"  no argument shows the logout dialog.\n"
+"  lock locks the screen at once (cocon-lock).\n"
+"  suspend suspends, locked first unless cocon-prefs says not to.\n"
+"  --force skips the 5 s confirmation (used by cocon-ctrl).\n"
+"  --dry-run runs the dialogs but never executes the action (tests)."
+msgstr ""
+"Uso: cocon-logout [lock|suspend|exit|reboot|halt] [--force] [--dry-run]\n"
+"  sin argumentos muestra el diálogo de cierre de sesión.\n"
+"  lock bloquea la pantalla de inmediato (cocon-lock).\n"
+"  suspend suspende, bloqueando antes salvo que cocon-prefs indique lo contrario.\n"
+"  --force omite la confirmación de 5 s (usado por cocon-ctrl).\n"
+"  --dry-run muestra los diálogos pero nunca ejecuta la acción (pruebas)."

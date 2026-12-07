@@ -1,0 +1,768 @@
+# Spanish translation for cocon-prefs.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-prefs package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-prefs 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 13:50+0100\n"
+"PO-Revision-Date: 2026-12-05\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-prefs.c:272
+msgid "SliTaz orange"
+msgstr "Naranja SliTaz"
+
+#: ../src/cocon-prefs.c:272
+msgid "Blue"
+msgstr "Azul"
+
+#: ../src/cocon-prefs.c:273
+msgid "Green"
+msgstr "Verde"
+
+#: ../src/cocon-prefs.c:273
+msgid "Purple"
+msgstr "Púrpura"
+
+#: ../src/cocon-prefs.c:274
+msgid "Burgundy"
+msgstr "Burdeos"
+
+#: ../src/cocon-prefs.c:274
+msgid "Slate"
+msgstr "Pizarra"
+
+#: ../src/cocon-prefs.c:438
+msgid "Dark mode (in use)"
+msgstr "Modo oscuro (en uso)"
+
+#: ../src/cocon-prefs.c:438
+msgid "Light mode (in use)"
+msgstr "Modo claro (en uso)"
+
+#: ../src/cocon-prefs.c:439
+msgid "Dark mode"
+msgstr "Modo oscuro"
+
+#: ../src/cocon-prefs.c:439
+msgid "Light mode"
+msgstr "Modo claro"
+
+#: ../src/cocon-prefs.c:484
+msgid "Choose a wallpaper"
+msgstr "Elegir un fondo de escritorio"
+
+#: ../src/cocon-prefs.c:486
+msgid "Images"
+msgstr "Imágenes"
+
+#: ../src/cocon-prefs.c:492
+msgid "Image"
+msgstr "Imagen"
+
+#: ../src/cocon-prefs.c:494
+msgid "Fill"
+msgstr "Rellenar"
+
+#: ../src/cocon-prefs.c:494
+msgid "Fit"
+msgstr "Ajustar"
+
+#: ../src/cocon-prefs.c:494
+msgid "Center"
+msgstr "Centrar"
+
+#: ../src/cocon-prefs.c:494
+msgid "Tile"
+msgstr "Mosaico"
+
+#: ../src/cocon-prefs.c:495
+msgid "Stretch"
+msgstr "Estirar"
+
+#: ../src/cocon-prefs.c:495
+msgid "Color only"
+msgstr "Solo color"
+
+#: ../src/cocon-prefs.c:498
+msgid "Placement"
+msgstr "Disposición"
+
+#: ../src/cocon-prefs.c:500
+msgid "Background color"
+msgstr "Color de fondo"
+
+#: ../src/cocon-prefs.c:500
+msgid "Around the image, or alone"
+msgstr "Alrededor de la imagen, o solo"
+
+#: ../src/cocon-prefs.c:580 ../src/cocon-prefs.c:581
+msgid "None"
+msgstr "Ninguno"
+
+#: ../src/cocon-prefs.c:580
+msgid "Slight"
+msgstr "Ligero"
+
+#: ../src/cocon-prefs.c:580
+msgid "Medium"
+msgstr "Medio"
+
+#: ../src/cocon-prefs.c:580
+msgid "Full"
+msgstr "Completo"
+
+#: ../src/cocon-prefs.c:581
+msgid "RGB (most screens)"
+msgstr "RGB (la mayoría de las pantallas)"
+
+#: ../src/cocon-prefs.c:581
+msgid "BGR"
+msgstr "BGR"
+
+#: ../src/cocon-prefs.c:582
+msgid "Vertical RGB"
+msgstr "RGB vertical"
+
+#: ../src/cocon-prefs.c:582
+msgid "Vertical BGR"
+msgstr "BGR vertical"
+
+#: ../src/cocon-prefs.c:583
+msgid "Fonts"
+msgstr "Tipografías"
+
+#: ../src/cocon-prefs.c:589
+msgid "Interface font"
+msgstr "Tipografía de la interfaz"
+
+#: ../src/cocon-prefs.c:589
+msgid "Menus, buttons and window text"
+msgstr "Menús, botones y texto de las ventanas"
+
+#: ../src/cocon-prefs.c:596
+msgid "Smooth edges"
+msgstr "Bordes suavizados"
+
+#: ../src/cocon-prefs.c:596
+msgid "Antialiasing"
+msgstr "Suavizado"
+
+#: ../src/cocon-prefs.c:608
+msgid "Hinting"
+msgstr "Hinting"
+
+#: ../src/cocon-prefs.c:608
+msgid "Fits the letters to the pixel grid: sharper, less faithful"
+msgstr "Ajusta las letras a la cuadrícula de píxeles: más nítido, menos fiel"
+
+#: ../src/cocon-prefs.c:614
+msgid "Subpixel"
+msgstr "Subpíxel"
+
+#: ../src/cocon-prefs.c:614
+msgid "Order of the color dots of the screen; none for a projector or a CRT"
+msgstr ""
+"Orden de los puntos de color de la pantalla; ninguno para un proyector o un "
+"monitor CRT"
+
+#: ../src/cocon-prefs.c:655
+msgid "Cursor"
+msgstr "Cursor"
+
+#: ../src/cocon-prefs.c:673
+msgid "Theme"
+msgstr "Tema"
+
+#: ../src/cocon-prefs.c:673
+msgid "The desktop and the window frames follow at the next login"
+msgstr ""
+"El escritorio y los marcos de las ventanas se actualizan en el próximo "
+"inicio de sesión"
+
+#: ../src/cocon-prefs.c:686
+msgid "Size"
+msgstr "Tamaño"
+
+#: ../src/cocon-prefs.c:691
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: ../src/cocon-prefs.c:694
+msgid "Style"
+msgstr "Estilo"
+
+#: ../src/cocon-prefs.c:697
+msgid "Light"
+msgstr "Claro"
+
+#: ../src/cocon-prefs.c:698
+msgid "Dark"
+msgstr "Oscuro"
+
+#: ../src/cocon-prefs.c:706
+msgid "Mode"
+msgstr "Modo"
+
+#: ../src/cocon-prefs.c:706
+msgid "Windows, icons, panel and terminals"
+msgstr "Ventanas, iconos, panel y terminales"
+
+#: ../src/cocon-prefs.c:707
+msgid "Accent"
+msgstr "Acento"
+
+#: ../src/cocon-prefs.c:707
+msgid "Selections, menus and highlights"
+msgstr "Selecciones, menús y resaltados"
+
+#: ../src/cocon-prefs.c:747 ../src/cocon-prefs.c:748 ../src/cocon-prefs.c:2138
+msgid "Panel"
+msgstr "Panel"
+
+#: ../src/cocon-prefs.c:749
+msgid "Height"
+msgstr "Altura"
+
+#: ../src/cocon-prefs.c:749 ../src/cocon-prefs.c:1078
+msgid "In pixels"
+msgstr "En píxeles"
+
+#: ../src/cocon-prefs.c:750
+msgid "Clock"
+msgstr "Reloj"
+
+#: ../src/cocon-prefs.c:751
+msgid "Date"
+msgstr "Fecha"
+
+#: ../src/cocon-prefs.c:751
+msgid "Short date before the time"
+msgstr "Fecha corta antes de la hora"
+
+#: ../src/cocon-prefs.c:752
+msgid "Seconds"
+msgstr "Segundos"
+
+#: ../src/cocon-prefs.c:753
+msgid "Week numbers"
+msgstr "Números de semana"
+
+#: ../src/cocon-prefs.c:753
+msgid "In the calendar"
+msgstr "En el calendario"
+
+#: ../src/cocon-prefs.c:754
+msgid "On the right"
+msgstr "A la derecha"
+
+#: ../src/cocon-prefs.c:754
+msgid "Off: at the center of the panel"
+msgstr "Desactivado: en el centro del panel"
+
+#: ../src/cocon-prefs.c:756 ../src/cocon-prefs.c:1688 ../src/cocon-prefs.c:1689
+msgid "Windows"
+msgstr "Ventanas"
+
+#: ../src/cocon-prefs.c:757
+msgid "Window titles"
+msgstr "Títulos de las ventanas"
+
+#: ../src/cocon-prefs.c:757
+msgid "Off: icons only"
+msgstr "Desactivado: solo iconos"
+
+#: ../src/cocon-prefs.c:758
+msgid "Windows of every desktop"
+msgstr "Ventanas de todos los escritorios"
+
+#: ../src/cocon-prefs.c:759
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: ../src/cocon-prefs.c:760
+msgid "Show notifications"
+msgstr "Mostrar notificaciones"
+
+#: ../src/cocon-prefs.c:761
+msgid "Off: another notification daemon can be used"
+msgstr "Desactivado: se puede usar otro demonio de notificaciones"
+
+#: ../src/cocon-prefs.c:762
+msgid "Duration"
+msgstr "Duración"
+
+#: ../src/cocon-prefs.c:762
+msgid "Seconds on screen, unless the app sets it"
+msgstr "Segundos en pantalla, salvo que la aplicación lo fije"
+
+#: ../src/cocon-prefs.c:776
+msgid "Screen and lock"
+msgstr "Pantalla y bloqueo"
+
+#: ../src/cocon-prefs.c:777
+msgid "Screen"
+msgstr "Pantalla"
+
+#: ../src/cocon-prefs.c:778
+msgid "Turn the screen off after"
+msgstr "Apagar la pantalla después de"
+
+#: ../src/cocon-prefs.c:778
+msgid "Minutes without input, 0 = never"
+msgstr "Minutos sin actividad, 0 = nunca"
+
+#: ../src/cocon-prefs.c:780 ../src/cocon-prefs.c:1919
+msgid "Session"
+msgstr "Sesión"
+
+#: ../src/cocon-prefs.c:781
+msgid "Lock the session after"
+msgstr "Bloquear la sesión después de"
+
+#: ../src/cocon-prefs.c:782
+msgid ""
+"Minutes without input, 0 = never. Your windows stay open, your password "
+"unlocks"
+msgstr ""
+"Minutos sin actividad, 0 = nunca. Sus ventanas siguen abiertas y su "
+"contraseña desbloquea"
+
+#: ../src/cocon-prefs.c:784
+msgid "Lock before suspend"
+msgstr "Bloquear antes de suspender"
+
+#: ../src/cocon-prefs.c:784
+msgid "From the logout dialog"
+msgstr "Desde el diálogo de cierre de sesión"
+
+#: ../src/cocon-prefs.c:786
+msgid "Lock now"
+msgstr "Bloquear ahora"
+
+#: ../src/cocon-prefs.c:786
+msgid "Also with Super+L"
+msgstr "También con Super+L"
+
+#: ../src/cocon-prefs.c:787
+msgid "Lock"
+msgstr "Bloquear"
+
+#: ../src/cocon-prefs.c:988
+msgid "Add an application"
+msgstr "Añadir una aplicación"
+
+#: ../src/cocon-prefs.c:993
+msgid "Search applications…"
+msgstr "Buscar aplicaciones…"
+
+#: ../src/cocon-prefs.c:1036
+msgid "Move up"
+msgstr "Subir"
+
+#: ../src/cocon-prefs.c:1038
+msgid "Move down"
+msgstr "Bajar"
+
+#: ../src/cocon-prefs.c:1045
+msgid "Remove from the dock"
+msgstr "Quitar del dock"
+
+#: ../src/cocon-prefs.c:1049
+msgid "No favorite yet: add one below"
+msgstr "Aún no hay favoritos: añada uno abajo"
+
+#: ../src/cocon-prefs.c:1061
+msgid "Add to the dock"
+msgstr "Añadir al dock"
+
+#: ../src/cocon-prefs.c:1072 ../src/cocon-prefs.c:1073
+#: ../src/cocon-prefs.c:2139
+msgid "Dock"
+msgstr "Dock"
+
+#: ../src/cocon-prefs.c:1077
+msgid "Show the dock"
+msgstr "Mostrar el dock"
+
+#: ../src/cocon-prefs.c:1077
+msgid "At the bottom, hidden when a window covers it"
+msgstr "Abajo, oculto cuando una ventana lo cubre"
+
+#: ../src/cocon-prefs.c:1078
+msgid "Icon size"
+msgstr "Tamaño de los iconos"
+
+#: ../src/cocon-prefs.c:1080
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: ../src/cocon-prefs.c:1081
+msgid "Shared with the Dash: the same list shows in its Favorites"
+msgstr "Compartidos con el Dash: la misma lista aparece en sus Favoritos"
+
+#: ../src/cocon-prefs.c:1108
+msgid "Web browser"
+msgstr "Navegador web"
+
+#: ../src/cocon-prefs.c:1109
+msgid "Terminal"
+msgstr "Terminal"
+
+#: ../src/cocon-prefs.c:1110
+msgid "Text editor"
+msgstr "Editor de texto"
+
+#: ../src/cocon-prefs.c:1227 ../src/cocon-prefs.c:2141
+msgid "Applications"
+msgstr "Aplicaciones"
+
+#: ../src/cocon-prefs.c:1228
+msgid "Default applications"
+msgstr "Aplicaciones predeterminadas"
+
+#: ../src/cocon-prefs.c:1433
+msgid "Mouse and keyboard"
+msgstr "Ratón y teclado"
+
+#: ../src/cocon-prefs.c:1435
+msgid "Mouse"
+msgstr "Ratón"
+
+#: ../src/cocon-prefs.c:1436 ../src/cocon-prefs.c:1460
+msgid "Slow"
+msgstr "Lento"
+
+#: ../src/cocon-prefs.c:1436 ../src/cocon-prefs.c:1460
+msgid "Fast"
+msgstr "Rápido"
+
+#: ../src/cocon-prefs.c:1438
+msgid "Pointer speed"
+msgstr "Velocidad del puntero"
+
+#: ../src/cocon-prefs.c:1442
+msgid "Left-handed"
+msgstr "Zurdo"
+
+#: ../src/cocon-prefs.c:1442
+msgid "Swap the left and right buttons"
+msgstr "Intercambia los botones izquierdo y derecho"
+
+#: ../src/cocon-prefs.c:1445
+msgid "Touchpad"
+msgstr "Panel táctil"
+
+#: ../src/cocon-prefs.c:1449
+msgid "Tap to click"
+msgstr "Tocar para hacer clic"
+
+#: ../src/cocon-prefs.c:1453
+msgid "Natural scrolling"
+msgstr "Desplazamiento natural"
+
+#: ../src/cocon-prefs.c:1453
+msgid "Content follows the fingers"
+msgstr "El contenido sigue a los dedos"
+
+#: ../src/cocon-prefs.c:1456
+msgid "Keyboard"
+msgstr "Teclado"
+
+#: ../src/cocon-prefs.c:1457
+msgid "Short"
+msgstr "Corto"
+
+#: ../src/cocon-prefs.c:1457
+msgid "Long"
+msgstr "Largo"
+
+#: ../src/cocon-prefs.c:1459
+msgid "Repeat delay"
+msgstr "Retardo de repetición"
+
+#: ../src/cocon-prefs.c:1459
+msgid "Before a held key repeats"
+msgstr "Antes de que se repita una tecla mantenida"
+
+#: ../src/cocon-prefs.c:1462
+msgid "Repeat speed"
+msgstr "Velocidad de repetición"
+
+#: ../src/cocon-prefs.c:1463
+msgid "The keyboard layout is a system setting: see trame."
+msgstr "La distribución del teclado es un ajuste del sistema: véase trame."
+
+#: ../src/cocon-prefs.c:1622
+msgid "Applications (Dash)"
+msgstr "Aplicaciones (Dash)"
+
+#: ../src/cocon-prefs.c:1623 ../src/cocon-prefs.c:2140
+msgid "Quick settings"
+msgstr "Ajustes rápidos"
+
+#: ../src/cocon-prefs.c:1624
+msgid "Switch between windows"
+msgstr "Cambiar entre ventanas"
+
+#: ../src/cocon-prefs.c:1625
+msgid "Close the window"
+msgstr "Cerrar la ventana"
+
+#: ../src/cocon-prefs.c:1626
+msgid "Show the desktop"
+msgstr "Mostrar el escritorio"
+
+#: ../src/cocon-prefs.c:1627
+msgid "Lock the screen"
+msgstr "Bloquear la pantalla"
+
+#: ../src/cocon-prefs.c:1628
+msgid "Screenshot (with Alt: the window, Shift: an area)"
+msgstr "Captura de pantalla (con Alt: la ventana, Mayús: un área)"
+
+#: ../src/cocon-prefs.c:1629
+msgid "Go to desktop 1 to 4"
+msgstr "Ir al escritorio 1 a 4"
+
+#: ../src/cocon-prefs.c:1630
+msgid "Previous or next desktop"
+msgstr "Escritorio anterior o siguiente"
+
+#: ../src/cocon-prefs.c:1631
+msgid "On the desktop: previous or next desktop"
+msgstr "En el escritorio: escritorio anterior o siguiente"
+
+#: ../src/cocon-prefs.c:1632
+msgid "On a window: previous or next desktop"
+msgstr "En una ventana: escritorio anterior o siguiente"
+
+#. key names that differ on French keyboards (Maj, Impr. écran…)
+#: ../src/cocon-prefs.c:1635
+msgid "Shift"
+msgstr "Mayús"
+
+#: ../src/cocon-prefs.c:1635
+msgid "Print"
+msgstr "Impr Pant"
+
+#: ../src/cocon-prefs.c:1635
+msgid "Wheel"
+msgstr "Rueda"
+
+#: ../src/cocon-prefs.c:1664
+msgid "Shortcuts"
+msgstr "Atajos"
+
+#: ../src/cocon-prefs.c:1666
+msgid "Most used"
+msgstr "Los más usados"
+
+#. the one thing a new user cannot guess
+#: ../src/cocon-prefs.c:1672
+msgid "Super is the key with the Windows logo, between Ctrl and Alt."
+msgstr "Super es la tecla con el logotipo de Windows, entre Ctrl y Alt."
+
+#: ../src/cocon-prefs.c:1680
+msgid "More help"
+msgstr "Más ayuda"
+
+#: ../src/cocon-prefs.c:1681 ../src/cocon-prefs.c:2145
+msgid "Welcome to SliTaz"
+msgstr "Bienvenido a SliTaz"
+
+#: ../src/cocon-prefs.c:1681
+msgid "Where to start, handbook, forum, report a problem"
+msgstr "Por dónde empezar, manual, foro, informar de un problema"
+
+#: ../src/cocon-prefs.c:1682
+msgid "Open"
+msgstr "Abrir"
+
+#: ../src/cocon-prefs.c:1695
+msgid "Rounded corners"
+msgstr "Esquinas redondeadas"
+
+#: ../src/cocon-prefs.c:1695
+msgid "Maximized windows keep square corners"
+msgstr "Las ventanas maximizadas conservan las esquinas cuadradas"
+
+#: ../src/cocon-prefs.c:1701
+msgid "Focus follows the mouse"
+msgstr "El foco sigue al ratón"
+
+#: ../src/cocon-prefs.c:1702
+msgid "A window gets the keyboard when the pointer enters it"
+msgstr "Una ventana recibe el teclado en cuanto el puntero entra en ella"
+
+#: ../src/cocon-prefs.c:1703
+msgid "Desktops"
+msgstr "Escritorios"
+
+#: ../src/cocon-prefs.c:1709
+msgid "Number of desktops"
+msgstr "Número de escritorios"
+
+#: ../src/cocon-prefs.c:1709
+msgid "Shown as buttons in the panel"
+msgstr "Se muestran como botones en el panel"
+
+#: ../src/cocon-prefs.c:1711
+msgid "More"
+msgstr "Más"
+
+#: ../src/cocon-prefs.c:1712
+msgid "Openbox settings"
+msgstr "Ajustes de Openbox"
+
+#: ../src/cocon-prefs.c:1712
+msgid "Window themes, title bar, margins…"
+msgstr "Temas de ventana, barra de título, márgenes…"
+
+#: ../src/cocon-prefs.c:1713
+msgid "More options…"
+msgstr "Más opciones…"
+
+#: ../src/cocon-prefs.c:1825
+msgid "Saved"
+msgstr "Guardado"
+
+#: ../src/cocon-prefs.c:1825
+msgid "Not saved"
+msgstr "Sin guardar"
+
+#: ../src/cocon-prefs.c:1906
+msgid "Login"
+msgstr "Inicio de sesión"
+
+#: ../src/cocon-prefs.c:1907
+msgid "Automatic login"
+msgstr "Inicio de sesión automático"
+
+#: ../src/cocon-prefs.c:1909
+msgid "Nobody"
+msgstr "Nadie"
+
+#: ../src/cocon-prefs.c:1917
+msgid "User"
+msgstr "Usuario"
+
+#: ../src/cocon-prefs.c:1917
+msgid "Logged in without a password, once per boot"
+msgstr "Inicio de sesión sin contraseña, una vez por arranque"
+
+#: ../src/cocon-prefs.c:1918
+msgid "Last session used"
+msgstr "Última sesión usada"
+
+#: ../src/cocon-prefs.c:1919
+msgid "The desktop it opens: Cocon, LXDE, Openbox…"
+msgstr "El escritorio que abre: Cocon, LXDE, Openbox…"
+
+#: ../src/cocon-prefs.c:1923
+msgid "Save"
+msgstr "Guardar"
+
+#: ../src/cocon-prefs.c:1928
+msgid "Needs the administrator password"
+msgstr "Requiere la contraseña de administrador"
+
+#: ../src/cocon-prefs.c:1937
+msgid ""
+"The login manager is not cocon-dm: these settings apply once "
+"LOGIN_MANAGER=\"cocon-dm\" is set in /etc/rcS.conf."
+msgstr ""
+"El gestor de inicio de sesión no es cocon-dm: estos ajustes se aplican "
+"cuando LOGIN_MANAGER=\"cocon-dm\" está definido en /etc/rcS.conf."
+
+#: ../src/cocon-prefs.c:2084
+msgid "Remove from startup"
+msgstr "Quitar del inicio"
+
+#: ../src/cocon-prefs.c:2097
+msgid "Nothing to start besides the desktop itself"
+msgstr "Nada que iniciar aparte del propio escritorio"
+
+#: ../src/cocon-prefs.c:2109
+msgid "Start with the session"
+msgstr "Iniciar con la sesión"
+
+#: ../src/cocon-prefs.c:2120
+msgid "Startup"
+msgstr "Inicio"
+
+#: ../src/cocon-prefs.c:2121
+msgid "Started with the session"
+msgstr "Iniciados con la sesión"
+
+#: ../src/cocon-prefs.c:2137
+msgid "Files and desktop"
+msgstr "Archivos y escritorio"
+
+#: ../src/cocon-prefs.c:2142
+msgid "System Monitor"
+msgstr "Monitor del sistema"
+
+#: ../src/cocon-prefs.c:2143
+msgid "Media Player"
+msgstr "Reproductor multimedia"
+
+#: ../src/cocon-prefs.c:2144
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+#: ../src/cocon-prefs.c:2255
+#, c-format
+msgid "%.1f MiB"
+msgstr "%.1f MiB"
+
+#: ../src/cocon-prefs.c:2289
+#, c-format
+msgid "%s, %d process"
+msgid_plural "%s, %d processes"
+msgstr[0] "%s, %d proceso"
+msgstr[1] "%s, %d procesos"
+
+#: ../src/cocon-prefs.c:2298
+msgid "No Cocon tool is running"
+msgstr "Ninguna herramienta de Cocon está en ejecución"
+
+#: ../src/cocon-prefs.c:2301
+msgid "Total"
+msgstr "Total"
+
+#: ../src/cocon-prefs.c:2318
+#, c-format
+msgid "%s, %.1f %% of the RAM"
+msgstr "%s, %.1f %% de la RAM"
+
+#: ../src/cocon-prefs.c:2344
+msgid "Memory"
+msgstr "Memoria"
+
+#: ../src/cocon-prefs.c:2346
+msgid "Cocon desktop"
+msgstr "Escritorio Cocon"
+
+#: ../src/cocon-prefs.c:2347
+msgid ""
+"Memory shared by several programs is split between them, so the total is "
+"what the Cocon desktop really uses. What you do not need can be turned off "
+"in Startup."
+msgstr ""
+"La memoria compartida por varios programas se reparte entre ellos, así que "
+"el total es lo que el escritorio Cocon usa realmente. Lo que no necesite se "
+"puede desactivar en Inicio."
+
+#: ../src/cocon-prefs.c:2376
+msgid "Cocon Desktop Preferences"
+msgstr "Preferencias del escritorio Cocon"

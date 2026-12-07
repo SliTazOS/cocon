@@ -1,0 +1,106 @@
+# Spanish translation of cocon-dash.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-dash package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-dash 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-dash.c:69
+msgid "All"
+msgstr "Todas"
+
+#: ../src/cocon-dash.c:70
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: ../src/cocon-dash.c:71
+msgid "Multimedia"
+msgstr "Multimedia"
+
+#: ../src/cocon-dash.c:72
+msgid "Internet"
+msgstr "Internet"
+
+#: ../src/cocon-dash.c:73
+msgid "Office"
+msgstr "Oficina"
+
+#: ../src/cocon-dash.c:74
+msgid "Graphics"
+msgstr "Gráficos"
+
+#: ../src/cocon-dash.c:75
+msgid "Games"
+msgstr "Juegos"
+
+#: ../src/cocon-dash.c:76
+msgid "Accessories"
+msgstr "Accesorios"
+
+#: ../src/cocon-dash.c:77
+msgid "System"
+msgstr "Sistema"
+
+#: ../src/cocon-dash.c:78
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: ../src/cocon-dash.c:79
+msgid "Development"
+msgstr "Desarrollo"
+
+#: ../src/cocon-dash.c:330
+#, c-format
+msgid ""
+"Unable to launch '%s':\n"
+"%s"
+msgstr ""
+"No se pudo iniciar «%s»:\n"
+"%s"
+
+#: ../src/cocon-dash.c:436
+msgid "Remove from favorites"
+msgstr "Quitar de favoritos"
+
+#: ../src/cocon-dash.c:436
+msgid "Add to favorites"
+msgstr "Añadir a favoritos"
+
+#: ../src/cocon-dash.c:552
+#, c-format
+msgid "%d application"
+msgid_plural "%d applications"
+msgstr[0] "%d aplicación"
+msgstr[1] "%d aplicaciones"
+
+#: ../src/cocon-dash.c:560
+#, c-format
+msgid "Search \"%s\" in packages…"
+msgstr "Buscar «%s» en los paquetes…"
+
+#: ../src/cocon-dash.c:939
+msgid "Type to search for an application…"
+msgstr "Escriba para buscar una aplicación…"
+
+#: ../src/cocon-dash.c:947
+msgid "Packages"
+msgstr "Paquetes"
+
+#: ../src/cocon-dash.c:955
+msgid "Log out, restart or shut down"
+msgstr "Cerrar sesión, reiniciar o apagar"
+
+#: ../src/cocon-dash.c:1034
+msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
+msgstr "Super: abrir/cerrar   •   Esc: cerrar   •   Intro: iniciar el 1.er resultado"

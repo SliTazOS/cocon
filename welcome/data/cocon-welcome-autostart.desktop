@@ -4,6 +4,7 @@ Name=Welcome to SliTaz
 Name[zh_CN]=欢迎使用 SliTaz
 Name[fr]=Bienvenue sur SliTaz
 Name[de]=Willkommen bei SliTaz
+Name[es]=Bienvenido a SliTaz
 Name[ko]=SliTaz에 오신 것을 환영합니다
 Name[tr]=SliTaz'a hoşgeldiniz - başlangıçta
 Exec=cocon-welcome --autostart

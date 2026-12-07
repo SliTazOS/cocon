@@ -1,0 +1,161 @@
+# Spanish translation of cocon-panel.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-panel package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-panel 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-panel.c:493
+msgid "Restore"
+msgstr "Restaurar"
+
+#: ../src/cocon-panel.c:493
+msgid "Minimize"
+msgstr "Minimizar"
+
+#: ../src/cocon-panel.c:495
+msgid "Unmaximize"
+msgstr "Restaurar tamaño"
+
+#: ../src/cocon-panel.c:495
+msgid "Maximize"
+msgstr "Maximizar"
+
+#: ../src/cocon-panel.c:498
+msgid "Move to desktop"
+msgstr "Mover al escritorio"
+
+#: ../src/cocon-panel.c:501 ../src/cocon-panel.c:600
+#, c-format
+msgid "Desktop %lu"
+msgstr "Escritorio %lu"
+
+#: ../src/cocon-panel.c:511
+msgid "Close"
+msgstr "Cerrar"
+
+#. TRANSLATORS: strftime() date shown before the time in the
+#. panel clock. Keep the % codes, order them for your language:
+#. %a weekday, %-d day, %b month name, %-m month number.
+#: ../src/cocon-panel.c:762
+#, no-c-format
+msgid "%a %-d %b"
+msgstr "%a %-d %b"
+
+#: ../src/cocon-panel.c:1387
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: ../src/cocon-panel.c:1390
+msgid "Clear"
+msgstr "Borrar"
+
+#: ../src/cocon-panel.c:1411
+msgid "No notifications"
+msgstr "Sin notificaciones"
+
+#: ../src/cocon-panel.c:1422
+msgid "Do Not Disturb"
+msgstr "No molestar"
+
+#: ../src/cocon-panel.c:1494
+#, no-c-format
+msgid "%B %Y"
+msgstr "%B de %Y"
+
+#: ../src/cocon-panel.c:1547
+#, no-c-format
+msgid "%-d %B %Y"
+msgstr "%-d de %B de %Y"
+
+#: ../src/cocon-panel.c:1719
+msgid "Today"
+msgstr "Hoy"
+
+#. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
+#: ../src/cocon-panel.c:2317
+#, c-format
+msgid "%d%%"
+msgstr "%d %%"
+
+#: ../src/cocon-panel.c:2439
+msgid ""
+"Click: quick settings\n"
+"Scroll: volume   Middle click: mute"
+msgstr ""
+"Clic: ajustes rápidos\n"
+"Rueda: volumen   Clic central: silenciar"
+
+#: ../src/cocon-panel.c:2456
+msgid "Offline"
+msgstr "Sin conexión"
+
+#: ../src/cocon-panel.c:2456
+msgid "No network connection"
+msgstr "Sin conexión de red"
+
+#: ../src/cocon-panel.c:2461
+#, c-format
+msgid "Signal %d%%"
+msgstr "Señal %d %%"
+
+#: ../src/cocon-panel.c:2463
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: ../src/cocon-panel.c:2467
+msgid "Wired"
+msgstr "Por cable"
+
+#: ../src/cocon-panel.c:2472
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../src/cocon-panel.c:2472
+msgid "On"
+msgstr "Activado"
+
+#: ../src/cocon-panel.c:2475
+#, c-format
+msgid "Volume %d%%"
+msgstr "Volumen %d %%"
+
+#: ../src/cocon-panel.c:2476
+msgid "Sound muted"
+msgstr "Sonido silenciado"
+
+#: ../src/cocon-panel.c:2481
+#, c-format
+msgid "Battery %d%%"
+msgstr "Batería %d %%"
+
+#: ../src/cocon-panel.c:2482
+msgid "Charging"
+msgstr "Cargando"
+
+#: ../src/cocon-panel.c:2483
+msgid "Full"
+msgstr "Completa"
+
+#: ../src/cocon-panel.c:2483
+msgid "On battery"
+msgstr "Con batería"
+
+#: ../src/cocon-panel.c:3320
+msgid "Panel Preferences"
+msgstr "Preferencias del panel"
+
+#: ../src/cocon-panel.c:3378
+msgid "Applications"
+msgstr "Aplicaciones"

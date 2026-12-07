@@ -1,0 +1,481 @@
+# Spanish translation of cocon-image.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-image package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-image 1.0\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-12-05 12:00+0100\n"
+"PO-Revision-Date: 2026-12-05 12:00+0100\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-image.c:367 ../src/cocon-image.c:793 ../src/cocon-image.c:970
+#: ../src/cocon-image.c:1587
+msgid "Not enough memory for this image."
+msgstr "No hay memoria suficiente para esta imagen."
+
+#: ../src/cocon-image.c:369
+msgid "This file cannot be opened."
+msgstr "No se puede abrir este archivo."
+
+#: ../src/cocon-image.c:436 ../src/cocon-image.c:1978 ../src/cocon-image.c:2378
+msgid "Cocon Image"
+msgstr "Cocon Image"
+
+#. edit mode: the selection size, else the color just picked
+#: ../src/cocon-image.c:449
+#, c-format
+msgid "selection %d × %d"
+msgstr "selección %d × %d"
+
+#: ../src/cocon-image.c:573
+msgid "Open an image or drop one here"
+msgstr "Abra una imagen o suelte una aquí"
+
+#: ../src/cocon-image.c:717
+msgid "This image cannot be moved to the trash."
+msgstr "No se puede mover esta imagen a la papelera."
+
+#: ../src/cocon-image.c:958
+msgid "This file type cannot be written."
+msgstr "No se puede escribir este tipo de archivo."
+
+#: ../src/cocon-image.c:959
+msgid "Use a name ending in .png or .jpg."
+msgstr "Use un nombre que termine en .png o .jpg."
+
+#: ../src/cocon-image.c:981
+msgid "The image cannot be saved."
+msgstr "No se puede guardar la imagen."
+
+#: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
+msgid "_Save"
+msgstr "_Guardar"
+
+#: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
+#: ../src/cocon-image.c:1473 ../src/cocon-image.c:1826
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: ../src/cocon-image.c:1040
+msgid "Save the image as"
+msgstr "Guardar la imagen como"
+
+#: ../src/cocon-image.c:1052
+msgid "Save the selection as a new image"
+msgstr "Guardar la selección como una imagen nueva"
+
+#: ../src/cocon-image.c:1087
+#, c-format
+msgid "Save the changes to “%s”?"
+msgstr "¿Guardar los cambios de «%s»?"
+
+#: ../src/cocon-image.c:1089
+msgid "They are lost if you do not save them."
+msgstr "Se perderán si no los guarda."
+
+#: ../src/cocon-image.c:1090
+msgid "_Discard"
+msgstr "_Descartar"
+
+#: ../src/cocon-image.c:1210
+msgid "Selection: drag over the image (M)"
+msgstr "Selección: arrastre sobre la imagen (M)"
+
+#: ../src/cocon-image.c:1212
+msgid "Pencil (D)"
+msgstr "Lápiz (D)"
+
+#: ../src/cocon-image.c:1213
+msgid "Color picker (I)"
+msgstr "Selector de color (I)"
+
+#. color and width go here
+#: ../src/cocon-image.c:1215
+msgid "Rotate left (Shift+R)"
+msgstr "Rotar a la izquierda (Mayús+R)"
+
+#: ../src/cocon-image.c:1217
+msgid "Rotate right (R)"
+msgstr "Rotar a la derecha (R)"
+
+#: ../src/cocon-image.c:1219
+msgid "Flip horizontally (H)"
+msgstr "Voltear horizontalmente (H)"
+
+#: ../src/cocon-image.c:1221
+msgid "Flip vertically (V)"
+msgstr "Voltear verticalmente (V)"
+
+#: ../src/cocon-image.c:1223
+msgid "Crop"
+msgstr "Recortar"
+
+#: ../src/cocon-image.c:1223
+msgid "Keep the selection only (Enter)"
+msgstr "Conservar solo la selección (Intro)"
+
+#: ../src/cocon-image.c:1224
+msgid "New Image"
+msgstr "Imagen nueva"
+
+#: ../src/cocon-image.c:1224
+msgid "Save the selection as a new image (Ctrl+N)"
+msgstr "Guardar la selección como una imagen nueva (Ctrl+N)"
+
+#: ../src/cocon-image.c:1239
+msgid "Pencil color"
+msgstr "Color del lápiz"
+
+#: ../src/cocon-image.c:1245
+msgid "Pencil width, in pixels ([ and ])"
+msgstr "Grosor del lápiz, en píxeles ([ y ])"
+
+#: ../src/cocon-image.c:1255
+msgid "Plugins"
+msgstr "Complementos"
+
+#: ../src/cocon-image.c:1258
+msgid "Run a plugin on the selection, else on the image"
+msgstr "Ejecutar un complemento sobre la selección o, si no la hay, sobre la imagen"
+
+#: ../src/cocon-image.c:1262
+msgid "Save (Ctrl+S)"
+msgstr "Guardar (Ctrl+S)"
+
+#: ../src/cocon-image.c:1264
+msgid "Undo (Ctrl+Z)"
+msgstr "Deshacer (Ctrl+Z)"
+
+#: ../src/cocon-image.c:1451
+msgid "Open the Plugins _Folder"
+msgstr "Abrir la carpeta de _complementos"
+
+#: ../src/cocon-image.c:1452
+msgid "_Reload the Plugins"
+msgstr "_Recargar los complementos"
+
+#: ../src/cocon-image.c:1464
+msgid "The plugins folder cannot be opened."
+msgstr "No se puede abrir la carpeta de complementos."
+
+#: ../src/cocon-image.c:1474
+msgid "_Apply"
+msgstr "_Aplicar"
+
+#: ../src/cocon-image.c:1517
+#, c-format
+msgid "Running “%s”…"
+msgstr "Ejecutando «%s»…"
+
+#: ../src/cocon-image.c:1557
+msgid "The plugin cannot be started."
+msgstr "No se puede iniciar el complemento."
+
+#: ../src/cocon-image.c:1583
+#, c-format
+msgid "“%s” failed."
+msgstr "«%s» ha fallado."
+
+#: ../src/cocon-image.c:1589
+msgid "The result of the plugin cannot be read."
+msgstr "No se puede leer el resultado del complemento."
+
+#: ../src/cocon-image.c:1648
+msgid "_Previous Image"
+msgstr "Imagen _anterior"
+
+#: ../src/cocon-image.c:1649
+msgid "_Next Image"
+msgstr "Imagen _siguiente"
+
+#: ../src/cocon-image.c:1650
+msgid "Leave _Fullscreen"
+msgstr "Salir de pantalla _completa"
+
+#: ../src/cocon-image.c:1825 ../src/cocon-image.c:2019
+msgid "Open images"
+msgstr "Abrir imágenes"
+
+#: ../src/cocon-image.c:1826
+msgid "_Open"
+msgstr "_Abrir"
+
+#: ../src/cocon-image.c:1830 ../src/cocon-image.c:1991
+msgid "Images"
+msgstr "Imágenes"
+
+#: ../src/cocon-image.c:1834
+msgid "All files"
+msgstr "Todos los archivos"
+
+#: ../src/cocon-image.c:1980
+msgid "Light image viewer and editor for SliTaz"
+msgstr "Visor y editor de imágenes ligero para SliTaz"
+
+#: ../src/cocon-image.c:1992
+msgid "Space"
+msgstr "Espacio"
+
+#: ../src/cocon-image.c:1992
+msgid "Page Down"
+msgstr "Av Pág"
+
+#: ../src/cocon-image.c:1992 ../src/cocon-image.c:2228
+msgid "Next image"
+msgstr "Imagen siguiente"
+
+#: ../src/cocon-image.c:1993
+msgid "Backspace"
+msgstr "Retroceso"
+
+#: ../src/cocon-image.c:1993
+msgid "Page Up"
+msgstr "Re Pág"
+
+#: ../src/cocon-image.c:1993 ../src/cocon-image.c:2227
+msgid "Previous image"
+msgstr "Imagen anterior"
+
+#: ../src/cocon-image.c:1994
+msgid "Home"
+msgstr "Inicio"
+
+#: ../src/cocon-image.c:1994
+msgid "End"
+msgstr "Fin"
+
+#: ../src/cocon-image.c:1994
+msgid "First and last image"
+msgstr "Primera y última imagen"
+
+#: ../src/cocon-image.c:1995
+msgid "Ctrl+wheel"
+msgstr "Ctrl+rueda"
+
+#: ../src/cocon-image.c:1995
+msgid "Previous and next image"
+msgstr "Imagen anterior y siguiente"
+
+#: ../src/cocon-image.c:1996
+msgid "Zoom"
+msgstr "Zoom"
+
+#: ../src/cocon-image.c:1997
+msgid "Wheel"
+msgstr "Rueda"
+
+#: ../src/cocon-image.c:1997
+msgid "Zoom in and out"
+msgstr "Acercar y alejar"
+
+#: ../src/cocon-image.c:1998
+msgid "Best fit"
+msgstr "Ajustar"
+
+#: ../src/cocon-image.c:1999
+msgid "Normal size"
+msgstr "Tamaño normal"
+
+#: ../src/cocon-image.c:2000
+msgid "Move a zoomed image"
+msgstr "Mover una imagen ampliada"
+
+#: ../src/cocon-image.c:2001
+msgid "View"
+msgstr "Ver"
+
+#: ../src/cocon-image.c:2002 ../src/cocon-image.c:2242
+msgid "Fullscreen"
+msgstr "Pantalla completa"
+
+#: ../src/cocon-image.c:2003
+msgid "Slideshow"
+msgstr "Presentación"
+
+#: ../src/cocon-image.c:2004
+msgid "Esc"
+msgstr "Esc"
+
+#: ../src/cocon-image.c:2004
+msgid "Leave the fullscreen or the slideshow"
+msgstr "Salir de la pantalla completa o de la presentación"
+
+#: ../src/cocon-image.c:2005
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+#: ../src/cocon-image.c:2006
+msgid "Quit"
+msgstr "Salir"
+
+#. second column
+#: ../src/cocon-image.c:2008
+msgid "Edit"
+msgstr "Editar"
+
+#: ../src/cocon-image.c:2009
+msgid "Edit mode"
+msgstr "Modo de edición"
+
+#: ../src/cocon-image.c:2010
+msgid "Selection tool"
+msgstr "Herramienta de selección"
+
+#: ../src/cocon-image.c:2011
+msgid "Pencil"
+msgstr "Lápiz"
+
+#: ../src/cocon-image.c:2012
+msgid "Color picker"
+msgstr "Selector de color"
+
+#: ../src/cocon-image.c:2013
+msgid "Pencil width"
+msgstr "Grosor del lápiz"
+
+#: ../src/cocon-image.c:2014
+msgid "Shift+R"
+msgstr "Mayús+R"
+
+#: ../src/cocon-image.c:2014
+msgid "Rotate right and left"
+msgstr "Rotar a la derecha y a la izquierda"
+
+#: ../src/cocon-image.c:2015
+msgid "Flip horizontally and vertically"
+msgstr "Voltear horizontal y verticalmente"
+
+#: ../src/cocon-image.c:2016
+msgid "Enter"
+msgstr "Intro"
+
+#: ../src/cocon-image.c:2016
+msgid "Crop to the selection"
+msgstr "Recortar a la selección"
+
+#: ../src/cocon-image.c:2017
+msgid "Undo"
+msgstr "Deshacer"
+
+#: ../src/cocon-image.c:2018
+msgid "File"
+msgstr "Archivo"
+
+#: ../src/cocon-image.c:2020
+msgid "Save"
+msgstr "Guardar"
+
+#: ../src/cocon-image.c:2021
+msgid "Ctrl+Shift+S"
+msgstr "Ctrl+Mayús+S"
+
+#: ../src/cocon-image.c:2021
+msgid "Save as"
+msgstr "Guardar como"
+
+#: ../src/cocon-image.c:2022
+msgid "Selection as a new image"
+msgstr "Selección como imagen nueva"
+
+#: ../src/cocon-image.c:2023
+msgid "Copy the selection or the image"
+msgstr "Copiar la selección o la imagen"
+
+#: ../src/cocon-image.c:2024
+msgid "Delete"
+msgstr "Supr"
+
+#: ../src/cocon-image.c:2024
+msgid "Move to the trash"
+msgstr "Mover a la papelera"
+
+#: ../src/cocon-image.c:2028
+msgid "Keyboard Shortcuts"
+msgstr "Atajos de teclado"
+
+#. only what has no button in the header or the edit bar
+#: ../src/cocon-image.c:2105
+msgid "Zoom _In"
+msgstr "_Acercar"
+
+#: ../src/cocon-image.c:2106
+msgid "Zoom O_ut"
+msgstr "A_lejar"
+
+#: ../src/cocon-image.c:2107
+msgid "_Best Fit"
+msgstr "A_justar a la ventana"
+
+#: ../src/cocon-image.c:2108
+msgid "Normal Si_ze"
+msgstr "Tamaño _normal"
+
+#: ../src/cocon-image.c:2110
+msgid "_Slideshow"
+msgstr "_Presentación"
+
+#: ../src/cocon-image.c:2113
+msgid "_Copy"
+msgstr "_Copiar"
+
+#: ../src/cocon-image.c:2114
+msgid "Save _As…"
+msgstr "Guardar c_omo…"
+
+#: ../src/cocon-image.c:2115
+msgid "_Revert"
+msgstr "_Revertir"
+
+#: ../src/cocon-image.c:2117
+msgid "Move to the _Trash"
+msgstr "_Mover a la papelera"
+
+#: ../src/cocon-image.c:2119
+msgid "_Keyboard Shortcuts"
+msgstr "Atajos de _teclado"
+
+#: ../src/cocon-image.c:2120
+msgid "_About Cocon Image"
+msgstr "Acerca _de Cocon Image"
+
+#: ../src/cocon-image.c:2130
+#, c-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d segundo"
+msgstr[1] "%d segundos"
+
+#: ../src/cocon-image.c:2137
+msgid "Slideshow _Delay"
+msgstr "_Intervalo de la presentación"
+
+#: ../src/cocon-image.c:2224
+msgid "Open"
+msgstr "Abrir"
+
+#: ../src/cocon-image.c:2246
+msgid "Edit mode (E)"
+msgstr "Modo de edición (E)"
+
+#: ../src/cocon-image.c:2387
+msgid "Start in fullscreen"
+msgstr "Iniciar en pantalla completa"
+
+#: ../src/cocon-image.c:2389
+msgid "Start the slideshow"
+msgstr "Iniciar la presentación"
+
+#: ../src/cocon-image.c:2391
+msgid ""
+"No window: write IN changed to OUT (gray, invert, pixelate:SIZE, resize:"
+"WIDTH)"
+msgstr "Sin ventana: escribir IN modificado en OUT (gray, invert, pixelate:SIZE, resize:WIDTH)"

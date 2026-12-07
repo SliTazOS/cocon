@@ -1,0 +1,128 @@
+# Spanish translation of cocon-welcome.
+# Copyright (C) 2026 SliTaz GNU/Linux - BSD License
+# This file is distributed under the same license as the cocon-welcome package.
+# Christophe Lincoln <pankso@slitaz.org>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-welcome 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05\n"
+"Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../src/cocon-welcome.c:60
+msgid "Install software"
+msgstr "Instalar programas"
+
+#: ../src/cocon-welcome.c:61
+msgid "Browse and add thousands of packages"
+msgstr "Explore y añada miles de paquetes"
+
+#: ../src/cocon-welcome.c:63
+msgid "Settings"
+msgstr "Ajustes"
+
+#: ../src/cocon-welcome.c:64
+msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
+msgstr "Red, usuarios, idioma, hardware… Ajustes rápidos: Ctrl+Super"
+
+#: ../src/cocon-welcome.c:66
+msgid "Install SliTaz"
+msgstr "Instalar SliTaz"
+
+#: ../src/cocon-welcome.c:67
+msgid "Copy this live system to a disk or a USB key"
+msgstr "Copiar este sistema live a un disco o a una llave USB"
+
+#: ../src/cocon-welcome.c:69
+msgid "Terminal"
+msgstr "Terminal"
+
+#: ../src/cocon-welcome.c:70
+msgid "The command line, su for admin tasks"
+msgstr "La línea de comandos, su para tareas de administración"
+
+#: ../src/cocon-welcome.c:72
+msgid "Report a problem"
+msgstr "Informar de un problema"
+
+#: ../src/cocon-welcome.c:73
+msgid "Something broken? Tell us in two clicks"
+msgstr "¿Algo no funciona? Díganoslo en dos clics"
+
+#: ../src/cocon-welcome.c:75
+msgid "Manage files"
+msgstr "Gestionar archivos"
+
+#: ../src/cocon-welcome.c:76
+msgid "Browse and open files"
+msgstr "Explorar y abrir archivos"
+
+#: ../src/cocon-welcome.c:81
+msgid "Forum"
+msgstr "Foro"
+
+#: ../src/cocon-welcome.c:82
+msgid "Ask questions, help each other"
+msgstr "Haga preguntas, ayúdense entre todos"
+
+#: ../src/cocon-welcome.c:84
+msgid "Documentation"
+msgstr "Documentación"
+
+#: ../src/cocon-welcome.c:85
+msgid "Handbook, guides and how-tos"
+msgstr "Manual, guías y tutoriales"
+
+#: ../src/cocon-welcome.c:348
+msgid "Welcome to SliTaz"
+msgstr "Bienvenido a SliTaz"
+
+#: ../src/cocon-welcome.c:366
+#, c-format
+msgid "Welcome to SliTaz %s"
+msgstr "Bienvenido a SliTaz %s"
+
+#: ../src/cocon-welcome.c:372
+msgid "Small, fast and yours. Here is where to start."
+msgstr "Pequeño, rápido y suyo. Aquí es donde empezar."
+
+#. Tools, only for what this flavor ships.
+#: ../src/cocon-welcome.c:392
+msgid "Get started"
+msgstr "Primeros pasos"
+
+#. Help on the web. Release notes only for a numbered release.
+#: ../src/cocon-welcome.c:408
+msgid "Help and community"
+msgstr "Ayuda y comunidad"
+
+#: ../src/cocon-welcome.c:422
+msgid "Release notes"
+msgstr "Notas de la versión"
+
+#: ../src/cocon-welcome.c:423
+msgid "What is new in this release"
+msgstr "Las novedades de esta versión"
+
+#: ../src/cocon-welcome.c:429
+msgid "Show at startup"
+msgstr "Mostrar al iniciar"
+
+#: ../src/cocon-welcome.c:436
+msgid "Close"
+msgstr "Cerrar"
+
+#: ../src/cocon-welcome.c:455
+msgid ""
+"Usage: cocon-welcome [--autostart]\n"
+"  --autostart shows nothing if \"Show at startup\" was unticked."
+msgstr ""
+"Uso: cocon-welcome [--autostart]\n"
+"  --autostart no muestra nada si «Mostrar al iniciar» está desmarcado."

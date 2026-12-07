@@ -8,6 +8,7 @@ Comment=Quick-settings dropdown panel for SliTaz LXDE (Ctrl+Super)
 Comment[zh_CN]=SliTaz LXDE 的快捷设置下拉面板（Ctrl+Super）
 Comment[fr]=Panneau de réglages rapides pour SliTaz LXDE (Ctrl+Super)
 Comment[de]=Ausklappbares Schnelleinstellungen-Panel für SliTaz LXDE (Strg+Super)
+Comment[es]=Panel desplegable de ajustes rápidos para SliTaz LXDE (Ctrl+Super)
 Comment[ko]=SliTaz LXDE용 빠른 설정 패널 (Ctrl+Super)
 Comment[tr]=SliTaz Cocon (Ctrl+Süper) için hızlı ayarlar açılır paneli
 Exec=cocon-ctrl --toggle
