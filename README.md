@@ -3,29 +3,27 @@
 Cocon is the desktop of SliTaz: a light GTK3 desktop built on Openbox,
 with its own session, panel, dock, app menu, quick settings, file
 manager, login manager and preferences. It runs as the "Cocon Desktop"
-session, next to the classic "LXDE Desktop" that stays untouched.
+session; the classic LXDE desktop stays available in the packages.
 
 This monorepo holds its small, fast, dependency-light **GTK3 tools**. Each
 tool lives in its own directory and is packaged as `cocon-<tool>`
 (receipts live in the SliTaz wok only, `cocon-<tool>/receipt`, `VERSION`
 = cocon hg rev).
 
+Source: https://hg.slitaz.org/cocon, with a read-only git mirror at
+https://github.com/SliTazOS/cocon.
+
 ## Origins and thanks
 
 Cocon was born in 2026 as a handful of apps to modernize the LXDE desktop
-of SliTaz, and grew, one tool at a time, into a full desktop. It owes a
-lot to the projects it stands on:
+of SliTaz, and grew, one tool at a time, into a full desktop. LXDE was
+the light desktop of SliTaz for many years and Cocon keeps its spirit:
+small, fast, one tool per job. Thanks to the LXDE developers, and to
+Openbox, GTK and GLib, the ground Cocon stands on.
 
-- **LXDE**: for many years the light desktop of SliTaz. Cocon keeps its
-  spirit (small, fast, one tool per job), and the LXDE session itself
-  stays available next to Cocon.
-- **Openbox**: the window manager underneath, with obconf for its themes.
-- **GTK** and **GLib**, which every tool is written with.
-
-Cocon is **not an LXDE project**: it is made by the SliTaz team, and its
-bugs belong to SliTaz (https://bugs.slitaz.org, forum.slitaz.org), not to
-LXDE or LXQt. Many thanks to the LXDE and Openbox developers for the
-ground we build on.
+Cocon is made by the SliTaz team, it is not an LXDE project: report its
+bugs on Filature (https://filature.slitaz.org/), ask questions on the
+forum (https://maille.slitaz.org/).
 
 ```
 cocon/
@@ -124,7 +122,7 @@ cocon/
 
 ```sh
 # Dependencies (SliTaz)
-sudo tazpkg get-install gtk+3-dev pkg-config
+sudo spk-add gtk+3-dev pkg-config
 
 # Example: dash
 cd dash/src && make
