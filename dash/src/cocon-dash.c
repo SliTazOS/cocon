@@ -292,17 +292,39 @@ static void dash_hide(void) {
         gtk_widget_hide(g_win);
 }
 
+/* The window takes the size of the monitor under the pointer before it
+ * is shown, so its first layout is the fullscreen one. Otherwise GTK lays
+ * the grid out at the last or default size (800x600: fewer columns),
+ * paints it, and the tiles jump once Openbox has made it fullscreen. */
+static void size_to_monitor(void) {
+    GdkDisplay *dpy = gtk_widget_get_display(g_win);
+    GdkSeat *seat = gdk_display_get_default_seat(dpy);
+    int x = 0, y = 0;
+    if (seat)
+        gdk_device_get_position(gdk_seat_get_pointer(seat), NULL, &x, &y);
+    GdkMonitor *mon = gdk_display_get_monitor_at_point(dpy, x, y);
+    if (!mon)
+        return;
+    GdkRectangle g;
+    gdk_monitor_get_geometry(mon, &g);
+    gtk_window_move(GTK_WINDOW(g_win), g.x, g.y);
+    gtk_window_resize(GTK_WINDOW(g_win), g.width, g.height);
+}
+
 static void dash_show(void) {
     /* GNOME-style search reset on every open */
     if (g_apps_dirty) { reload_apps(); refilter(); }
     if (g_search) gtk_entry_set_text(GTK_ENTRY(g_search), "");
     if (!gtk_widget_is_visible(g_win)) {
-        gtk_widget_show_all(g_win);
+        size_to_monitor();
         gtk_window_fullscreen(GTK_WINDOW(g_win));
+        /* show allocates at the monitor size: set the columns now, before
+         * the first frame is drawn (not inside size-allocate, see
+         * sync_cols) */
+        gtk_widget_show_all(g_win);
+        show_sync(NULL);
         gtk_window_present(GTK_WINDOW(g_win));
-        /* Real (fullscreen) allocation only exists AFTER map:
-         * resync columns outside the allocation cycle (idle + catch-up),
-         * otherwise rebuilding during size-allocate = wedged layout (race). */
+        /* catch-up, in case the window manager gave another size */
         g_idle_add(show_sync, NULL);
         g_timeout_add(300, show_sync, NULL);
     }
