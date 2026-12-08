@@ -1,6 +1,13 @@
 # CHANGELOG — cocon-dash
 
 ## [Unreleased]
+- The app grid opens straight at its final layout. The window was shown
+  at its last or default size (800x600) and made fullscreen afterwards,
+  so the first frames showed fewer columns and the tiles jumped when the
+  idle and 300 ms catch-up rebuilt the grid. It now takes the size and
+  position of the monitor under the pointer before it is shown, and the
+  columns are set right after gtk_widget_show_all(), before the first
+  frame. The catch-up stays for window managers that give another size.
 - Documentation category, last in the sidebar: the pocket guide and the
   tool manuals (spk-doc, tazinst-doc...) were only under All and search.
 - Autostart entry: `X-Cocon-Respawn=true`, cocon-session restarts the
