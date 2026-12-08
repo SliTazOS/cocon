@@ -1,0 +1,480 @@
+# Simplified Chinese translation for cocon-image.
+# Copyright (C) 2026 SliTaz GNU/Linux
+# This file is distributed under the same license as the cocon-image package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-image\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-11-30 13:58+0100\n"
+"PO-Revision-Date: 2026-12-08 12:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-image.c:367 ../src/cocon-image.c:793 ../src/cocon-image.c:970
+#: ../src/cocon-image.c:1587
+msgid "Not enough memory for this image."
+msgstr "内存不足以打开此图像。"
+
+#: ../src/cocon-image.c:369
+msgid "This file cannot be opened."
+msgstr "无法打开此文件。"
+
+#: ../src/cocon-image.c:436 ../src/cocon-image.c:1974 ../src/cocon-image.c:2374
+msgid "Cocon Image"
+msgstr "Cocon 看图"
+
+#. edit mode: the selection size, else the color just picked
+#: ../src/cocon-image.c:449
+#, c-format
+msgid "selection %d × %d"
+msgstr "选区 %d × %d"
+
+#: ../src/cocon-image.c:573
+msgid "Open an image or drop one here"
+msgstr "打开图像，或拖拽图像到此处"
+
+#: ../src/cocon-image.c:717
+msgid "This image cannot be moved to the trash."
+msgstr "无法将此图像移入回收站。"
+
+#: ../src/cocon-image.c:958
+msgid "This file type cannot be written."
+msgstr "无法写入此文件类型。"
+
+#: ../src/cocon-image.c:959
+msgid "Use a name ending in .png or .jpg."
+msgstr "请使用以 .png 或 .jpg 结尾的名称。"
+
+#: ../src/cocon-image.c:981
+msgid "The image cannot be saved."
+msgstr "无法保存图像。"
+
+#: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
+msgid "_Save"
+msgstr "保存(_S)"
+
+#: ../src/cocon-image.c:1008 ../src/cocon-image.c:1091
+#: ../src/cocon-image.c:1473 ../src/cocon-image.c:1822
+msgid "_Cancel"
+msgstr "取消(_C)"
+
+#: ../src/cocon-image.c:1040
+msgid "Save the image as"
+msgstr "图像另存为"
+
+#: ../src/cocon-image.c:1052
+msgid "Save the selection as a new image"
+msgstr "将选区保存为新图像"
+
+#: ../src/cocon-image.c:1087
+#, c-format
+msgid "Save the changes to “%s”?"
+msgstr "保存对“%s”的修改吗？"
+
+#: ../src/cocon-image.c:1089
+msgid "They are lost if you do not save them."
+msgstr "不保存的话修改将会丢失。"
+
+#: ../src/cocon-image.c:1090
+msgid "_Discard"
+msgstr "放弃(_D)"
+
+#: ../src/cocon-image.c:1210
+msgid "Selection: drag over the image (M)"
+msgstr "选区：在图像上拖拽 (M)"
+
+#: ../src/cocon-image.c:1212
+msgid "Pencil (D)"
+msgstr "铅笔 (D)"
+
+#: ../src/cocon-image.c:1213
+msgid "Color picker (I)"
+msgstr "取色器 (I)"
+
+#. color and width go here
+#: ../src/cocon-image.c:1215
+msgid "Rotate left (Shift+R)"
+msgstr "向左旋转 (Shift+R)"
+
+#: ../src/cocon-image.c:1217
+msgid "Rotate right (R)"
+msgstr "向右旋转 (R)"
+
+#: ../src/cocon-image.c:1219
+msgid "Flip horizontally (H)"
+msgstr "水平翻转 (H)"
+
+#: ../src/cocon-image.c:1221
+msgid "Flip vertically (V)"
+msgstr "垂直翻转 (V)"
+
+#: ../src/cocon-image.c:1223
+msgid "Crop"
+msgstr "裁剪"
+
+#: ../src/cocon-image.c:1223
+msgid "Keep the selection only (Enter)"
+msgstr "仅保留选区 (Enter)"
+
+#: ../src/cocon-image.c:1224
+msgid "New Image"
+msgstr "新图像"
+
+#: ../src/cocon-image.c:1224
+msgid "Save the selection as a new image (Ctrl+N)"
+msgstr "将选区保存为新图像 (Ctrl+N)"
+
+#: ../src/cocon-image.c:1239
+msgid "Pencil color"
+msgstr "铅笔颜色"
+
+#: ../src/cocon-image.c:1245
+msgid "Pencil width, in pixels ([ and ])"
+msgstr "铅笔宽度（像素）([ 和 ])"
+
+#: ../src/cocon-image.c:1255
+msgid "Plugins"
+msgstr "插件"
+
+#: ../src/cocon-image.c:1258
+msgid "Run a plugin on the selection, else on the image"
+msgstr "对选区（无选区时对整幅图像）运行插件"
+
+#: ../src/cocon-image.c:1262
+msgid "Save (Ctrl+S)"
+msgstr "保存 (Ctrl+S)"
+
+#: ../src/cocon-image.c:1264
+msgid "Undo (Ctrl+Z)"
+msgstr "撤销 (Ctrl+Z)"
+
+#: ../src/cocon-image.c:1451
+msgid "Open the Plugins _Folder"
+msgstr "打开插件文件夹(_F)"
+
+#: ../src/cocon-image.c:1452
+msgid "_Reload the Plugins"
+msgstr "重新加载插件(_R)"
+
+#: ../src/cocon-image.c:1464
+msgid "The plugins folder cannot be opened."
+msgstr "无法打开插件文件夹。"
+
+#: ../src/cocon-image.c:1474
+msgid "_Apply"
+msgstr "应用(_A)"
+
+#: ../src/cocon-image.c:1517
+#, c-format
+msgid "Running “%s”…"
+msgstr "正在运行“%s”…"
+
+#: ../src/cocon-image.c:1557
+msgid "The plugin cannot be started."
+msgstr "无法启动插件。"
+
+#: ../src/cocon-image.c:1583
+#, c-format
+msgid "“%s” failed."
+msgstr "“%s”失败。"
+
+#: ../src/cocon-image.c:1589
+msgid "The result of the plugin cannot be read."
+msgstr "无法读取插件结果。"
+
+#: ../src/cocon-image.c:1648
+msgid "_Previous Image"
+msgstr "上一幅图像(_P)"
+
+#: ../src/cocon-image.c:1649
+msgid "_Next Image"
+msgstr "下一幅图像(_N)"
+
+#: ../src/cocon-image.c:1650
+msgid "Leave _Fullscreen"
+msgstr "退出全屏(_F)"
+
+#: ../src/cocon-image.c:1821 ../src/cocon-image.c:2015
+msgid "Open images"
+msgstr "打开图像"
+
+#: ../src/cocon-image.c:1822
+msgid "_Open"
+msgstr "打开(_O)"
+
+#: ../src/cocon-image.c:1826 ../src/cocon-image.c:1987
+msgid "Images"
+msgstr "图像"
+
+#: ../src/cocon-image.c:1830
+msgid "All files"
+msgstr "所有文件"
+
+#: ../src/cocon-image.c:1976
+msgid "Light image viewer and editor for SliTaz"
+msgstr "SliTaz 轻量级图像查看与编辑器"
+
+#: ../src/cocon-image.c:1988
+msgid "Space"
+msgstr "Space"
+
+#: ../src/cocon-image.c:1988
+msgid "Page Down"
+msgstr "Page Down"
+
+#: ../src/cocon-image.c:1988 ../src/cocon-image.c:2224
+msgid "Next image"
+msgstr "下一幅图像"
+
+#: ../src/cocon-image.c:1989
+msgid "Backspace"
+msgstr "Backspace"
+
+#: ../src/cocon-image.c:1989
+msgid "Page Up"
+msgstr "Page Up"
+
+#: ../src/cocon-image.c:1989 ../src/cocon-image.c:2223
+msgid "Previous image"
+msgstr "上一幅图像"
+
+#: ../src/cocon-image.c:1990
+msgid "Home"
+msgstr "Home"
+
+#: ../src/cocon-image.c:1990
+msgid "End"
+msgstr "End"
+
+#: ../src/cocon-image.c:1990
+msgid "First and last image"
+msgstr "首幅与末幅图像"
+
+#: ../src/cocon-image.c:1991
+msgid "Ctrl+wheel"
+msgstr "Ctrl+滚轮"
+
+#: ../src/cocon-image.c:1991
+msgid "Previous and next image"
+msgstr "上一幅与下一幅图像"
+
+#: ../src/cocon-image.c:1992
+msgid "Zoom"
+msgstr "缩放"
+
+#: ../src/cocon-image.c:1993
+msgid "Wheel"
+msgstr "滚轮"
+
+#: ../src/cocon-image.c:1993
+msgid "Zoom in and out"
+msgstr "放大与缩小"
+
+#: ../src/cocon-image.c:1994
+msgid "Best fit"
+msgstr "适应窗口"
+
+#: ../src/cocon-image.c:1995
+msgid "Normal size"
+msgstr "原始大小"
+
+#: ../src/cocon-image.c:1996
+msgid "Move a zoomed image"
+msgstr "移动放大后的图像"
+
+#: ../src/cocon-image.c:1997
+msgid "View"
+msgstr "视图"
+
+#: ../src/cocon-image.c:1998 ../src/cocon-image.c:2238
+msgid "Fullscreen"
+msgstr "全屏"
+
+#: ../src/cocon-image.c:1999
+msgid "Slideshow"
+msgstr "幻灯片"
+
+#: ../src/cocon-image.c:2000
+msgid "Esc"
+msgstr "Esc"
+
+#: ../src/cocon-image.c:2000
+msgid "Leave the fullscreen or the slideshow"
+msgstr "退出全屏或幻灯片"
+
+#: ../src/cocon-image.c:2001
+msgid "Keyboard shortcuts"
+msgstr "快捷键"
+
+#: ../src/cocon-image.c:2002
+msgid "Quit"
+msgstr "退出"
+
+#. second column
+#: ../src/cocon-image.c:2004
+msgid "Edit"
+msgstr "编辑"
+
+#: ../src/cocon-image.c:2005
+msgid "Edit mode"
+msgstr "编辑模式"
+
+#: ../src/cocon-image.c:2006
+msgid "Selection tool"
+msgstr "选区工具"
+
+#: ../src/cocon-image.c:2007
+msgid "Pencil"
+msgstr "铅笔"
+
+#: ../src/cocon-image.c:2008
+msgid "Color picker"
+msgstr "取色器"
+
+#: ../src/cocon-image.c:2009
+msgid "Pencil width"
+msgstr "铅笔宽度"
+
+#: ../src/cocon-image.c:2010
+msgid "Shift+R"
+msgstr "Shift+R"
+
+#: ../src/cocon-image.c:2010
+msgid "Rotate right and left"
+msgstr "向右与向左旋转"
+
+#: ../src/cocon-image.c:2011
+msgid "Flip horizontally and vertically"
+msgstr "水平与垂直翻转"
+
+#: ../src/cocon-image.c:2012
+msgid "Enter"
+msgstr "Enter"
+
+#: ../src/cocon-image.c:2012
+msgid "Crop to the selection"
+msgstr "裁剪为选区"
+
+#: ../src/cocon-image.c:2013
+msgid "Undo"
+msgstr "撤销"
+
+#: ../src/cocon-image.c:2014
+msgid "File"
+msgstr "文件"
+
+#: ../src/cocon-image.c:2016
+msgid "Save"
+msgstr "保存"
+
+#: ../src/cocon-image.c:2017
+msgid "Ctrl+Shift+S"
+msgstr "Ctrl+Shift+S"
+
+#: ../src/cocon-image.c:2017
+msgid "Save as"
+msgstr "另存为"
+
+#: ../src/cocon-image.c:2018
+msgid "Selection as a new image"
+msgstr "选区保存为新图像"
+
+#: ../src/cocon-image.c:2019
+msgid "Copy the selection or the image"
+msgstr "复制选区或图像"
+
+#: ../src/cocon-image.c:2020
+msgid "Delete"
+msgstr "Delete"
+
+#: ../src/cocon-image.c:2020
+msgid "Move to the trash"
+msgstr "移入回收站"
+
+#: ../src/cocon-image.c:2024
+msgid "Keyboard Shortcuts"
+msgstr "快捷键"
+
+#. only what has no button in the header or the edit bar
+#: ../src/cocon-image.c:2101
+msgid "Zoom _In"
+msgstr "放大(_I)"
+
+#: ../src/cocon-image.c:2102
+msgid "Zoom O_ut"
+msgstr "缩小(_U)"
+
+#: ../src/cocon-image.c:2103
+msgid "_Best Fit"
+msgstr "适应窗口(_B)"
+
+#: ../src/cocon-image.c:2104
+msgid "Normal Si_ze"
+msgstr "原始大小(_Z)"
+
+#: ../src/cocon-image.c:2106
+msgid "_Slideshow"
+msgstr "幻灯片(_S)"
+
+#: ../src/cocon-image.c:2109
+msgid "_Copy"
+msgstr "复制(_C)"
+
+#: ../src/cocon-image.c:2110
+msgid "Save _As…"
+msgstr "另存为(_A)…"
+
+#: ../src/cocon-image.c:2111
+msgid "_Revert"
+msgstr "恢复(_R)"
+
+#: ../src/cocon-image.c:2113
+msgid "Move to the _Trash"
+msgstr "移入回收站(_T)"
+
+#: ../src/cocon-image.c:2115
+msgid "_Keyboard Shortcuts"
+msgstr "快捷键(_K)"
+
+#: ../src/cocon-image.c:2116
+msgid "_About Cocon Image"
+msgstr "关于 Cocon 看图(_A)"
+
+#: ../src/cocon-image.c:2126
+#, c-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d 秒"
+
+#: ../src/cocon-image.c:2133
+msgid "Slideshow _Delay"
+msgstr "幻灯时间隔(_D)"
+
+#: ../src/cocon-image.c:2220
+msgid "Open"
+msgstr "打开"
+
+#: ../src/cocon-image.c:2242
+msgid "Edit mode (E)"
+msgstr "编辑模式 (E)"
+
+#: ../src/cocon-image.c:2383
+msgid "Start in fullscreen"
+msgstr "以全屏启动"
+
+#: ../src/cocon-image.c:2385
+msgid "Start the slideshow"
+msgstr "以幻灯片启动"
+
+#: ../src/cocon-image.c:2387
+msgid ""
+"No window: write IN changed to OUT (gray, invert, pixelate:SIZE, resize:"
+"WIDTH)"
+msgstr "无窗口：将输入转换后写入输出 (gray、invert、pixelate:SIZE、resize:WIDTH)"
+

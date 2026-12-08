@@ -1,0 +1,84 @@
+# Simplified Chinese translation for cocon-lock.
+# Copyright (C) 2026 SliTaz GNU/Linux
+# This file is distributed under the same license as the cocon-lock package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-lock\n"
+"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
+"POT-Creation-Date: 2026-12-05 05:51+0100\n"
+"PO-Revision-Date: 2026-12-08 12:00+0800\n"
+"Last-Translator: SliTaz Chinese translation contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-lock.c:343
+msgid "Password"
+msgstr "密码"
+
+#: ../src/cocon-lock.c:362
+msgid "Checking..."
+msgstr "正在验证…"
+
+#: ../src/cocon-lock.c:364
+#, c-format
+msgid "Wrong password, wait %d s"
+msgstr "密码错误，请等待 %d 秒"
+
+#: ../src/cocon-lock.c:368
+msgid "Wrong password"
+msgstr "密码错误"
+
+#: ../src/cocon-lock.c:371
+msgid "Caps Lock is on"
+msgstr "Caps Lock 已开启"
+
+#: ../src/cocon-lock.c:374
+#, c-format
+msgid "Live system: the password is %s"
+msgstr "Live 系统：密码是 %s"
+
+#: ../src/cocon-lock.c:448
+msgid "cannot grab the keyboard: already locked, or a menu is open"
+msgstr "无法获取键盘：已锁定，或有菜单打开"
+
+#: ../src/cocon-lock.c:449
+msgid "cannot grab the pointer: already locked, or a menu is open"
+msgstr "无法获取鼠标指针：已锁定，或有菜单打开"
+
+#: ../src/cocon-lock.c:460
+msgid "cannot open display"
+msgstr "无法打开显示器"
+
+#: ../src/cocon-lock.c:479
+msgid "cannot load a font"
+msgstr "无法加载字体"
+
+#: ../src/cocon-lock.c:671
+#, c-format
+msgid ""
+"Usage: cocon-lock [COMMAND [ARG...]]\n"
+"Lock the X session until the user's password is typed.\n"
+"COMMAND runs once the screen is locked.\n"
+msgstr "用法：cocon-lock [命令 [参数...]]\n锁定 X 会话，直到输入用户密码。\nCOMMAND 在屏幕锁定后运行一次。\n"
+
+#: ../src/cocon-lock.c:678
+msgid "no passwd entry for this user"
+msgstr "此用户没有 passwd 条目"
+
+#: ../src/cocon-lock.c:680
+msgid "cannot read the password hash: is cocon-lock setuid root?"
+msgstr "无法读取密码哈希：cocon-lock 设置了 setuid root 吗？"
+
+#: ../src/cocon-lock.c:682
+msgid "this account has no usable password, not locking"
+msgstr "此账户没有可用密码，不锁定"
+
+#: ../src/cocon-lock.c:689
+msgid "cannot run the command"
+msgstr "无法运行命令"
+
