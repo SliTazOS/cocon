@@ -496,7 +496,7 @@ msgstr "반복 속도"
 
 #: ../src/cocon-prefs.c:1463
 msgid "The keyboard layout is a system setting: see trame."
-msgstr "자판 배열은 시스템 설정입니다: trame을 보세요."
+msgstr "자판 배열은 시스템 설정입니다. trame에서 설정하세요."
 
 #: ../src/cocon-prefs.c:1622
 msgid "Applications (Dash)"
