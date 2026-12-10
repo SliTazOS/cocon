@@ -1,6 +1,9 @@
 # cocon-files changelog
 
 ## [Unreleased]
+- Spanish translation (es).
+- Sidebar: no second line along the window edge (the viewport around the
+  places column was framed), visible since the themes pad CSD windows.
 - No phantom drive: an fstab entry whose device does not exist (the live
   `/dev/cdrom` on a machine without an optical drive) is no longer shown
   in the sidebar.

@@ -5272,6 +5272,8 @@ static GtkWidget *usb_side(Win *w) {
     gtk_style_context_add_class(gtk_widget_get_style_context(sw), "sidebar");
     gtk_style_context_add_class(gtk_widget_get_style_context(sw), "cocon-side");
     gtk_container_add(GTK_CONTAINER(sw), box);
+    /* the viewport GTK adds is framed: a second line inside the window border */
+    gtk_viewport_set_shadow_type(GTK_VIEWPORT(gtk_bin_get_child(GTK_BIN(sw))), GTK_SHADOW_NONE);
     w->sidebar_bm = sidebar_new(w);
     GtkWidget *sbs[] = { w->sidebar, w->sidebar_bm };
     for (int i = 0; i < 2; i++) {
