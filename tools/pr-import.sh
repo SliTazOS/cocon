@@ -57,7 +57,16 @@ commit)
 	[ -n "$added" ] && echo "$added" | while read -r f; do rm -f "$f"; done
 	clean
 	first=$(hg log -r tip -T '{rev}')
-	hg import "$patch" || exit 1
+	# hg import takes the author and the message from the mail headers
+	# of a git patch, not the date: one file per commit, its date given
+	rm -f "$patch".[0-9]*
+	awk -v p="$patch" '/^From [0-9a-f]+ Mon Sep 17 00:00:00 2001$/ {
+		if (f) close(f); f = sprintf("%s.%03d", p, ++i) }
+		f { print > f }' "$patch"
+	for p in "$patch".[0-9]*; do
+		date=$(sed -n '/^Date: /{s///p;q}' "$p")
+		hg import ${date:+-d "$date"} "$p" || exit 1
+	done
 	hg log -r "$((first + 1)):tip" -T '{rev}:{node|short} {desc|firstline}\n' |
 		tee "$revs"
 	echo "Committed. Then hg push, tools/git-mirror.sh, $0 -x $n"
@@ -71,6 +80,6 @@ close)
 - $HGWEB/$node"
 	done < "$revs"
 	gh pr close "$n" -R "$REPO" --comment "$msg" || exit 1
-	rm -f "$patch" "$revs"
+	rm -f "$patch" "$patch".[0-9]* "$revs"
 	;;
 esac
