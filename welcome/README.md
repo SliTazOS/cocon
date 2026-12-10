@@ -8,14 +8,15 @@ Replaces the old `slitaz-doc` HTML quick start (no browser in base/core).
 |--------|------|------------|
 | Install software | `tazbox su spk-gui` | `spk-gui` installed |
 | Settings | `tazbox su trame-gui` | `trame-gui` installed |
-| Install SliTaz | `subox tazinst-gtk` | live system only (`/` is rootfs/tmpfs) |
-| Terminal | `terminal` (TazTerm by default) | `terminal` installed |
-| Report a problem | `filature-report-gtk` | `filature-report-gtk` installed |
+| Install SliTaz | `tazbox su tazinst-gtk` | live system only (`/` is rootfs/tmpfs) |
 
-Help buttons (pocket guide, documentation, forum, release notes for a
-numbered release) show their address and are clickable only when a
-browser handles `https` (insensitive otherwise). Both sections are
-2-column grids.
+Help and community: pocket guide, documentation, forum, then Report a
+problem (`filature-report-gtk`, when installed). Web buttons are
+clickable only when a browser handles `https`; without one they are
+insensitive and show their address, to be typed elsewhere. Both sections
+are 2-column grids. Terminal and files are on the dock, not here, and
+release notes are reached from the documentation: the window must fit a
+small screen.
 
 Pocket guide opens `/usr/share/doc/slitaz/pocket-guide.html`
 (`slitaz-pocket-guide` package) with the `browser` wrapper: it picks

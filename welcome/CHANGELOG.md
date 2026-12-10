@@ -1,6 +1,12 @@
 # CHANGELOG — cocon-welcome
 
 ## [Unreleased]
+- Fewer, shorter tiles for small screens: Terminal, Manage files and
+  Release notes are gone (terminal and files are on the dock, release
+  notes go with the documentation); Report a problem moves to "Help and
+  community". The pocket guide no longer shows its local path, and web
+  buttons show their address only when insensitive (no browser).
+  1366x768 shows everything without scrolling.
 - LXTaz is now **Cocon**: lxtaz-welcome becomes cocon-welcome (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
 - Pocket guide button, first in "Help and community" (cocon-guide icon):

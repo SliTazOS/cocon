@@ -1,8 +1,9 @@
 /* cocon-welcome — SliTaz first-login welcome window (GTK3).
  *
  * One window, two grids of big buttons pointing new users at the right
- * tools (packages, settings, installer, terminal, bug report) and at
- * help (pocket guide, handbook, forum, release notes). No doc inside: the
+ * tools (packages, settings, installer) and at help (pocket guide,
+ * handbook, forum, bug report). Terminal and files are on the dock, not
+ * here: the window must fit a small screen. No doc inside: the
  * Pocket guide button opens the local page of the slitaz-pocket-guide
  * package through the `browser` wrapper (session language, text pager
  * without a browser), the Documentation button the local handbook when
@@ -14,8 +15,8 @@
  *                              (XDG autostart entry uses this)
  *
  * A button only shows when its program is installed, "Install SliTaz"
- * only on a live system. Web buttons show their address and are only
- * clickable when a browser handles https.
+ * only on a live system. Web buttons are only clickable when a browser
+ * handles https; their address then shows, to be typed elsewhere.
  * Startup choice: ~/.config/cocon/welcome-hide exists = do not autostart.
  *
  * Build: see src/Makefile. Runtime deps: gtk+3 only.
@@ -73,16 +74,13 @@ static const Entry entries[] = {
     { N_("Install SliTaz"),
       N_("Copy this live system to a disk or a USB key"),
       "cocon-install", "tazbox su tazinst-gtk", "tazinst-gtk", TRUE },
-    { N_("Terminal"),
-      N_("The command line, su for admin tasks"),
-      "cocon-terminal", "terminal", "terminal", FALSE },
-    { N_("Report a problem"),
-      N_("Something broken? Tell us in two clicks"),
-      "filature-report", "filature-report-gtk", "filature-report-gtk", FALSE },
-    { N_("Manage files"),
-      N_("Browse and open files"),
-      "cocon-files", "cocon-files", "cocon-files", FALSE },
 };
+
+/* Last of "Help and community", also on the dock. */
+static const Entry report = {
+    N_("Report a problem"),
+    N_("Something broken? Tell us in two clicks"),
+    "filature-report", "filature-report-gtk", "filature-report-gtk", FALSE };
 
 static const Link guide = {
     N_("Pocket guide"),
@@ -293,19 +291,35 @@ static GtkWidget *item_button(const char *label, const char *desc, const char *i
     return b;
 }
 
-/* Web button: the address (or the path of a local page) shows under the
- * description, so it can be typed elsewhere when no browser is installed
- * (button then insensitive). */
+/* Web button. Without a browser it is insensitive and the address (or
+ * the path of a local page) shows under the description, so it can be
+ * typed elsewhere; with one the tile stays short. */
 static GtkWidget *link_button(const char *label, const char *desc,
         const char *icon, const char *url, gboolean browser) {
+    if (browser) {
+        GtkWidget *b = item_button(label, desc, icon);
+        g_signal_connect_data(b, "clicked", G_CALLBACK(on_link_clicked),
+            g_strdup(url), (GClosureNotify)g_free, 0);
+        return b;
+    }
     char *d = g_strdup_printf("%s\n%s", desc, url);
     GtkWidget *b = item_button(label, d, icon);
     g_free(d);
-    if (browser)
-        g_signal_connect_data(b, "clicked", G_CALLBACK(on_link_clicked),
-            g_strdup(url), (GClosureNotify)g_free, 0);
-    else
-        gtk_widget_set_sensitive(b, FALSE);
+    gtk_widget_set_sensitive(b, FALSE);
+    return b;
+}
+
+/* Tool button, NULL when its program is missing or it is live only. */
+static GtkWidget *entry_button(const Entry *e, gboolean live) {
+    char *path = g_find_program_in_path(e->bin);
+    GtkWidget *b = NULL;
+    if (path && (!e->live_only || live)) {
+        b = item_button(_(e->label), _(e->desc), e->icon);
+        g_signal_connect(b, "clicked", G_CALLBACK(on_entry_clicked), (gpointer)e);
+    } else if (dbg()) {
+        g_printerr("cocon-welcome: skip '%s'\n", e->label);
+    }
+    g_free(path);
     return b;
 }
 
@@ -362,7 +376,6 @@ static gboolean dbg_size(gpointer u) {
 }
 
 static void build_window(void) {
-    static char relnotes[128];
     char *rel = slitaz_release();
     gboolean live = is_live();
     gboolean browser = have_browser();
@@ -419,21 +432,14 @@ static void build_window(void) {
     GtkWidget *grid = section(sections, _("Get started"));
     int n = 0;
     for (size_t i = 0; i < G_N_ELEMENTS(entries); i++) {
-        const Entry *e = &entries[i];
-        char *path = g_find_program_in_path(e->bin);
-        if (path && (!e->live_only || live)) {
-            GtkWidget *b = item_button(_(e->label), _(e->desc), e->icon);
-            g_signal_connect(b, "clicked", G_CALLBACK(on_entry_clicked), (gpointer)e);
+        GtkWidget *b = entry_button(&entries[i], live);
+        if (b)
             grid_add(grid, b, &n);
-        } else if (dbg()) {
-            g_printerr("cocon-welcome: skip '%s'\n", e->label);
-        }
-        g_free(path);
     }
 
     /* Help. The pocket guide first: local page when installed (clickable
-     * even without a browser), its web copy otherwise. Release notes only
-     * for a numbered release. */
+     * even without a browser, so no path shown), its web copy otherwise.
+     * Release notes are reached from the documentation. */
     grid = section(sections, _("Help and community"));
     n = 0;
     char *wrapper = g_find_program_in_path("browser");
@@ -443,9 +449,7 @@ static void build_window(void) {
         g_printerr("cocon-welcome: %s local=%s\n", POCKET_GUIDE,
                    pocket ? "yes" : "no");
     if (pocket) {
-        char *d = g_strdup_printf("%s\n%s", _(guide.desc), POCKET_GUIDE);
-        GtkWidget *b = item_button(_(guide.label), d, guide.icon);
-        g_free(d);
+        GtkWidget *b = item_button(_(guide.label), _(guide.desc), guide.icon);
         g_signal_connect(b, "clicked", G_CALLBACK(on_guide_clicked), NULL);
         grid_add(grid, b, &n);
     } else {
@@ -461,13 +465,9 @@ static void build_window(void) {
             links[i].icon, local ? local : links[i].url, browser), &n);
         g_free(local);
     }
-    if (g_ascii_isdigit(rel[0])) {
-        g_snprintf(relnotes, sizeof(relnotes),
-            "https://www.slitaz.org/en/doc/releases/%s/relnotes.en.html", rel);
-        grid_add(grid, link_button(_("Release notes"),
-            _("What is new in this release"), "cocon-news",
-            relnotes, browser), &n);
-    }
+    GtkWidget *rb = entry_button(&report, live);
+    if (rb)
+        grid_add(grid, rb, &n);
 
     /* Bottom row: startup choice and Close. */
     GtkWidget *bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
