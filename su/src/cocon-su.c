@@ -505,6 +505,39 @@ static int run(int bk, char **cmd, const char *err) {
     return res;
 }
 
+static gboolean system_theme(const char *name) {
+    char *d = g_build_filename("/usr/share/themes", name, "gtk-3.0", NULL);
+    gboolean ok = g_file_test(d, G_FILE_TEST_IS_DIR);
+    g_free(d);
+    return ok;
+}
+
+/* The session announces the user's theme to every client (XSETTINGS),
+ * root apps included. An accent copy, ~/.themes/<theme>-<rrggbb>, is out
+ * of root's reach and GTK would fall back to its light default: give
+ * root the system theme it was made from, dark or light alike. */
+static void root_theme(void) {
+    if (g_getenv("GTK_THEME"))
+        return;
+    if (!g_gtk && !(g_gtk = gtk_init_check(NULL, NULL)))
+        return;
+    char *name = NULL;
+    g_object_get(gtk_settings_get_default(), "gtk-theme-name", &name, NULL);
+    size_t n = name ? strlen(name) : 0;
+    if (n > 7 && name[n - 7] == '-' && !system_theme(name)) {
+        gboolean hex = TRUE;
+        for (size_t i = n - 6; i < n; i++)
+            hex = hex && g_ascii_isxdigit(name[i]);
+        name[n - 7] = '\0';
+        if (hex && system_theme(name)) {
+            g_setenv("GTK_THEME", name, TRUE);
+            if (dbg())
+                g_printerr("cocon-su: GTK_THEME=%s for root\n", name);
+        }
+    }
+    g_free(name);
+}
+
 int main(int argc, char **argv) {
     setlocale(LC_ALL, "");
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
@@ -535,6 +568,8 @@ int main(int argc, char **argv) {
     sigaction(SIGTERM, &sa, NULL);
     sigaction(SIGINT, &sa, NULL);
     sigaction(SIGHUP, &sa, NULL);
+
+    root_theme();
 
     char *doas = g_find_program_in_path("doas");
     int bk = doas ? BK_DOAS : BK_SU;
