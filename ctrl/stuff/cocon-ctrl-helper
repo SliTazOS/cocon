@@ -132,8 +132,9 @@ usb_mount() {
 		ntfs)
 			# kernel ntfs3 first, ntfs-3g (fuse) when installed
 			# read-only when Windows left it hibernated (fast boot)
-			mount -t ntfs3 -o "$opts,$own" "/dev/$1" "$mp" 2>/dev/null ||
-			mount -t ntfs3 -o "ro,$opts,$own" "/dev/$1" "$mp" 2>/dev/null ||
+			# utf8 names: ntfs3 defaults to NLS_DEFAULT (iso8859-1)
+			mount -t ntfs3 -o "$opts,$own,iocharset=utf8" "/dev/$1" "$mp" 2>/dev/null ||
+			mount -t ntfs3 -o "ro,$opts,$own,iocharset=utf8" "/dev/$1" "$mp" 2>/dev/null ||
 			{ which ntfs-3g >/dev/null &&
 			  ntfs-3g -o "$opts,$own" "/dev/$1" "$mp"; } ;;
 		# no exotic kernel driver probed by a crafted key
