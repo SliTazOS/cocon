@@ -64,6 +64,8 @@
 #define FQ_SIZE     4           /* decoded frames, the one on screen included */
 #define OUT_RATE    48000       /* ALSA output, always stereo s16 */
 #define MAX_QBYTES  (16 * 1024 * 1024)
+#define AQ_MUSIC    1024        /* audio only: ~26 s of MP3 read ahead, a slow
+                                   disk (USB, spin up) must not starve ALSA */
 #define SEEK_STEP   10.0
 #define HIDE_MS     2000        /* fullscreen: controls and cursor fade out */
 
@@ -255,7 +257,8 @@ static gpointer demux_thread(gpointer data) {
             continue;
         }
         gboolean full = pl.vq.size + pl.aq.size > MAX_QBYTES ||
-            ((pl.vidx < 0 || pl.vq.nb > 32) && (!audio_on() || pl.aq.nb > 64));
+            ((pl.vidx < 0 || pl.vq.nb > 32) &&
+             (!audio_on() || pl.aq.nb > (pl.vidx < 0 ? AQ_MUSIC : 64)));
         if (full || pl.eof) {
             g_cond_wait_until(&pl.cond, &pl.lock,
                               g_get_monotonic_time() + 10 * G_TIME_SPAN_MILLISECOND);
@@ -265,7 +268,11 @@ static gpointer demux_thread(gpointer data) {
         g_mutex_unlock(&pl.lock);
 
         AVPacket *pkt = av_packet_alloc();
+        gint64 t0 = g_get_monotonic_time();
         int r = av_read_frame(pl.fc, pkt);
+        gint64 ms = (g_get_monotonic_time() - t0) / 1000;
+        if (dbg() && ms > 100)
+            g_printerr("cocon-player: read %" G_GINT64_FORMAT " ms\n", ms);
         g_mutex_lock(&pl.lock);
         if (r < 0) {
             av_packet_free(&pkt);
@@ -410,6 +417,8 @@ static gboolean audio_write(const int16_t *buf, int frames, int serial) {
 
         snd_pcm_sframes_t n = snd_pcm_writei(pl.pcm, buf + off * 2, frames - off);
         if (n < 0) {
+            if (dbg())
+                g_printerr("cocon-player: alsa %s\n", snd_strerror((int)n));
             if (snd_pcm_recover(pl.pcm, n, 1) < 0) return FALSE;
             continue;
         }
