@@ -26,6 +26,8 @@
 #define _GNU_SOURCE
 #include <gtk/gtk.h>
 #include <glib/gi18n.h>
+#include <gdk/gdkx.h>
+#include <X11/XKBlib.h>
 #include <locale.h>
 #include <crypt.h>
 #include <shadow.h>
@@ -61,6 +63,7 @@ static struct {
     char *autologin_user, *autologin_session, *default_session;
     char *session_start, *poweroff, *reboot;
     char *xsessions, *wayland_sessions;
+    int numlock;    /* 1 on, 0 off, -1 left as the X server starts */
 } conf;
 
 static char *conf_str(GKeyFile *kf, const char *key, const char *def) {
@@ -92,6 +95,9 @@ static void conf_load(const char *path) {
     conf.xsessions = conf_str(kf, "xsessions", "/usr/share/xsessions");
     conf.wayland_sessions = conf_str(kf, "wayland-sessions",
                                      "/usr/share/wayland-sessions");
+    char *nl = conf_str(kf, "numlock", NULL);
+    conf.numlock = nl ? atoi(nl) != 0 : -1;
+    g_free(nl);
     g_key_file_free(kf);
 }
 
@@ -466,12 +472,27 @@ static void fill_users(GtkComboBoxText *c) {
     endpwent();
 }
 
+/* Num Lock for the password and, the X server staying up, for the X11
+ * session after it (dm.conf numlock=, as in lxdm). Not on a laptop with
+ * the keypad on its letters. */
+static void numlock_set(void) {
+    GdkDisplay *d = gdk_display_get_default();
+    if (conf.numlock < 0 || !GDK_IS_X11_DISPLAY(d))
+        return;
+    Display *x = gdk_x11_display_get_xdisplay(d);
+    unsigned int mask = XkbKeysymToModifiers(x, XK_Num_Lock);
+    if (mask)
+        XkbLockModifiers(x, XkbUseCoreKbd, mask, conf.numlock ? mask : 0);
+    XFlush(x);
+}
+
 static int greeter_main(int fd) {
     Greeter g = { 0 };
     if (fd >= 0)
         g.io = fdopen(fd, "r+");
     signal(SIGPIPE, SIG_IGN);
     gtk_init(NULL, NULL);
+    numlock_set();
     sessions_load();
 
     /* no window manager here: cover the primary monitor by hand */

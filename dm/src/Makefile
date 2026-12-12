@@ -6,8 +6,8 @@
 
 CC      ?= gcc
 CFLAGS  ?= -O2 -Wall -Wextra
-CFLAGS  += $(shell pkg-config --cflags gtk+-3.0)
-LIBS    := $(shell pkg-config --libs gtk+-3.0) -lcrypt
+CFLAGS  += $(shell pkg-config --cflags gtk+-3.0 x11)
+LIBS    := $(shell pkg-config --libs gtk+-3.0 x11) -lcrypt
 
 PREFIX  ?= /usr
 BINDIR  ?= $(PREFIX)/bin
