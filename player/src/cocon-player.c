@@ -533,7 +533,13 @@ static AVCodecContext *open_decoder(int idx) {
     return ctx;
 }
 
-/* Audio files: decode the attached cover (JPEG) once. */
+/* Audio files: decode the attached cover (JPEG) once. The SIMD paths
+ * of swscale write past the last pixel of a row (8 to 32 bytes for a
+ * 300 or 600 px JPEG): a cairo stride (4 bytes aligned) lets the last
+ * row overflow the heap, so the pixels go in our own buffer with the
+ * 64 bytes aligned stride of the video frames. */
+static cairo_user_data_key_t cover_key;
+
 static cairo_surface_t *decode_cover(int idx) {
     AVStream *st = pl.fc->streams[idx];
     AVCodecContext *ctx = open_decoder(idx);
@@ -541,21 +547,24 @@ static cairo_surface_t *decode_cover(int idx) {
     if (!ctx) return NULL;
     AVFrame *f = av_frame_alloc();
     if (avcodec_send_packet(ctx, &st->attached_pic) >= 0 &&
-        avcodec_receive_frame(ctx, f) >= 0) {
-        surf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, f->width, f->height);
+        avcodec_receive_frame(ctx, f) >= 0 && f->width > 0 && f->height > 0) {
         struct SwsContext *sws = sws_getContext(f->width, f->height, f->format,
             f->width, f->height, AV_PIX_FMT_BGRA, SWS_BILINEAR, NULL, NULL, NULL);
         if (sws) {
-            cairo_surface_flush(surf);
-            uint8_t *dst[4] = { cairo_image_surface_get_data(surf) };
-            int dst_stride[4] = { cairo_image_surface_get_stride(surf) };
+            int stride = FFALIGN(f->width * 4, 64);
+            uint8_t *buf = g_malloc((gsize)stride * f->height);
+            uint8_t *dst[4] = { buf };
+            int dst_stride[4] = { stride };
             sws_scale(sws, (const uint8_t * const *)f->data, f->linesize,
                       0, f->height, dst, dst_stride);
-            cairo_surface_mark_dirty(surf);
             sws_freeContext(sws);
-        } else {
-            cairo_surface_destroy(surf);
-            surf = NULL;
+            surf = cairo_image_surface_create_for_data(buf, CAIRO_FORMAT_RGB24,
+                                                       f->width, f->height, stride);
+            if (cairo_surface_set_user_data(surf, &cover_key, buf, g_free)) {
+                cairo_surface_destroy(surf);
+                g_free(buf);
+                surf = NULL;
+            }
         }
     }
     av_frame_free(&f);
