@@ -4702,7 +4702,7 @@ static GtkWidget *sidebar_new(Win *w) {
 static gboolean usb_on;
 static guint usb_timer;
 
-typedef struct { char *dev, *name, *tip, *dir; gboolean internal; } Usb;
+typedef struct { char *dev, *name, *tip, *dir; const char *icon; gboolean internal; } Usb;
 
 static void usb_free(Usb *u) {
     g_free(u->dev);
@@ -4881,6 +4881,12 @@ static GList *usb_scan(void) {
             continue;
         char *sys = g_build_filename("/sys/block", disk, NULL);
         char *model = sys_read(sys, "device/model");
+        /* icons of gvfs-udisks2: a key (removable media), else a USB disk */
+        char *rm = sys_read(sys, "removable");
+        const char *icon = internal ? "drive-harddisk-symbolic"
+            : rm && !strcmp(rm, "1") ? "media-removable-symbolic"
+            : "drive-harddisk-usb-symbolic";
+        g_free(rm);
         GPtrArray *parts = g_ptr_array_new_with_free_func(g_free);
         GDir *pd = g_dir_open(sys, 0, NULL);
         const char *p;
@@ -4903,6 +4909,7 @@ static GList *usb_scan(void) {
                 && (!internal || internal_ok(dev, fstab))) {
                 Usb *u = g_new0(Usb, 1);
                 u->internal = internal;
+                u->icon = icon;
                 char *size = g_format_size(bytes);
                 const char *label = g_hash_table_lookup(labels, dev);
                 u->dev = g_strdup(dev);
@@ -5169,8 +5176,7 @@ static void usb_fill(Win *w, GList *devs) {
         GtkWidget *row = gtk_list_box_row_new();
         GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
         GtkWidget *label = gtk_label_new(u->name);
-        gtk_box_pack_start(GTK_BOX(box), gtk_image_new_from_icon_name(u->internal
-            ? "drive-harddisk-symbolic" : "drive-removable-media-symbolic",
+        gtk_box_pack_start(GTK_BOX(box), gtk_image_new_from_icon_name(u->icon,
             GTK_ICON_SIZE_MENU), FALSE, FALSE, 0);
         gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
         gtk_label_set_xalign(GTK_LABEL(label), 0);
