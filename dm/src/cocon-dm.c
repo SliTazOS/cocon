@@ -201,10 +201,11 @@ static void state_save(const char *user, const char *session) {
 /* ---------- greeter ---------- */
 
 typedef struct {
-    GtkWidget *win, *clock, *date, *avatar, *user, *pass, *msg;
+    GtkWidget *win, *clock, *date, *avatar, *avatar_img, *user, *pass, *msg;
     GtkWidget *session, *session_name, *session_list;
-    const char *sid;    /* chosen session id */
-    FILE *io;           /* socket to the daemon, NULL in --test */
+    const char *sid;
+    FILE *io;
+    char *avatar_user;
 } Greeter;
 
 /* Themes name their colors theme_bg_color (Adwaita) or bg_color (older
@@ -277,13 +278,75 @@ static gboolean clock_tick(gpointer data) {
     return G_SOURCE_CONTINUE;
 }
 
+#define AVATAR_SIZE 88
+
 static char *greeter_user(Greeter *g) {
     GtkWidget *e = gtk_bin_get_child(GTK_BIN(g->user));
     return g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(e))));
 }
 
+static GdkPixbuf *pixbuf_round(GdkPixbuf *src) {
+    int w = gdk_pixbuf_get_width(src), h = gdk_pixbuf_get_height(src);
+    int s = w < h ? w : h;
+    int sx = (w - s) / 2, sy = (h - s) / 2;
+    GdkPixbuf *dst = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, s, s);
+    gdk_pixbuf_fill(dst, 0x00000000);
+    guchar *p = gdk_pixbuf_get_pixels(dst);
+    guchar *q = gdk_pixbuf_get_pixels(src);
+    int rs = gdk_pixbuf_get_rowstride(dst), rq = gdk_pixbuf_get_rowstride(src);
+    int nc = gdk_pixbuf_get_n_channels(dst), nq = gdk_pixbuf_get_n_channels(src);
+    gboolean hq = gdk_pixbuf_get_has_alpha(src);
+    double r = s / 2.0, cx = r - 0.5, cy = r - 0.5;
+    for (int y = 0; y < s; y++) {
+        for (int x = 0; x < s; x++) {
+            double dx = x - cx, dy = y - cy;
+            guchar *dp = p + y * rs + x * nc;
+            guchar *sp = q + (y + sy) * rq + (x + sx) * nq;
+            dp[0] = sp[0];
+            dp[1] = sp[1];
+            dp[2] = sp[2];
+            dp[3] = (dx * dx + dy * dy <= r * r) ? (hq ? sp[3] : 255) : 0;
+        }
+    }
+    return dst;
+}
+
+static GdkPixbuf *load_user_face(const char *user, int size) {
+    struct passwd *pw = getpwnam(user);
+    if (!pw || !pw->pw_dir)
+        return NULL;
+    const char *names[] = { ".face", ".face.icon", NULL };
+    char path[4096];
+    path[0] = '\0';
+    for (int i = 0; names[i]; i++) {
+        snprintf(path, sizeof(path), "%s/%s", pw->pw_dir, names[i]);
+        if (g_file_test(path, G_FILE_TEST_IS_REGULAR))
+            goto found;
+    }
+    snprintf(path, sizeof(path), "/var/lib/AccountsService/icons/%s", user);
+    if (!g_file_test(path, G_FILE_TEST_IS_REGULAR))
+        return NULL;
+found:;
+    int w = 0, h = 0;
+    GdkPixbufFormat *fmt = gdk_pixbuf_get_file_info(path, &w, &h);
+    if (!fmt || w <= 0 || h <= 0 || w > 4096 || h > 4096)
+        return NULL;
+    int nw, nh;
+    if (w < h) { nw = size; nh = (int)((double)h * size / w + 0.5); }
+    else { nh = size; nw = (int)((double)w * size / h + 0.5); }
+    if (nw < 1) nw = 1;
+    if (nh < 1) nh = 1;
+    if (nw > size * 2) nw = size * 2;
+    if (nh > size * 2) nh = size * 2;
+    GdkPixbuf *src = gdk_pixbuf_new_from_file_at_scale(path, nw, nh, FALSE, NULL);
+    if (!src)
+        return NULL;
+    GdkPixbuf *round = pixbuf_round(src);
+    g_object_unref(src);
+    return round;
+}
+
 static void user_changed(GtkComboBox *c, Greeter *g) {
-    /* a name picked from the list comes in selected: drop the highlight */
     if (gtk_combo_box_get_active(GTK_COMBO_BOX(g->user)) >= 0)
         gtk_editable_set_position(GTK_EDITABLE(gtk_bin_get_child(GTK_BIN(g->user))), -1);
     (void)c;
@@ -291,6 +354,23 @@ static void user_changed(GtkComboBox *c, Greeter *g) {
     char *up = *u ? g_utf8_strup(u, g_utf8_next_char(u) - u) : g_strdup("?");
     gtk_label_set_text(GTK_LABEL(g->avatar), up);
     g_free(up);
+    if (g->avatar_user && !strcmp(g->avatar_user, u)) {
+        g_free(u);
+        return;
+    }
+    g_free(g->avatar_user);
+    g->avatar_user = g_strdup(u);
+    GdkPixbuf *face = load_user_face(u, AVATAR_SIZE);
+    if (face) {
+        gtk_image_set_from_pixbuf(GTK_IMAGE(g->avatar_img), face);
+        g_object_unref(face);
+        gtk_widget_show(g->avatar_img);
+        gtk_widget_hide(g->avatar);
+    } else {
+        gtk_image_clear(GTK_IMAGE(g->avatar_img));
+        gtk_widget_hide(g->avatar_img);
+        gtk_widget_show(g->avatar);
+    }
     g_free(u);
 }
 
@@ -518,8 +598,16 @@ static int greeter_main(int fd) {
     g.avatar = gtk_label_new("?");
     gtk_style_context_add_class(gtk_widget_get_style_context(g.avatar), "avatar");
     gtk_widget_set_halign(g.avatar, GTK_ALIGN_CENTER);
-    gtk_widget_set_margin_bottom(g.avatar, 6);
-    gtk_box_pack_start(GTK_BOX(card), g.avatar, FALSE, FALSE, 0);
+    g.avatar_img = gtk_image_new();
+    gtk_widget_set_halign(g.avatar_img, GTK_ALIGN_CENTER);
+    gtk_widget_set_size_request(g.avatar_img, AVATAR_SIZE, AVATAR_SIZE);
+    gtk_widget_set_no_show_all(g.avatar_img, TRUE);
+    GtkWidget *avatar_box = gtk_overlay_new();
+    gtk_container_add(GTK_CONTAINER(avatar_box), g.avatar);
+    gtk_overlay_add_overlay(GTK_OVERLAY(avatar_box), g.avatar_img);
+    gtk_widget_set_halign(avatar_box, GTK_ALIGN_CENTER);
+    gtk_widget_set_margin_bottom(avatar_box, 6);
+    gtk_box_pack_start(GTK_BOX(card), avatar_box, FALSE, FALSE, 0);
 
     g.user = gtk_combo_box_text_new_with_entry();
     fill_users(GTK_COMBO_BOX_TEXT(g.user));
