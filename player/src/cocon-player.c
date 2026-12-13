@@ -63,6 +63,8 @@
 #endif
 #define FQ_SIZE     4           /* decoded frames, the one on screen included */
 #define OUT_RATE    48000       /* ALSA output, always stereo s16 */
+#define LATENCY_MS  400         /* ALSA buffer: through PulseAudio 150 ms
+                                   left gaps on some machines */
 #define MAX_QBYTES  (16 * 1024 * 1024)
 #define AQ_MUSIC    1024        /* audio only: ~26 s of MP3 read ahead, a slow
                                    disk (USB, spin up) must not starve ALSA */
@@ -154,6 +156,7 @@ static guint frame_timer, hide_timer;
 static gboolean is_fullscreen, scale_lock, scale_drag;
 static guint inhibit_cookie;
 static gint64 last_ss_reset;
+static int dbg_dmin = -1;       /* debug: lowest ALSA delay (ms) this second */
 
 static gboolean dbg(void) {
     return getenv("COCON_PLAYER_DEBUG") != NULL;
@@ -205,6 +208,31 @@ static void clock_set(double pts) {
     pl.clk_pts = pts;
     pl.clk_time = g_get_monotonic_time();
     pl.started = TRUE;
+}
+
+/* ---------- swscale input ---------- */
+
+/* JPEG and MJPEG decode to the deprecated YUVJ formats: give swscale
+ * plain YUV and full range instead, as it asks ("deprecated pixel
+ * format used, make sure you did set range correctly"). */
+static int sws_fmt(int fmt, gboolean *full) {
+    *full = TRUE;
+    switch (fmt) {
+    case AV_PIX_FMT_YUVJ420P: return AV_PIX_FMT_YUV420P;
+    case AV_PIX_FMT_YUVJ422P: return AV_PIX_FMT_YUV422P;
+    case AV_PIX_FMT_YUVJ444P: return AV_PIX_FMT_YUV444P;
+    case AV_PIX_FMT_YUVJ440P: return AV_PIX_FMT_YUV440P;
+    case AV_PIX_FMT_YUVJ411P: return AV_PIX_FMT_YUV411P;
+    }
+    *full = FALSE;
+    return fmt;
+}
+
+static void sws_full_range(struct SwsContext *sws) {
+    int *inv, *tab, src, dst, bri, con, sat;
+    if (sws_getColorspaceDetails(sws, &inv, &src, &tab, &dst,
+                                 &bri, &con, &sat) >= 0)
+        sws_setColorspaceDetails(sws, inv, 1, tab, dst, bri, con, sat);
 }
 
 /* ---------- frame queue (caller holds pl.lock) ---------- */
@@ -359,9 +387,13 @@ static gpointer video_thread(gpointer data) {
                 s->cap = stride * dh;
                 s->buf = av_malloc(s->cap);
             }
-            sws = sws_getCachedContext(sws, f->width, f->height, f->format,
+            gboolean full;
+            int fmt = sws_fmt(f->format, &full);
+            struct SwsContext *old = sws;
+            sws = sws_getCachedContext(sws, f->width, f->height, fmt,
                                        dw, dh, AV_PIX_FMT_BGRA, SWS_BILINEAR,
                                        NULL, NULL, NULL);
+            if (sws && sws != old && full) sws_full_range(sws);
             if (sws && s->buf) {
                 uint8_t *dst[4] = { s->buf };
                 int dst_stride[4] = { stride };
@@ -504,6 +536,15 @@ static gpointer audio_thread(gpointer data) {
             if (gain < 0.999)
                 for (int i = 0; i < n * 2; i++)
                     s[i] = (int16_t)(s[i] * gain);
+            if (dbg()) {            /* what ALSA still holds before we refill */
+                snd_pcm_sframes_t d = 0;
+                if (snd_pcm_delay(pl.pcm, &d) >= 0) {
+                    int ms = (int)(d * 1000 / OUT_RATE);
+                    g_mutex_lock(&pl.lock);
+                    if (dbg_dmin < 0 || ms < dbg_dmin) dbg_dmin = ms;
+                    g_mutex_unlock(&pl.lock);
+                }
+            }
             if (!audio_write(s, n, serial)) continue;
 
             snd_pcm_sframes_t delay = 0;
@@ -557,9 +598,12 @@ static cairo_surface_t *decode_cover(int idx) {
     AVFrame *f = av_frame_alloc();
     if (avcodec_send_packet(ctx, &st->attached_pic) >= 0 &&
         avcodec_receive_frame(ctx, f) >= 0 && f->width > 0 && f->height > 0) {
-        struct SwsContext *sws = sws_getContext(f->width, f->height, f->format,
+        gboolean full;
+        int fmt = sws_fmt(f->format, &full);
+        struct SwsContext *sws = sws_getContext(f->width, f->height, fmt,
             f->width, f->height, AV_PIX_FMT_BGRA, SWS_BILINEAR, NULL, NULL, NULL);
         if (sws) {
+            if (full) sws_full_range(sws);
             int stride = FFALIGN(f->width * 4, 64);
             uint8_t *buf = g_malloc((gsize)stride * f->height);
             uint8_t *dst[4] = { buf };
@@ -589,11 +633,20 @@ static snd_pcm_t *open_pcm(void) {
                      SND_PCM_NONBLOCK) < 0)
         return NULL;
     snd_pcm_nonblock(pcm, 0);
+    /* COCON_PLAYER_LATENCY (ms) to test another buffer size */
+    const char *lat = getenv("COCON_PLAYER_LATENCY");
+    int ms = lat && atoi(lat) > 0 ? atoi(lat) : LATENCY_MS;
     if (snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE,
                            SND_PCM_ACCESS_RW_INTERLEAVED, 2, OUT_RATE,
-                           1, 150000) < 0) {
+                           1, (unsigned)ms * 1000) < 0) {
         snd_pcm_close(pcm);
         return NULL;
+    }
+    if (dbg()) {
+        snd_pcm_uframes_t buf = 0, per = 0;
+        snd_pcm_get_params(pcm, &buf, &per);
+        g_printerr("cocon-player: alsa %s buffer %lu ms period %lu ms\n",
+                   snd_pcm_name(pcm), buf * 1000 / OUT_RATE, per * 1000 / OUT_RATE);
     }
     return pcm;
 }
@@ -1572,8 +1625,13 @@ static gboolean on_frame_timer(gpointer data) {
         n_shown += redraw ? 1 : 0;
         n_dropped += dropped;
         if (now - last > G_TIME_SPAN_SECOND) {
-            g_printerr("cocon-player: clock %.2f shown %d dropped %d\n",
-                       position(), n_shown, n_dropped);
+            g_mutex_lock(&pl.lock);
+            int dmin = dbg_dmin;
+            dbg_dmin = -1;
+            g_mutex_unlock(&pl.lock);
+            g_printerr("cocon-player: clock %.2f shown %d dropped %d "
+                       "alsa min %d ms\n",
+                       position(), n_shown, n_dropped, dmin);
             n_shown = n_dropped = 0;
             last = now;
         }

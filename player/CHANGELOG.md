@@ -4,6 +4,17 @@
 
 - LXTaz is now **Cocon**: lxtaz-player becomes cocon-player (binary, ids, icons,
   paths, config in `~/.config/cocon`). Entries below keep the old name.
+- Sound gaps through PulseAudio (forum report): the ALSA buffer goes from
+  150 to 400 ms, `COCON_PLAYER_LATENCY` (ms) to try another size. The
+  clock still subtracts what ALSA holds, so A/V sync does not move;
+  pause and seek drop the buffer as before. A volume change is heard up
+  to 0.4 s later.
+- Debug: the ALSA device, buffer and period at open, and in the line
+  printed every second the lowest delay ALSA held before a write
+  (`alsa min`), near 0 when the player feeds the sound too late.
+- JPEG covers and MJPEG videos go to swscale as YUV with full range
+  instead of the deprecated YUVJ formats (same pixels, no more
+  "deprecated pixel format used" warning in debug).
 - Loop (user request): a button in the control bar and the L key go
   through off, all files (back to the first file after the last one,
   Page Up / Page Down wrap around) and this file (the same file again,
