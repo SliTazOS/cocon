@@ -3,8 +3,8 @@
 Cocon login manager: a simple, modern replacement for slim. No theme
 and no image: the greeter takes its colors from the GTK theme
 (SliTaz-Dark by default), with a big clock, the date, a card with the
-user's initial, user and password, and a bottom bar with the host name,
-the session list and restart / shut down.
+user's avatar (or initial), user and password, and a bottom bar with the host
+name, the session list and restart / shut down.
 
 Status: **in test**: runs on real hardware (X11 sessions, and a Wayland
 session with tisse through seatd).
@@ -74,6 +74,14 @@ rcS): wrong password refused, password login to LXDE, logout back to
 the greeter, then a Wayland session where a stand-in compositor got the
 VT, seat0 from `seatd -u tux` and an input device through libseat, and
 X came back after it.
+
+## User avatar
+
+The greeter shows a user face in place of the initial when one is
+found (first match): `~/.face`, `~/.face.icon`, or
+`/var/lib/AccountsService/icons/<user>` (PNG, ~96x96 recommended). The
+image is decoded scaled down to the avatar size and masked to a circle;
+missing or invalid images fall back to the initial.
 
 ## Not done yet
 
