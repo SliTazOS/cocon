@@ -7,7 +7,7 @@
  *   sends user, session and password over a socket pair and waits for
  *   "ok" or "fail", so it can later run unprivileged.
  * - No theme, no image: the window uses the GTK theme colors (SliTaz-Dark
- *   by default), a clock, the user's initial in a circle.
+ *   by default), a clock, the user's ~/.face (PNG) or initial in a circle.
  * - Sessions: /usr/share/xsessions/ (X11, started through ~/.xinitrc
  *   like slim when it exists) and /usr/share/wayland-sessions/ (X is
  *   stopped, the compositor gets the VT, seatd is started if needed).
@@ -209,9 +209,9 @@ static void state_save(const char *user, const char *session) {
 typedef struct {
     GtkWidget *win, *clock, *date, *avatar, *avatar_img, *user, *pass, *msg;
     GtkWidget *session, *session_name, *session_list;
-    const char *sid;
-    FILE *io;
-    char *avatar_user;
+    const char *sid;    /* chosen session id */
+    FILE *io;           /* socket to the daemon, NULL in --test */
+    char *avatar_user;  /* user whose face is shown, not looked up again */
 } Greeter;
 
 /* Themes name their colors theme_bg_color (Adwaita) or bg_color (older
@@ -317,42 +317,78 @@ static GdkPixbuf *pixbuf_round(GdkPixbuf *src) {
     return dst;
 }
 
+/* The greeter runs as root: ~/.face is opened without following a link,
+ * must be a regular file owned by the user, under 1 MB, a PNG of at most
+ * 4096x4096 (IHDR read here), decoded by the PNG loader only. */
+#define FACE_MAX (1024 * 1024)
+
+static guchar *face_read(const char *path, uid_t uid, gsize *len) {
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0)
+        return NULL;
+    struct stat st;
+    guchar *buf = NULL;
+    if (!fstat(fd, &st) && S_ISREG(st.st_mode) && st.st_uid == uid
+        && st.st_size > 24 && st.st_size <= FACE_MAX) {
+        buf = g_malloc(st.st_size);
+        gsize n = 0;
+        ssize_t r;
+        while (n < (gsize)st.st_size
+               && (r = read(fd, buf + n, st.st_size - n)) > 0)
+            n += r;
+        *len = n;
+    }
+    close(fd);
+    return buf;
+}
+
+static void face_size(GdkPixbufLoader *l, int w, int h, gpointer data) {
+    int size = GPOINTER_TO_INT(data), nw, nh;
+    if (w < h) { nw = size; nh = (int)((double)h * size / w + 0.5); }
+    else { nh = size; nw = (int)((double)w * size / h + 0.5); }
+    gdk_pixbuf_loader_set_size(l, MIN(MAX(nw, 1), size * 2),
+                               MIN(MAX(nh, 1), size * 2));
+}
+
 static GdkPixbuf *load_user_face(const char *user, int size) {
     struct passwd *pw = getpwnam(user);
     if (!pw || !pw->pw_dir)
         return NULL;
     const char *names[] = { ".face", ".face.icon", NULL };
-    char path[4096];
-    path[0] = '\0';
-    for (int i = 0; names[i]; i++) {
-        snprintf(path, sizeof(path), "%s/%s", pw->pw_dir, names[i]);
-        if (g_file_test(path, G_FILE_TEST_IS_REGULAR))
-            goto found;
+    guchar *buf = NULL;
+    gsize len = 0;
+    for (int i = 0; names[i] && !buf; i++) {
+        char *path = g_build_filename(pw->pw_dir, names[i], NULL);
+        buf = face_read(path, pw->pw_uid, &len);
+        g_free(path);
     }
-    snprintf(path, sizeof(path), "/var/lib/AccountsService/icons/%s", user);
-    if (!g_file_test(path, G_FILE_TEST_IS_REGULAR))
+    if (!buf)
         return NULL;
-found:;
-    int w = 0, h = 0;
-    GdkPixbufFormat *fmt = gdk_pixbuf_get_file_info(path, &w, &h);
-    if (!fmt || w <= 0 || h <= 0 || w > 4096 || h > 4096)
-        return NULL;
-    int nw, nh;
-    if (w < h) { nw = size; nh = (int)((double)h * size / w + 0.5); }
-    else { nh = size; nw = (int)((double)w * size / h + 0.5); }
-    if (nw < 1) nw = 1;
-    if (nh < 1) nh = 1;
-    if (nw > size * 2) nw = size * 2;
-    if (nh > size * 2) nh = size * 2;
-    GdkPixbuf *src = gdk_pixbuf_new_from_file_at_scale(path, nw, nh, FALSE, NULL);
-    if (!src)
-        return NULL;
-    GdkPixbuf *round = pixbuf_round(src);
-    g_object_unref(src);
+    static const guchar sig[] = { 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n' };
+    guint32 w = 0, h = 0;
+    if (len > 24 && !memcmp(buf, sig, 8) && !memcmp(buf + 12, "IHDR", 4)) {
+        w = (guint32)buf[16] << 24 | buf[17] << 16 | buf[18] << 8 | buf[19];
+        h = (guint32)buf[20] << 24 | buf[21] << 16 | buf[22] << 8 | buf[23];
+    }
+    GdkPixbuf *round = NULL;
+    GdkPixbufLoader *l = w && h && w <= 4096 && h <= 4096
+        ? gdk_pixbuf_loader_new_with_type("png", NULL) : NULL;
+    if (l) {
+        g_signal_connect(l, "size-prepared", G_CALLBACK(face_size),
+                         GINT_TO_POINTER(size));
+        gboolean ok = gdk_pixbuf_loader_write(l, buf, len, NULL);
+        ok = gdk_pixbuf_loader_close(l, NULL) && ok;
+        GdkPixbuf *src = ok ? gdk_pixbuf_loader_get_pixbuf(l) : NULL;
+        if (src)
+            round = pixbuf_round(src);
+        g_object_unref(l);
+    }
+    g_free(buf);
     return round;
 }
 
 static void user_changed(GtkComboBox *c, Greeter *g) {
+    /* a name picked from the list comes in selected: drop the highlight */
     if (gtk_combo_box_get_active(GTK_COMBO_BOX(g->user)) >= 0)
         gtk_editable_set_position(GTK_EDITABLE(gtk_bin_get_child(GTK_BIN(g->user))), -1);
     (void)c;

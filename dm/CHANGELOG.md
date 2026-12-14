@@ -1,10 +1,11 @@
 # cocon-dm changelog
 
 ## [Unreleased]
-- User avatar: show `~/.face` / `~/.face.icon` (or
-  `/var/lib/AccountsService/icons/<user>`) in the greeter card, decoded
-  scaled to the avatar size and masked to a circle; falls back to the
-  initial.
+- User avatar: show `~/.face` / `~/.face.icon` in the greeter card,
+  decoded scaled to the avatar size and masked to a circle; falls back to
+  the initial (PR #2 by retux). The greeter runs as root: the file is
+  opened without following a link, must be owned by the user, a PNG under
+  1 MB and 4096x4096, decoded by the PNG loader only.
 - Live system: the card says "Live system: user tux, password tux" when
   the first user's password is still its name, as bootopts.sh sets it;
   the daemon checks it and passes `COCON_DM_LIVE` to the greeter (#1091).

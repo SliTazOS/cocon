@@ -78,10 +78,13 @@ X came back after it.
 ## User avatar
 
 The greeter shows a user face in place of the initial when one is
-found (first match): `~/.face`, `~/.face.icon`, or
-`/var/lib/AccountsService/icons/<user>` (PNG, ~96x96 recommended). The
-image is decoded scaled down to the avatar size and masked to a circle;
-missing or invalid images fall back to the initial.
+found (first match): `~/.face` or `~/.face.icon`, a PNG (~96x96
+recommended). The image is decoded scaled down to the avatar size and
+masked to a circle; missing or invalid images fall back to the initial.
+
+The greeter runs as root for now, so the file is checked before it is
+read: not a symlink, a regular file owned by the user, under 1 MB, a PNG
+of at most 4096x4096 (from its header), decoded by the PNG loader only.
 
 ## Not done yet
 
