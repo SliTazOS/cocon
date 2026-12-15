@@ -217,6 +217,9 @@ typedef struct {
     GFileMonitor *mon;
     gchar *disk_sum;    /* md5 of the bytes last read or written */
     guint follow_id, chg_id;
+    gint64 follow_t0;   /* first event of the burst waited for */
+    gint64 follow_last; /* last look at the disk */
+    gboolean follow_due;/* changed while not on screen: look when shown */
     gboolean gone, chg_wait;
     int info_kind;      /* INFO_* of the info bar shown */
     GtkTextTag *t_chg, *t_mark; /* changed lines: background, gutter */
@@ -3819,12 +3822,36 @@ static void follow_check(Doc *d, gboolean force) {
     }
 }
 
+/* On screen: the current tab of a window neither iconified nor
+ * withdrawn (another desktop) */
+static gboolean doc_shown(Doc *d) {
+    GdkWindow *w = g_win ? gtk_widget_get_window(g_win) : NULL;
+    return w && d == cur() && gtk_widget_get_mapped(g_win)
+        && !(gdk_window_get_state(w) & (GDK_WINDOW_STATE_ICONIFIED | GDK_WINDOW_STATE_WITHDRAWN));
+}
+
+/* A tab not on screen does not reload, recolor and render for nobody:
+ * it looks at the disk when it is shown again. */
+static void follow_due_check(Doc *d) {
+    if (d && d->follow_due && doc_shown(d)) {
+        d->follow_due = FALSE;
+        d->follow_last = g_get_monotonic_time();
+        follow_check(d, FALSE);
+    }
+}
+
 static gboolean follow_later(gpointer u) {
     Doc *d = u;
     d->follow_id = 0;
-    follow_check(d, FALSE);
+    d->follow_due = TRUE;
+    follow_due_check(d);
     return G_SOURCE_REMOVE;
 }
+
+#define FOLLOW_QUIET    200     /* ms without event before a look */
+#define FOLLOW_BURST    800     /* ms: an endless burst still gets a look */
+#define FOLLOW_MIN_GAP  1000    /* ms between two looks: an agent writing
+                                 * all the time costs one reload a second */
 
 /* a writer sends several events: look once it is quiet */
 static void on_file_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEvent ev, Doc *d) {
@@ -3832,8 +3859,15 @@ static void on_file_changed(GFileMonitor *m, GFile *f, GFile *o, GFileMonitorEve
     if (ev == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED || ev == G_FILE_MONITOR_EVENT_PRE_UNMOUNT
         || ev == G_FILE_MONITOR_EVENT_UNMOUNTED)
         return;
-    if (d->follow_id) g_source_remove(d->follow_id);
-    d->follow_id = g_timeout_add(200, follow_later, d);
+    gint64 now = g_get_monotonic_time();
+    if (d->follow_id) {
+        if (now - d->follow_t0 > FOLLOW_BURST * 1000) return;
+        g_source_remove(d->follow_id);
+    } else
+        d->follow_t0 = now;
+    gint64 wait = FOLLOW_QUIET, gap = (now - d->follow_last) / 1000;
+    if (gap < FOLLOW_MIN_GAP) wait = MAX(wait, FOLLOW_MIN_GAP - gap);
+    d->follow_id = g_timeout_add(wait, follow_later, d);
 }
 
 static void follow_start(Doc *d) {
@@ -5582,11 +5616,27 @@ static void on_win_active(void) {
     if (gtk_window_is_active(GTK_WINDOW(g_win))) chg_fade_start(cur());
 }
 
+/* back from iconified or another desktop: the changes kept for then */
+static gboolean on_win_state(GtkWidget *w, GdkEventWindowState *ev, gpointer u) {
+    (void)w; (void)u;
+    if (ev->changed_mask & (GDK_WINDOW_STATE_ICONIFIED | GDK_WINDOW_STATE_WITHDRAWN))
+        follow_due_check(cur());
+    return FALSE;
+}
+
+/* The window is gone: quit, whatever else would keep the process up */
+static void on_win_destroy(GtkWidget *w, gpointer u) {
+    (void)w; (void)u;
+    g_win = NULL;
+    g_application_quit(G_APPLICATION(g_app));
+}
+
 static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, gpointer u) {
     (void)nb; (void)n; (void)u;
     Doc *d = doc_of(page);
     if (!d) return;
     /* run after the switch: cur() is the new page then */
+    follow_due_check(d);
     title_update();
     status_update();
     chg_fade_start(d);
@@ -5876,6 +5926,8 @@ static void win_build(void) {
     gtk_notebook_set_show_border(GTK_NOTEBOOK(g_nb), FALSE);
     g_signal_connect_after(g_nb, "switch-page", G_CALLBACK(on_switch_page), NULL);
     g_signal_connect_swapped(g_win, "notify::is-active", G_CALLBACK(on_win_active), NULL);
+    g_signal_connect(g_win, "window-state-event", G_CALLBACK(on_win_state), NULL);
+    g_signal_connect(g_win, "destroy", G_CALLBACK(on_win_destroy), NULL);
     g_signal_connect(g_nb, "page-added", G_CALLBACK(on_page_count), NULL);
     g_signal_connect(g_nb, "page-removed", G_CALLBACK(on_page_count), NULL);
     gtk_box_pack_start(GTK_BOX(v), g_nb, TRUE, TRUE, 0);
