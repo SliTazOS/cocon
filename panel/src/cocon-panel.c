@@ -729,6 +729,9 @@ static char *tfmt(GDateTime *dt, const char *fmt) {
     time_t t = (time_t)g_date_time_to_unix(dt);
     struct tm tm;
     char buf[256];
+    /* localtime_r alone keeps the zone read at startup: tzset() sees a new
+     * /etc/localtime, the clock follows a zone change at the next tick */
+    tzset();
     localtime_r(&t, &tm);
     if (!strftime(buf, sizeof buf, fmt, &tm))
         return g_strdup("");

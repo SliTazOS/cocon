@@ -2,6 +2,8 @@
 
 ## Unreleased (2026-11-20)
 
+- Clock: follows a change of time zone (`/etc/localtime`) at the next
+  tick, no restart. Not when the session has `TZ` set.
 - Window buttons all the same width, the widest title's (16 characters
   at most), equal shares when short of room.
 - LXTaz is now **Cocon**: lxtaz-panel becomes cocon-panel (binary, ids, icons,
