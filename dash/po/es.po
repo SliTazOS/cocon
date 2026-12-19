@@ -102,5 +102,5 @@ msgid "Log out, restart or shut down"
 msgstr "Cerrar sesión, reiniciar o apagar"
 
 #: ../src/cocon-dash.c:1034
-msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
-msgstr "Super: abrir/cerrar   •   Esc: cerrar   •   Intro: iniciar el 1.er resultado"
+msgid "Super: open/close   •   Esc: close   •   Arrows: select   •   Enter: open"
+msgstr "Super: abrir/cerrar   •   Esc: cerrar   •   Flechas: elegir   •   Intro: abrir"

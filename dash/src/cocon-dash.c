@@ -56,6 +56,8 @@ static GPtrArray *g_apps;            /* CoconApp* */
 static gboolean g_apps_dirty = FALSE; /* installed apps changed, reload on show */
 static char *g_cat = NULL;           /* active category, NULL = All */
 static char **g_words = NULL;        /* searched words (folded), NULL = no filter */
+static int g_sel = 0;                /* selected tile, index among the matching apps */
+static gboolean g_preedit = FALSE;   /* input method composing in the search field */
 /* Favorites, shared with cocon-dock (~/.config/cocon/favorites). */
 static const char FAV_KEY[] = "__favorites__";
 static GHashTable *g_favs = NULL;    /* set of desktop-ids */
@@ -286,6 +288,7 @@ static void fav_watch(void) {
 
 static gboolean show_sync(gpointer u); /* defined with the grid, below */
 static void reload_apps(void);
+static void select_tile(int n);
 
 static void dash_hide(void) {
     if (g_win && gtk_widget_is_visible(g_win))
@@ -315,6 +318,7 @@ static void dash_show(void) {
     /* GNOME-style search reset on every open */
     if (g_apps_dirty) { reload_apps(); refilter(); }
     if (g_search) gtk_entry_set_text(GTK_ENTRY(g_search), "");
+    select_tile(0); /* no signal when the field was already empty */
     if (!gtk_widget_is_visible(g_win)) {
         size_to_monitor();
         gtk_window_fullscreen(GTK_WINDOW(g_win));
@@ -556,6 +560,36 @@ static void rebuild_grid(void) {
     }
 }
 
+/* The matching app number n, NULL past the last one. */
+static CoconApp *app_nth(int n) {
+    for (guint i = 0; i < g_apps->len; i++)
+        if (app_matches(g_apps->pdata[i]) && n-- == 0) return g_apps->pdata[i];
+    return NULL;
+}
+
+/* Select the tile number n, the one Enter opens. */
+static void select_tile(int n) {
+    g_sel = n;
+    CoconApp *sel = app_nth(n);
+    for (guint i = 0; i < g_apps->len; i++) {
+        CoconApp *a = g_apps->pdata[i];
+        if (!a->tile) continue;
+        GtkStyleContext *c = gtk_widget_get_style_context(a->tile);
+        if (a == sel) gtk_style_context_add_class(c, "selected");
+        else gtk_style_context_remove_class(c, "selected");
+    }
+    if (!g_scroll) return;
+    GtkAdjustment *v =
+        gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(g_scroll));
+    if (n == 0) {
+        gtk_adjustment_set_value(v, 0); /* tiles may not be allocated yet */
+    } else if (sel) {
+        GtkAllocation al;
+        gtk_widget_get_allocation(sel->tile, &al);
+        gtk_adjustment_clamp_page(v, al.y, al.y + al.height);
+    }
+}
+
 static void refilter(void) {
     const char *q = g_search ? gtk_entry_get_text(GTK_ENTRY(g_search)) : "";
     char *fq = fold_str(q);
@@ -570,6 +604,7 @@ static void refilter(void) {
         if (app_matches(g_apps->pdata[i])) visible++;
 
     rebuild_grid(); /* re-attach matching tiles, fixed size */
+    select_tile(0);
 
     char *txt = g_strdup_printf(
         ngettext("%d application", "%d applications", visible), visible);
@@ -603,14 +638,12 @@ static void on_pkg_search_clicked(GtkButton *b, gpointer u) {
     g_free(t);
 }
 
-/* Enter: launch the 1st matching app (like GNOME),
+/* Enter: launch the selected app (the 1st one until an arrow key moves),
  * or search the packages when no app matches. */
 static void on_search_activate(GtkEntry *e, gpointer u) {
     (void)e; (void)u;
-    for (guint i = 0; i < g_apps->len; i++) {
-        CoconApp *a = g_apps->pdata[i];
-        if (app_matches(a)) { launch_app(a); return; }
-    }
+    CoconApp *a = app_nth(g_sel);
+    if (a) { launch_app(a); return; }
     if (g_pkg_search && gtk_widget_get_visible(g_pkg_search))
         on_pkg_search_clicked(NULL, NULL);
 }
@@ -646,6 +679,43 @@ static GtkWidget *top_button(const char *desktop_id, const char *icon,
     return b;
 }
 
+static void on_preedit(GtkEntry *e, const char *text, gpointer u) {
+    (void)e; (void)u;
+    g_preedit = text && text[0];
+}
+
+/* Arrow keys move the selection, the focus stays in the search field.
+ * Left and Right still move the text cursor when it is not at the end.
+ * TRUE = key used. */
+static gboolean select_key(GtkEntry *e, guint key) {
+    int n = 0, to = g_sel;
+    for (guint i = 0; i < g_apps->len; i++)
+        if (app_matches(g_apps->pdata[i])) n++;
+    gboolean at_end = gtk_editable_get_position(GTK_EDITABLE(e))
+        == gtk_entry_get_text_length(e);
+    switch (key) {
+    case GDK_KEY_Down: case GDK_KEY_KP_Down:
+        /* a shorter last row: its last tile */
+        if (g_sel / g_cols < (n - 1) / g_cols) to = MIN(g_sel + g_cols, n - 1);
+        break;
+    case GDK_KEY_Up: case GDK_KEY_KP_Up:
+        if (g_sel >= g_cols) to = g_sel - g_cols;
+        break;
+    case GDK_KEY_Right: case GDK_KEY_KP_Right:
+        if (!at_end) return FALSE;
+        if (g_sel < n - 1) to = g_sel + 1;
+        break;
+    case GDK_KEY_Left: case GDK_KEY_KP_Left:
+        if (!at_end || g_sel == 0) return FALSE;
+        to = g_sel - 1;
+        break;
+    default:
+        return FALSE;
+    }
+    if (to != g_sel) select_tile(to);
+    return TRUE;
+}
+
 /* Return/KP_Enter caught closest to the field: GtkSearchEntry's
  * "activate" signal is not always enough (focus, IM, theme). */
 static gboolean on_search_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
@@ -654,6 +724,8 @@ static gboolean on_search_key(GtkWidget *w, GdkEventKey *e, gpointer u) {
         on_search_activate(GTK_ENTRY(w), NULL);
         return TRUE;
     }
+    if (!g_preedit && !(e->state & gtk_accelerator_get_default_mod_mask()))
+        return select_key(GTK_ENTRY(w), e->keyval);
     return FALSE;
 }
 
@@ -889,6 +961,7 @@ static gboolean dash_theme_css(gpointer data) {
         " { color: rgb(%d,%d,%d); }"
         "#cocon-dash .cat, #cocon-dash button.top { color: rgba(%d,%d,%d,0.8); }"
         "#cocon-dash button.tile:hover, #cocon-dash button.top:hover,"
+        " #cocon-dash button.tile.selected,"
         " #cocon-dash button.pkg-search:hover { background: rgba(%d,%d,%d,0.12); }"
         "#cocon-dash .cat:checked { background: rgba(%d,%d,%d,0.16); }",
         br, bgr, bb, r, g, b, r, g, b, r, g, b, r, g, b);
@@ -930,6 +1003,7 @@ static void build_ui(void) {
         "#cocon-dash entry image.left { margin-left: 6px; margin-right: 8px; }"
         "#cocon-dash button.tile { border-radius: 12px; }"
         "#cocon-dash button.tile label { font-size: 12px; }"
+        "#cocon-dash button.tile.selected { box-shadow: inset 0 0 0 2px @selected_bg_color; }"
         "#cocon-dash .cat { padding: 8px 14px; border-radius: 8px; }"
         "#cocon-dash button.top { border-radius: 20px; padding: 8px; }"
         "#cocon-dash button.pkg-search { border-radius: 8px; padding: 8px 16px; }"
@@ -980,6 +1054,7 @@ static void build_ui(void) {
     g_signal_connect(g_search, "search-changed", G_CALLBACK(on_search_changed), NULL);
     g_signal_connect(g_search, "activate", G_CALLBACK(on_search_activate), NULL);
     g_signal_connect(g_search, "key-press-event", G_CALLBACK(on_search_key), NULL);
+    g_signal_connect(g_search, "preedit-changed", G_CALLBACK(on_preedit), NULL);
 
     GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
     gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
@@ -1054,7 +1129,7 @@ static void build_ui(void) {
     gtk_style_context_add_class(gtk_widget_get_style_context(g_count), "count");
     gtk_box_pack_start(GTK_BOX(bottom), g_count, FALSE, FALSE, 0);
     GtkWidget *hint = gtk_label_new(
-        _("Super: open/close   •   Esc: close   •   Enter: launch 1st result"));
+        _("Super: open/close   •   Esc: close   •   Arrows: select   •   Enter: open"));
     gtk_style_context_add_class(gtk_widget_get_style_context(hint), "hint");
     gtk_box_pack_end(GTK_BOX(bottom), hint, FALSE, FALSE, 0);
 

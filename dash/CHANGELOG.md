@@ -1,6 +1,10 @@
 # CHANGELOG — cocon-dash
 
 ## [Unreleased]
+- The selected application is highlighted and the arrow keys move the
+  selection; Enter opens it, not always the first one. The focus stays in
+  the search field, Left and Right move the text cursor unless it is at
+  the end of the text.
 - The app grid opens straight at its final layout. The window was shown
   at its last or default size (800x600) and made fullscreen afterwards,
   so the first frames showed fewer columns and the tiles jumped when the

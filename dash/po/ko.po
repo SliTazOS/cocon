@@ -106,5 +106,5 @@ msgid "Log out, restart or shut down"
 msgstr "로그아웃, 다시 시작 또는 끄기"
 
 #: ../src/cocon-dash.c:1035
-msgid "Super: open/close   •   Esc: close   •   Enter: launch 1st result"
-msgstr "Super: 열기/닫기   •   Esc: 닫기   •   Enter: 첫 결과 실행"
+msgid "Super: open/close   •   Esc: close   •   Arrows: select   •   Enter: open"
+msgstr "Super: 열기/닫기   •   Esc: 닫기   •   방향키: 선택   •   Enter: 열기"
