@@ -1,6 +1,9 @@
 # CHANGELOG — cocon-lock
 
 ## [Unreleased]
+- Caps Lock after a wrong password: "Caps Lock is on" shows on a second
+  line under "Wrong password" (and during the wait after it). It used to
+  be hidden as long as the error was shown, when it is the likely reason.
 - Accent color of cocon-ctrl (`ctrl.conf`, `[theme] accent`), read as
   the user after root is dropped; a dark accent is drawn lighter.
 - Autostart entry (cocon-lock-watch): `X-Cocon-Respawn=true`,
