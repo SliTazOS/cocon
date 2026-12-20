@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon 167\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 00:58+0100\n"
+"POT-Creation-Date: 2026-12-20 19:18+0000\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
 "Last-Translator: SliTaz Chinese translation contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -45,67 +45,67 @@ msgstr "正在解压"
 msgid "Compressing"
 msgstr ""
 
-#: ../src/cocon-files.c:320 ../src/cocon-files.c:1643 ../src/cocon-files.c:1671
-#: ../src/cocon-files.c:1948 ../src/cocon-files.c:2128
+#: ../src/cocon-files.c:323 ../src/cocon-files.c:1646 ../src/cocon-files.c:1674
+#: ../src/cocon-files.c:1951 ../src/cocon-files.c:2131
 msgid "_Cancel"
 msgstr "取消(_C)"
 
-#: ../src/cocon-files.c:342 ../src/cocon-files.c:1308
+#: ../src/cocon-files.c:345 ../src/cocon-files.c:1311 ../src/cocon-files.c:5709
 msgid "Home"
 msgstr "主目录"
 
-#: ../src/cocon-files.c:351 ../src/cocon-files.c:1311 ../src/cocon-files.c:5730
+#: ../src/cocon-files.c:354 ../src/cocon-files.c:1314 ../src/cocon-files.c:6037
 msgid "Trash"
 msgstr "回收站"
 
-#: ../src/cocon-files.c:421 ../src/cocon-files.c:422
+#: ../src/cocon-files.c:424 ../src/cocon-files.c:425
 msgid "copy"
 msgstr "副本"
 
-#: ../src/cocon-files.c:892 ../src/cocon-files.c:930
+#: ../src/cocon-files.c:895 ../src/cocon-files.c:933
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: ../src/cocon-files.c:894 ../src/cocon-files.c:3576
+#: ../src/cocon-files.c:897 ../src/cocon-files.c:3582
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d 个项目"
 
-#: ../src/cocon-files.c:912
+#: ../src/cocon-files.c:915
 #, c-format
 msgid "“%s” selected"
 msgstr "已选中“%s”"
 
-#: ../src/cocon-files.c:915
+#: ../src/cocon-files.c:918
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
 msgstr[0] "已选中 %d 个项目"
 
-#: ../src/cocon-files.c:917
+#: ../src/cocon-files.c:920
 #, c-format
 msgid "%d item selected (%s)"
 msgid_plural "%d items selected (%s)"
 msgstr[0] "已选中 %d 个项目（%s）"
 
-#: ../src/cocon-files.c:932
+#: ../src/cocon-files.c:935
 msgid "No results"
 msgstr "没有结果"
 
-#: ../src/cocon-files.c:932
+#: ../src/cocon-files.c:935
 msgid "Folder is empty"
 msgstr "文件夹为空"
 
-#: ../src/cocon-files.c:1467 ../src/cocon-files.c:1651
+#: ../src/cocon-files.c:1470 ../src/cocon-files.c:1654
 msgid "Not connected"
 msgstr ""
 
-#: ../src/cocon-files.c:1599
+#: ../src/cocon-files.c:1602
 msgid "The server key changed while connecting"
 msgstr ""
 
-#: ../src/cocon-files.c:1617
+#: ../src/cocon-files.c:1620
 #, c-format
 msgid ""
 "The key of %s is not the one known: someone may be in between, or the server "
@@ -113,16 +113,16 @@ msgid ""
 "line for %s from ~/.ssh/known_hosts."
 msgstr ""
 
-#: ../src/cocon-files.c:1621 ../src/cocon-files.c:1624
+#: ../src/cocon-files.c:1624 ../src/cocon-files.c:1627
 msgid "The server key changed"
 msgstr ""
 
-#: ../src/cocon-files.c:1633
+#: ../src/cocon-files.c:1636
 #, c-format
 msgid "First connection to %s"
 msgstr ""
 
-#: ../src/cocon-files.c:1640
+#: ../src/cocon-files.c:1643
 #, c-format
 msgid ""
 "The server identifies itself with this key:\n"
@@ -133,503 +133,575 @@ msgid ""
 "the next times."
 msgstr ""
 
-#: ../src/cocon-files.c:1644 ../src/cocon-files.c:1671
+#: ../src/cocon-files.c:1647 ../src/cocon-files.c:1674
 msgid "C_onnect"
 msgstr ""
 
-#: ../src/cocon-files.c:1669
+#: ../src/cocon-files.c:1672
 msgid "Connect to Server"
 msgstr ""
 
-#: ../src/cocon-files.c:1676
+#: ../src/cocon-files.c:1679
 msgid "Server _address"
 msgstr ""
 
-#: ../src/cocon-files.c:1685
+#: ../src/cocon-files.c:1688
 msgid ""
 "SSH servers (sftp://, the default) and ftp://. Add to Bookmarks (Ctrl+D) to "
 "come back later."
 msgstr ""
 
-#: ../src/cocon-files.c:1705
+#: ../src/cocon-files.c:1708
 msgid "Not a server address"
 msgstr ""
 
-#: ../src/cocon-files.c:1738
+#: ../src/cocon-files.c:1741
 #, c-format
 msgid "%s on %s"
 msgstr ""
 
-#: ../src/cocon-files.c:1751
+#: ../src/cocon-files.c:1754
 msgid "Could not add the bookmark"
 msgstr ""
 
-#: ../src/cocon-files.c:1898
+#: ../src/cocon-files.c:1901
 msgid "Could not open the file"
 msgstr "无法打开文件"
 
-#: ../src/cocon-files.c:1934
+#: ../src/cocon-files.c:1937
 msgid "Could not run the program"
 msgstr "无法运行程序"
 
-#: ../src/cocon-files.c:1945
+#: ../src/cocon-files.c:1948
 #, c-format
 msgid "Run “%s” or display its content?"
 msgstr "要运行“%s”还是显示其内容？"
 
-#: ../src/cocon-files.c:1947
+#: ../src/cocon-files.c:1950
 msgid "This text file is executable."
 msgstr "此文本文件可执行。"
 
-#: ../src/cocon-files.c:1948
+#: ../src/cocon-files.c:1951
 msgid "_Display"
 msgstr "显示(_D)"
 
-#: ../src/cocon-files.c:1949
+#: ../src/cocon-files.c:1952
 msgid "_Run"
 msgstr "运行(_R)"
 
-#: ../src/cocon-files.c:2061
+#: ../src/cocon-files.c:2064
 msgid "Could not open a terminal"
 msgstr "无法打开终端"
 
-#: ../src/cocon-files.c:2121
+#: ../src/cocon-files.c:2124
 #, c-format
 msgid "A folder named “%s” already exists"
 msgstr "名为“%s”的文件夹已存在"
 
-#: ../src/cocon-files.c:2122
+#: ../src/cocon-files.c:2125
 #, c-format
 msgid "A file named “%s” already exists"
 msgstr "名为“%s”的文件已存在"
 
-#: ../src/cocon-files.c:2123
+#: ../src/cocon-files.c:2126
 #, c-format
 msgid "in %s"
 msgstr "位于 %s"
 
-#: ../src/cocon-files.c:2124
+#: ../src/cocon-files.c:2127
 msgid "Apply to _all"
 msgstr "应用于全部(_A)"
 
-#: ../src/cocon-files.c:2128 ../src/cocon-files.c:2184
+#: ../src/cocon-files.c:2131 ../src/cocon-files.c:2187
 msgid "_Skip"
 msgstr "跳过(_S)"
 
-#: ../src/cocon-files.c:2129
+#: ../src/cocon-files.c:2132
 msgid "_Keep Both"
 msgstr "两者都保留(_K)"
 
-#: ../src/cocon-files.c:2130
+#: ../src/cocon-files.c:2133
 msgid "_Merge"
 msgstr "合并(_M)"
 
-#: ../src/cocon-files.c:2130
+#: ../src/cocon-files.c:2133
 msgid "_Replace"
 msgstr "替换(_R)"
 
-#: ../src/cocon-files.c:2174
+#: ../src/cocon-files.c:2177
 #, c-format
 msgid "Wrong password for “%s”"
 msgstr "“%s”的密码错误"
 
-#: ../src/cocon-files.c:2174
+#: ../src/cocon-files.c:2177
 #, c-format
 msgid "“%s” is protected by a password"
 msgstr "“%s”受密码保护"
 
-#: ../src/cocon-files.c:2177
+#: ../src/cocon-files.c:2180
 msgid "Enter the password to extract it."
 msgstr "请输入密码以解压。"
 
-#: ../src/cocon-files.c:2184
+#: ../src/cocon-files.c:2187
 msgid "E_xtract"
 msgstr "解压(_X)"
 
-#: ../src/cocon-files.c:2472
+#: ../src/cocon-files.c:2475
 msgid "Cannot extract this file"
 msgstr "无法解压此文件"
 
-#: ../src/cocon-files.c:2505 ../src/cocon-files.c:2605
-#: ../src/cocon-files.c:2644 ../src/cocon-files.c:2826
+#: ../src/cocon-files.c:2508 ../src/cocon-files.c:2608
+#: ../src/cocon-files.c:2647 ../src/cocon-files.c:2832
 msgid "The operation failed"
 msgstr "操作失败"
 
-#: ../src/cocon-files.c:2718
+#: ../src/cocon-files.c:2724
 msgid "Cannot copy a folder into itself"
 msgstr "不能将文件夹复制到自身内部"
 
-#: ../src/cocon-files.c:2730
+#: ../src/cocon-files.c:2736
 msgid "Cannot move a folder into itself"
 msgstr "不能将文件夹移动到自身内部"
 
-#: ../src/cocon-files.c:2781
+#: ../src/cocon-files.c:2787
 msgid "Cancel"
 msgstr "取消"
 
-#: ../src/cocon-files.c:2823
+#: ../src/cocon-files.c:2829
 #, c-format
 msgid "%d error during the operation"
 msgid_plural "%d errors during the operation"
 msgstr[0] "操作中发生 %d 个错误"
 
-#: ../src/cocon-files.c:2833
+#: ../src/cocon-files.c:2839
 #, c-format
 msgid "%d item cannot be moved to the trash. Delete it permanently?"
 msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
 msgstr[0] "无法将 %d 个项目移至回收站。要永久删除吗？"
 
-#: ../src/cocon-files.c:2835 ../src/cocon-files.c:2884
-#: ../src/cocon-files.c:2928
+#: ../src/cocon-files.c:2841 ../src/cocon-files.c:2890
+#: ../src/cocon-files.c:2934
 msgid "Deleted items cannot be recovered."
 msgstr "删除后无法恢复。"
 
-#: ../src/cocon-files.c:2835 ../src/cocon-files.c:2885
+#: ../src/cocon-files.c:2841 ../src/cocon-files.c:2891
 msgid "_Delete"
 msgstr "删除(_D)"
 
-#: ../src/cocon-files.c:2881
+#: ../src/cocon-files.c:2887
 #, c-format
 msgid "Permanently delete “%s”?"
 msgstr "要永久删除“%s”吗？"
 
-#: ../src/cocon-files.c:2882
+#: ../src/cocon-files.c:2888
 #, c-format
 msgid "Permanently delete %d item?"
 msgid_plural "Permanently delete %d items?"
 msgstr[0] "要永久删除 %d 个项目吗？"
 
-#: ../src/cocon-files.c:2903
+#: ../src/cocon-files.c:2909
 msgid "Could not restore the item"
 msgstr "无法还原项目"
 
-#: ../src/cocon-files.c:2927
+#: ../src/cocon-files.c:2933
 msgid "Empty the trash?"
 msgstr "要清空回收站吗？"
 
-#: ../src/cocon-files.c:2928 ../src/cocon-files.c:3987
-#: ../src/cocon-files.c:5731
+#: ../src/cocon-files.c:2934 ../src/cocon-files.c:3993
+#: ../src/cocon-files.c:6038
 msgid "_Empty Trash"
 msgstr "清空回收站(_E)"
 
-#: ../src/cocon-files.c:3115 ../src/cocon-files.c:3310
+#: ../src/cocon-files.c:3121 ../src/cocon-files.c:3316
 msgid "Please enter a valid name."
 msgstr "请输入有效名称。"
 
-#: ../src/cocon-files.c:3117 ../src/cocon-files.c:3312
+#: ../src/cocon-files.c:3123 ../src/cocon-files.c:3318
 msgid "Names cannot contain “/”."
 msgstr "名称不能包含“/”。"
 
-#: ../src/cocon-files.c:3123 ../src/cocon-files.c:3320
+#: ../src/cocon-files.c:3129 ../src/cocon-files.c:3326
 #, c-format
 msgid "“%s” already exists."
 msgstr "“%s”已存在。"
 
-#: ../src/cocon-files.c:3221
+#: ../src/cocon-files.c:3227
 msgid "Folder name"
 msgstr "文件夹名称"
 
-#: ../src/cocon-files.c:3222
+#: ../src/cocon-files.c:3228
 msgid "File name"
 msgstr "文件名"
 
-#: ../src/cocon-files.c:3222
+#: ../src/cocon-files.c:3228
 msgid "Rename"
 msgstr "重命名"
 
-#: ../src/cocon-files.c:3229 ../src/cocon-files.c:3381
+#: ../src/cocon-files.c:3235 ../src/cocon-files.c:3387
 msgid "C_reate"
 msgstr "创建(_C)"
 
-#: ../src/cocon-files.c:3229
+#: ../src/cocon-files.c:3235
 msgid "_Rename"
 msgstr "重命名(_R)"
 
-#: ../src/cocon-files.c:3273
+#: ../src/cocon-files.c:3279
 msgid "New Folder"
 msgstr "新建文件夹"
 
-#: ../src/cocon-files.c:3273
+#: ../src/cocon-files.c:3279
 msgid "New File"
 msgstr "新建文件"
 
-#: ../src/cocon-files.c:3352
+#: ../src/cocon-files.c:3358
 msgid "Archive"
 msgstr ""
 
-#: ../src/cocon-files.c:3367
+#: ../src/cocon-files.c:3373
 msgid "Archive name"
 msgstr ""
 
-#: ../src/cocon-files.c:3466
+#: ../src/cocon-files.c:3472
 #, c-format
 msgid "%s, %d item inside"
 msgid_plural "%s, %d items inside"
 msgstr[0] "%s，包含 %d 个项目"
 
-#: ../src/cocon-files.c:3525
+#: ../src/cocon-files.c:3531
 msgid "Could not change the permissions"
 msgstr "无法更改权限"
 
-#: ../src/cocon-files.c:3541
+#: ../src/cocon-files.c:3547
 msgid "Executable"
 msgstr "可执行"
 
-#: ../src/cocon-files.c:3544
+#: ../src/cocon-files.c:3550
 msgid "Allow running it as a program"
 msgstr "允许将其作为程序运行"
 
-#: ../src/cocon-files.c:3566
+#: ../src/cocon-files.c:3572
 msgid "Properties"
 msgstr "属性"
 
-#: ../src/cocon-files.c:3616 ../src/cocon-files.c:5510
+#: ../src/cocon-files.c:3622 ../src/cocon-files.c:5804
 msgid "Type"
 msgstr "类型"
 
-#: ../src/cocon-files.c:3619 ../src/cocon-files.c:3622
-#: ../src/cocon-files.c:3645 ../src/cocon-files.c:5509
+#: ../src/cocon-files.c:3625 ../src/cocon-files.c:3628
+#: ../src/cocon-files.c:3651 ../src/cocon-files.c:5803
 msgid "Size"
 msgstr "大小"
 
-#: ../src/cocon-files.c:3622 ../src/cocon-files.c:3645
+#: ../src/cocon-files.c:3628 ../src/cocon-files.c:3651
 msgid "Computing…"
 msgstr "正在计算…"
 
-#: ../src/cocon-files.c:3625
+#: ../src/cocon-files.c:3631
 msgid "Link to"
 msgstr "链接至"
 
-#: ../src/cocon-files.c:3626
+#: ../src/cocon-files.c:3632
 msgid "Location"
 msgstr "位置"
 
-#: ../src/cocon-files.c:3627
+#: ../src/cocon-files.c:3633
 msgid "Original location"
 msgstr "原始位置"
 
-#: ../src/cocon-files.c:3629 ../src/cocon-files.c:5511
+#: ../src/cocon-files.c:3635 ../src/cocon-files.c:5805
 msgid "Modified"
 msgstr "修改时间"
 
-#: ../src/cocon-files.c:3630
+#: ../src/cocon-files.c:3636
 msgid "Permissions"
 msgstr "权限"
 
-#: ../src/cocon-files.c:3732
+#: ../src/cocon-files.c:3738
 msgid "Could not open as root"
 msgstr "无法以 root 身份打开"
 
-#: ../src/cocon-files.c:3819
+#: ../src/cocon-files.c:3825
 msgid "Could not take a screenshot"
 msgstr "无法截取屏幕"
 
-#: ../src/cocon-files.c:3905
+#: ../src/cocon-files.c:3911
 msgid "_Restore"
 msgstr "还原(_R)"
 
-#: ../src/cocon-files.c:3907
+#: ../src/cocon-files.c:3913
 msgid "_Delete Permanently"
 msgstr "永久删除(_D)"
 
-#: ../src/cocon-files.c:3909 ../src/cocon-files.c:3956
-#: ../src/cocon-files.c:4007
+#: ../src/cocon-files.c:3915 ../src/cocon-files.c:3962
+#: ../src/cocon-files.c:4013
 msgid "_Properties"
 msgstr "属性(_P)"
 
-#: ../src/cocon-files.c:3914
+#: ../src/cocon-files.c:3920
 msgid "_Open"
 msgstr "打开(_O)"
 
-#: ../src/cocon-files.c:3916
+#: ../src/cocon-files.c:3922
 msgid "Open in New _Window"
 msgstr "在新窗口打开(_W)"
 
-#: ../src/cocon-files.c:3918
+#: ../src/cocon-files.c:3924
 msgid "Open _With"
 msgstr "打开方式(_W)"
 
-#: ../src/cocon-files.c:3938
+#: ../src/cocon-files.c:3944
 msgid "Other _Application…"
 msgstr "其他应用程序(_A)…"
 
-#: ../src/cocon-files.c:3943
+#: ../src/cocon-files.c:3949
 msgid "E_xtract Here"
 msgstr "解压到此处(_X)"
 
-#: ../src/cocon-files.c:3945
+#: ../src/cocon-files.c:3951
 msgid "Compr_ess…"
 msgstr ""
 
-#: ../src/cocon-files.c:3947
+#: ../src/cocon-files.c:3953 ../src/cocon-files.c:5679
 msgid "Cu_t"
 msgstr "剪切(_T)"
 
-#: ../src/cocon-files.c:3948
+#: ../src/cocon-files.c:3954 ../src/cocon-files.c:5680
 msgid "_Copy"
 msgstr "复制(_C)"
 
-#: ../src/cocon-files.c:3950
+#: ../src/cocon-files.c:3956
 msgid "_Paste Into Folder"
 msgstr "粘贴到文件夹(_P)"
 
-#: ../src/cocon-files.c:3953
+#: ../src/cocon-files.c:3959
 msgid "Rena_me…"
 msgstr "重命名(_M)…"
 
-#: ../src/cocon-files.c:3954
+#: ../src/cocon-files.c:3960
 msgid "Move to T_rash"
 msgstr "移至回收站(_R)"
 
-#: ../src/cocon-files.c:3964 ../src/cocon-files.c:3991
-#: ../src/cocon-files.c:5397
+#: ../src/cocon-files.c:3970 ../src/cocon-files.c:3997
+#: ../src/cocon-files.c:5627 ../src/cocon-files.c:5667
 msgid "New _Folder…"
 msgstr "新建文件夹(_F)…"
 
-#: ../src/cocon-files.c:3966 ../src/cocon-files.c:3993
-#: ../src/cocon-files.c:5398
+#: ../src/cocon-files.c:3972 ../src/cocon-files.c:3999
+#: ../src/cocon-files.c:5628 ../src/cocon-files.c:5668
 msgid "New _Empty File…"
 msgstr "新建空文件(_E)…"
 
-#: ../src/cocon-files.c:3967 ../src/cocon-files.c:3994
+#: ../src/cocon-files.c:3973 ../src/cocon-files.c:4000
+#: ../src/cocon-files.c:5681
 msgid "_Paste"
 msgstr "粘贴(_P)"
 
-#: ../src/cocon-files.c:3968 ../src/cocon-files.c:3996
+#: ../src/cocon-files.c:3974 ../src/cocon-files.c:4002
+#: ../src/cocon-files.c:5682
 msgid "Select _All"
 msgstr "全选(_A)"
 
-#: ../src/cocon-files.c:3970 ../src/cocon-files.c:4004
-#: ../src/cocon-files.c:5400
+#: ../src/cocon-files.c:3976 ../src/cocon-files.c:4010
+#: ../src/cocon-files.c:5630 ../src/cocon-files.c:5670
 msgid "Open _Terminal Here"
 msgstr "在此处打开终端(_T)"
 
-#: ../src/cocon-files.c:3975
+#: ../src/cocon-files.c:3981
 msgid "Add a _Desktop"
 msgstr "添加一个桌面(_D)"
 
-#: ../src/cocon-files.c:3977
+#: ../src/cocon-files.c:3983
 msgid "_Remove a Desktop"
 msgstr "移除一个桌面(_R)"
 
-#: ../src/cocon-files.c:3980
+#: ../src/cocon-files.c:3986
 msgid "Desktop _Background…"
 msgstr "桌面背景(_B)…"
 
-#: ../src/cocon-files.c:3982
+#: ../src/cocon-files.c:3988
 msgid "Take a _Screenshot…"
 msgstr "截屏(_S)…"
 
-#: ../src/cocon-files.c:3997 ../src/cocon-files.c:5413
+#: ../src/cocon-files.c:4003 ../src/cocon-files.c:5643
+#: ../src/cocon-files.c:5689
 msgid "Show _Hidden Files"
 msgstr "显示隐藏文件(_H)"
 
-#: ../src/cocon-files.c:4006 ../src/cocon-files.c:5402
+#: ../src/cocon-files.c:4012 ../src/cocon-files.c:5632
+#: ../src/cocon-files.c:5672
 msgid "Open as _Root"
 msgstr "以 root 身份打开(_R)"
 
 #. TRANSLATORS: %s is a size, "16 GB Volume"
-#: ../src/cocon-files.c:4814
+#: ../src/cocon-files.c:4932
 #, c-format
 msgid "%s Volume"
 msgstr ""
 
-#: ../src/cocon-files.c:4816
+#: ../src/cocon-files.c:4934
+msgid "Internal disk"
+msgstr ""
+
+#: ../src/cocon-files.c:4934
 msgid "USB drive"
 msgstr ""
 
-#: ../src/cocon-files.c:4964 ../src/cocon-files.c:4979
+#: ../src/cocon-files.c:5136 ../src/cocon-files.c:5154
 msgid "Could not mount the drive"
 msgstr ""
 
-#: ../src/cocon-files.c:4965 ../src/cocon-files.c:4980
+#: ../src/cocon-files.c:5137 ../src/cocon-files.c:5155
 msgid "Could not unmount the drive"
 msgstr ""
 
-#: ../src/cocon-files.c:5028
+#: ../src/cocon-files.c:5205
 msgid "Unmount"
 msgstr ""
 
-#: ../src/cocon-files.c:5344
+#: ../src/cocon-files.c:5560
 msgid "Simple and fast file manager for SliTaz"
 msgstr "SliTaz 的轻巧快速文件管理器"
 
-#: ../src/cocon-files.c:5382
+#: ../src/cocon-files.c:5612
 msgid "Zoom Out"
 msgstr "缩小"
 
-#: ../src/cocon-files.c:5386
+#: ../src/cocon-files.c:5616
 msgid "Zoom In"
 msgstr "放大"
 
-#: ../src/cocon-files.c:5399
+#: ../src/cocon-files.c:5629 ../src/cocon-files.c:5669
 msgid "New _Window"
 msgstr "新建窗口(_W)"
 
-#: ../src/cocon-files.c:5407
+#: ../src/cocon-files.c:5637 ../src/cocon-files.c:5715
 msgid "Add to _Bookmarks"
 msgstr ""
 
-#: ../src/cocon-files.c:5408
+#: ../src/cocon-files.c:5638 ../src/cocon-files.c:5710
 msgid "Connect to _Server…"
 msgstr ""
 
-#: ../src/cocon-files.c:5418
+#: ../src/cocon-files.c:5648 ../src/cocon-files.c:5692
 msgid "Sort by _Name"
 msgstr "按名称排序(_N)"
 
-#: ../src/cocon-files.c:5419
+#: ../src/cocon-files.c:5649 ../src/cocon-files.c:5693
 msgid "Sort by _Size"
 msgstr "按大小排序(_S)"
 
-#: ../src/cocon-files.c:5420
+#: ../src/cocon-files.c:5650 ../src/cocon-files.c:5694
 msgid "Sort by _Date"
 msgstr "按日期排序(_D)"
 
-#: ../src/cocon-files.c:5421
+#: ../src/cocon-files.c:5651 ../src/cocon-files.c:5695
 msgid "Sort by _Type"
 msgstr "按类型排序(_T)"
 
-#: ../src/cocon-files.c:5422
+#: ../src/cocon-files.c:5652 ../src/cocon-files.c:5696
 msgid "_Reversed Order"
 msgstr "反向排序(_R)"
 
-#: ../src/cocon-files.c:5427
+#: ../src/cocon-files.c:5657 ../src/cocon-files.c:5720
 msgid "_About Cocon Files"
 msgstr "关于 Cocon 文件管理器(_A)"
 
-#: ../src/cocon-files.c:5508
-msgid "Name"
-msgstr "名称"
+#: ../src/cocon-files.c:5673
+msgid "Close _Window"
+msgstr ""
 
-#: ../src/cocon-files.c:5625
+#: ../src/cocon-files.c:5674
+msgid "Close _All Windows"
+msgstr ""
+
+#: ../src/cocon-files.c:5675
+msgid "_File"
+msgstr ""
+
+#: ../src/cocon-files.c:5683
+msgid "_Edit"
+msgstr ""
+
+#: ../src/cocon-files.c:5687
+msgid "Grid View"
+msgstr ""
+
+#: ../src/cocon-files.c:5688
+msgid "List View"
+msgstr ""
+
+#: ../src/cocon-files.c:5690
+msgid "Reload"
+msgstr ""
+
+#: ../src/cocon-files.c:5697
+msgid "_Sort"
+msgstr ""
+
+#: ../src/cocon-files.c:5699
+msgid "Zoom _In"
+msgstr ""
+
+#: ../src/cocon-files.c:5700
+msgid "Zoom _Out"
+msgstr ""
+
+#: ../src/cocon-files.c:5701
+msgid "Show _Menubar"
+msgstr ""
+
+#: ../src/cocon-files.c:5702
+msgid "_View"
+msgstr ""
+
+#: ../src/cocon-files.c:5706 ../src/cocon-files.c:5920
 msgid "Back"
 msgstr "后退"
 
-#: ../src/cocon-files.c:5626
+#: ../src/cocon-files.c:5707 ../src/cocon-files.c:5921
 msgid "Forward"
 msgstr "前进"
 
-#: ../src/cocon-files.c:5658
+#: ../src/cocon-files.c:5708
+msgid "Parent Folder"
+msgstr ""
+
+#: ../src/cocon-files.c:5711
+msgid "_Go"
+msgstr ""
+
+#: ../src/cocon-files.c:5716
+msgid "_Bookmarks"
+msgstr ""
+
+#: ../src/cocon-files.c:5721
+msgid "_Help"
+msgstr ""
+
+#: ../src/cocon-files.c:5802
+msgid "Name"
+msgstr "名称"
+
+#: ../src/cocon-files.c:5953
 msgid "Grid or list (Ctrl+1, Ctrl+2)"
 msgstr "网格或列表（Ctrl+1、Ctrl+2）"
 
-#: ../src/cocon-files.c:5664
+#: ../src/cocon-files.c:5959
 msgid "Search (Ctrl+F)"
 msgstr "搜索（Ctrl+F）"
 
-#: ../src/cocon-files.c:5673
+#: ../src/cocon-files.c:5968
 msgid "Root"
 msgstr "管理员模式"
 
-#: ../src/cocon-files.c:6348
+#: ../src/cocon-files.c:6657
 msgid "Desktop"
 msgstr "桌面"
 
-#: ../src/cocon-files.c:6468
+#: ../src/cocon-files.c:6777
 msgid "Could not open the preferences"
 msgstr "无法打开首选项"
 
-#: ../src/cocon-files.c:6628
+#: ../src/cocon-files.c:6937
 msgid "Show the desktop icons and the wallpaper"
 msgstr "显示桌面图标和壁纸"

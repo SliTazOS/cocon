@@ -99,16 +99,16 @@ enum { ANS_NONE, ANS_SKIP, ANS_RENAME, ANS_REPLACE, ANS_CANCEL };
 /* ---------- state ---------- */
 
 static struct {
-    gboolean list_view, show_hidden, sort_desc;
+    gboolean list_view, show_hidden, sort_desc, show_menubar;
     int icon_size, sort, width, height, sidebar;
     char *archive;      /* last format of a new archive, ".tar.gz" */
     char *terminal;
-} cfg = { FALSE, FALSE, FALSE, 64, SORT_NAME, 960, 620, 190, NULL, NULL };
+} cfg = { FALSE, FALSE, FALSE, TRUE, 64, SORT_NAME, 960, 620, 190, NULL, NULL };
 
 typedef struct Win Win;
 struct Win {
     guint id;
-    GtkWidget *window, *back_btn, *fwd_btn, *path_stack, *pathbar, *location;
+    GtkWidget *window, *menubar, *back_btn, *fwd_btn, *path_stack, *pathbar, *location;
     GtkWidget *search_btn, *search_bar, *search_entry, *view_img;
     GtkWidget *paned, *sidebar, *stack, *icon_sw, *list_sw;
     GtkWidget *icon_view, *tree_view, *status, *empty, *ops_box;
@@ -233,6 +233,8 @@ static void cfg_load(void) {
         }
         cfg.show_hidden = g_key_file_get_boolean(kf, "files", "show-hidden", NULL);
         cfg.sort_desc = g_key_file_get_boolean(kf, "files", "sort-reversed", NULL);
+        cfg.show_menubar = !g_key_file_has_key(kf, "files", "show-menubar", NULL)
+                         || g_key_file_get_boolean(kf, "files", "show-menubar", NULL);
         cfg.icon_size = kf_int(kf, "icon-size", cfg.icon_size);
         cfg.width = kf_int(kf, "width", cfg.width);
         cfg.height = kf_int(kf, "height", cfg.height);
@@ -266,6 +268,7 @@ static void cfg_save(void) {
     g_key_file_set_string(kf, "files", "sort", sort_names[cfg.sort]);
     g_key_file_set_boolean(kf, "files", "sort-reversed", cfg.sort_desc);
     g_key_file_set_boolean(kf, "files", "show-hidden", cfg.show_hidden);
+    g_key_file_set_boolean(kf, "files", "show-menubar", cfg.show_menubar);
     g_key_file_set_integer(kf, "files", "icon-size", cfg.icon_size);
     g_key_file_set_integer(kf, "files", "width", cfg.width);
     g_key_file_set_integer(kf, "files", "height", cfg.height);
@@ -4032,6 +4035,17 @@ static void set_hidden(gboolean on) {
     }
 }
 
+static void set_menubar(gboolean on) {
+    cfg.show_menubar = on;
+    for (GList *l = wins; l; l = l->next) {
+        Win *w = l->data;
+        if (w->desktop)
+            continue;
+        action_state(w, "menubar", g_variant_new_boolean(on));
+        gtk_widget_set_visible(w->menubar, on);
+    }
+}
+
 static void set_sort(int sort, gboolean desc) {
     cfg.sort = sort;
     cfg.sort_desc = desc;
@@ -5383,6 +5397,7 @@ static gboolean on_key(GtkWidget *win, GdkEventKey *ev, Win *w) {
                 !gtk_search_bar_get_search_mode(GTK_SEARCH_BAR(w->search_bar)));
             return TRUE;
         case GDK_KEY_h: set_hidden(!cfg.show_hidden); return TRUE;
+        case GDK_KEY_m: set_menubar(!cfg.show_menubar); return TRUE;
         case GDK_KEY_n: win_new(w->dir); return TRUE;
         case GDK_KEY_w: gtk_window_close(GTK_WINDOW(win)); return TRUE;
         case GDK_KEY_q:
@@ -5482,11 +5497,43 @@ static void a_terminal(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (vo
 static void a_root(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; act_root(d); }
 static void a_zoom_in(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; (void)d; zoom(1); }
 static void a_zoom_out(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; (void)d; zoom(-1); }
+static void a_back(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; go_back(d); }
+static void a_forward(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; go_forward(d); }
+static void a_parent(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; go_up(d); }
+static void a_home(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; go_home(d); }
+static void a_reload(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; load_dir(d); }
+static void a_cut(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; clip_set(d, TRUE); }
+static void a_copy(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; clip_set(d, FALSE); }
+static void a_paste(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; paste_into(d, ((Win *)d)->dir); }
+static void a_select_all(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; sel_all(d); }
+static void a_close_window(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a;
+    (void)v;
+    gtk_window_close(GTK_WINDOW(((Win *)d)->window));
+}
+static void a_close_all(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a;
+    (void)v;
+    for (GList *l = g_list_copy(wins), *i = l; i; i = i->next) {
+        Win *w = i->data;
+        if (!w->desktop)
+            gtk_window_close(GTK_WINDOW(w->window));
+    }
+    g_list_free(l);
+}
+static void a_view_grid(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; set_view(d, FALSE); }
+static void a_view_list(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; set_view(d, TRUE); }
 
 static void a_hidden(GSimpleAction *a, GVariant *v, gpointer d) {
     (void)a;
     (void)d;
     set_hidden(g_variant_get_boolean(v));
+}
+
+static void a_menubar(GSimpleAction *a, GVariant *v, gpointer d) {
+    (void)a;
+    (void)d;
+    set_menubar(g_variant_get_boolean(v));
 }
 
 static void a_sort(GSimpleAction *a, GVariant *v, gpointer d) {
@@ -5533,9 +5580,23 @@ static const GActionEntry win_actions[] = {
     { "new-window", a_new_window, NULL, NULL, NULL, { 0 } },
     { "terminal", a_terminal, NULL, NULL, NULL, { 0 } },
     { "root", a_root, NULL, NULL, NULL, { 0 } },
+    { "back", a_back, NULL, NULL, NULL, { 0 } },
+    { "forward", a_forward, NULL, NULL, NULL, { 0 } },
+    { "parent", a_parent, NULL, NULL, NULL, { 0 } },
+    { "home", a_home, NULL, NULL, NULL, { 0 } },
+    { "reload", a_reload, NULL, NULL, NULL, { 0 } },
+    { "cut", a_cut, NULL, NULL, NULL, { 0 } },
+    { "copy", a_copy, NULL, NULL, NULL, { 0 } },
+    { "paste", a_paste, NULL, NULL, NULL, { 0 } },
+    { "select-all", a_select_all, NULL, NULL, NULL, { 0 } },
+    { "close-window", a_close_window, NULL, NULL, NULL, { 0 } },
+    { "close-all", a_close_all, NULL, NULL, NULL, { 0 } },
+    { "view-grid", a_view_grid, NULL, NULL, NULL, { 0 } },
+    { "view-list", a_view_list, NULL, NULL, NULL, { 0 } },
     { "zoom-in", a_zoom_in, NULL, NULL, NULL, { 0 } },
     { "zoom-out", a_zoom_out, NULL, NULL, NULL, { 0 } },
     { "hidden", NULL, NULL, "false", a_hidden, { 0 } },
+    { "menubar", NULL, NULL, "true", a_menubar, { 0 } },
     { "sort", NULL, "s", "'name'", a_sort, { 0 } },
     { "reverse", NULL, NULL, "false", a_reverse, { 0 } },
     { "about", a_about, NULL, NULL, NULL, { 0 } },
@@ -5597,6 +5658,70 @@ static GMenuModel *header_menu(void) {
     g_menu_append_section(m, NULL, G_MENU_MODEL(s));
     g_object_unref(s);
     return G_MENU_MODEL(m);
+}
+
+static GMenuModel *menubar_model(void) {
+    GMenu *bar = g_menu_new(), *menu, *sort;
+
+    menu = g_menu_new();
+    g_menu_append(menu, _("New _Folder…"), "win.new-folder");
+    g_menu_append(menu, _("New _Empty File…"), "win.new-file");
+    g_menu_append(menu, _("New _Window"), "win.new-window");
+    g_menu_append(menu, _("Open _Terminal Here"), "win.terminal");
+    if (can_root())
+        g_menu_append(menu, _("Open as _Root"), "win.root");
+    g_menu_append(menu, _("Close _Window"), "win.close-window");
+    g_menu_append(menu, _("Close _All Windows"), "win.close-all");
+    g_menu_append_submenu(bar, _("_File"), G_MENU_MODEL(menu));
+    g_object_unref(menu);
+
+    menu = g_menu_new();
+    g_menu_append(menu, _("Cu_t"), "win.cut");
+    g_menu_append(menu, _("_Copy"), "win.copy");
+    g_menu_append(menu, _("_Paste"), "win.paste");
+    g_menu_append(menu, _("Select _All"), "win.select-all");
+    g_menu_append_submenu(bar, _("_Edit"), G_MENU_MODEL(menu));
+    g_object_unref(menu);
+
+    menu = g_menu_new();
+    g_menu_append(menu, _("Grid View"), "win.view-grid");
+    g_menu_append(menu, _("List View"), "win.view-list");
+    g_menu_append(menu, _("Show _Hidden Files"), "win.hidden");
+    g_menu_append(menu, _("Reload"), "win.reload");
+    sort = g_menu_new();
+    g_menu_append(sort, _("Sort by _Name"), "win.sort::name");
+    g_menu_append(sort, _("Sort by _Size"), "win.sort::size");
+    g_menu_append(sort, _("Sort by _Date"), "win.sort::mtime");
+    g_menu_append(sort, _("Sort by _Type"), "win.sort::type");
+    g_menu_append(sort, _("_Reversed Order"), "win.reverse");
+    g_menu_append_submenu(menu, _("_Sort"), G_MENU_MODEL(sort));
+    g_object_unref(sort);
+    g_menu_append(menu, _("Zoom _In"), "win.zoom-in");
+    g_menu_append(menu, _("Zoom _Out"), "win.zoom-out");
+    g_menu_append(menu, _("Show _Menubar"), "win.menubar");
+    g_menu_append_submenu(bar, _("_View"), G_MENU_MODEL(menu));
+    g_object_unref(menu);
+
+    menu = g_menu_new();
+    g_menu_append(menu, _("Back"), "win.back");
+    g_menu_append(menu, _("Forward"), "win.forward");
+    g_menu_append(menu, _("Parent Folder"), "win.parent");
+    g_menu_append(menu, _("Home"), "win.home");
+    g_menu_append(menu, _("Connect to _Server…"), "win.connect");
+    g_menu_append_submenu(bar, _("_Go"), G_MENU_MODEL(menu));
+    g_object_unref(menu);
+
+    menu = g_menu_new();
+    g_menu_append(menu, _("Add to _Bookmarks"), "win.bookmark");
+    g_menu_append_submenu(bar, _("_Bookmarks"), G_MENU_MODEL(menu));
+    g_object_unref(menu);
+
+    menu = g_menu_new();
+    g_menu_append(menu, _("_About Cocon Files"), "win.about");
+    g_menu_append_submenu(bar, _("_Help"), G_MENU_MODEL(menu));
+    g_object_unref(menu);
+
+    return G_MENU_MODEL(bar);
 }
 
 /* ---------- window ---------- */
@@ -5782,6 +5907,7 @@ static Win *win_new(GFile *loc) {
     g_action_map_add_action_entries(G_ACTION_MAP(w->window), win_actions,
                                     G_N_ELEMENTS(win_actions), w);
     action_state(w, "hidden", g_variant_new_boolean(cfg.show_hidden));
+    action_state(w, "menubar", g_variant_new_boolean(cfg.show_menubar));
     action_state(w, "sort", g_variant_new_string(sort_names[cfg.sort]));
     action_state(w, "reverse", g_variant_new_boolean(cfg.sort_desc));
 
@@ -5843,6 +5969,10 @@ static Win *win_new(GFile *loc) {
         gtk_style_context_add_class(gtk_widget_get_style_context(rb), "cocon-root");
         gtk_box_pack_start(GTK_BOX(vbox), rb, FALSE, FALSE, 0);
     }
+    GMenuModel *bar_model = menubar_model();
+    w->menubar = gtk_menu_bar_new_from_model(bar_model);
+    g_object_unref(bar_model);
+    gtk_box_pack_start(GTK_BOX(vbox), w->menubar, FALSE, FALSE, 0);
     w->search_bar = gtk_search_bar_new();
     w->search_entry = gtk_search_entry_new();
     gtk_entry_set_width_chars(GTK_ENTRY(w->search_entry), 36);
@@ -5925,6 +6055,7 @@ static Win *win_new(GFile *loc) {
     wins = g_list_append(wins, w);
 
     gtk_widget_show_all(w->window);
+    gtk_widget_set_visible(w->menubar, cfg.show_menubar);
     gtk_widget_hide(w->ops_box);
     gtk_widget_hide(w->empty);
     gtk_widget_hide(w->trash_bar);
@@ -6231,6 +6362,7 @@ static void cfg_reload(void) {
     if (dbg())
         g_printerr("cocon-files: files.conf changed, icon size %d\n", cfg.icon_size);
     set_hidden(cfg.show_hidden);
+    set_menubar(cfg.show_menubar);
     set_sort(cfg.sort, cfg.sort_desc);
     if (cfg.icon_size != size)
         for (GList *l = wins; l; l = l->next)

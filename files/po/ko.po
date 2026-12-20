@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 03:06+0100\n"
+"POT-Creation-Date: 2026-12-20 19:18+0000\n"
 "PO-Revision-Date: 2026-12-05 20:00+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -45,67 +45,67 @@ msgstr "압축 해제 중"
 msgid "Compressing"
 msgstr "압축 중"
 
-#: ../src/cocon-files.c:320 ../src/cocon-files.c:1643 ../src/cocon-files.c:1671
-#: ../src/cocon-files.c:1948 ../src/cocon-files.c:2128
+#: ../src/cocon-files.c:323 ../src/cocon-files.c:1646 ../src/cocon-files.c:1674
+#: ../src/cocon-files.c:1951 ../src/cocon-files.c:2131
 msgid "_Cancel"
 msgstr "취소(_C)"
 
-#: ../src/cocon-files.c:342 ../src/cocon-files.c:1308
+#: ../src/cocon-files.c:345 ../src/cocon-files.c:1311 ../src/cocon-files.c:5709
 msgid "Home"
 msgstr "홈"
 
-#: ../src/cocon-files.c:351 ../src/cocon-files.c:1311 ../src/cocon-files.c:5880
+#: ../src/cocon-files.c:354 ../src/cocon-files.c:1314 ../src/cocon-files.c:6037
 msgid "Trash"
 msgstr "휴지통"
 
-#: ../src/cocon-files.c:421 ../src/cocon-files.c:422
+#: ../src/cocon-files.c:424 ../src/cocon-files.c:425
 msgid "copy"
 msgstr "사본"
 
-#: ../src/cocon-files.c:892 ../src/cocon-files.c:930
+#: ../src/cocon-files.c:895 ../src/cocon-files.c:933
 msgid "Loading…"
 msgstr "불러오는 중…"
 
-#: ../src/cocon-files.c:894 ../src/cocon-files.c:3579
+#: ../src/cocon-files.c:897 ../src/cocon-files.c:3582
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "항목 %d개"
 
-#: ../src/cocon-files.c:912
+#: ../src/cocon-files.c:915
 #, c-format
 msgid "“%s” selected"
 msgstr "“%s” 선택됨"
 
-#: ../src/cocon-files.c:915
+#: ../src/cocon-files.c:918
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
 msgstr[0] "항목 %d개 선택됨"
 
-#: ../src/cocon-files.c:917
+#: ../src/cocon-files.c:920
 #, c-format
 msgid "%d item selected (%s)"
 msgid_plural "%d items selected (%s)"
 msgstr[0] "항목 %d개 선택됨 (%s)"
 
-#: ../src/cocon-files.c:932
+#: ../src/cocon-files.c:935
 msgid "No results"
 msgstr "결과 없음"
 
-#: ../src/cocon-files.c:932
+#: ../src/cocon-files.c:935
 msgid "Folder is empty"
 msgstr "빈 폴더"
 
-#: ../src/cocon-files.c:1467 ../src/cocon-files.c:1651
+#: ../src/cocon-files.c:1470 ../src/cocon-files.c:1654
 msgid "Not connected"
 msgstr "연결되지 않음"
 
-#: ../src/cocon-files.c:1599
+#: ../src/cocon-files.c:1602
 msgid "The server key changed while connecting"
 msgstr "연결 중 서버 키가 변경되었습니다"
 
-#: ../src/cocon-files.c:1617
+#: ../src/cocon-files.c:1620
 #, c-format
 msgid ""
 "The key of %s is not the one known: someone may be in between, or the server "
@@ -116,16 +116,16 @@ msgstr ""
 "나, 서버가 재설치되었을 수 있습니다. 서버 관리자가 새 키가 맞다고 확인해 주"
 "면 ~/.ssh/known_hosts에서 %s의 이전 줄을 삭제하세요."
 
-#: ../src/cocon-files.c:1621 ../src/cocon-files.c:1624
+#: ../src/cocon-files.c:1624 ../src/cocon-files.c:1627
 msgid "The server key changed"
 msgstr "서버 키가 변경되었습니다"
 
-#: ../src/cocon-files.c:1633
+#: ../src/cocon-files.c:1636
 #, c-format
 msgid "First connection to %s"
 msgstr "%s 첫 연결"
 
-#: ../src/cocon-files.c:1640
+#: ../src/cocon-files.c:1643
 #, c-format
 msgid ""
 "The server identifies itself with this key:\n"
@@ -142,19 +142,19 @@ msgstr ""
 "서버 관리자가 알려 준 키와 일치하면 연결하세요. 이후 연결을 위해 이 키를 기억"
 "합니다."
 
-#: ../src/cocon-files.c:1644 ../src/cocon-files.c:1671
+#: ../src/cocon-files.c:1647 ../src/cocon-files.c:1674
 msgid "C_onnect"
 msgstr "연결(_O)"
 
-#: ../src/cocon-files.c:1669
+#: ../src/cocon-files.c:1672
 msgid "Connect to Server"
 msgstr "서버에 연결"
 
-#: ../src/cocon-files.c:1676
+#: ../src/cocon-files.c:1679
 msgid "Server _address"
 msgstr "서버 주소(_A)"
 
-#: ../src/cocon-files.c:1685
+#: ../src/cocon-files.c:1688
 msgid ""
 "SSH servers (sftp://, the default) and ftp://. Add to Bookmarks (Ctrl+D) to "
 "come back later."
@@ -162,489 +162,557 @@ msgstr ""
 "SSH 서버(sftp://, 기본값)와 ftp://를 지원합니다. 나중에 다시 연결하려면 책갈"
 "피에 추가(Ctrl+D)하세요."
 
-#: ../src/cocon-files.c:1705
+#: ../src/cocon-files.c:1708
 msgid "Not a server address"
 msgstr "올바른 서버 주소가 아닙니다"
 
-#: ../src/cocon-files.c:1738
+#: ../src/cocon-files.c:1741
 #, c-format
 msgid "%s on %s"
 msgstr "%2$s의 %1$s"
 
-#: ../src/cocon-files.c:1751
+#: ../src/cocon-files.c:1754
 msgid "Could not add the bookmark"
 msgstr "책갈피를 추가할 수 없습니다"
 
-#: ../src/cocon-files.c:1898
+#: ../src/cocon-files.c:1901
 msgid "Could not open the file"
 msgstr "파일을 열 수 없습니다"
 
-#: ../src/cocon-files.c:1934
+#: ../src/cocon-files.c:1937
 msgid "Could not run the program"
 msgstr "프로그램을 실행할 수 없습니다"
 
-#: ../src/cocon-files.c:1945
+#: ../src/cocon-files.c:1948
 #, c-format
 msgid "Run “%s” or display its content?"
 msgstr "“%s”을(를) 실행할까요, 내용을 볼까요?"
 
-#: ../src/cocon-files.c:1947
+#: ../src/cocon-files.c:1950
 msgid "This text file is executable."
 msgstr "이 텍스트 파일은 실행할 수 있습니다."
 
-#: ../src/cocon-files.c:1948
+#: ../src/cocon-files.c:1951
 msgid "_Display"
 msgstr "보기(_D)"
 
-#: ../src/cocon-files.c:1949
+#: ../src/cocon-files.c:1952
 msgid "_Run"
 msgstr "실행(_R)"
 
-#: ../src/cocon-files.c:2061
+#: ../src/cocon-files.c:2064
 msgid "Could not open a terminal"
 msgstr "터미널을 열 수 없습니다"
 
-#: ../src/cocon-files.c:2121
+#: ../src/cocon-files.c:2124
 #, c-format
 msgid "A folder named “%s” already exists"
 msgstr "“%s” 폴더가 이미 있습니다"
 
-#: ../src/cocon-files.c:2122
+#: ../src/cocon-files.c:2125
 #, c-format
 msgid "A file named “%s” already exists"
 msgstr "“%s” 파일이 이미 있습니다"
 
-#: ../src/cocon-files.c:2123
+#: ../src/cocon-files.c:2126
 #, c-format
 msgid "in %s"
 msgstr "위치: %s"
 
-#: ../src/cocon-files.c:2124
+#: ../src/cocon-files.c:2127
 msgid "Apply to _all"
 msgstr "모두에 적용(_A)"
 
-#: ../src/cocon-files.c:2128 ../src/cocon-files.c:2184
+#: ../src/cocon-files.c:2131 ../src/cocon-files.c:2187
 msgid "_Skip"
 msgstr "건너뛰기(_S)"
 
-#: ../src/cocon-files.c:2129
+#: ../src/cocon-files.c:2132
 msgid "_Keep Both"
 msgstr "둘 다 유지(_K)"
 
-#: ../src/cocon-files.c:2130
+#: ../src/cocon-files.c:2133
 msgid "_Merge"
 msgstr "합치기(_M)"
 
-#: ../src/cocon-files.c:2130
+#: ../src/cocon-files.c:2133
 msgid "_Replace"
 msgstr "바꾸기(_R)"
 
-#: ../src/cocon-files.c:2174
+#: ../src/cocon-files.c:2177
 #, c-format
 msgid "Wrong password for “%s”"
 msgstr "“%s”의 비밀번호가 틀렸습니다"
 
-#: ../src/cocon-files.c:2174
+#: ../src/cocon-files.c:2177
 #, c-format
 msgid "“%s” is protected by a password"
 msgstr "“%s”은(는) 비밀번호로 보호되어 있습니다"
 
-#: ../src/cocon-files.c:2177
+#: ../src/cocon-files.c:2180
 msgid "Enter the password to extract it."
 msgstr "압축을 풀려면 비밀번호를 입력하세요."
 
-#: ../src/cocon-files.c:2184
+#: ../src/cocon-files.c:2187
 msgid "E_xtract"
 msgstr "압축 풀기(_X)"
 
-#: ../src/cocon-files.c:2472
+#: ../src/cocon-files.c:2475
 msgid "Cannot extract this file"
 msgstr "이 파일의 압축을 풀 수 없습니다"
 
-#: ../src/cocon-files.c:2505 ../src/cocon-files.c:2605
-#: ../src/cocon-files.c:2644 ../src/cocon-files.c:2829
+#: ../src/cocon-files.c:2508 ../src/cocon-files.c:2608
+#: ../src/cocon-files.c:2647 ../src/cocon-files.c:2832
 msgid "The operation failed"
 msgstr "작업에 실패했습니다"
 
-#: ../src/cocon-files.c:2721
+#: ../src/cocon-files.c:2724
 msgid "Cannot copy a folder into itself"
 msgstr "폴더를 자기 자신 안으로 복사할 수 없습니다"
 
-#: ../src/cocon-files.c:2733
+#: ../src/cocon-files.c:2736
 msgid "Cannot move a folder into itself"
 msgstr "폴더를 자기 자신 안으로 옮길 수 없습니다"
 
-#: ../src/cocon-files.c:2784
+#: ../src/cocon-files.c:2787
 msgid "Cancel"
 msgstr "취소"
 
-#: ../src/cocon-files.c:2826
+#: ../src/cocon-files.c:2829
 #, c-format
 msgid "%d error during the operation"
 msgid_plural "%d errors during the operation"
 msgstr[0] "작업 중 오류 %d개"
 
-#: ../src/cocon-files.c:2836
+#: ../src/cocon-files.c:2839
 #, c-format
 msgid "%d item cannot be moved to the trash. Delete it permanently?"
 msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
 msgstr[0] "항목 %d개를 휴지통으로 옮길 수 없습니다. 완전히 삭제할까요?"
 
-#: ../src/cocon-files.c:2838 ../src/cocon-files.c:2887
-#: ../src/cocon-files.c:2931
+#: ../src/cocon-files.c:2841 ../src/cocon-files.c:2890
+#: ../src/cocon-files.c:2934
 msgid "Deleted items cannot be recovered."
 msgstr "삭제한 항목은 되살릴 수 없습니다."
 
-#: ../src/cocon-files.c:2838 ../src/cocon-files.c:2888
+#: ../src/cocon-files.c:2841 ../src/cocon-files.c:2891
 msgid "_Delete"
 msgstr "삭제(_D)"
 
-#: ../src/cocon-files.c:2884
+#: ../src/cocon-files.c:2887
 #, c-format
 msgid "Permanently delete “%s”?"
 msgstr "“%s”을(를) 완전히 삭제할까요?"
 
-#: ../src/cocon-files.c:2885
+#: ../src/cocon-files.c:2888
 #, c-format
 msgid "Permanently delete %d item?"
 msgid_plural "Permanently delete %d items?"
 msgstr[0] "항목 %d개를 완전히 삭제할까요?"
 
-#: ../src/cocon-files.c:2906
+#: ../src/cocon-files.c:2909
 msgid "Could not restore the item"
 msgstr "항목을 되살릴 수 없습니다"
 
-#: ../src/cocon-files.c:2930
+#: ../src/cocon-files.c:2933
 msgid "Empty the trash?"
 msgstr "휴지통을 비울까요?"
 
-#: ../src/cocon-files.c:2931 ../src/cocon-files.c:3990
-#: ../src/cocon-files.c:5881
+#: ../src/cocon-files.c:2934 ../src/cocon-files.c:3993
+#: ../src/cocon-files.c:6038
 msgid "_Empty Trash"
 msgstr "휴지통 비우기(_E)"
 
-#: ../src/cocon-files.c:3118 ../src/cocon-files.c:3313
+#: ../src/cocon-files.c:3121 ../src/cocon-files.c:3316
 msgid "Please enter a valid name."
 msgstr "올바른 이름을 입력하세요."
 
-#: ../src/cocon-files.c:3120 ../src/cocon-files.c:3315
+#: ../src/cocon-files.c:3123 ../src/cocon-files.c:3318
 msgid "Names cannot contain “/”."
 msgstr "이름에 “/”는 쓸 수 없습니다."
 
-#: ../src/cocon-files.c:3126 ../src/cocon-files.c:3323
+#: ../src/cocon-files.c:3129 ../src/cocon-files.c:3326
 #, c-format
 msgid "“%s” already exists."
 msgstr "“%s”이(가) 이미 있습니다."
 
-#: ../src/cocon-files.c:3224
+#: ../src/cocon-files.c:3227
 msgid "Folder name"
 msgstr "폴더 이름"
 
-#: ../src/cocon-files.c:3225
+#: ../src/cocon-files.c:3228
 msgid "File name"
 msgstr "파일 이름"
 
-#: ../src/cocon-files.c:3225
+#: ../src/cocon-files.c:3228
 msgid "Rename"
 msgstr "이름 바꾸기"
 
-#: ../src/cocon-files.c:3232 ../src/cocon-files.c:3384
+#: ../src/cocon-files.c:3235 ../src/cocon-files.c:3387
 msgid "C_reate"
 msgstr "만들기(_R)"
 
-#: ../src/cocon-files.c:3232
+#: ../src/cocon-files.c:3235
 msgid "_Rename"
 msgstr "이름 바꾸기(_R)"
 
-#: ../src/cocon-files.c:3276
+#: ../src/cocon-files.c:3279
 msgid "New Folder"
 msgstr "새 폴더"
 
-#: ../src/cocon-files.c:3276
+#: ../src/cocon-files.c:3279
 msgid "New File"
 msgstr "새 파일"
 
-#: ../src/cocon-files.c:3355
+#: ../src/cocon-files.c:3358
 msgid "Archive"
 msgstr "압축 파일"
 
-#: ../src/cocon-files.c:3370
+#: ../src/cocon-files.c:3373
 msgid "Archive name"
 msgstr "압축 파일 이름"
 
-#: ../src/cocon-files.c:3469
+#: ../src/cocon-files.c:3472
 #, c-format
 msgid "%s, %d item inside"
 msgid_plural "%s, %d items inside"
 msgstr[0] "%s, 항목 %d개 포함"
 
-#: ../src/cocon-files.c:3528
+#: ../src/cocon-files.c:3531
 msgid "Could not change the permissions"
 msgstr "권한을 바꿀 수 없습니다"
 
-#: ../src/cocon-files.c:3544
+#: ../src/cocon-files.c:3547
 msgid "Executable"
 msgstr "실행 파일"
 
-#: ../src/cocon-files.c:3547
+#: ../src/cocon-files.c:3550
 msgid "Allow running it as a program"
 msgstr "프로그램으로 실행 허용"
 
-#: ../src/cocon-files.c:3569
+#: ../src/cocon-files.c:3572
 msgid "Properties"
 msgstr "속성"
 
-#: ../src/cocon-files.c:3619 ../src/cocon-files.c:5652
+#: ../src/cocon-files.c:3622 ../src/cocon-files.c:5804
 msgid "Type"
 msgstr "종류"
 
-#: ../src/cocon-files.c:3622 ../src/cocon-files.c:3625
-#: ../src/cocon-files.c:3648 ../src/cocon-files.c:5651
+#: ../src/cocon-files.c:3625 ../src/cocon-files.c:3628
+#: ../src/cocon-files.c:3651 ../src/cocon-files.c:5803
 msgid "Size"
 msgstr "크기"
 
-#: ../src/cocon-files.c:3625 ../src/cocon-files.c:3648
+#: ../src/cocon-files.c:3628 ../src/cocon-files.c:3651
 msgid "Computing…"
 msgstr "계산 중…"
 
-#: ../src/cocon-files.c:3628
+#: ../src/cocon-files.c:3631
 msgid "Link to"
 msgstr "링크 대상"
 
-#: ../src/cocon-files.c:3629
+#: ../src/cocon-files.c:3632
 msgid "Location"
 msgstr "위치"
 
-#: ../src/cocon-files.c:3630
+#: ../src/cocon-files.c:3633
 msgid "Original location"
 msgstr "원래 위치"
 
-#: ../src/cocon-files.c:3632 ../src/cocon-files.c:5653
+#: ../src/cocon-files.c:3635 ../src/cocon-files.c:5805
 msgid "Modified"
 msgstr "수정한 날짜"
 
-#: ../src/cocon-files.c:3633
+#: ../src/cocon-files.c:3636
 msgid "Permissions"
 msgstr "권한"
 
-#: ../src/cocon-files.c:3735
+#: ../src/cocon-files.c:3738
 msgid "Could not open as root"
 msgstr "root로 열 수 없습니다"
 
-#: ../src/cocon-files.c:3822
+#: ../src/cocon-files.c:3825
 msgid "Could not take a screenshot"
 msgstr "스크린샷을 찍을 수 없습니다"
 
-#: ../src/cocon-files.c:3908
+#: ../src/cocon-files.c:3911
 msgid "_Restore"
 msgstr "되살리기(_R)"
 
-#: ../src/cocon-files.c:3910
+#: ../src/cocon-files.c:3913
 msgid "_Delete Permanently"
 msgstr "완전히 삭제(_D)"
 
-#: ../src/cocon-files.c:3912 ../src/cocon-files.c:3959
-#: ../src/cocon-files.c:4010
+#: ../src/cocon-files.c:3915 ../src/cocon-files.c:3962
+#: ../src/cocon-files.c:4013
 msgid "_Properties"
 msgstr "속성(_P)"
 
-#: ../src/cocon-files.c:3917
+#: ../src/cocon-files.c:3920
 msgid "_Open"
 msgstr "열기(_O)"
 
-#: ../src/cocon-files.c:3919
+#: ../src/cocon-files.c:3922
 msgid "Open in New _Window"
 msgstr "새 창에서 열기(_W)"
 
-#: ../src/cocon-files.c:3921
+#: ../src/cocon-files.c:3924
 msgid "Open _With"
 msgstr "다른 프로그램으로 열기(_W)"
 
-#: ../src/cocon-files.c:3941
+#: ../src/cocon-files.c:3944
 msgid "Other _Application…"
 msgstr "다른 프로그램(_A)…"
 
-#: ../src/cocon-files.c:3946
+#: ../src/cocon-files.c:3949
 msgid "E_xtract Here"
 msgstr "여기에 압축 풀기(_X)"
 
-#: ../src/cocon-files.c:3948
+#: ../src/cocon-files.c:3951
 msgid "Compr_ess…"
 msgstr "압축하기(_E)…"
 
-#: ../src/cocon-files.c:3950
+#: ../src/cocon-files.c:3953 ../src/cocon-files.c:5679
 msgid "Cu_t"
 msgstr "잘라내기(_T)"
 
-#: ../src/cocon-files.c:3951
+#: ../src/cocon-files.c:3954 ../src/cocon-files.c:5680
 msgid "_Copy"
 msgstr "복사(_C)"
 
-#: ../src/cocon-files.c:3953
+#: ../src/cocon-files.c:3956
 msgid "_Paste Into Folder"
 msgstr "폴더에 붙여넣기(_P)"
 
-#: ../src/cocon-files.c:3956
+#: ../src/cocon-files.c:3959
 msgid "Rena_me…"
 msgstr "이름 바꾸기(_M)…"
 
-#: ../src/cocon-files.c:3957
+#: ../src/cocon-files.c:3960
 msgid "Move to T_rash"
 msgstr "휴지통으로 옮기기(_R)"
 
-#: ../src/cocon-files.c:3967 ../src/cocon-files.c:3994
-#: ../src/cocon-files.c:5539
+#: ../src/cocon-files.c:3970 ../src/cocon-files.c:3997
+#: ../src/cocon-files.c:5627 ../src/cocon-files.c:5667
 msgid "New _Folder…"
 msgstr "새 폴더(_F)…"
 
-#: ../src/cocon-files.c:3969 ../src/cocon-files.c:3996
-#: ../src/cocon-files.c:5540
+#: ../src/cocon-files.c:3972 ../src/cocon-files.c:3999
+#: ../src/cocon-files.c:5628 ../src/cocon-files.c:5668
 msgid "New _Empty File…"
 msgstr "새 빈 파일(_E)…"
 
-#: ../src/cocon-files.c:3970 ../src/cocon-files.c:3997
+#: ../src/cocon-files.c:3973 ../src/cocon-files.c:4000
+#: ../src/cocon-files.c:5681
 msgid "_Paste"
 msgstr "붙여넣기(_P)"
 
-#: ../src/cocon-files.c:3971 ../src/cocon-files.c:3999
+#: ../src/cocon-files.c:3974 ../src/cocon-files.c:4002
+#: ../src/cocon-files.c:5682
 msgid "Select _All"
 msgstr "모두 선택(_A)"
 
-#: ../src/cocon-files.c:3973 ../src/cocon-files.c:4007
-#: ../src/cocon-files.c:5542
+#: ../src/cocon-files.c:3976 ../src/cocon-files.c:4010
+#: ../src/cocon-files.c:5630 ../src/cocon-files.c:5670
 msgid "Open _Terminal Here"
 msgstr "여기서 터미널 열기(_T)"
 
-#: ../src/cocon-files.c:3978
+#: ../src/cocon-files.c:3981
 msgid "Add a _Desktop"
 msgstr "데스크톱 추가(_D)"
 
-#: ../src/cocon-files.c:3980
+#: ../src/cocon-files.c:3983
 msgid "_Remove a Desktop"
 msgstr "데스크톱 제거(_R)"
 
-#: ../src/cocon-files.c:3983
+#: ../src/cocon-files.c:3986
 msgid "Desktop _Background…"
 msgstr "바탕화면 배경(_B)…"
 
-#: ../src/cocon-files.c:3985
+#: ../src/cocon-files.c:3988
 msgid "Take a _Screenshot…"
 msgstr "스크린샷 찍기(_S)…"
 
-#: ../src/cocon-files.c:4000 ../src/cocon-files.c:5555
+#: ../src/cocon-files.c:4003 ../src/cocon-files.c:5643
+#: ../src/cocon-files.c:5689
 msgid "Show _Hidden Files"
 msgstr "숨김 파일 보기(_H)"
 
-#: ../src/cocon-files.c:4009 ../src/cocon-files.c:5544
+#: ../src/cocon-files.c:4012 ../src/cocon-files.c:5632
+#: ../src/cocon-files.c:5672
 msgid "Open as _Root"
 msgstr "root로 열기(_R)"
 
 #. TRANSLATORS: %s is a size, "16 GB Volume"
-#: ../src/cocon-files.c:4911
+#: ../src/cocon-files.c:4932
 #, c-format
 msgid "%s Volume"
 msgstr "%s 볼륨"
 
-#: ../src/cocon-files.c:4913
+#: ../src/cocon-files.c:4934
 msgid "Internal disk"
 msgstr "내장 디스크"
 
-#: ../src/cocon-files.c:4913
+#: ../src/cocon-files.c:4934
 msgid "USB drive"
 msgstr "USB 드라이브"
 
-#: ../src/cocon-files.c:5100 ../src/cocon-files.c:5118
+#: ../src/cocon-files.c:5136 ../src/cocon-files.c:5154
 msgid "Could not mount the drive"
 msgstr "드라이브를 마운트할 수 없습니다"
 
-#: ../src/cocon-files.c:5101 ../src/cocon-files.c:5119
+#: ../src/cocon-files.c:5137 ../src/cocon-files.c:5155
 msgid "Could not unmount the drive"
 msgstr "드라이브 마운트를 해제할 수 없습니다"
 
-#: ../src/cocon-files.c:5170
+#: ../src/cocon-files.c:5205
 msgid "Unmount"
 msgstr "마운트 해제"
 
-#: ../src/cocon-files.c:5486
+#: ../src/cocon-files.c:5560
 msgid "Simple and fast file manager for SliTaz"
 msgstr "SliTaz용 간단하고 빠른 파일 관리자"
 
-#: ../src/cocon-files.c:5524
+#: ../src/cocon-files.c:5612
 msgid "Zoom Out"
 msgstr "축소"
 
-#: ../src/cocon-files.c:5528
+#: ../src/cocon-files.c:5616
 msgid "Zoom In"
 msgstr "확대"
 
-#: ../src/cocon-files.c:5541
+#: ../src/cocon-files.c:5629 ../src/cocon-files.c:5669
 msgid "New _Window"
 msgstr "새 창(_W)"
 
-#: ../src/cocon-files.c:5549
+#: ../src/cocon-files.c:5637 ../src/cocon-files.c:5715
 msgid "Add to _Bookmarks"
 msgstr "책갈피에 추가(_B)"
 
-#: ../src/cocon-files.c:5550
+#: ../src/cocon-files.c:5638 ../src/cocon-files.c:5710
 msgid "Connect to _Server…"
 msgstr "서버에 연결(_S)…"
 
-#: ../src/cocon-files.c:5560
+#: ../src/cocon-files.c:5648 ../src/cocon-files.c:5692
 msgid "Sort by _Name"
 msgstr "이름순 정렬(_N)"
 
-#: ../src/cocon-files.c:5561
+#: ../src/cocon-files.c:5649 ../src/cocon-files.c:5693
 msgid "Sort by _Size"
 msgstr "크기순 정렬(_S)"
 
-#: ../src/cocon-files.c:5562
+#: ../src/cocon-files.c:5650 ../src/cocon-files.c:5694
 msgid "Sort by _Date"
 msgstr "날짜순 정렬(_D)"
 
-#: ../src/cocon-files.c:5563
+#: ../src/cocon-files.c:5651 ../src/cocon-files.c:5695
 msgid "Sort by _Type"
 msgstr "종류순 정렬(_T)"
 
-#: ../src/cocon-files.c:5564
+#: ../src/cocon-files.c:5652 ../src/cocon-files.c:5696
 msgid "_Reversed Order"
 msgstr "역순(_R)"
 
-#: ../src/cocon-files.c:5569
+#: ../src/cocon-files.c:5657 ../src/cocon-files.c:5720
 msgid "_About Cocon Files"
 msgstr "Cocon Files 정보(_A)"
 
-#: ../src/cocon-files.c:5650
-msgid "Name"
-msgstr "이름"
+#: ../src/cocon-files.c:5673
+msgid "Close _Window"
+msgstr ""
 
-#: ../src/cocon-files.c:5767
+#: ../src/cocon-files.c:5674
+msgid "Close _All Windows"
+msgstr ""
+
+#: ../src/cocon-files.c:5675
+msgid "_File"
+msgstr ""
+
+#: ../src/cocon-files.c:5683
+msgid "_Edit"
+msgstr ""
+
+#: ../src/cocon-files.c:5687
+msgid "Grid View"
+msgstr ""
+
+#: ../src/cocon-files.c:5688
+msgid "List View"
+msgstr ""
+
+#: ../src/cocon-files.c:5690
+msgid "Reload"
+msgstr ""
+
+#: ../src/cocon-files.c:5697
+msgid "_Sort"
+msgstr ""
+
+#: ../src/cocon-files.c:5699
+msgid "Zoom _In"
+msgstr ""
+
+#: ../src/cocon-files.c:5700
+msgid "Zoom _Out"
+msgstr ""
+
+#: ../src/cocon-files.c:5701
+msgid "Show _Menubar"
+msgstr ""
+
+#: ../src/cocon-files.c:5702
+msgid "_View"
+msgstr ""
+
+#: ../src/cocon-files.c:5706 ../src/cocon-files.c:5920
 msgid "Back"
 msgstr "뒤로"
 
-#: ../src/cocon-files.c:5768
+#: ../src/cocon-files.c:5707 ../src/cocon-files.c:5921
 msgid "Forward"
 msgstr "앞으로"
 
-#: ../src/cocon-files.c:5800
+#: ../src/cocon-files.c:5708
+msgid "Parent Folder"
+msgstr ""
+
+#: ../src/cocon-files.c:5711
+msgid "_Go"
+msgstr ""
+
+#: ../src/cocon-files.c:5716
+msgid "_Bookmarks"
+msgstr ""
+
+#: ../src/cocon-files.c:5721
+msgid "_Help"
+msgstr ""
+
+#: ../src/cocon-files.c:5802
+msgid "Name"
+msgstr "이름"
+
+#: ../src/cocon-files.c:5953
 msgid "Grid or list (Ctrl+1, Ctrl+2)"
 msgstr "격자 또는 목록 (Ctrl+1, Ctrl+2)"
 
-#: ../src/cocon-files.c:5806
+#: ../src/cocon-files.c:5959
 msgid "Search (Ctrl+F)"
 msgstr "검색 (Ctrl+F)"
 
-#: ../src/cocon-files.c:5815
+#: ../src/cocon-files.c:5968
 msgid "Root"
 msgstr "루트"
 
-#: ../src/cocon-files.c:6498
+#: ../src/cocon-files.c:6657
 msgid "Desktop"
 msgstr "바탕화면"
 
-#: ../src/cocon-files.c:6618
+#: ../src/cocon-files.c:6777
 msgid "Could not open the preferences"
 msgstr "설정을 열 수 없습니다"
 
-#: ../src/cocon-files.c:6778
+#: ../src/cocon-files.c:6937
 msgid "Show the desktop icons and the wallpaper"
 msgstr "바탕화면 아이콘과 배경 그림 보기"

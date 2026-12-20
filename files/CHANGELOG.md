@@ -1,6 +1,8 @@
 # cocon-files changelog
 
 ## [Unreleased]
+- Thunar-style menubar with File, Edit, View, Go, Bookmarks and Help menus;
+  toggle it from View or with Ctrl+M, with visibility saved in files.conf.
 - Spanish translation (es).
 - Sidebar: no second line along the window edge (the viewport around the
   places column was framed), visible since the themes pad CSD windows.

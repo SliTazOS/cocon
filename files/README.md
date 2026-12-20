@@ -20,7 +20,9 @@ files/
 ## What it does
 
 - Header bar: back/forward, breadcrumb path bar (keeps the deeper trail
-  when going up), search, grid/list toggle, one small menu.
+  when going up), search, grid/list toggle, one small menu. A traditional
+  File/Edit/View/Go/Bookmarks/Help menubar is also available; toggle it
+  from View or with Ctrl+M.
 - Places sidebar (GtkPlacesSidebar): home, desktop, bookmarks
   (`~/.config/gtk-3.0/bookmarks`, shared with pcmanfm; Add to Bookmarks,
   Ctrl+D), drives, trash, connected servers. No network browsing, by
@@ -138,6 +140,7 @@ or a sidebar place.
 | F2, Ctrl+Shift+N | rename, new folder |
 | Ctrl+H | hidden files |
 | Ctrl+1 / Ctrl+2, Ctrl+= / Ctrl+- / Ctrl+0 | grid / list, zoom |
+| Ctrl+M | show or hide the menubar |
 | F4, Alt+Enter, F5 | terminal, properties, reload |
 | Ctrl+N, Ctrl+W, Ctrl+Q | new window, close, quit all |
 
@@ -145,7 +148,8 @@ or a sidebar place.
 
 `~/.config/cocon/files.conf` (`[files]`, written when a window closes):
 `view=grid|list`, `icon-size`, `show-hidden`, `sort=name|size|mtime|type`,
-`sort-reversed`, `width`, `height`, `sidebar`, `archive`, `terminal=terminal`.
+`sort-reversed`, `show-menubar`, `width`, `height`, `sidebar`, `archive`,
+`terminal=terminal`.
 
 `[desktop]`, written by cocon-prefs (Appearance): `wallpaper=/path`,
 `wallpaper-mode=fill|fit|center|tile|stretch|color`,
