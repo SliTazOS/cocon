@@ -157,6 +157,7 @@ static gboolean is_fullscreen, scale_lock, scale_drag;
 static guint inhibit_cookie;
 static gint64 last_ss_reset;
 static int dbg_dmin = -1;       /* debug: lowest ALSA delay (ms) this second */
+static int dbg_buf_ms;          /* debug: the ALSA buffer we got */
 
 static gboolean dbg(void) {
     return getenv("COCON_PLAYER_DEBUG") != NULL;
@@ -447,7 +448,20 @@ static gboolean audio_write(const int16_t *buf, int frames, int serial) {
         g_mutex_unlock(&pl.lock);
         if (stop) return FALSE;
 
+        gint64 t0 = dbg() ? g_get_monotonic_time() : 0;
         snd_pcm_sframes_t n = snd_pcm_writei(pl.pcm, buf + off * 2, frames - off);
+        if (t0 && dbg_buf_ms) {
+            /* a write waits about one period: longer than the buffer
+             * lasts, the device stopped playing; long and the buffer
+             * nearly empty after it, we were woken up too late */
+            int ms = (int)((g_get_monotonic_time() - t0) / 1000);
+            snd_pcm_sframes_t d = 0;
+            if (ms > dbg_buf_ms / 2 && snd_pcm_delay(pl.pcm, &d) < 0) d = 0;
+            int held = (int)(d * 1000 / OUT_RATE);
+            if (ms > dbg_buf_ms || (ms > dbg_buf_ms / 2 && held < dbg_buf_ms / 4))
+                g_printerr("cocon-player: alsa write took %d ms, holds %d ms "
+                           "after it\n", ms, held);
+        }
         if (n < 0) {
             if (dbg())
                 g_printerr("cocon-player: alsa %s\n", snd_strerror((int)n));
@@ -471,8 +485,11 @@ static gpointer audio_thread(gpointer data) {
     double next_pts = pl.start;
     AVPacket *pkt;
     int ps;
+    gint64 t_ask = g_get_monotonic_time(), t_write = t_ask;    /* debug */
+    int wait_ms = 0;
 
     while (next_packet(&pl.aq, TRUE, &pkt, &ps)) {
+        wait_ms = (int)((g_get_monotonic_time() - t_ask) / 1000);
         if (ps != serial) {
             avcodec_flush_buffers(pl.adec);
             if (serial != -1) {     /* seek: forget what ALSA still holds */
@@ -538,14 +555,26 @@ static gpointer audio_thread(gpointer data) {
                     s[i] = (int16_t)(s[i] * gain);
             if (dbg()) {            /* what ALSA still holds before we refill */
                 snd_pcm_sframes_t d = 0;
-                if (snd_pcm_delay(pl.pcm, &d) >= 0) {
-                    int ms = (int)(d * 1000 / OUT_RATE);
+                int r = snd_pcm_delay(pl.pcm, &d);  /* -EPIPE: ran empty */
+                gboolean xrun = r == -EPIPE ||
+                    snd_pcm_state(pl.pcm) == SND_PCM_STATE_XRUN;
+                int ms = r >= 0 && !xrun ? (int)(d * 1000 / OUT_RATE) : 0;
+                int idle = (int)((g_get_monotonic_time() - t_write) / 1000);
+                /* empty, or playing and nearly empty: this write comes late */
+                if (idle > 50 && (xrun || (r >= 0 && ms < dbg_buf_ms / 4 &&
+                    snd_pcm_state(pl.pcm) == SND_PCM_STATE_RUNNING)))
+                    g_printerr("cocon-player: late at %.2f: alsa holds %d ms, "
+                               "%d ms since the last write (%d ms waiting for "
+                               "a packet)\n", pts, ms, idle, wait_ms);
+                if (r >= 0 || xrun) {
                     g_mutex_lock(&pl.lock);
                     if (dbg_dmin < 0 || ms < dbg_dmin) dbg_dmin = ms;
                     g_mutex_unlock(&pl.lock);
                 }
             }
-            if (!audio_write(s, n, serial)) continue;
+            gboolean written = audio_write(s, n, serial);
+            t_write = g_get_monotonic_time();
+            if (!written) continue;
 
             snd_pcm_sframes_t delay = 0;
             if (snd_pcm_delay(pl.pcm, &delay) < 0) delay = 0;
@@ -561,6 +590,7 @@ static gpointer audio_thread(gpointer data) {
             if (serial == pl.serial) pl.audio_done = TRUE;
             g_mutex_unlock(&pl.lock);
         }
+        t_ask = g_get_monotonic_time();
     }
     swr_free(&swr);
     av_free(out);
@@ -645,6 +675,7 @@ static snd_pcm_t *open_pcm(void) {
     if (dbg()) {
         snd_pcm_uframes_t buf = 0, per = 0;
         snd_pcm_get_params(pcm, &buf, &per);
+        dbg_buf_ms = (int)(buf * 1000 / OUT_RATE);
         g_printerr("cocon-player: alsa %s buffer %lu ms period %lu ms\n",
                    snd_pcm_name(pcm), buf * 1000 / OUT_RATE, per * 1000 / OUT_RATE);
     }

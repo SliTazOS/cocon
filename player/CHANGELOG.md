@@ -9,6 +9,11 @@
   clock still subtracts what ALSA holds, so A/V sync does not move;
   pause and seek drop the buffer as before. A volume change is heard up
   to 0.4 s later.
+- Debug, to find who is late when a sound gap is heard: a `late` line
+  when a write reaches a nearly empty ALSA buffer (time since the last
+  write, time spent waiting for a packet) and an `alsa write took` line
+  when a write blocks longer than the buffer lasts or leaves it nearly
+  empty (README, Debug).
 - Debug: the ALSA device, buffer and period at open, and in the line
   printed every second the lowest delay ALSA held before a write
   (`alsa min`), near 0 when the player feeds the sound too late.

@@ -128,6 +128,18 @@ due at the clock and drops late ones. Without a sound device the clock
 runs on its own and the video still plays.
 
 Debug: `COCON_PLAYER_DEBUG=1` prints the streams, seeks and, each
-second, the clock with the frames shown and dropped.
+second, the clock with the frames shown and dropped and the lowest
+level of the ALSA buffer (`alsa min`). A sound gap leaves one of these
+lines at its time:
+
+| Line | Meaning |
+|------|---------|
+| `late at T: alsa holds N ms, M ms since the last write (W ms waiting for a packet)` | the player fed ALSA too late: the file was read too slowly when W is close to M, else the decoder or a busy machine |
+| `alsa write took M ms, holds N ms after it` | N near 0: the player was woken up too late (busy machine); N high: the sound device stopped playing for M ms |
+| `alsa Broken pipe` | the buffer ran empty (underrun) |
+| `read M ms` | a read of the file took more than 100 ms |
+
+A gap without any line is not in the player: the sound server, the
+driver or the file itself. A pause can leave a `late` line.
 `COCON_PLAYER_DEVICE=<alsa pcm>` picks another ALSA device than
 `default`.
