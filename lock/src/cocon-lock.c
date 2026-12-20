@@ -317,7 +317,8 @@ static void draw(void) {
     int bh = font_big->ascent + font_big->descent;
     int sh = font_small->ascent + font_small->descent;
     int fw = bh * 12, fh = sh * 2 + 8, gap = sh;
-    int W = fw + 2 * bh * 4, H = bh + gap + fh + gap / 2 + sh;
+    /* two message lines: a wrong password typed with Caps Lock on */
+    int W = fw + 2 * bh * 4, H = bh + gap + fh + gap / 2 + 2 * sh + 4;
     if (W > mon_w)
         W = mon_w;
     if (fw > W)
@@ -375,6 +376,10 @@ static void draw(void) {
         }
         if (*msg)
             draw_text(d, font_small, mc, cx, fy + fh + gap / 2, msg);
+        /* the likely reason the password was wrong: shown under it */
+        if (caps && mc == &col[C_ERROR])
+            draw_text(d, font_small, &col[C_ACCENT], cx,
+                      fy + fh + gap / 2 + sh + 4, _("Caps Lock is on"));
     }
 
     int x = mon_x + (mon_w - W) / 2, y = mon_y + (mon_h - H) / 2;
