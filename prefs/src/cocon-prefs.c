@@ -737,6 +737,7 @@ static void page_appearance(void) {
 /* ---------- Panel ---------- */
 
 static const Key K_P_HEIGHT = { "panel.conf", NULL, "panel", "height", 30 };
+static const Key K_P_OPACITY = { "panel.conf", NULL, "panel", "opacity", 100 };
 static const Key K_P_BOTTOM = { "panel.conf", NULL, "panel", "bottom", FALSE };
 static const Key K_P_DATE = { "panel.conf", NULL, "clock", "date", TRUE };
 static const Key K_P_SECONDS = { "panel.conf", NULL, "clock", "seconds", FALSE };
@@ -752,6 +753,8 @@ static void page_panel(void) {
     page_new("panel", _("Panel"), &box);
     list = section(box, _("Panel"));
     row(list, _("Height"), _("In pixels"), key_spin(&K_P_HEIGHT, 24, 48, 2));
+    row(list, _("Opacity"), _("0: wallpaper only, 100: opaque"),
+        key_spin(&K_P_OPACITY, 0, 100, 5));
     row(list, _("At the bottom"), _("Off: at the top of the screen"),
         key_switch(&K_P_BOTTOM));
     list = section(box, _("Clock"));

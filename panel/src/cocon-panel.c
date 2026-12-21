@@ -23,6 +23,7 @@
 #define _GNU_SOURCE
 #include <gtk/gtk.h>
 #include <gdk/gdkx.h>
+#include <cairo-xlib.h>
 #include <gtk/gtkx.h>
 #include <gio/gdesktopappinfo.h>
 #include <glib/gi18n.h>
@@ -72,6 +73,7 @@
 
 typedef struct {
     int       height;
+    int       opacity;       /* background opacity, 0-100 (100 = opaque) */
     gboolean  bottom;        /* panel at the bottom of the screen */
     gboolean  date;          /* short date before the time */
     gboolean  seconds;
@@ -87,6 +89,8 @@ typedef struct {
 typedef struct {
     GtkWidget   *win;
     GdkRectangle geo;
+    cairo_pattern_t *bg_pat; /* blended wallpaper/theme background */
+    cairo_surface_t *bg_surf;
     GtkWidget   *desks;      /* desktop dots */
     GtkWidget   *tasks;      /* window buttons */
     GtkWidget   *clock;      /* clock button */
@@ -128,7 +132,7 @@ static GFileMonitor   *g_conf_mon[2];
 static Display *g_xdpy;
 static Window   g_root;
 static Atom A_CLIENT_LIST, A_ACTIVE, A_CUR_DESK, A_NUM_DESKS, A_WM_NAME,
-            A_WM_ICON, A_WM_STATE, A_WM_DESKTOP, A_UTF8;
+            A_WM_ICON, A_WM_STATE, A_WM_DESKTOP, A_UTF8, A_ROOTPMAP, A_ESETROOT;
 
 /* ---------- config ---------- */
 
@@ -159,6 +163,7 @@ static void config_load(void) {
 
     g_cfg.height = CLAMP(kf_int(kf, "panel", "height", HEIGHT_DEFAULT),
                          HEIGHT_MIN, HEIGHT_MAX);
+    g_cfg.opacity = CLAMP(kf_int(kf, "panel", "opacity", 100), 0, 100);
     g_cfg.bottom = kf_bool(kf, "panel", "bottom", FALSE);
     g_cfg.date = kf_bool(kf, "clock", "date", TRUE);
     g_cfg.seconds = kf_bool(kf, "clock", "seconds", FALSE);
@@ -181,6 +186,10 @@ static void config_load(void) {
 
 static int panel_y(const GdkRectangle *geo, int height, gboolean bottom) {
     return bottom ? geo->y + geo->height - height : geo->y;
+}
+
+static double panel_opacity_alpha(int opacity) {
+    return CLAMP(opacity, 0, 100) / 100.0;
 }
 
 static int popup_y(const GdkRectangle *geo, int panel_h, int popup_h, int gap,
@@ -257,6 +266,81 @@ static void xmsg(Window w, Atom type, long l0, long l1, long l2) {
                SubstructureRedirectMask | SubstructureNotifyMask, &e);
     XFlush(g_xdpy);
     gdk_x11_display_error_trap_pop_ignored(d);
+}
+
+/* Pseudo-transparency: cocon-files publishes the wallpaper as the root
+ * pixmap (_XROOTPMAP_ID, Esetroot style) for panels. Blend the panel
+ * rect of that pixmap with the theme background by [panel] opacity, so
+ * it works without a compositor (the SliTaz default). */
+static Pixmap root_pixmap(void) {
+    unsigned long n = 0;
+    Pixmap pm = None;
+    unsigned long *d = (unsigned long *)xprop(g_root, A_ROOTPMAP, XA_PIXMAP, &n);
+    if (d) {
+        if (n) pm = (Pixmap)d[0];
+        XFree(d);
+    }
+    if (!pm) {
+        d = (unsigned long *)xprop(g_root, A_ESETROOT, XA_PIXMAP, &n);
+        if (d) {
+            if (n) pm = (Pixmap)d[0];
+            XFree(d);
+        }
+    }
+    return pm;
+}
+
+static cairo_surface_t *panel_bg_surface(const Panel *p, int w, int h) {
+    if (w < 1 || h < 1) return NULL;
+    cairo_surface_t *img = cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h);
+    if (!img) return NULL;
+    cairo_t *cr = cairo_create(img);
+    double alpha = panel_opacity_alpha(g_cfg.opacity);
+    Pixmap pm = alpha < 1.0 ? root_pixmap() : None;
+    gboolean wallpaper = FALSE;
+    if (pm) {
+        int sn = DefaultScreen(g_xdpy);
+        int rw = DisplayWidth(g_xdpy, sn), rh = DisplayHeight(g_xdpy, sn);
+        cairo_surface_t *root = cairo_xlib_surface_create(g_xdpy, pm,
+                DefaultVisual(g_xdpy, sn), rw, rh);
+        if (cairo_surface_status(root) == CAIRO_STATUS_SUCCESS) {
+            int py = panel_y(&p->geo, g_cfg.height, g_cfg.bottom);
+            cairo_set_source_surface(cr, root, -p->geo.x, -py);
+            cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_NEAREST);
+            cairo_paint(cr);
+            wallpaper = TRUE;
+        }
+        cairo_surface_destroy(root);
+    }
+    cairo_set_source_rgba(cr, g_bgc.red, g_bgc.green, g_bgc.blue,
+                          wallpaper ? alpha : 1.0);
+    cairo_paint(cr);
+    cairo_destroy(cr);
+    return img;
+}
+
+static void panel_set_bg(Panel *p) {
+    if (!p->win || !gtk_widget_get_realized(p->win)) return;
+    GdkWindow *gw = gtk_widget_get_window(p->win);
+    if (!gw) return;
+    cairo_surface_t *surf = panel_bg_surface(p, p->geo.width, g_cfg.height);
+    if (!surf) return;
+    cairo_pattern_t *pat = cairo_pattern_create_for_surface(surf);
+    if (!pat) { cairo_surface_destroy(surf); return; }
+    cairo_pattern_set_extend(pat, CAIRO_EXTEND_NONE);
+    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+    gdk_window_set_background_pattern(gw, pat);
+    G_GNUC_END_IGNORE_DEPRECATIONS
+    if (p->bg_pat) cairo_pattern_destroy(p->bg_pat);
+    if (p->bg_surf) cairo_surface_destroy(p->bg_surf);
+    p->bg_pat = pat;
+    p->bg_surf = surf;
+    gtk_widget_queue_draw(p->win);
+}
+
+static void panels_bg_refresh(void) {
+    for (int i = 0; i < g_npanels; i++)
+        panel_set_bg(&g_panels[i]);
 }
 
 /* our own GDK windows (panels, calendar) are never listed nor watched:
@@ -721,6 +805,8 @@ static GdkFilterReturn xfilter(GdkXEvent *xev, GdkEvent *ev, gpointer u) {
     if (w == g_root) {
         if (a == A_CLIENT_LIST || a == A_CUR_DESK || a == A_NUM_DESKS)
             sync_later();
+        else if (a == A_ROOTPMAP || a == A_ESETROOT)
+            panels_bg_refresh();
         else if (a == A_ACTIVE) {
             read_active();
             for (GList *l = g_tasks; l; l = l->next)
@@ -3375,9 +3461,7 @@ static void on_panel_realize(GtkWidget *w, gpointer u) {
     XChangeProperty(g_xdpy, xid, xa("_NET_WM_STRUT_PARTIAL"), XA_CARDINAL, 32,
                     PropModeReplace, (unsigned char *)s, 12);
     /* a real background: the tray sockets are ParentRelative */
-    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-    gdk_window_set_background_rgba(gtk_widget_get_window(w), &g_bgc);
-    G_GNUC_END_IGNORE_DEPRECATIONS
+    panel_set_bg(p);
     XChangeProperty(g_xdpy, xid, xa("_NET_WM_STRUT"), XA_CARDINAL, 32,
                     PropModeReplace, (unsigned char *)s, 4);
 }
@@ -3472,8 +3556,11 @@ static void panels_destroy(void) {
     g_tray_box = NULL;
     for (GList *l = g_tasks; l; l = l->next)
         task_unbutton(l->data);
-    for (int i = 0; i < g_npanels; i++)
+    for (int i = 0; i < g_npanels; i++) {
         gtk_widget_destroy(g_panels[i].win);
+        if (g_panels[i].bg_pat) cairo_pattern_destroy(g_panels[i].bg_pat);
+        if (g_panels[i].bg_surf) cairo_surface_destroy(g_panels[i].bg_surf);
+    }
     g_npanels = 0;
 }
 
@@ -3536,7 +3623,7 @@ static gboolean theme_css(gpointer u) {
     int r = fg.red * 255, g = fg.green * 255, b = fg.blue * 255;
     int ar = ac.red * 255, ag = ac.green * 255, ab = ac.blue * 255;
     char *css = g_strdup_printf(
-        "#cocon-panel { background: rgb(%d,%d,%d); }"
+        "#cocon-panel { background: transparent; }"
         "#cocon-panel, #cocon-panel label { color: rgb(%d,%d,%d); }"
         "#cocon-panel button:hover { background: rgba(%d,%d,%d,0.10); }"
         "#cocon-panel button.task.active { background: rgba(%d,%d,%d,0.16); }"
@@ -3553,13 +3640,14 @@ static gboolean theme_css(gpointer u) {
         "#cocon-panel-cal .hist-item { background: rgba(%d,%d,%d,0.06); border-radius: 8px; }"
         "#cocon-panel-cal .hist-item:hover { background: rgba(%d,%d,%d,0.10); }"
         "#cocon-notif.critical { border-left: 4px solid #e01b24; }",
-        br, bgg, bb, r, g, b, r, g, b, r, g, b, r, g, b, ar, ag, ab,
+        r, g, b, r, g, b, r, g, b, r, g, b, ar, ag, ab,
         r, g, b, ar, ag, ab,
         br, bgg, bb, r, g, b, g_radius,
         ar, ag, ab, r, g, b,
         br, bgg, bb, r, g, b, g_radius, r, g, b, r, g, b, r, g, b);
     gtk_css_provider_load_from_data(g_theme_css, css, -1, NULL);
     g_free(css);
+    panels_bg_refresh();
     flat_reload();
     return G_SOURCE_REMOVE;
 }
@@ -3671,6 +3759,8 @@ static void on_startup(GApplication *app, gpointer u) {
     A_WM_STATE = xa("_NET_WM_STATE");
     A_WM_DESKTOP = xa("_NET_WM_DESKTOP");
     A_UTF8 = xa("UTF8_STRING");
+    A_ROOTPMAP = xa("_XROOTPMAP_ID");
+    A_ESETROOT = xa("ESETROOT_PMAP_ID");
 
     g_application_hold(app);          /* a daemon: never quit on window count */
     config_load();

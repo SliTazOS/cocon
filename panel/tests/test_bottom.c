@@ -35,12 +35,30 @@ static void test_config_position(void) {
     config_load();
     g_assert_false(g_cfg.bottom);
     g_assert_cmpint(g_cfg.height, ==, HEIGHT_DEFAULT);
+    g_assert_cmpint(g_cfg.opacity, ==, 100);
 
-    write_conf(dir, "[panel]\nheight=36\nbottom=true\n");
+    write_conf(dir, "[panel]\nheight=36\nbottom=true\nopacity=60\n");
     config_load();
     g_assert_true(g_cfg.bottom);
     g_assert_cmpint(g_cfg.height, ==, 36);
+    g_assert_cmpint(g_cfg.opacity, ==, 60);
+
+    write_conf(dir, "[panel]\nopacity=150\n");
+    config_load();
+    g_assert_cmpint(g_cfg.opacity, ==, 100);
+
+    write_conf(dir, "[panel]\nopacity=-5\n");
+    config_load();
+    g_assert_cmpint(g_cfg.opacity, ==, 0);
     remove_conf(dir);
+}
+
+static void test_opacity_alpha(void) {
+    g_assert_cmpint((int)(panel_opacity_alpha(100) * 100 + 0.5), ==, 100);
+    g_assert_cmpint((int)(panel_opacity_alpha(40) * 100 + 0.5), ==, 40);
+    g_assert_cmpint((int)(panel_opacity_alpha(0) * 100 + 0.5), ==, 0);
+    g_assert_cmpint((int)(panel_opacity_alpha(150) * 100 + 0.5), ==, 100);
+    g_assert_cmpint((int)(panel_opacity_alpha(-5) * 100 + 0.5), ==, 0);
 }
 
 static void test_panel_y(void) {
@@ -91,6 +109,7 @@ static void test_popup_y(void) {
 int main(int argc, char **argv) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/panel/config-position", test_config_position);
+    g_test_add_func("/panel/opacity-alpha", test_opacity_alpha);
     g_test_add_func("/panel/panel-y", test_panel_y);
     g_test_add_func("/panel/strut-fill", test_panel_strut_fill);
     g_test_add_func("/panel/popup-y", test_popup_y);

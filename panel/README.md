@@ -150,6 +150,8 @@ their own line: GKeyFile has no trailing comments). Defaults:
 [panel]
 # 24 to 48 pixels
 height=30
+# background opacity, 0 = wallpaper only, 100 = opaque
+opacity=100
 # false = top of the screen, true = bottom
 bottom=false
 
@@ -173,6 +175,11 @@ all-desktops=false
 enabled=true
 timeout=5
 ```
+
+With `opacity` below 100 the panel background is blended with the root
+wallpaper pixmap (`_XROOTPMAP_ID`, published by `cocon-files --desktop`):
+it works without a compositor, icons and text stay opaque, and wallpaper
+changes are followed live.
 
 Dates go through glibc `strftime`, not `g_date_time_format`: glibc 2.20
 has no standalone month names, GLib then falls back to its own catalogs
