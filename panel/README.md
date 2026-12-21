@@ -46,7 +46,7 @@ COCON_PANEL_DEBUG=1 ./src/cocon-panel   # trace window list syncs
 
 | Topic | Choice |
 |-------|--------|
-| Position | Top, full width. The dock stays at the bottom (mobile habit). |
+| Position | Top by default, bottom with `bottom=true` in `[panel]`, full width. The dock stays at the bottom (mobile habit), above the panel when it is at the bottom. |
 | Screens | One panel on every monitor, same content (window list filtered per monitor: later, if needed). |
 | Window list | In the panel (the dock hides when a window is open, so it can't be the task switcher). The dock stays a launcher. |
 | Notifications | In v1: the panel owns `org.freedesktop.Notifications`. |
@@ -150,6 +150,8 @@ their own line: GKeyFile has no trailing comments). Defaults:
 [panel]
 # 24 to 48 pixels
 height=30
+# false = top of the screen, true = bottom
+bottom=false
 
 [clock]
 # short date before the time

@@ -1,5 +1,13 @@
 # cocon-panel — CHANGELOG
 
+## Unreleased (2026-12-21)
+
+- Optional bottom placement: `bottom=true` in `[panel]` moves the panel
+  to the bottom edge (strut, calendar, notification popups and menus follow).
+- `cocon-ctrl` opens above the panel and `cocon-dock` sits above it when
+  it sits at the bottom; the `cocon-prefs` Panel page has the "At the
+  bottom" switch.
+
 ## Unreleased (2026-11-20)
 
 - Clock: follows a change of time zone (`/etc/localtime`) at the next

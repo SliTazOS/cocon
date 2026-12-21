@@ -95,6 +95,12 @@ Poll every 200 ms: EWMH `_NET_CLIENT_LIST` / `_NET_CURRENT_DESKTOP` /
 `_NET_WM_DESKTOP` / `_NET_WM_WINDOW_TYPE` / `_NET_WM_STATE` (hidden and
 skip-taskbar windows don't count) + `XQueryPointer` for the bottom 4 px.
 
+Bottom panel: `[panel] bottom=true` and `height=` in `panel.conf` are read
+too (defaults: top, 30); the dock sits 10 px above the panel instead of
+covering it. The reveal edge stays the screen bottom (now the panel) and
+the hold zone is extended by the panel height, so moving up from the panel
+to the dock keeps it shown. `panel.conf` changes are picked up live.
+
 ## Debug
 
 ```sh

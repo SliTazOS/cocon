@@ -1594,6 +1594,29 @@ static void ctrl_hide(void) {
         gtk_widget_hide(g_win);
 }
 
+/* panel.conf [panel]: where the panel sits and its height */
+static void panel_bottom_read(gboolean *bottom, int *height) {
+    *bottom = FALSE;
+    *height = 30;
+    char *path = g_build_filename(g_get_user_config_dir(), "cocon", "panel.conf", NULL);
+    GKeyFile *kf = g_key_file_new();
+    if (!g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL))
+        g_key_file_load_from_file(kf, "/etc/xdg/cocon/panel.conf", G_KEY_FILE_NONE, NULL);
+    g_free(path);
+    GError *e = NULL;
+    gboolean b = g_key_file_get_boolean(kf, "panel", "bottom", &e);
+    if (e) g_error_free(e); else *bottom = b;
+    e = NULL;
+    int h = g_key_file_get_integer(kf, "panel", "height", &e);
+    if (e) g_error_free(e); else *height = CLAMP(h, 24, 48);
+    g_key_file_free(kf);
+}
+
+static int ctrl_y(const GdkRectangle *geo, int panel_h, int ctrl_h, gboolean bottom) {
+    return bottom ? geo->y + geo->height - panel_h - ctrl_h - 4
+                  : geo->y + panel_h + 4;
+}
+
 static void ctrl_position(void) {
     GdkDisplay *dpy = gdk_display_get_default();
     GdkMonitor *mon = dpy ? gdk_display_get_primary_monitor(dpy) : NULL;
@@ -1604,8 +1627,11 @@ static void ctrl_position(void) {
     gtk_window_get_size(GTK_WINDOW(g_win), &w, &h);
     if (w < 200)
         w = PANEL_W;
+    gboolean bottom;
+    int panel_h;
+    panel_bottom_read(&bottom, &panel_h);
     gtk_window_move(GTK_WINDOW(g_win),
-        geo.x + geo.width - w - 8, geo.y + 34);
+        geo.x + geo.width - w - 8, ctrl_y(&geo, panel_h, h, bottom));
 }
 
 static void ctrl_show(void) {

@@ -1,5 +1,9 @@
 # cocon-prefs — CHANGELOG
 
+## Unreleased (2026-12-21)
+
+- Panel page: "At the bottom" switch for `panel.conf` `[panel] bottom`.
+
 ## Unreleased (2026-11-29)
 
 - Appearance: Accent row under Mode, six dots (SliTaz orange, blue,
