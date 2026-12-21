@@ -7,6 +7,8 @@
 - Panel background opacity: `opacity=0..100` in `[panel]` (default 100)
   blends the background with the root wallpaper pixmap without needing a
   compositor; icons and text stay opaque, wallpaper changes follow live.
+  When a compositor runs, an RGBA visual + CSS alpha is used instead so
+  windows behind the panel show through; compositor changes switch live.
 - `cocon-ctrl` opens above the panel and `cocon-dock` sits above it when
   it sits at the bottom; the `cocon-prefs` Panel page has the "At the
   bottom" switch.

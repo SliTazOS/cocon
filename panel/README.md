@@ -176,10 +176,12 @@ enabled=true
 timeout=5
 ```
 
-With `opacity` below 100 the panel background is blended with the root
-wallpaper pixmap (`_XROOTPMAP_ID`, published by `cocon-files --desktop`):
-it works without a compositor, icons and text stay opaque, and wallpaper
-changes are followed live.
+With `opacity` below 100, icons and text stay opaque. When a compositor
+runs (xcompmgr/picom), the panel uses an RGBA visual and CSS alpha, so
+windows moved behind the panel show through. Without a compositor the
+background is blended with the root wallpaper pixmap (`_XROOTPMAP_ID`,
+published by `cocon-files --desktop`); wallpaper changes are followed
+live, and starting or stopping a compositor switches modes at once.
 
 Dates go through glibc `strftime`, not `g_date_time_format`: glibc 2.20
 has no standalone month names, GLib then falls back to its own catalogs
