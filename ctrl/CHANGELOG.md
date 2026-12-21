@@ -3,6 +3,8 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Position follows `panel.conf`: with `[panel] bottom=true` the popup opens
+  above the bottom panel instead of under a top panel.
 - Accent color: `--accent #rrggbb|default`, saved in `ctrl.conf`
   (`[theme] accent`). Another accent than the SliTaz orange is a copy of
   the system theme in `~/.themes/SliTaz-Dark-<rrggbb>` (or Light) with

@@ -1,4 +1,4 @@
-/* cocon-panel — top panel of the Cocon desktop (SliTaz + Openbox).
+/* cocon-panel — top or bottom panel of the Cocon desktop (SliTaz + Openbox).
  *
  * - Three fixed zones in a GtkBox with a center widget: the clock stays at
  *   the exact screen center whatever the width of the sides, or goes to
@@ -72,6 +72,7 @@
 
 typedef struct {
     int       height;
+    gboolean  bottom;        /* panel at the bottom of the screen */
     gboolean  date;          /* short date before the time */
     gboolean  seconds;
     char     *format;        /* strftime override, NULL = locale */
@@ -158,6 +159,7 @@ static void config_load(void) {
 
     g_cfg.height = CLAMP(kf_int(kf, "panel", "height", HEIGHT_DEFAULT),
                          HEIGHT_MIN, HEIGHT_MAX);
+    g_cfg.bottom = kf_bool(kf, "panel", "bottom", FALSE);
     g_cfg.date = kf_bool(kf, "clock", "date", TRUE);
     g_cfg.seconds = kf_bool(kf, "clock", "seconds", FALSE);
     g_cfg.weeks = kf_bool(kf, "clock", "weeks", FALSE);
@@ -173,6 +175,33 @@ static void config_load(void) {
     g_cfg.notify_enabled = kf_bool(kf, "notify", "enabled", TRUE);
     g_cfg.notify_timeout = CLAMP(kf_int(kf, "notify", "timeout", 5), 1, 60);
     g_key_file_free(kf);
+}
+
+/* ---------- geometry ---------- */
+
+static int panel_y(const GdkRectangle *geo, int height, gboolean bottom) {
+    return bottom ? geo->y + geo->height - height : geo->y;
+}
+
+static int popup_y(const GdkRectangle *geo, int panel_h, int popup_h, int gap,
+                   gboolean bottom) {
+    if (bottom)
+        return geo->y + geo->height - panel_h - popup_h - gap;
+    return geo->y + panel_h + gap;
+}
+
+static void panel_strut_fill(long s[12], const GdkRectangle *geo, int height,
+                             gboolean bottom, int root_h) {
+    memset(s, 0, 12 * sizeof *s);
+    if (bottom) {
+        s[3] = root_h - (geo->y + geo->height) + height;
+        s[10] = geo->x;
+        s[11] = geo->x + geo->width - 1;
+    } else {
+        s[2] = geo->y + height;
+        s[8] = geo->x;
+        s[9] = geo->x + geo->width - 1;
+    }
 }
 
 /* ---------- X helpers ---------- */
@@ -511,8 +540,9 @@ static void task_menu(Task *t, GtkWidget *btn, GdkEvent *ev) {
     menu_item(menu, _("Close"), G_CALLBACK(on_menu_close), t->xid);
     g_signal_connect(menu, "deactivate", G_CALLBACK(menu_destroy), NULL);
     gtk_widget_show_all(menu);
-    gtk_menu_popup_at_widget(GTK_MENU(menu), btn, GDK_GRAVITY_SOUTH_WEST,
-                             GDK_GRAVITY_NORTH_WEST, ev);
+    GdkGravity anchor = g_cfg.bottom ? GDK_GRAVITY_NORTH_WEST : GDK_GRAVITY_SOUTH_WEST;
+    GdkGravity gravity = g_cfg.bottom ? GDK_GRAVITY_SOUTH_WEST : GDK_GRAVITY_NORTH_WEST;
+    gtk_menu_popup_at_widget(GTK_MENU(menu), btn, anchor, gravity, ev);
 }
 
 static void on_task_clicked(GtkButton *b, gpointer u) {
@@ -890,20 +920,24 @@ static gboolean notif_has_default(Notif *n) {
     return FALSE;
 }
 
-/* stack the popups, newest on top, top-right of the primary monitor */
+/* stack the popups, newest on top, top-right of the primary monitor
+ * under the panel (above it when the panel is at the bottom) */
 static void popups_layout(void) {
     GdkDisplay *d = gdk_display_get_default();
     GdkMonitor *m = gdk_display_get_primary_monitor(d);
     if (!m) m = gdk_display_get_monitor(d, 0);
     GdkRectangle geo = { 0, 0, 1024, 768 };
     if (m) gdk_monitor_get_geometry(m, &geo);
-    int y = geo.y + g_cfg.height + 8;
+    int y = g_cfg.bottom
+        ? geo.y + geo.height - g_cfg.height - 8
+        : geo.y + g_cfg.height + 8;
     for (GList *l = g_list_last(g_popups); l; l = l->prev) {
         Notif *n = l->data;
         GtkRequisition req;
         gtk_widget_get_preferred_size(n->popup, NULL, &req);
+        if (g_cfg.bottom) y -= req.height;
         gtk_window_move(GTK_WINDOW(n->popup), geo.x + geo.width - NOTIF_W - 8, y);
-        y += req.height + 8;
+        y += g_cfg.bottom ? -8 : req.height + 8;
     }
 }
 
@@ -1766,12 +1800,13 @@ static void cal_show(Panel *p) {
     GtkRequisition req;
     gtk_widget_get_preferred_size(g_cal, NULL, &req);
     gtk_window_resize(GTK_WINDOW(g_cal), 1, 1);
-    /* under the clock, centered or right, kept on the monitor */
+    /* under the clock (above it on a bottom panel), kept on the monitor */
     int cx = 0, cy;
     gtk_widget_translate_coordinates(p->clock, p->win, 0, 0, &cx, &cy);
     int x = p->geo.x + cx + gtk_widget_get_allocated_width(p->clock) / 2 - req.width / 2;
     x = CLAMP(x, p->geo.x + EDGE_PX, p->geo.x + p->geo.width - req.width - EDGE_PX);
-    gtk_window_move(GTK_WINDOW(g_cal), x, p->geo.y + g_cfg.height + 4);
+    int y = popup_y(&p->geo, g_cfg.height, req.height, 4, g_cfg.bottom);
+    gtk_window_move(GTK_WINDOW(g_cal), x, y);
     gtk_widget_show(g_cal);
     gtk_window_present_with_time(GTK_WINDOW(g_cal), gtk_get_current_event_time());
 }
@@ -3194,8 +3229,9 @@ static void on_dbm_layout(GObject *o, GAsyncResult *r, gpointer u) {
         menu_event(s, 0, "opened");
         gtk_menu_attach_to_widget(GTK_MENU(menu), s->btn, NULL);
         /* the click as trigger: pointer grab, no mnemonic underlines */
-        gtk_menu_popup_at_widget(GTK_MENU(menu), s->btn, GDK_GRAVITY_SOUTH_WEST,
-                                 GDK_GRAVITY_NORTH_WEST, g_sni_ev);
+        GdkGravity anchor = g_cfg.bottom ? GDK_GRAVITY_NORTH_WEST : GDK_GRAVITY_SOUTH_WEST;
+        GdkGravity gravity = g_cfg.bottom ? GDK_GRAVITY_SOUTH_WEST : GDK_GRAVITY_NORTH_WEST;
+        gtk_menu_popup_at_widget(GTK_MENU(menu), s->btn, anchor, gravity, g_sni_ev);
     }
     g_variant_unref(ret);
 }
@@ -3329,14 +3365,13 @@ static gboolean on_panel_press(GtkWidget *w, GdkEventButton *e, gpointer u) {
     return TRUE;
 }
 
-/* reserve the top of the monitor: maximized windows stop under the panel */
+/* reserve the top or bottom of the monitor: maximized windows stop at the panel */
 static void on_panel_realize(GtkWidget *w, gpointer u) {
     Panel *p = u;
     Window xid = gdk_x11_window_get_xid(gtk_widget_get_window(w));
-    long s[12] = { 0 };
-    s[2] = p->geo.y + g_cfg.height;              /* top */
-    s[8] = p->geo.x;                             /* top_start_x */
-    s[9] = p->geo.x + p->geo.width - 1;          /* top_end_x */
+    long s[12];
+    panel_strut_fill(s, &p->geo, g_cfg.height, g_cfg.bottom,
+                     DisplayHeight(g_xdpy, DefaultScreen(g_xdpy)));
     XChangeProperty(g_xdpy, xid, xa("_NET_WM_STRUT_PARTIAL"), XA_CARDINAL, 32,
                     PropModeReplace, (unsigned char *)s, 12);
     /* a real background: the tray sockets are ParentRelative */
@@ -3363,7 +3398,8 @@ static void panel_build(int i, GdkMonitor *mon) {
     gtk_window_set_accept_focus(GTK_WINDOW(p->win), FALSE);
     gtk_window_stick(GTK_WINDOW(p->win));
     gtk_widget_set_size_request(p->win, p->geo.width, g_cfg.height);
-    gtk_window_move(GTK_WINDOW(p->win), p->geo.x, p->geo.y);
+    gtk_window_move(GTK_WINDOW(p->win), p->geo.x,
+                    panel_y(&p->geo, g_cfg.height, g_cfg.bottom));
     g_signal_connect(p->win, "realize", G_CALLBACK(on_panel_realize), p);
     gtk_widget_add_events(p->win, GDK_BUTTON_PRESS_MASK);
     g_signal_connect(p->win, "button-press-event", G_CALLBACK(on_panel_press), NULL);

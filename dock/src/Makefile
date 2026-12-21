@@ -26,6 +26,11 @@ cocon-dock: cocon-dock.c
 clean:
 	rm -f cocon-dock
 
+check:
+	@bin=/tmp/cocon-dock-check.$$$$; \
+	trap 'rm -f "$$bin"' 0 1 2 15; \
+	$(CC) $(CFLAGS) -o "$$bin" ../tests/test_bottom.c $(LIBS) && "$$bin"
+
 install: cocon-dock
 	install -Dm755 cocon-dock $(DESTDIR)$(BINDIR)/cocon-dock
 	install -Dm644 ../data/cocon-dock-daemon.desktop $(DESTDIR)/etc/xdg/autostart/cocon-dock-daemon.desktop
@@ -35,4 +40,4 @@ install: cocon-dock
 		install -Dm644 ../data/icons/hicolor/$$s\x$$s/apps/cocon-dock.png $(DESTDIR)$(DATADIR)/icons/hicolor/$$s\x$$s/apps/cocon-dock.png; \
 	done
 
-.PHONY: all clean install
+.PHONY: all clean check install

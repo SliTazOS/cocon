@@ -26,6 +26,11 @@ cocon-ctrl: cocon-ctrl.c
 clean:
 	rm -f cocon-ctrl
 
+check:
+	@bin=/tmp/cocon-ctrl-check.$$$$; \
+	trap 'rm -f "$$bin"' 0 1 2 15; \
+	$(CC) $(CFLAGS) -o "$$bin" ../tests/test_bottom.c $(LIBS) && "$$bin"
+
 install: cocon-ctrl
 	install -Dm755 cocon-ctrl $(DESTDIR)$(BINDIR)/cocon-ctrl
 	install -Dm644 ../data/cocon-ctrl.desktop $(DESTDIR)$(DATADIR)/applications/cocon-ctrl.desktop
@@ -34,4 +39,4 @@ install: cocon-ctrl
 	ln -sf cocon-ctrl-helper $(DESTDIR)$(PREFIX)/libexec/cocon-disk-helper
 	install -Dm644 ../data/cocon-ctrl-daemon.desktop $(DESTDIR)/etc/xdg/autostart/cocon-ctrl-daemon.desktop
 
-.PHONY: all clean install
+.PHONY: all clean check install

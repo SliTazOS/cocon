@@ -49,6 +49,10 @@
 #define SIZE_MIN 32
 #define SIZE_MAX 96
 #define SIZE_DEFAULT 48
+#define PANEL_HEIGHT_MIN 24
+#define PANEL_HEIGHT_MAX 48
+#define PANEL_HEIGHT_DEFAULT 30
+#define DOCK_GAP 10         /* gap between the dock and the screen/panel edge */
 
 typedef struct {
     GAppInfo  *info;        /* owned ref */
@@ -82,8 +86,11 @@ static gboolean g_shown = FALSE;
 static gint64 g_hold_until = 0;     /* monotonic: revealed bar stays till then */
 static gboolean g_pending_hide = FALSE; /* icon clicked: hide once its window maps */
 static gboolean g_size_cli = FALSE; /* --size given: file changes ignored */
+static gboolean g_panel_bottom = FALSE; /* panel.conf [panel] bottom */
+static int g_panel_h = PANEL_HEIGHT_DEFAULT;
 static Display *g_xdpy = NULL;
 static GFileMonitor *g_fav_mon = NULL, *g_dir_mon = NULL, *g_conf_mon = NULL;
+static GFileMonitor *g_panel_mon[2] = { NULL, NULL };
 static guint g_fav_debounce = 0; /* coalesce monitor event bursts */
 static guint g_apps_debounce = 0; /* same, for installed apps changes */
 static void prefs_show(void);
@@ -257,6 +264,27 @@ static gboolean config_load_enabled(void) {
     g_key_file_free(kf);
     g_free(p);
     return on;
+}
+
+/* panel.conf [panel]: bottom position and height (same defaults as
+ * cocon-panel), so the dock can sit above a bottom panel instead of
+ * covering it. */
+static void panel_bottom_read(gboolean *bottom, int *height) {
+    *bottom = FALSE;
+    *height = PANEL_HEIGHT_DEFAULT;
+    char *path = g_build_filename(g_get_user_config_dir(), "cocon", "panel.conf", NULL);
+    GKeyFile *kf = g_key_file_new();
+    if (!g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL))
+        g_key_file_load_from_file(kf, "/etc/xdg/cocon/panel.conf", G_KEY_FILE_NONE, NULL);
+    g_free(path);
+    GError *e = NULL;
+    gboolean b = g_key_file_get_boolean(kf, "panel", "bottom", &e);
+    if (e) g_error_free(e); else *bottom = b;
+    e = NULL;
+    int h = g_key_file_get_integer(kf, "panel", "height", &e);
+    if (e) g_error_free(e);
+    else *height = CLAMP(h, PANEL_HEIGHT_MIN, PANEL_HEIGHT_MAX);
+    g_key_file_free(kf);
 }
 
 /* ---------- apps ---------- */
@@ -488,6 +516,12 @@ static void rebuild_dock(void) {
 
 /* ---------- show / hide / position ---------- */
 
+static int dock_y(const GdkRectangle *geo, int dock_h, int panel_h,
+                  gboolean bottom) {
+    int y = geo->y + geo->height - dock_h - DOCK_GAP;
+    return bottom ? y - panel_h : y;
+}
+
 static void dock_position(void) {
     if (!g_win) return;
     GdkDisplay *d = gdk_display_get_default();
@@ -508,7 +542,7 @@ static void dock_position(void) {
         h = g_icon_size + 28;
     }
     gtk_window_move(GTK_WINDOW(g_win), g.x + (g.width - w) / 2,
-        g.y + g.height - h - 10);
+        dock_y(&g, h, g_panel_h, g_panel_bottom));
 }
 
 static void dock_show(void) {
@@ -772,10 +806,17 @@ static gboolean pointer_at_bottom(void) {
     return ry >= 0 && ry >= monitor_bottom() - EDGE_PX;
 }
 
+/* Hold zone measured from the screen bottom, extended by the bottom panel
+ * height: the dock sits above the panel, pointer moves through it to the bar. */
+static int dock_zone_top(int screen_bottom, int panel_h, gboolean bottom) {
+    return screen_bottom - HOLD_PX - (bottom ? panel_h : 0);
+}
+
 /* Pointer inside the dock zone (bar + approach margin)? */
 static gboolean pointer_in_zone(void) {
     int ry = pointer_y();
-    return ry >= 0 && ry >= monitor_bottom() - HOLD_PX;
+    return ry >= 0 && ry >= dock_zone_top(monitor_bottom(), g_panel_h,
+                                         g_panel_bottom);
 }
 
 static gboolean poll_cb(gpointer u) {
@@ -1046,20 +1087,47 @@ static void on_apps_changed(GAppInfoMonitor *m, gpointer u) {
 static void on_conf_changed(GFileMonitor *m, GFile *f, GFile *o,
         GFileMonitorEvent e, gpointer u) {
     (void)m; (void)f; (void)o; (void)u;
-    if (g_size_cli) return; /* explicit --size wins over the file */
     if (e == G_FILE_MONITOR_EVENT_CHANGED ||
         e == G_FILE_MONITOR_EVENT_CREATED ||
         e == G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT) {
+        panel_bottom_read(&g_panel_bottom, &g_panel_h);
         int s = config_load_size();
-        if (s != g_icon_size) {
+        if (!g_size_cli && s != g_icon_size) {
             g_icon_size = s;
             if (dbg()) g_printerr("cocon-dock-debug: size -> %d\n", s);
             rebuild_dock();
+        } else {
+            dock_position();
         }
     }
 }
 
+static void on_panel_conf_changed(GFileMonitor *m, GFile *f, GFile *o,
+        GFileMonitorEvent e, gpointer u) {
+    (void)m; (void)f; (void)o; (void)u;
+    if (e == G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT ||
+        e == G_FILE_MONITOR_EVENT_DELETED ||
+        e == G_FILE_MONITOR_EVENT_CREATED ||
+        e == G_FILE_MONITOR_EVENT_MOVED_IN) {
+        panel_bottom_read(&g_panel_bottom, &g_panel_h);
+        dock_position();
+    }
+}
+
 static void watch_files(void) {
+    char *panel_user = g_build_filename(g_get_user_config_dir(), "cocon",
+                                        "panel.conf", NULL);
+    const char *panel_paths[2] = { panel_user, "/etc/xdg/cocon/panel.conf" };
+    for (int i = 0; i < 2; i++) {
+        GFile *pf = g_file_new_for_path(panel_paths[i]);
+        g_panel_mon[i] = g_file_monitor_file(pf, G_FILE_MONITOR_WATCH_MOVES,
+                                             NULL, NULL);
+        if (g_panel_mon[i])
+            g_signal_connect(g_panel_mon[i], "changed",
+                             G_CALLBACK(on_panel_conf_changed), NULL);
+        g_object_unref(pf);
+    }
+    g_free(panel_user);
     char *fp = fav_path();
     GFile *f = g_file_new_for_path(fp);
     g_fav_mon = g_file_monitor_file(f, G_FILE_MONITOR_NONE, NULL, NULL);
@@ -1120,6 +1188,7 @@ static void on_startup(GApplication *app, gpointer u) {
     (void)app; (void)u;
     g_unsetenv("GDK_GL");   /* read by gtk_init, not for launched apps */
     if (!g_size_cli) g_icon_size = config_load_size();
+    panel_bottom_read(&g_panel_bottom, &g_panel_h);
     load_apps();
     build_ui();
     rebuild_dock();

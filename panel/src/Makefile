@@ -25,7 +25,12 @@ cocon-panel: cocon-panel.c
 clean:
 	rm -f cocon-panel
 
+check:
+	@bin=/tmp/cocon-panel-check.$$$$; \
+	trap 'rm -f "$$bin"' 0 1 2 15; \
+	$(CC) $(CFLAGS) -o "$$bin" ../tests/test_bottom.c $(LIBS) && "$$bin"
+
 install: cocon-panel
 	install -Dm755 cocon-panel $(DESTDIR)$(BINDIR)/cocon-panel
 
-.PHONY: all clean install
+.PHONY: all clean check install

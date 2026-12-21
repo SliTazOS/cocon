@@ -1,0 +1,98 @@
+#include <glib.h>
+#include <glib/gstdio.h>
+#include <string.h>
+
+#define main panel_main
+#include "../src/cocon-panel.c"
+#undef main
+
+static void write_conf(const char *dir, const char *content) {
+    char *cocon = g_build_filename(dir, "cocon", NULL);
+    char *conf = g_build_filename(cocon, "panel.conf", NULL);
+    g_mkdir_with_parents(cocon, 0755);
+    g_assert_true(g_file_set_contents(conf, content, -1, NULL));
+    g_free(conf);
+    g_free(cocon);
+}
+
+static void remove_conf(const char *dir) {
+    char *cocon = g_build_filename(dir, "cocon", NULL);
+    char *conf = g_build_filename(cocon, "panel.conf", NULL);
+    g_remove(conf);
+    g_rmdir(cocon);
+    g_rmdir(dir);
+    g_free(conf);
+    g_free(cocon);
+}
+
+static void test_config_position(void) {
+    char tmpl[] = "/tmp/cocon-panel-test-XXXXXX";
+    char *dir = g_mkdtemp(tmpl);
+    g_assert_nonnull(dir);
+    g_setenv("XDG_CONFIG_HOME", dir, TRUE);
+
+    write_conf(dir, "[panel]\n");
+    config_load();
+    g_assert_false(g_cfg.bottom);
+    g_assert_cmpint(g_cfg.height, ==, HEIGHT_DEFAULT);
+
+    write_conf(dir, "[panel]\nheight=36\nbottom=true\n");
+    config_load();
+    g_assert_true(g_cfg.bottom);
+    g_assert_cmpint(g_cfg.height, ==, 36);
+    remove_conf(dir);
+}
+
+static void test_panel_y(void) {
+    GdkRectangle geo = { 0, 0, 1920, 1080 };
+    g_assert_cmpint(panel_y(&geo, 30, FALSE), ==, 0);
+    g_assert_cmpint(panel_y(&geo, 30, TRUE), ==, 1050);
+
+    GdkRectangle geo2 = { 1920, 100, 1280, 720 };
+    g_assert_cmpint(panel_y(&geo2, 36, FALSE), ==, 100);
+    g_assert_cmpint(panel_y(&geo2, 36, TRUE), ==, 784);
+}
+
+static void test_panel_strut_fill(void) {
+    GdkRectangle geo = { 0, 0, 1920, 1080 };
+    long s[12];
+
+    memset(s, 0x7f, sizeof s);
+    panel_strut_fill(s, &geo, 30, FALSE, 1080);
+    g_assert_cmpint(s[2], ==, 30);
+    g_assert_cmpint(s[3], ==, 0);
+    g_assert_cmpint(s[8], ==, 0);
+    g_assert_cmpint(s[9], ==, 1919);
+
+    memset(s, 0x7f, sizeof s);
+    panel_strut_fill(s, &geo, 30, TRUE, 1080);
+    g_assert_cmpint(s[2], ==, 0);
+    g_assert_cmpint(s[3], ==, 30);
+    g_assert_cmpint(s[8], ==, 0);
+    g_assert_cmpint(s[9], ==, 0);
+    g_assert_cmpint(s[10], ==, 0);
+    g_assert_cmpint(s[11], ==, 1919);
+
+    GdkRectangle geo2 = { 100, 50, 800, 600 };
+    panel_strut_fill(s, &geo2, 36, TRUE, 700);
+    g_assert_cmpint(s[3], ==, 36 + (700 - 650));
+    g_assert_cmpint(s[10], ==, 100);
+    g_assert_cmpint(s[11], ==, 899);
+}
+
+static void test_popup_y(void) {
+    GdkRectangle geo = { 0, 0, 1920, 1080 };
+    g_assert_cmpint(popup_y(&geo, 30, 200, 4, FALSE), ==, 34);
+    g_assert_cmpint(popup_y(&geo, 30, 200, 4, TRUE), ==, 846);
+    g_assert_cmpint(popup_y(&geo, 30, 200, 8, FALSE), ==, 38);
+    g_assert_cmpint(popup_y(&geo, 30, 200, 8, TRUE), ==, 842);
+}
+
+int main(int argc, char **argv) {
+    g_test_init(&argc, &argv, NULL);
+    g_test_add_func("/panel/config-position", test_config_position);
+    g_test_add_func("/panel/panel-y", test_panel_y);
+    g_test_add_func("/panel/strut-fill", test_panel_strut_fill);
+    g_test_add_func("/panel/popup-y", test_popup_y);
+    return g_test_run();
+}

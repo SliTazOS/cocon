@@ -1,6 +1,9 @@
 # CHANGELOG — cocon-dock
 
 ## [Unreleased]
+- Follow `panel.conf` `[panel] bottom=true`: the dock sits 10 px above a
+  bottom panel instead of covering it; the bottom-edge reveal stays and
+  the hold zone grows by the panel height. Reloaded live on config change.
 - Autostart entry: `X-Cocon-Respawn=true`, cocon-session restarts the
   dock after a crash.
 - LXTaz is now **Cocon**: lxtaz-dock becomes cocon-dock (binary, ids, icons,
