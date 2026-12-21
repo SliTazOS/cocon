@@ -2,7 +2,8 @@
 
 ## Unreleased (2026-12-21)
 
-- Panel page: "At the bottom" switch for `panel.conf` `[panel] bottom`.
+- Panel page: "At the bottom" switch for `panel.conf` `[panel] bottom`
+  and "Opacity" spin for `[panel] opacity`.
 
 ## Unreleased (2026-11-29)
 
