@@ -37,6 +37,7 @@
 #include <ftw.h>
 #include <signal.h>
 #include <sys/stat.h>
+#include <sys/sysmacros.h>
 #include <unistd.h>
 #include <gtk/gtk.h>
 #include <gdk/gdkx.h>
@@ -4827,6 +4828,15 @@ static GHashTable *mounts_read(void) {
         char **f = g_strsplit(lines[i], " ", 3);
         if (f[0] && f[1] && g_str_has_prefix(f[0], "/dev/")) {
             char *r = realpath(f[0], NULL);
+            struct stat st;
+            /* the kernel may call the root partition /dev/root, a name
+             * without a node: find it by its device number */
+            if (!r && !strcmp(f[0], "/dev/root") && !stat(f[1], &st)) {
+                char *s = g_strdup_printf("/sys/dev/block/%u:%u",
+                                          major(st.st_dev), minor(st.st_dev));
+                r = realpath(s, NULL);
+                g_free(s);
+            }
             g_hash_table_insert(h, g_path_get_basename(r ? r : f[0]),
                                 g_strcompress(f[1]));   /* \040 for a space */
             free(r);

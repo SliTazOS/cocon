@@ -1,6 +1,9 @@
 # cocon-files changelog
 
 ## [Unreleased]
+- Sidebar without gvfs-udisks2: the system partition is no longer offered
+  as one more internal disk when the kernel mounts it as `/dev/root` and
+  fstab has no line for `/`.
 - Spanish translation (es).
 - Sidebar: no second line along the window edge (the viewport around the
   places column was framed), visible since the themes pad CSD windows.
