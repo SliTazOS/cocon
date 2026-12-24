@@ -1,0 +1,40 @@
+Cocon authors
+=============
+
+Christophe Lincoln <pankso@slitaz.org>
+    Creator, architect and maintainer.
+
+Contributors
+------------
+
+Mehmet Akif <madanadam@gmail.com>
+    Turkish translation.
+
+Otrona <otrona@slitaz.org>
+    Korean translation and manual, input method and date order fixes.
+
+Murat Üstüntaş <ustuntas@gmail.com>
+    cocon-panel: bottom position and background opacity.
+
+Niyas C
+    cocon-dash: app grid opened at its final layout.
+    cocon-lock: Caps Lock shown after a wrong password.
+
+Matias retux <matiasgutierrezreto@gmail.com>
+    cocon-dm: face picture at login.
+
+Draplater <tsjzadmin@gmail.com>
+    Simplified Chinese translation.
+
+Paul Issott <paul@slitaz.org>
+    English manual edits.
+
+Pascal Bellard <pascal.bellard@slitaz.org>
+    cocon-welcome: file manager entry.
+
+Assistants
+----------
+
+Claude (Anthropic), Opencode and Navette with local models helped
+write the code, the documentation and the French, German and Spanish
+translations, under the maintainer's direction and review.
