@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"POT-Creation-Date: 2026-12-25 11:36+0900\n"
 "PO-Revision-Date: 2026-12-25 07:53+0900\n"
 "Last-Translator: Yukio\n"
 "Language-Team: Japanese\n"
@@ -163,7 +163,8 @@ msgstr "ヒンティング"
 
 #: ../src/cocon-prefs.c:612
 msgid "Fits the letters to the pixel grid: sharper, less faithful"
-msgstr "文字をピクセルグリッドに合わせます (鮮明になりますが原形からはやや離れます)"
+msgstr ""
+"文字をピクセルグリッドに合わせます (鮮明になりますが原形からはやや離れます)"
 
 #: ../src/cocon-prefs.c:618
 msgid "Subpixel"
@@ -221,458 +222,473 @@ msgstr "アクセント"
 msgid "Selections, menus and highlights"
 msgstr "選択範囲、メニュー、強調表示"
 
-#: ../src/cocon-prefs.c:751 ../src/cocon-prefs.c:752 ../src/cocon-prefs.c:2142
+#: ../src/cocon-prefs.c:753 ../src/cocon-prefs.c:754 ../src/cocon-prefs.c:2148
 msgid "Panel"
 msgstr "パネル"
 
-#: ../src/cocon-prefs.c:753
+#: ../src/cocon-prefs.c:755
 msgid "Height"
 msgstr "高さ"
 
-#: ../src/cocon-prefs.c:753 ../src/cocon-prefs.c:1082
+#: ../src/cocon-prefs.c:755 ../src/cocon-prefs.c:1088
 msgid "In pixels"
 msgstr "ピクセル単位"
 
-#: ../src/cocon-prefs.c:754
+#: ../src/cocon-prefs.c:756
+msgid "Opacity"
+msgstr "不透明度"
+
+#: ../src/cocon-prefs.c:756
+msgid "0: wallpaper only, 100: opaque"
+msgstr "0: 壁紙のみ、100: 不透明"
+
+#: ../src/cocon-prefs.c:758
+msgid "At the bottom"
+msgstr "画面下部"
+
+#: ../src/cocon-prefs.c:758
+msgid "Off: at the top of the screen"
+msgstr "オフ: 画面上部"
+
+#: ../src/cocon-prefs.c:760
 msgid "Clock"
 msgstr "時計"
 
-#: ../src/cocon-prefs.c:755
+#: ../src/cocon-prefs.c:761
 msgid "Date"
 msgstr "日付"
 
-#: ../src/cocon-prefs.c:755
+#: ../src/cocon-prefs.c:761
 msgid "Short date before the time"
 msgstr "時刻の前に短い日付を表示"
 
-#: ../src/cocon-prefs.c:756
+#: ../src/cocon-prefs.c:762
 msgid "Seconds"
 msgstr "秒"
 
-#: ../src/cocon-prefs.c:757
+#: ../src/cocon-prefs.c:763
 msgid "Week numbers"
 msgstr "週番号"
 
-#: ../src/cocon-prefs.c:757
+#: ../src/cocon-prefs.c:763
 msgid "In the calendar"
 msgstr "カレンダー内"
 
-#: ../src/cocon-prefs.c:758
+#: ../src/cocon-prefs.c:764
 msgid "On the right"
 msgstr "右側"
 
-#: ../src/cocon-prefs.c:758
+#: ../src/cocon-prefs.c:764
 msgid "Off: at the center of the panel"
 msgstr "オフ: パネル中央"
 
-#: ../src/cocon-prefs.c:760 ../src/cocon-prefs.c:1692
-#: ../src/cocon-prefs.c:1693
+#: ../src/cocon-prefs.c:766 ../src/cocon-prefs.c:1698 ../src/cocon-prefs.c:1699
 msgid "Windows"
 msgstr "ウィンドウ"
 
-#: ../src/cocon-prefs.c:761
+#: ../src/cocon-prefs.c:767
 msgid "Window titles"
 msgstr "ウィンドウタイトル"
 
-#: ../src/cocon-prefs.c:761
+#: ../src/cocon-prefs.c:767
 msgid "Off: icons only"
 msgstr "オフ: アイコンのみ"
 
-#: ../src/cocon-prefs.c:762
+#: ../src/cocon-prefs.c:768
 msgid "Windows of every desktop"
 msgstr "すべてのデスクトップのウィンドウ"
 
-#: ../src/cocon-prefs.c:763
+#: ../src/cocon-prefs.c:769
 msgid "Notifications"
 msgstr "通知"
 
-#: ../src/cocon-prefs.c:764
+#: ../src/cocon-prefs.c:770
 msgid "Show notifications"
 msgstr "通知を表示"
 
-#: ../src/cocon-prefs.c:765
+#: ../src/cocon-prefs.c:771
 msgid "Off: another notification daemon can be used"
 msgstr "オフ: 別の通知デーモンを使用できます"
 
-#: ../src/cocon-prefs.c:766
+#: ../src/cocon-prefs.c:772
 msgid "Duration"
 msgstr "表示時間"
 
-#: ../src/cocon-prefs.c:766
+#: ../src/cocon-prefs.c:772
 msgid "Seconds on screen, unless the app sets it"
 msgstr "アプリで指定されない限り画面に表示する秒数"
 
-#: ../src/cocon-prefs.c:780
+#: ../src/cocon-prefs.c:786
 msgid "Screen and lock"
 msgstr "画面とロック"
 
-#: ../src/cocon-prefs.c:781
+#: ../src/cocon-prefs.c:787
 msgid "Screen"
 msgstr "画面"
 
-#: ../src/cocon-prefs.c:782
+#: ../src/cocon-prefs.c:788
 msgid "Turn the screen off after"
 msgstr "画面をオフにするまでの時間"
 
-#: ../src/cocon-prefs.c:782
+#: ../src/cocon-prefs.c:788
 msgid "Minutes without input, 0 = never"
 msgstr "無操作の分数 (0 で無効)"
 
-#: ../src/cocon-prefs.c:784 ../src/cocon-prefs.c:1923
+#: ../src/cocon-prefs.c:790 ../src/cocon-prefs.c:1929
 msgid "Session"
 msgstr "セッション"
 
-#: ../src/cocon-prefs.c:785
+#: ../src/cocon-prefs.c:791
 msgid "Lock the session after"
 msgstr "セッションをロックするまでの時間"
 
-#: ../src/cocon-prefs.c:786
+#: ../src/cocon-prefs.c:792
 msgid ""
 "Minutes without input, 0 = never. Your windows stay open, your password "
 "unlocks"
 msgstr ""
 "無操作の分数 (0 で無効)。ウィンドウは開いたままで、パスワードで解除できます"
 
-#: ../src/cocon-prefs.c:788
+#: ../src/cocon-prefs.c:794
 msgid "Lock before suspend"
 msgstr "サスペンド前にロック"
 
-#: ../src/cocon-prefs.c:788
+#: ../src/cocon-prefs.c:794
 msgid "From the logout dialog"
 msgstr "ログアウトダイアログから"
 
-#: ../src/cocon-prefs.c:790
+#: ../src/cocon-prefs.c:796
 msgid "Lock now"
 msgstr "今すぐロック"
 
-#: ../src/cocon-prefs.c:790
+#: ../src/cocon-prefs.c:796
 msgid "Also with Super+L"
 msgstr "Super+L でも可能"
 
-#: ../src/cocon-prefs.c:791
+#: ../src/cocon-prefs.c:797
 msgid "Lock"
 msgstr "ロック"
 
-#: ../src/cocon-prefs.c:992
+#: ../src/cocon-prefs.c:998
 msgid "Add an application"
 msgstr "アプリケーションを追加"
 
-#: ../src/cocon-prefs.c:997
+#: ../src/cocon-prefs.c:1003
 msgid "Search applications…"
 msgstr "アプリケーションを検索…"
 
-#: ../src/cocon-prefs.c:1040
+#: ../src/cocon-prefs.c:1046
 msgid "Move up"
 msgstr "上へ移動"
 
-#: ../src/cocon-prefs.c:1042
+#: ../src/cocon-prefs.c:1048
 msgid "Move down"
 msgstr "下へ移動"
 
-#: ../src/cocon-prefs.c:1049
+#: ../src/cocon-prefs.c:1055
 msgid "Remove from the dock"
 msgstr "ドックから削除"
 
-#: ../src/cocon-prefs.c:1053
+#: ../src/cocon-prefs.c:1059
 msgid "No favorite yet: add one below"
 msgstr "お気に入りはまだありません: 下から追加してください"
 
-#: ../src/cocon-prefs.c:1065
+#: ../src/cocon-prefs.c:1071
 msgid "Add to the dock"
 msgstr "ドックに追加"
 
-#: ../src/cocon-prefs.c:1076 ../src/cocon-prefs.c:1077
-#: ../src/cocon-prefs.c:2143
+#: ../src/cocon-prefs.c:1082 ../src/cocon-prefs.c:1083
+#: ../src/cocon-prefs.c:2149
 msgid "Dock"
 msgstr "ドック"
 
-#: ../src/cocon-prefs.c:1081
+#: ../src/cocon-prefs.c:1087
 msgid "Show the dock"
 msgstr "ドックを表示"
 
-#: ../src/cocon-prefs.c:1081
+#: ../src/cocon-prefs.c:1087
 msgid "At the bottom, hidden when a window covers it"
 msgstr "下部に表示し、ウィンドウが重なると隠れます"
 
-#: ../src/cocon-prefs.c:1082
+#: ../src/cocon-prefs.c:1088
 msgid "Icon size"
 msgstr "アイコンサイズ"
 
-#: ../src/cocon-prefs.c:1084
+#: ../src/cocon-prefs.c:1090
 msgid "Favorites"
 msgstr "お気に入り"
 
-#: ../src/cocon-prefs.c:1085
+#: ../src/cocon-prefs.c:1091
 msgid "Shared with the Dash: the same list shows in its Favorites"
 msgstr "Dash と共有: お気に入りに同じ一覧が表示されます"
 
-#: ../src/cocon-prefs.c:1112
+#: ../src/cocon-prefs.c:1118
 msgid "Web browser"
 msgstr "ウェブブラウザー"
 
-#: ../src/cocon-prefs.c:1113
+#: ../src/cocon-prefs.c:1119
 msgid "Terminal"
 msgstr "端末"
 
-#: ../src/cocon-prefs.c:1114
+#: ../src/cocon-prefs.c:1120
 msgid "Text editor"
 msgstr "テキストエディター"
 
-#: ../src/cocon-prefs.c:1231 ../src/cocon-prefs.c:2145
+#: ../src/cocon-prefs.c:1237 ../src/cocon-prefs.c:2151
 msgid "Applications"
 msgstr "アプリケーション"
 
-#: ../src/cocon-prefs.c:1232
+#: ../src/cocon-prefs.c:1238
 msgid "Default applications"
 msgstr "既定のアプリケーション"
 
-#: ../src/cocon-prefs.c:1437
+#: ../src/cocon-prefs.c:1443
 msgid "Mouse and keyboard"
 msgstr "マウスとキーボード"
 
-#: ../src/cocon-prefs.c:1439
+#: ../src/cocon-prefs.c:1445
 msgid "Mouse"
 msgstr "マウス"
 
-#: ../src/cocon-prefs.c:1440 ../src/cocon-prefs.c:1464
+#: ../src/cocon-prefs.c:1446 ../src/cocon-prefs.c:1470
 msgid "Slow"
 msgstr "遅い"
 
-#: ../src/cocon-prefs.c:1440 ../src/cocon-prefs.c:1464
+#: ../src/cocon-prefs.c:1446 ../src/cocon-prefs.c:1470
 msgid "Fast"
 msgstr "速い"
 
-#: ../src/cocon-prefs.c:1442
+#: ../src/cocon-prefs.c:1448
 msgid "Pointer speed"
 msgstr "ポインター速度"
 
-#: ../src/cocon-prefs.c:1446
+#: ../src/cocon-prefs.c:1452
 msgid "Left-handed"
 msgstr "左手用"
 
-#: ../src/cocon-prefs.c:1446
+#: ../src/cocon-prefs.c:1452
 msgid "Swap the left and right buttons"
 msgstr "左右のボタンを入れ替える"
 
-#: ../src/cocon-prefs.c:1449
+#: ../src/cocon-prefs.c:1455
 msgid "Touchpad"
 msgstr "タッチパッド"
 
-#: ../src/cocon-prefs.c:1453
+#: ../src/cocon-prefs.c:1459
 msgid "Tap to click"
 msgstr "タップでクリック"
 
-#: ../src/cocon-prefs.c:1457
+#: ../src/cocon-prefs.c:1463
 msgid "Natural scrolling"
 msgstr "ナチュラルスクロール"
 
-#: ../src/cocon-prefs.c:1457
+#: ../src/cocon-prefs.c:1463
 msgid "Content follows the fingers"
 msgstr "指の動きに合わせて内容を移動"
 
-#: ../src/cocon-prefs.c:1460
+#: ../src/cocon-prefs.c:1466
 msgid "Keyboard"
 msgstr "キーボード"
 
-#: ../src/cocon-prefs.c:1461
+#: ../src/cocon-prefs.c:1467
 msgid "Short"
 msgstr "短い"
 
-#: ../src/cocon-prefs.c:1461
+#: ../src/cocon-prefs.c:1467
 msgid "Long"
 msgstr "長い"
 
-#: ../src/cocon-prefs.c:1463
+#: ../src/cocon-prefs.c:1469
 msgid "Repeat delay"
 msgstr "リピート開始までの遅延"
 
-#: ../src/cocon-prefs.c:1463
+#: ../src/cocon-prefs.c:1469
 msgid "Before a held key repeats"
 msgstr "キーを押し続けてからリピートが始まるまで"
 
-#: ../src/cocon-prefs.c:1466
+#: ../src/cocon-prefs.c:1472
 msgid "Repeat speed"
 msgstr "リピート速度"
 
-#: ../src/cocon-prefs.c:1467
+#: ../src/cocon-prefs.c:1473
 msgid "The keyboard layout is a system setting: see trame."
 msgstr "キーボード配列はシステム設定です (trame を参照)。"
 
-#: ../src/cocon-prefs.c:1626
+#: ../src/cocon-prefs.c:1632
 msgid "Applications (Dash)"
 msgstr "アプリケーション (Dash)"
 
-#: ../src/cocon-prefs.c:1627 ../src/cocon-prefs.c:2144
+#: ../src/cocon-prefs.c:1633 ../src/cocon-prefs.c:2150
 msgid "Quick settings"
 msgstr "クイック設定"
 
-#: ../src/cocon-prefs.c:1628
+#: ../src/cocon-prefs.c:1634
 msgid "Switch between windows"
 msgstr "ウィンドウの切り替え"
 
-#: ../src/cocon-prefs.c:1629
+#: ../src/cocon-prefs.c:1635
 msgid "Close the window"
 msgstr "ウィンドウを閉じる"
 
-#: ../src/cocon-prefs.c:1630
+#: ../src/cocon-prefs.c:1636
 msgid "Show the desktop"
 msgstr "デスクトップを表示"
 
-#: ../src/cocon-prefs.c:1631
+#: ../src/cocon-prefs.c:1637
 msgid "Lock the screen"
 msgstr "画面をロック"
 
-#: ../src/cocon-prefs.c:1632
+#: ../src/cocon-prefs.c:1638
 msgid "Screenshot (with Alt: the window, Shift: an area)"
 msgstr "スクリーンショット (Alt でウィンドウ、Shift で範囲指定)"
 
-#: ../src/cocon-prefs.c:1633
+#: ../src/cocon-prefs.c:1639
 msgid "Go to desktop 1 to 4"
 msgstr "デスクトップ 1〜4 へ移動"
 
-#: ../src/cocon-prefs.c:1634
+#: ../src/cocon-prefs.c:1640
 msgid "Previous or next desktop"
 msgstr "前または次のデスクトップ"
 
-#: ../src/cocon-prefs.c:1635
+#: ../src/cocon-prefs.c:1641
 msgid "On the desktop: previous or next desktop"
 msgstr "デスクトップ上: 前または次のデスクトップ"
 
-#: ../src/cocon-prefs.c:1636
+#: ../src/cocon-prefs.c:1642
 msgid "On a window: previous or next desktop"
 msgstr "ウィンドウ上: 前または次のデスクトップ"
 
 #. key names that differ on French keyboards (Maj, Impr. écran…)
-#: ../src/cocon-prefs.c:1639
+#: ../src/cocon-prefs.c:1645
 msgid "Shift"
 msgstr "Shift"
 
-#: ../src/cocon-prefs.c:1639
+#: ../src/cocon-prefs.c:1645
 msgid "Print"
 msgstr "Print"
 
-#: ../src/cocon-prefs.c:1639
+#: ../src/cocon-prefs.c:1645
 msgid "Wheel"
 msgstr "ホイール"
 
-#: ../src/cocon-prefs.c:1668
+#: ../src/cocon-prefs.c:1674
 msgid "Shortcuts"
 msgstr "ショートカット"
 
-#: ../src/cocon-prefs.c:1670
+#: ../src/cocon-prefs.c:1676
 msgid "Most used"
 msgstr "よく使う操作"
 
 #. the one thing a new user cannot guess
-#: ../src/cocon-prefs.c:1676
+#: ../src/cocon-prefs.c:1682
 msgid "Super is the key with the Windows logo, between Ctrl and Alt."
 msgstr "Super は Ctrl と Alt の間にある Windows ロゴのキーです。"
 
-#: ../src/cocon-prefs.c:1684
+#: ../src/cocon-prefs.c:1690
 msgid "More help"
 msgstr "その他のヘルプ"
 
-#: ../src/cocon-prefs.c:1685 ../src/cocon-prefs.c:2149
+#: ../src/cocon-prefs.c:1691 ../src/cocon-prefs.c:2155
 msgid "Welcome to SliTaz"
 msgstr "SliTaz へようこそ"
 
-#: ../src/cocon-prefs.c:1685
+#: ../src/cocon-prefs.c:1691
 msgid "Where to start, handbook, forum, report a problem"
 msgstr "入門ガイド、ハンドブック、フォーラム、不具合報告"
 
-#: ../src/cocon-prefs.c:1686
+#: ../src/cocon-prefs.c:1692
 msgid "Open"
 msgstr "開く"
 
-#: ../src/cocon-prefs.c:1699
+#: ../src/cocon-prefs.c:1705
 msgid "Rounded corners"
 msgstr "角丸にする"
 
-#: ../src/cocon-prefs.c:1699
+#: ../src/cocon-prefs.c:1705
 msgid "Maximized windows keep square corners"
 msgstr "最大化ウィンドウは直角のまま維持"
 
-#: ../src/cocon-prefs.c:1705
+#: ../src/cocon-prefs.c:1711
 msgid "Focus follows the mouse"
 msgstr "マウス追従フォーカス"
 
-#: ../src/cocon-prefs.c:1706
+#: ../src/cocon-prefs.c:1712
 msgid "A window gets the keyboard when the pointer enters it"
 msgstr "ポインターが入ったウィンドウがキーボードフォーカスを得ます"
 
-#: ../src/cocon-prefs.c:1707
+#: ../src/cocon-prefs.c:1713
 msgid "Desktops"
 msgstr "デスクトップ"
 
-#: ../src/cocon-prefs.c:1713
+#: ../src/cocon-prefs.c:1719
 msgid "Number of desktops"
 msgstr "デスクトップ数"
 
-#: ../src/cocon-prefs.c:1713
+#: ../src/cocon-prefs.c:1719
 msgid "Shown as buttons in the panel"
 msgstr "パネルにボタンとして表示"
 
-#: ../src/cocon-prefs.c:1715
+#: ../src/cocon-prefs.c:1721
 msgid "More"
 msgstr "その他"
 
-#: ../src/cocon-prefs.c:1716
+#: ../src/cocon-prefs.c:1722
 msgid "Openbox settings"
 msgstr "Openbox 設定"
 
-#: ../src/cocon-prefs.c:1716
+#: ../src/cocon-prefs.c:1722
 msgid "Window themes, title bar, margins…"
 msgstr "ウィンドウテーマ、タイトルバー、余白…"
 
-#: ../src/cocon-prefs.c:1717
+#: ../src/cocon-prefs.c:1723
 msgid "More options…"
 msgstr "その他のオプション…"
 
-#: ../src/cocon-prefs.c:1829
+#: ../src/cocon-prefs.c:1835
 msgid "Saved"
 msgstr "保存しました"
 
-#: ../src/cocon-prefs.c:1829
+#: ../src/cocon-prefs.c:1835
 msgid "Not saved"
 msgstr "未保存"
 
-#: ../src/cocon-prefs.c:1910
+#: ../src/cocon-prefs.c:1916
 msgid "Login"
 msgstr "ログイン"
 
-#: ../src/cocon-prefs.c:1911
+#: ../src/cocon-prefs.c:1917
 msgid "Automatic login"
 msgstr "自動ログイン"
 
-#: ../src/cocon-prefs.c:1913
+#: ../src/cocon-prefs.c:1919
 msgid "Nobody"
 msgstr "なし"
 
-#: ../src/cocon-prefs.c:1921
+#: ../src/cocon-prefs.c:1927
 msgid "User"
 msgstr "ユーザー"
 
-#: ../src/cocon-prefs.c:1921
+#: ../src/cocon-prefs.c:1927
 msgid "Logged in without a password, once per boot"
 msgstr "起動ごとに一度、パスワードなしでログイン"
 
-#: ../src/cocon-prefs.c:1922
+#: ../src/cocon-prefs.c:1928
 msgid "Last session used"
 msgstr "前回使用したセッション"
 
-#: ../src/cocon-prefs.c:1923
+#: ../src/cocon-prefs.c:1929
 msgid "The desktop it opens: Cocon, LXDE, Openbox…"
 msgstr "起動するデスクトップ (Cocon、LXDE、Openbox…)"
 
-#: ../src/cocon-prefs.c:1927
+#: ../src/cocon-prefs.c:1933
 msgid "Save"
 msgstr "保存"
 
-#: ../src/cocon-prefs.c:1932
+#: ../src/cocon-prefs.c:1938
 msgid "Needs the administrator password"
 msgstr "管理者パスワードが必要です"
 
-#: ../src/cocon-prefs.c:1941
+#: ../src/cocon-prefs.c:1947
 msgid ""
 "The login manager is not cocon-dm: these settings apply once "
 "LOGIN_MANAGER=\"cocon-dm\" is set in /etc/rcS.conf."
@@ -680,83 +696,83 @@ msgstr ""
 "ログインマネージャーが cocon-dm ではありません。/etc/rcS.conf で "
 "LOGIN_MANAGER=\"cocon-dm\" を設定すると有効になります。"
 
-#: ../src/cocon-prefs.c:2088
+#: ../src/cocon-prefs.c:2094
 msgid "Remove from startup"
 msgstr "自動起動から削除"
 
-#: ../src/cocon-prefs.c:2101
+#: ../src/cocon-prefs.c:2107
 msgid "Nothing to start besides the desktop itself"
 msgstr "デスクトップ以外に自動起動する項目はありません"
 
-#: ../src/cocon-prefs.c:2113
+#: ../src/cocon-prefs.c:2119
 msgid "Start with the session"
 msgstr "セッションと同時に起動"
 
-#: ../src/cocon-prefs.c:2124
+#: ../src/cocon-prefs.c:2130
 msgid "Startup"
 msgstr "自動起動"
 
-#: ../src/cocon-prefs.c:2125
+#: ../src/cocon-prefs.c:2131
 msgid "Started with the session"
 msgstr "セッションと同時に起動済み"
 
-#: ../src/cocon-prefs.c:2141
+#: ../src/cocon-prefs.c:2147
 msgid "Files and desktop"
 msgstr "ファイルとデスクトップ"
 
-#: ../src/cocon-prefs.c:2146
+#: ../src/cocon-prefs.c:2152
 msgid "System Monitor"
 msgstr "システムモニター"
 
-#: ../src/cocon-prefs.c:2147
+#: ../src/cocon-prefs.c:2153
 msgid "Media Player"
 msgstr "メディアプレーヤー"
 
-#: ../src/cocon-prefs.c:2148
+#: ../src/cocon-prefs.c:2154
 msgid "Screenshot"
 msgstr "スクリーンショット"
 
-#: ../src/cocon-prefs.c:2259
+#: ../src/cocon-prefs.c:2265
 #, c-format
 msgid "%.1f MiB"
 msgstr "%.1f MiB"
 
-#: ../src/cocon-prefs.c:2293
+#: ../src/cocon-prefs.c:2299
 #, c-format
 msgid "%s, %d process"
 msgid_plural "%s, %d processes"
 msgstr[0] "%s、%d プロセス"
 
-#: ../src/cocon-prefs.c:2302
+#: ../src/cocon-prefs.c:2308
 msgid "No Cocon tool is running"
 msgstr "実行中の Cocon ツールはありません"
 
-#: ../src/cocon-prefs.c:2305
+#: ../src/cocon-prefs.c:2311
 msgid "Total"
 msgstr "合計"
 
-#: ../src/cocon-prefs.c:2322
+#: ../src/cocon-prefs.c:2328
 #, c-format
 msgid "%s, %.1f %% of the RAM"
 msgstr "%s (RAM の %.1f %%)"
 
-#: ../src/cocon-prefs.c:2348
+#: ../src/cocon-prefs.c:2354
 msgid "Memory"
 msgstr "メモリ"
 
-#: ../src/cocon-prefs.c:2350
+#: ../src/cocon-prefs.c:2356
 msgid "Cocon desktop"
 msgstr "Cocon デスクトップ"
 
-#: ../src/cocon-prefs.c:2351
+#: ../src/cocon-prefs.c:2357
 msgid ""
 "Memory shared by several programs is split between them, so the total is "
 "what the Cocon desktop really uses. What you do not need can be turned off "
 "in Startup."
 msgstr ""
-"複数のプログラムで共有されるメモリは按分されるため、合計値が Cocon "
-"デスクトップの実使用量になります。不要なものは自動起動でオフにできます。"
+"複数のプログラムで共有されるメモリは按分されるため、合計値が Cocon デスクトッ"
+"プの実使用量になります。不要なものは自動起動でオフにできます。"
 
-#: ../src/cocon-prefs.c:2380
+#: ../src/cocon-prefs.c:2386
 msgid "Cocon Desktop Preferences"
 msgstr "Cocon デスクトップ設定"
