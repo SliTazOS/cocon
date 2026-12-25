@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:47+0100\n"
+"POT-Creation-Date: 2026-12-25 10:58+0900\n"
 "PO-Revision-Date: 2026-12-03 09:30+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -235,19 +235,19 @@ msgstr "픽셀 단위"
 
 #: ../src/cocon-prefs.c:756
 msgid "Opacity"
-msgstr ""
+msgstr "불투명 정도"
 
 #: ../src/cocon-prefs.c:756
 msgid "0: wallpaper only, 100: opaque"
-msgstr ""
+msgstr "0: 배경 그림만, 100: 불투명"
 
 #: ../src/cocon-prefs.c:758
 msgid "At the bottom"
-msgstr ""
+msgstr "아래쪽에"
 
 #: ../src/cocon-prefs.c:758
 msgid "Off: at the top of the screen"
-msgstr ""
+msgstr "끄면 화면 위쪽"
 
 #: ../src/cocon-prefs.c:760
 msgid "Clock"
