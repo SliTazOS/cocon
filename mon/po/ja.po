@@ -1,0 +1,155 @@
+# Japanese translations for cocon-mon package.
+# Copyright (C) 2026 THE cocon-mon'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-mon package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-mon\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 07:35+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-mon.c:256
+#, c-format
+msgid "%s/s"
+msgstr "%s/秒"
+
+#: ../src/cocon-mon.c:802
+#, c-format
+msgid "%d cores · %d °C · load %.2f"
+msgstr "%d コア · %d °C · 負荷 %.2f"
+
+#: ../src/cocon-mon.c:805
+#, c-format
+msgid "%d cores · load %.2f"
+msgstr "%d コア · 負荷 %.2f"
+
+#: ../src/cocon-mon.c:829
+#, c-format
+msgid "%s of %s · swap %s"
+msgstr "%s / %s · スワップ %s"
+
+#: ../src/cocon-mon.c:832
+#, c-format
+msgid "%s of %s"
+msgstr "%s / %s"
+
+#: ../src/cocon-mon.c:856
+#, c-format
+msgid "Down %s"
+msgstr "受信 %s"
+
+#: ../src/cocon-mon.c:859
+#, c-format
+msgid "Up %s"
+msgstr "送信 %s"
+
+#: ../src/cocon-mon.c:872
+#, c-format
+msgid "Read %s"
+msgstr "読み込み %s"
+
+#: ../src/cocon-mon.c:875
+#, c-format
+msgid "Write %s"
+msgstr "書き込み %s"
+
+#: ../src/cocon-mon.c:1015
+msgid "Name"
+msgstr "名前"
+
+#: ../src/cocon-mon.c:1083
+#, c-format
+msgid "End “%s”?"
+msgstr "「%s」を終了しますか？"
+
+#: ../src/cocon-mon.c:1086
+#, c-format
+msgid "%u process will be stopped. Unsaved data will be lost."
+msgid_plural "%u processes will be stopped. Unsaved data will be lost."
+msgstr[0] "%u 個のプロセスが停止します。未保存のデータは失われます。"
+
+#: ../src/cocon-mon.c:1091
+msgid "Unsaved data in this program will be lost."
+msgstr "このプログラムの未保存データは失われます。"
+
+#: ../src/cocon-mon.c:1092
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: ../src/cocon-mon.c:1093 ../src/cocon-mon.c:1248
+msgid "_End Process"
+msgstr "プロセスを終了(_E)"
+
+#: ../src/cocon-mon.c:1107
+#, c-format
+msgid "Could not end “%s”"
+msgstr "「%s」を終了できませんでした"
+
+#: ../src/cocon-mon.c:1109
+msgid "This process belongs to another user."
+msgstr "このプロセスは別のユーザーに属しています。"
+
+#: ../src/cocon-mon.c:1216
+msgid "Processor"
+msgstr "プロセッサ"
+
+#: ../src/cocon-mon.c:1218 ../src/cocon-mon.c:1273
+msgid "Memory"
+msgstr "メモリ"
+
+#: ../src/cocon-mon.c:1220
+msgid "Network"
+msgstr "ネットワーク"
+
+#: ../src/cocon-mon.c:1222
+msgid "Disks"
+msgstr "ディスク"
+
+#: ../src/cocon-mon.c:1226
+msgid "_Processes"
+msgstr "プロセス(_P)"
+
+#: ../src/cocon-mon.c:1227
+msgid "Running applications and processes"
+msgstr "実行中のアプリケーションとプロセス"
+
+#: ../src/cocon-mon.c:1240
+msgid "_Back"
+msgstr "戻る(_B)"
+
+#: ../src/cocon-mon.c:1241
+msgid "Back to the graphs (Esc)"
+msgstr "グラフに戻る (Esc)"
+
+#: ../src/cocon-mon.c:1244
+msgid "Search an application or a process"
+msgstr "アプリケーションまたはプロセスを検索"
+
+#: ../src/cocon-mon.c:1246
+msgid "_All processes"
+msgstr "すべてのプロセス(_A)"
+
+#: ../src/cocon-mon.c:1271
+msgid "User"
+msgstr "ユーザー"
+
+#: ../src/cocon-mon.c:1272
+msgid "CPU"
+msgstr "CPU"
+
+#: ../src/cocon-mon.c:1274
+msgid "ID"
+msgstr "ID"
+
+#: ../src/cocon-mon.c:1290
+msgid "System Monitor"
+msgstr "システムモニター"

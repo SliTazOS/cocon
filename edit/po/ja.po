@@ -1,0 +1,494 @@
+# Japanese translations for cocon-edit package.
+# Copyright (C) 2026 THE cocon-edit'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-edit package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-edit\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 06:20+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-edit.c:443 ../src/cocon-edit.c:2983 ../src/cocon-edit.c:5265
+#: ../src/cocon-edit.c:5394 ../src/cocon-edit.c:5435
+msgid "Read only"
+msgstr "読み取り専用"
+
+#: ../src/cocon-edit.c:445
+msgid "New file"
+msgstr "新規ファイル"
+
+#: ../src/cocon-edit.c:449 ../src/cocon-edit.c:5831
+msgid "Cocon Edit"
+msgstr "Cocon Edit"
+
+#: ../src/cocon-edit.c:471
+#, c-format
+msgid "Ln %d, Col %d"
+msgstr "行 %d、列 %d"
+
+#: ../src/cocon-edit.c:477
+#, c-format
+msgid "Spaces: %d"
+msgstr "スペース: %d"
+
+#: ../src/cocon-edit.c:477
+#, c-format
+msgid "Tab width: %d"
+msgstr "タブ幅: %d"
+
+#: ../src/cocon-edit.c:483
+msgid "OVR"
+msgstr "上書き"
+
+#: ../src/cocon-edit.c:483
+msgid "INS"
+msgstr "挿入"
+
+#: ../src/cocon-edit.c:534
+msgid "No recent file"
+msgstr "最近のファイルはありません"
+
+#: ../src/cocon-edit.c:736
+msgid "Invalid pattern"
+msgstr "無効なパターンです"
+
+#: ../src/cocon-edit.c:768
+msgid "No match"
+msgstr "一致するものはありません"
+
+#: ../src/cocon-edit.c:789
+#, c-format
+msgid "%d of %u"
+msgstr "%d / %u"
+
+#: ../src/cocon-edit.c:790
+#, c-format
+msgid "%u match"
+msgid_plural "%u matches"
+msgstr[0] "%u 件一致"
+
+#: ../src/cocon-edit.c:942
+#, c-format
+msgid "%d replaced"
+msgid_plural "%d replaced"
+msgstr[0] "%d 件置換しました"
+
+#: ../src/cocon-edit.c:1610
+msgid "No comment syntax for this file"
+msgstr "このファイルにはコメント構文がありません"
+
+#: ../src/cocon-edit.c:2249
+msgid "Code copied"
+msgstr "コードをコピーしました"
+
+#: ../src/cocon-edit.c:2290
+msgid "Copy"
+msgstr "コピー"
+
+#: ../src/cocon-edit.c:2294
+msgid "Copy the code"
+msgstr "コードをコピー"
+
+#: ../src/cocon-edit.c:2950
+#, c-format
+msgid "No such file: %s"
+msgstr "そのようなファイルはありません: %s"
+
+#: ../src/cocon-edit.c:3200
+msgid "The viewer is for Markdown files"
+msgstr "このビューアは Markdown ファイル用です"
+
+#: ../src/cocon-edit.c:3377
+msgid "Could not start cocon-su"
+msgstr "cocon-su を起動できませんでした"
+
+#: ../src/cocon-edit.c:3389
+msgid "You cannot change this file, it is opened read only."
+msgstr "読み取り専用で開かれているため、このファイルは変更できません。"
+
+#: ../src/cocon-edit.c:3394 ../src/cocon-edit.c:5795
+msgid "Edit as _Root"
+msgstr "管理者(_R)として編集"
+
+#: ../src/cocon-edit.c:3430
+#, c-format
+msgid "Untitled %d"
+msgstr "無題 %d"
+
+#: ../src/cocon-edit.c:3431 ../src/cocon-edit.c:3560
+msgid "Untitled"
+msgstr "無題"
+
+#: ../src/cocon-edit.c:3445
+msgid "This is not a text file."
+msgstr "テキストファイルではありません。"
+
+#. a char ISO-8859-1 lacks: UTF-8 now
+#: ../src/cocon-edit.c:3522
+msgid "Saved as UTF-8: the text does not fit in ISO-8859-1"
+msgstr "UTF-8 として保存しました (ISO-8859-1 に収まらない文字があるため)"
+
+#: ../src/cocon-edit.c:3537
+#, c-format
+msgid "Could not save %s"
+msgstr "%s を保存できませんでした"
+
+#: ../src/cocon-edit.c:3552 ../src/cocon-edit.c:3934 ../src/cocon-edit.c:4311
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: ../src/cocon-edit.c:3553 ../src/cocon-edit.c:3935 ../src/cocon-edit.c:5916
+msgid "_Save"
+msgstr "保存(_S)"
+
+#: ../src/cocon-edit.c:3553 ../src/cocon-edit.c:4312 ../src/cocon-edit.c:5892
+msgid "_Open"
+msgstr "開く(_O)"
+
+#: ../src/cocon-edit.c:3577 ../src/cocon-edit.c:3587
+msgid "Saved"
+msgstr "保存しました"
+
+#: ../src/cocon-edit.c:3578
+msgid "Save As"
+msgstr "名前を付けて保存"
+
+#: ../src/cocon-edit.c:3756
+msgid "This file was deleted or moved. Save to keep it."
+msgstr "このファイルは削除または移動されました。保持するには保存してください。"
+
+#: ../src/cocon-edit.c:3757
+msgid "This file changed on disk, and your changes are not saved."
+msgstr "ディスク上のファイルが変更されましたが、変更内容は保存されていません。"
+
+#: ../src/cocon-edit.c:3762
+msgid "_Reload"
+msgstr "再読み込み(_R)"
+
+#: ../src/cocon-edit.c:3763
+msgid "_Keep Mine"
+msgstr "自分の変更を保持(_K)"
+
+#: ../src/cocon-edit.c:3820
+msgid "Reloaded: the file changed on disk"
+msgstr "再読み込みしました (ディスク上のファイルが変更されました)"
+
+#: ../src/cocon-edit.c:3929
+#, c-format
+msgid "Save the changes to “%s” before closing?"
+msgstr "閉じる前に「%s」への変更を保存しますか？"
+
+#: ../src/cocon-edit.c:3931
+msgid "Your changes are lost if you do not save them."
+msgstr "保存しない場合、変更内容は失われます。"
+
+#: ../src/cocon-edit.c:3933
+msgid "Close _without Saving"
+msgstr "保存せずに閉じる(_W)"
+
+#: ../src/cocon-edit.c:4005 ../src/cocon-edit.c:4019
+#, c-format
+msgid "Could not open %s"
+msgstr "%s を開けませんでした"
+
+#: ../src/cocon-edit.c:4006
+msgid "This is a folder."
+msgstr "これはフォルダーです。"
+
+#: ../src/cocon-edit.c:4112
+msgid "_Redo"
+msgstr "やり直す(_R)"
+
+#: ../src/cocon-edit.c:4116
+msgid "_Undo"
+msgstr "元に戻す(_U)"
+
+#: ../src/cocon-edit.c:4236
+msgid "Close"
+msgstr "閉じる"
+
+#: ../src/cocon-edit.c:4310
+msgid "Open"
+msgstr "開く"
+
+#: ../src/cocon-edit.c:4416 ../src/cocon-edit.c:4437 ../src/cocon-edit.c:4516
+#: ../src/cocon-edit.c:5964
+msgid "Plain Text"
+msgstr "プレーンテキスト"
+
+#: ../src/cocon-edit.c:4495
+msgid "Filter"
+msgstr "フィルター"
+
+#: ../src/cocon-edit.c:4543
+msgid "_Edit"
+msgstr "編集(_E)"
+
+#: ../src/cocon-edit.c:4543 ../src/cocon-edit.c:5912
+msgid "_View"
+msgstr "表示(_V)"
+
+#: ../src/cocon-edit.c:4698
+msgid "Preferences"
+msgstr "設定"
+
+#: ../src/cocon-edit.c:4708
+msgid "_Font"
+msgstr "フォント(_F)"
+
+#: ../src/cocon-edit.c:4717
+msgid "_Tab width"
+msgstr "タブ幅(_T)"
+
+#: ../src/cocon-edit.c:4729
+msgid "Insert _spaces for Tab"
+msgstr "タブの代わりにスペースを挿入(_S)"
+
+#: ../src/cocon-edit.c:4730
+msgid "_Wrap lines"
+msgstr "行を折り返す(_W)"
+
+#: ../src/cocon-edit.c:4731
+msgid "Line _numbers"
+msgstr "行番号(_N)"
+
+#: ../src/cocon-edit.c:4732
+msgid "Open Markdown files in the _view"
+msgstr "Markdown ファイルをビューで開く(_V)"
+
+#: ../src/cocon-edit.c:4733
+msgid "Markdown _outline"
+msgstr "Markdown アウトライン(_O)"
+
+#: ../src/cocon-edit.c:4734
+msgid "_Reopen the last files when started without any"
+msgstr "指定なしで起動したときに前回のファイルを再度開く(_R)"
+
+#: ../src/cocon-edit.c:4785
+msgid "The help is not installed"
+msgstr "ヘルプはインストールされていません"
+
+#: ../src/cocon-edit.c:4795
+msgid "Light text and code editor with a Markdown viewer"
+msgstr "Markdown ビューア付きの軽量テキスト／コードエディター"
+
+#: ../src/cocon-edit.c:4797
+msgid "translator-credits"
+msgstr "Yukio"
+
+#: ../src/cocon-edit.c:4944
+msgid "_Check"
+msgstr "チェック(_C)"
+
+#: ../src/cocon-edit.c:4945
+msgid "_Format"
+msgstr "フォーマット(_F)"
+
+#: ../src/cocon-edit.c:4962
+msgid "Output _Panel"
+msgstr "出力パネル(_P)"
+
+#: ../src/cocon-edit.c:4963
+msgid "Open the Tools _Folder"
+msgstr "ツールフォルダーを開く(_F)"
+
+#: ../src/cocon-edit.c:4964
+msgid "_Reload the Tools"
+msgstr "ツールを再読み込み(_R)"
+
+#: ../src/cocon-edit.c:5222
+#, c-format
+msgid "%s: stopped after %d s"
+msgstr "%s: %d 秒後に停止しました"
+
+#: ../src/cocon-edit.c:5223
+#, c-format
+msgid "%s: stopped"
+msgstr "%s: 停止しました"
+
+#: ../src/cocon-edit.c:5225
+#, c-format
+msgid "%s: exit status %d"
+msgstr "%s: 終了ステータス %d"
+
+#: ../src/cocon-edit.c:5229
+msgid "Check: no problems found"
+msgstr "チェック: 問題は見つかりませんでした"
+
+#: ../src/cocon-edit.c:5232
+#, c-format
+msgid "Check: %s"
+msgstr "チェック: %s"
+
+#: ../src/cocon-edit.c:5245
+msgid "Formatted"
+msgstr "フォーマットしました"
+
+#: ../src/cocon-edit.c:5247
+msgid "Format: nothing to change"
+msgstr "フォーマット: 変更する箇所はありません"
+
+#: ../src/cocon-edit.c:5253
+#, c-format
+msgid "Format: %s"
+msgstr "フォーマット: %s"
+
+#: ../src/cocon-edit.c:5271 ../src/cocon-edit.c:5294
+msgid "Nothing to change"
+msgstr "変更する箇所はありません"
+
+#: ../src/cocon-edit.c:5355
+#, c-format
+msgid "Running %s…"
+msgstr "%s を実行中…"
+
+#: ../src/cocon-edit.c:5373
+msgid "An action is already running"
+msgstr "すでに別の操作が実行中です"
+
+#: ../src/cocon-edit.c:5387
+#, c-format
+msgid "%s is not for this syntax"
+msgstr "%s はこの構文には対応していません"
+
+#: ../src/cocon-edit.c:5394
+msgid "Switch to the source to edit (Ctrl+E)"
+msgstr "編集するにはソース表示に切り替えてください (Ctrl+E)"
+
+#: ../src/cocon-edit.c:5432
+msgid "No checker for this syntax"
+msgstr "この構文用のチェッカーはありません"
+
+#: ../src/cocon-edit.c:5432
+msgid "No formatter for this syntax"
+msgstr "この構文用のフォーマッターはありません"
+
+#: ../src/cocon-edit.c:5500
+#, c-format
+msgid "%u tools"
+msgstr "%u 個のツール"
+
+#: ../src/cocon-edit.c:5531
+msgid "_Stop"
+msgstr "停止(_S)"
+
+#: ../src/cocon-edit.c:5536
+msgid "Close the panel (Escape)"
+msgstr "パネルを閉じる (Escape)"
+
+#: ../src/cocon-edit.c:5731
+msgid "Find"
+msgstr "検索"
+
+#: ../src/cocon-edit.c:5740
+msgid "Previous match (Shift+Enter)"
+msgstr "前の一致 (Shift+Enter)"
+
+#: ../src/cocon-edit.c:5742
+msgid "Next match (Enter)"
+msgstr "次の一致 (Enter)"
+
+#: ../src/cocon-edit.c:5745
+msgid "_Match case"
+msgstr "大文字と小文字を区別(_M)"
+
+#: ../src/cocon-edit.c:5748
+msgid "Re_gular expression"
+msgstr "正規表現(_G)"
+
+#: ../src/cocon-edit.c:5759
+msgid "Close (Escape)"
+msgstr "閉じる (Escape)"
+
+#: ../src/cocon-edit.c:5765
+msgid "Replace with"
+msgstr "置換後の文字列"
+
+#: ../src/cocon-edit.c:5770
+msgid "_Replace"
+msgstr "置換(_R)"
+
+#: ../src/cocon-edit.c:5773
+msgid "Replace _All"
+msgstr "すべて置換(_A)"
+
+#: ../src/cocon-edit.c:5794
+msgid "Save _As…"
+msgstr "名前を付けて保存(_A)…"
+
+#: ../src/cocon-edit.c:5799
+msgid "_Find…"
+msgstr "検索(_F)…"
+
+#: ../src/cocon-edit.c:5800
+msgid "Find and Re_place…"
+msgstr "検索して置換(_P)…"
+
+#: ../src/cocon-edit.c:5801
+msgid "_Go to Line…"
+msgstr "指定行へ移動(_G)…"
+
+#: ../src/cocon-edit.c:5805
+msgid "Toggle _Comment"
+msgstr "コメントの切り替え(_C)"
+
+#: ../src/cocon-edit.c:5807
+msgid "_Tools"
+msgstr "ツール(_T)"
+
+#: ../src/cocon-edit.c:5811
+msgid "_Preferences…"
+msgstr "設定(_P)…"
+
+#: ../src/cocon-edit.c:5815
+msgid "_Help"
+msgstr "ヘルプ(_H)"
+
+#: ../src/cocon-edit.c:5816
+msgid "_About"
+msgstr "このアプリについて(_A)"
+
+#: ../src/cocon-edit.c:5893
+msgid "Open a file (Ctrl+O)"
+msgstr "ファイルを開く (Ctrl+O)"
+
+#: ../src/cocon-edit.c:5897
+msgid "Recent files"
+msgstr "最近のファイル"
+
+#: ../src/cocon-edit.c:5904
+msgid "New tab (Ctrl+N)"
+msgstr "新しいタブ (Ctrl+N)"
+
+#: ../src/cocon-edit.c:5913
+msgid "Markdown view or source (Ctrl+E)"
+msgstr "Markdown 表示とソースの切り替え (Ctrl+E)"
+
+#: ../src/cocon-edit.c:5917
+msgid "Save (Ctrl+S)"
+msgstr "保存 (Ctrl+S)"
+
+#: ../src/cocon-edit.c:5953
+msgid "Go to line (Ctrl+L)"
+msgstr "指定行へ移動 (Ctrl+L)"
+
+#: ../src/cocon-edit.c:5962
+msgid "Syntax highlighting"
+msgstr "構文強調表示"
+
+#: ../src/cocon-edit.c:5972
+msgid "_Line"
+msgstr "行(_L)"
+
+#: ../src/cocon-edit.c:5975
+msgid "line:col"
+msgstr "行:列"

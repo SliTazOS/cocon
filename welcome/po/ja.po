@@ -1,0 +1,115 @@
+# Japanese translations for cocon-welcome package.
+# Copyright (C) 2026 THE cocon-welcome'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-welcome package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-welcome\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 05:30+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-welcome.c:68
+msgid "Install software"
+msgstr "ソフトウェアのインストール"
+
+#: ../src/cocon-welcome.c:69
+msgid "Browse and add thousands of packages"
+msgstr "数千種類のパッケージを探して追加"
+
+#: ../src/cocon-welcome.c:71
+msgid "Settings"
+msgstr "設定"
+
+#: ../src/cocon-welcome.c:72
+msgid "Network, users, language, hardware... Quick settings: Ctrl+Super"
+msgstr "ネットワーク、ユーザー、言語、ハードウェア… クイック設定: Ctrl+Super"
+
+#: ../src/cocon-welcome.c:74
+msgid "Install SliTaz"
+msgstr "SliTaz のインストール"
+
+#: ../src/cocon-welcome.c:75
+msgid "Copy this live system to a disk or a USB key"
+msgstr "このライブシステムをディスクや USB メモリにコピー"
+
+#: ../src/cocon-welcome.c:81
+msgid "Report a problem"
+msgstr "問題を報告"
+
+#: ../src/cocon-welcome.c:82
+msgid "Something broken? Tell us in two clicks"
+msgstr "不具合があれば、2クリックでお知らせください"
+
+#: ../src/cocon-welcome.c:86
+msgid "Pocket guide"
+msgstr "ポケットガイド"
+
+#: ../src/cocon-welcome.c:87
+msgid "SliTaz essentials on one page, works offline"
+msgstr "SliTaz の要点を1ページに凝縮（オフラインでも閲覧可能）"
+
+#: ../src/cocon-welcome.c:91
+msgid "Documentation"
+msgstr "ドキュメント"
+
+#: ../src/cocon-welcome.c:92
+msgid "Handbook, guides and how-tos"
+msgstr "ハンドブック、各種ガイド、ハウツー"
+
+#: ../src/cocon-welcome.c:94
+msgid "Forum"
+msgstr "フォーラム"
+
+#: ../src/cocon-welcome.c:95
+msgid "Ask questions, help each other"
+msgstr "質問したり、お互いに助け合ったりする場"
+
+#: ../src/cocon-welcome.c:388
+msgid "Welcome to SliTaz"
+msgstr "SliTaz へようこそ"
+
+#: ../src/cocon-welcome.c:406
+#, c-format
+msgid "Welcome to SliTaz %s"
+msgstr "SliTaz %s へようこそ"
+
+#: ../src/cocon-welcome.c:412
+msgid "Small, fast and yours. Here is where to start."
+msgstr "小さく、速く、あなたの思いのまま。ここから始めましょう。"
+
+#. Tools, only for what this flavor ships.
+#: ../src/cocon-welcome.c:432
+msgid "Get started"
+msgstr "はじめの一歩"
+
+#. Help. The pocket guide first: local page when installed (clickable
+#. * even without a browser, so no path shown), its web copy otherwise.
+#. * Release notes are reached from the documentation.
+#: ../src/cocon-welcome.c:443
+msgid "Help and community"
+msgstr "ヘルプとコミュニティ"
+
+#: ../src/cocon-welcome.c:474
+msgid "Show at startup"
+msgstr "起動時に表示する"
+
+#: ../src/cocon-welcome.c:481
+msgid "Close"
+msgstr "閉じる"
+
+#: ../src/cocon-welcome.c:500
+msgid ""
+"Usage: cocon-welcome [--autostart]\n"
+"  --autostart shows nothing if \"Show at startup\" was unticked."
+msgstr ""
+"使い方: cocon-welcome [--autostart]\n"
+"  --autostart は「起動時に表示する」のチェックが外れていると何も表示しません。"

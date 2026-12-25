@@ -1,0 +1,69 @@
+# Japanese translations for cocon-su package.
+# Copyright (C) 2026 THE cocon-su'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-su package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-su\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 08:01+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-su.c:170 ../src/cocon-su.c:201
+msgid "Administrator rights"
+msgstr "管理者権限"
+
+#: ../src/cocon-su.c:202
+msgid "To run"
+msgstr "実行対象"
+
+#: ../src/cocon-su.c:215
+#, c-format
+msgid "Type the password of <b>your account</b> (%s)."
+msgstr "<b>自分のアカウント</b> (%s) のパスワードを入力してください。"
+
+#: ../src/cocon-su.c:218
+msgid ""
+"Type the password of the <b>root</b> account (system administrator), not "
+"yours."
+msgstr ""
+"自分のパスワードではなく、<b>root</b> アカウント (システム管理者) のパスワードを入力してください。"
+
+#: ../src/cocon-su.c:222
+#, c-format
+msgid "Live system: the password is <b>%s</b>."
+msgstr "ライブシステム: パスワードは <b>%s</b> です。"
+
+#: ../src/cocon-su.c:224
+#, c-format
+msgid "Live system: the root password is <b>%s</b>."
+msgstr "ライブシステム: root パスワードは <b>%s</b> です。"
+
+#: ../src/cocon-su.c:243
+#, c-format
+msgid "Password of %s"
+msgstr "%s のパスワード"
+
+#: ../src/cocon-su.c:247
+msgid "Root password"
+msgstr "root パスワード"
+
+#: ../src/cocon-su.c:257
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: ../src/cocon-su.c:259
+msgid "_OK"
+msgstr "OK(_O)"
+
+#: ../src/cocon-su.c:593
+msgid "Wrong password, try again."
+msgstr "パスワードが正しくありません。再入力してください。"

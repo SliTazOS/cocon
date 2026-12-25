@@ -1,0 +1,87 @@
+# Japanese translations for cocon-lock package.
+# Copyright (C) 2026 THE cocon-lock'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-lock package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-lock\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 05:38+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-lock.c:344
+msgid "Password"
+msgstr "パスワード"
+
+#: ../src/cocon-lock.c:363
+msgid "Checking..."
+msgstr "確認中…"
+
+#: ../src/cocon-lock.c:365
+#, c-format
+msgid "Wrong password, wait %d s"
+msgstr "パスワードが違います。%d 秒お待ちください"
+
+#: ../src/cocon-lock.c:369
+msgid "Wrong password"
+msgstr "パスワードが違います"
+
+#: ../src/cocon-lock.c:372 ../src/cocon-lock.c:382
+msgid "Caps Lock is on"
+msgstr "Caps Lock がオンになっています"
+
+#: ../src/cocon-lock.c:375
+#, c-format
+msgid "Live system: the password is %s"
+msgstr "ライブシステム: パスワードは %s です"
+
+#: ../src/cocon-lock.c:453
+msgid "cannot grab the keyboard: already locked, or a menu is open"
+msgstr "キーボードを取得できません: すでにロックされているか、メニューが開いています"
+
+#: ../src/cocon-lock.c:454
+msgid "cannot grab the pointer: already locked, or a menu is open"
+msgstr "ポインターを取得できません: すでにロックされているか、メニューが開いています"
+
+#: ../src/cocon-lock.c:465
+msgid "cannot open display"
+msgstr "ディスプレイを開けません"
+
+#: ../src/cocon-lock.c:484
+msgid "cannot load a font"
+msgstr "フォントを読み込めません"
+
+#: ../src/cocon-lock.c:676
+#, c-format
+msgid ""
+"Usage: cocon-lock [COMMAND [ARG...]]\n"
+"Lock the X session until the user's password is typed.\n"
+"COMMAND runs once the screen is locked.\n"
+msgstr ""
+"使い方: cocon-lock [COMMAND [ARG...]]\n"
+"ユーザーのパスワードが入力されるまで X セッションをロックします。\n"
+"COMMAND は画面ロック後に実行されます。\n"
+
+#: ../src/cocon-lock.c:683
+msgid "no passwd entry for this user"
+msgstr "このユーザーの passwd エントリがありません"
+
+#: ../src/cocon-lock.c:685
+msgid "cannot read the password hash: is cocon-lock setuid root?"
+msgstr "パスワードハッシュを読み取れません: cocon-lock に setuid root が設定されていますか？"
+
+#: ../src/cocon-lock.c:687
+msgid "this account has no usable password, not locking"
+msgstr "このアカウントには使用可能なパスワードがないため、ロックしません"
+
+#: ../src/cocon-lock.c:694
+msgid "cannot run the command"
+msgstr "コマンドを実行できません"

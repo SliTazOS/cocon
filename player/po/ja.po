@@ -1,0 +1,229 @@
+# Japanese translations for cocon-player package.
+# Copyright (C) 2026 THE cocon-player'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-player package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-player\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 07:38+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-player.c:733
+msgid "This file cannot be opened."
+msgstr "このファイルは開けません。"
+
+#: ../src/cocon-player.c:747
+msgid "No video or sound this player can decode."
+msgstr "このプレーヤーでデコードできる映像または音声がありません。"
+
+#: ../src/cocon-player.c:757
+msgid "No sound device available."
+msgstr "利用できるサウンドデバイスがありません。"
+
+#: ../src/cocon-player.c:836
+msgid "Pause"
+msgstr "一時停止"
+
+#: ../src/cocon-player.c:836 ../src/cocon-player.c:2326
+msgid "Play"
+msgstr "再生"
+
+#: ../src/cocon-player.c:842
+msgid "Playing a video"
+msgstr "動画を再生中"
+
+#: ../src/cocon-player.c:911 ../src/cocon-player.c:917
+#: ../src/cocon-player.c:918 ../src/cocon-player.c:2124
+#: ../src/cocon-player.c:2433
+msgid "Media Player"
+msgstr "メディアプレーヤー"
+
+#: ../src/cocon-player.c:1348 ../src/cocon-player.c:2150
+msgid "Save the playlist"
+msgstr "プレイリストを保存"
+
+#: ../src/cocon-player.c:1349
+msgid "_Save"
+msgstr "保存(_S)"
+
+#: ../src/cocon-player.c:1349 ../src/cocon-player.c:1908
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: ../src/cocon-player.c:1353
+msgid "Playlists"
+msgstr "プレイリスト一覧"
+
+#: ../src/cocon-player.c:1368 ../src/cocon-player.c:1492
+#: ../src/cocon-player.c:2144 ../src/cocon-player.c:2255
+msgid "Playlist"
+msgstr "プレイリスト"
+
+#: ../src/cocon-player.c:1389
+msgid "Could not save the playlist"
+msgstr "プレイリストを保存できませんでした"
+
+#: ../src/cocon-player.c:1494 ../src/cocon-player.c:1752
+msgid "Open or drop a video or sound file"
+msgstr "動画または音声ファイルを開くか、ここにドロップしてください"
+
+#: ../src/cocon-player.c:1501
+msgid "Click or press Space to play"
+msgstr "クリックするか Space キーで再生"
+
+#: ../src/cocon-player.c:1907
+msgid "Open a media file"
+msgstr "メディアファイルを開く"
+
+#: ../src/cocon-player.c:1908
+msgid "_Open"
+msgstr "開く(_O)"
+
+#: ../src/cocon-player.c:1912
+msgid "Video and sound files"
+msgstr "動画および音声ファイル"
+
+#: ../src/cocon-player.c:1917
+msgid "All files"
+msgstr "すべてのファイル"
+
+#: ../src/cocon-player.c:1951
+msgid "Loop: off"
+msgstr "ループ: オフ"
+
+#: ../src/cocon-player.c:1951
+msgid "Loop: all files"
+msgstr "ループ: 全ファイル"
+
+#: ../src/cocon-player.c:1952
+msgid "Loop: this file"
+msgstr "ループ: このファイル"
+
+#: ../src/cocon-player.c:2126
+msgid "Light video and music player for SliTaz"
+msgstr "SliTaz 向けの軽量動画・音楽プレーヤー"
+
+#: ../src/cocon-player.c:2135
+msgid "Playback"
+msgstr "再生"
+
+#: ../src/cocon-player.c:2136
+msgid "Play or pause"
+msgstr "再生または一時停止"
+
+#: ../src/cocon-player.c:2137
+msgid "Back 10 seconds"
+msgstr "10 秒戻る"
+
+#: ../src/cocon-player.c:2138
+msgid "Forward 10 seconds"
+msgstr "10 秒進む"
+
+#: ../src/cocon-player.c:2139
+msgid "Back to the start"
+msgstr "最初に戻る"
+
+#: ../src/cocon-player.c:2140
+msgid "Volume up"
+msgstr "音量を上げる"
+
+#: ../src/cocon-player.c:2141
+msgid "Volume down"
+msgstr "音量を下げる"
+
+#: ../src/cocon-player.c:2142
+msgid "Mute"
+msgstr "消音"
+
+#: ../src/cocon-player.c:2143
+msgid "Loop: off, all files, this file"
+msgstr "ループ: オフ、全ファイル、このファイル"
+
+#: ../src/cocon-player.c:2145
+msgid "Previous file"
+msgstr "前のファイル"
+
+#: ../src/cocon-player.c:2146
+msgid "Next file"
+msgstr "次のファイル"
+
+#: ../src/cocon-player.c:2147
+msgid "Show or hide the playlist"
+msgstr "プレイリストの表示/非表示"
+
+#: ../src/cocon-player.c:2148
+msgid "Remove the selected file"
+msgstr "選択したファイルを削除"
+
+#: ../src/cocon-player.c:2149
+msgid "Open files"
+msgstr "ファイルを開く"
+
+#: ../src/cocon-player.c:2151
+msgid "Window"
+msgstr "ウィンドウ"
+
+#: ../src/cocon-player.c:2152 ../src/cocon-player.c:2363
+msgid "Fullscreen"
+msgstr "全画面表示"
+
+#: ../src/cocon-player.c:2153
+msgid "Leave fullscreen"
+msgstr "全画面表示を解除"
+
+#: ../src/cocon-player.c:2154
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+#: ../src/cocon-player.c:2155
+msgid "Quit"
+msgstr "終了"
+
+#: ../src/cocon-player.c:2188
+msgid "_Open Files…"
+msgstr "ファイルを開く…(_O)"
+
+#: ../src/cocon-player.c:2189
+msgid "_Save the Playlist…"
+msgstr "プレイリストを保存…(_S)"
+
+#: ../src/cocon-player.c:2190
+msgid "_Clear the Playlist"
+msgstr "プレイリストをクリア(_C)"
+
+#: ../src/cocon-player.c:2194
+msgid "Loop _Off"
+msgstr "ループ: オフ(_O)"
+
+#: ../src/cocon-player.c:2195
+msgid "Loop _All Files"
+msgstr "ループ: 全ファイル(_A)"
+
+#: ../src/cocon-player.c:2196
+msgid "Loop _This File"
+msgstr "ループ: このファイル(_T)"
+
+#: ../src/cocon-player.c:2200
+msgid "_Keyboard Shortcuts"
+msgstr "キーボードショートカット(_K)"
+
+#: ../src/cocon-player.c:2201
+msgid "_About Media Player"
+msgstr "メディアプレーヤーについて(_A)"
+
+#: ../src/cocon-player.c:2240
+msgid "Open"
+msgstr "開く"
+
+#: ../src/cocon-player.c:2442
+msgid "Start in the music view, with the last playlist"
+msgstr "前回のプレイリストで音楽ビューから起動"

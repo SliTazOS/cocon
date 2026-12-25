@@ -1,0 +1,201 @@
+# Japanese translations for cocon-ctrl package.
+# Copyright (C) 2026 THE cocon-ctrl'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-ctrl package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-ctrl\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 06:06+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-ctrl.c:999
+#, c-format
+msgid "%d%% left, the system shuts down now."
+msgstr "残り %d%% です。ただちにシャットダウンします。"
+
+#: ../src/cocon-ctrl.c:1000
+#, c-format
+msgid "%d%% left, plug in the charger."
+msgstr "残り %d%% です。充電器を接続してください。"
+
+#: ../src/cocon-ctrl.c:1002
+msgid "Battery critically low"
+msgstr "バッテリー残量が極端に低下しています"
+
+#: ../src/cocon-ctrl.c:1002
+msgid "Battery low"
+msgstr "バッテリー残量が低下しています"
+
+#: ../src/cocon-ctrl.c:1674
+msgid "Easier on the eyes"
+msgstr "目にやさしい"
+
+#: ../src/cocon-ctrl.c:1674
+msgid "Bright and clear"
+msgstr "明るくクリア"
+
+#: ../src/cocon-ctrl.c:1728
+#, c-format
+msgid "%s · %d%%"
+msgstr "%s · %d%%"
+
+#: ../src/cocon-ctrl.c:1731 ../src/cocon-ctrl.c:1791 ../src/cocon-ctrl.c:1800
+#: ../src/cocon-ctrl.c:1927
+msgid "On"
+msgstr "オン"
+
+#: ../src/cocon-ctrl.c:1731 ../src/cocon-ctrl.c:1791 ../src/cocon-ctrl.c:1800
+#: ../src/cocon-ctrl.c:1927
+msgid "Off"
+msgstr "オフ"
+
+#: ../src/cocon-ctrl.c:1741
+msgid "Offline"
+msgstr "オフライン"
+
+#: ../src/cocon-ctrl.c:1751
+#, c-format
+msgid "Wired · %d Gb/s"
+msgstr "有線 · %d Gb/s"
+
+#: ../src/cocon-ctrl.c:1752
+#, c-format
+msgid "Wired · %d Mb/s"
+msgstr "有線 · %d Mb/s"
+
+#: ../src/cocon-ctrl.c:1753
+msgid "Wired"
+msgstr "有線"
+
+#: ../src/cocon-ctrl.c:1767
+#, c-format
+msgid "%.1f / %.1f GB"
+msgstr "%.1f / %.1f GB"
+
+#: ../src/cocon-ctrl.c:1810
+msgid "No sound device"
+msgstr "サウンドデバイスがありません"
+
+#: ../src/cocon-ctrl.c:1814
+msgid "Muted"
+msgstr "ミュート中"
+
+#: ../src/cocon-ctrl.c:1815 ../src/cocon-ctrl.c:1830 ../src/cocon-ctrl.c:1972
+#: ../src/cocon-ctrl.c:2034
+#, c-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: ../src/cocon-ctrl.c:1842
+msgid "Charging"
+msgstr "充電中"
+
+#: ../src/cocon-ctrl.c:1843
+msgid "Discharging"
+msgstr "放電中"
+
+#: ../src/cocon-ctrl.c:1844
+msgid "Full"
+msgstr "充電完了"
+
+#: ../src/cocon-ctrl.c:1844
+msgid "Unknown"
+msgstr "不明"
+
+#: ../src/cocon-ctrl.c:1846
+#, c-format
+msgid "%d%% · %s"
+msgstr "%d%% · %s"
+
+#: ../src/cocon-ctrl.c:2291
+msgid "Networks…"
+msgstr "ネットワーク…"
+
+#: ../src/cocon-ctrl.c:2296
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: ../src/cocon-ctrl.c:2304
+msgid "Devices…"
+msgstr "デバイス…"
+
+#: ../src/cocon-ctrl.c:2309
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../src/cocon-ctrl.c:2317
+msgid "Dark mode"
+msgstr "ダークモード"
+
+#: ../src/cocon-ctrl.c:2323
+msgid "Theme not installed"
+msgstr "テーマがインストールされていません"
+
+#: ../src/cocon-ctrl.c:2338
+msgid "Open mixer (right-click: mute)"
+msgstr "ミキサーを開く (右クリック: ミュート)"
+
+#: ../src/cocon-ctrl.c:2343
+msgid "Sound"
+msgstr "サウンド"
+
+#: ../src/cocon-ctrl.c:2350
+msgid "Mixer control driven by the slider"
+msgstr "スライダーでミキサーを操作"
+
+#: ../src/cocon-ctrl.c:2363
+msgid "Brightness"
+msgstr "明るさ"
+
+#: ../src/cocon-ctrl.c:2373
+msgid "Battery"
+msgstr "バッテリー"
+
+#: ../src/cocon-ctrl.c:2375
+msgid "Network"
+msgstr "ネットワーク"
+
+#: ../src/cocon-ctrl.c:2376
+msgid "Memory"
+msgstr "メモリ"
+
+#: ../src/cocon-ctrl.c:2394
+msgid "Desktop Preferences"
+msgstr "デスクトップの設定"
+
+#: ../src/cocon-ctrl.c:2400
+msgid "Packages"
+msgstr "パッケージ"
+
+#: ../src/cocon-ctrl.c:2401
+msgid "System"
+msgstr "システム"
+
+#: ../src/cocon-ctrl.c:2402
+msgid "Monitor"
+msgstr "モニター"
+
+#: ../src/cocon-ctrl.c:2423
+msgid "Lock Screen"
+msgstr "画面をロック"
+
+#: ../src/cocon-ctrl.c:2438
+msgid "Log Out"
+msgstr "ログアウト"
+
+#: ../src/cocon-ctrl.c:2439
+msgid "Restart"
+msgstr "再起動"
+
+#: ../src/cocon-ctrl.c:2440
+msgid "Shut Down"
+msgstr "シャットダウン"

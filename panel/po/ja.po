@@ -1,0 +1,162 @@
+# Japanese translations for cocon-panel package.
+# Copyright (C) 2026 THE cocon-panel'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-panel package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-panel\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 04:51+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-panel.c:493
+msgid "Restore"
+msgstr "元に戻す"
+
+#: ../src/cocon-panel.c:493
+msgid "Minimize"
+msgstr "最小化"
+
+#: ../src/cocon-panel.c:495
+msgid "Unmaximize"
+msgstr "最大化を解除"
+
+#: ../src/cocon-panel.c:495
+msgid "Maximize"
+msgstr "最大化"
+
+#: ../src/cocon-panel.c:498
+msgid "Move to desktop"
+msgstr "デスクトップへ移動"
+
+#: ../src/cocon-panel.c:501 ../src/cocon-panel.c:600
+#, c-format
+msgid "Desktop %lu"
+msgstr "デスクトップ %lu"
+
+#: ../src/cocon-panel.c:511
+msgid "Close"
+msgstr "閉じる"
+
+#. TRANSLATORS: strftime() date shown before the time in the
+#. panel clock. Keep the % codes, order them for your language:
+#. %a weekday, %-d day, %b month name, %-m month number.
+#: ../src/cocon-panel.c:765
+#, no-c-format
+msgid "%a %-d %b"
+msgstr "%-m月%-d日(%a)"
+
+#: ../src/cocon-panel.c:1390
+msgid "Notifications"
+msgstr "通知"
+
+#: ../src/cocon-panel.c:1393
+msgid "Clear"
+msgstr "消去"
+
+#: ../src/cocon-panel.c:1414
+msgid "No notifications"
+msgstr "通知はありません"
+
+#: ../src/cocon-panel.c:1425
+msgid "Do Not Disturb"
+msgstr "おやすみモード"
+
+#: ../src/cocon-panel.c:1497
+#, no-c-format
+msgid "%B %Y"
+msgstr "%Y年%B"
+
+#: ../src/cocon-panel.c:1550
+#, no-c-format
+msgid "%-d %B %Y"
+msgstr "%Y年%B%-d日"
+
+#: ../src/cocon-panel.c:1722
+msgid "Today"
+msgstr "今日"
+
+#. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
+#: ../src/cocon-panel.c:2320
+#, c-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: ../src/cocon-panel.c:2442
+msgid ""
+"Click: quick settings\n"
+"Scroll: volume   Middle click: mute"
+msgstr ""
+"クリック: クイック設定\n"
+"スクロール: 音量   中クリック: ミュート"
+
+#: ../src/cocon-panel.c:2459
+msgid "Offline"
+msgstr "オフライン"
+
+#: ../src/cocon-panel.c:2459
+msgid "No network connection"
+msgstr "ネットワーク未接続"
+
+#: ../src/cocon-panel.c:2464
+#, c-format
+msgid "Signal %d%%"
+msgstr "電波強度 %d%%"
+
+#: ../src/cocon-panel.c:2466
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: ../src/cocon-panel.c:2470
+msgid "Wired"
+msgstr "有線LAN"
+
+#: ../src/cocon-panel.c:2475
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ../src/cocon-panel.c:2475
+msgid "On"
+msgstr "オン"
+
+#: ../src/cocon-panel.c:2478
+#, c-format
+msgid "Volume %d%%"
+msgstr "音量 %d%%"
+
+#: ../src/cocon-panel.c:2479
+msgid "Sound muted"
+msgstr "消音中"
+
+#: ../src/cocon-panel.c:2484
+#, c-format
+msgid "Battery %d%%"
+msgstr "バッテリー %d%%"
+
+#: ../src/cocon-panel.c:2485
+msgid "Charging"
+msgstr "充電中"
+
+#: ../src/cocon-panel.c:2486
+msgid "Full"
+msgstr "充電完了"
+
+#: ../src/cocon-panel.c:2486
+msgid "On battery"
+msgstr "バッテリー駆動中"
+
+#: ../src/cocon-panel.c:3323
+msgid "Panel Preferences"
+msgstr "パネルの設定"
+
+#: ../src/cocon-panel.c:3381
+msgid "Applications"
+msgstr "アプリケーション"

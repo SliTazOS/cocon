@@ -1,0 +1,27 @@
+# Japanese translations for cocon-dock package.
+# Copyright (C) 2026 THE cocon-dock'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-dock package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-dock\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 06:14+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-dock.c:400
+msgid "Preferences"
+msgstr "設定"
+
+#: ../src/cocon-dock.c:404
+#, c-format
+msgid "Remove '%s' from favorites"
+msgstr "'%s' をお気に入りから削除"

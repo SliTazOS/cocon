@@ -1,0 +1,647 @@
+# Japanese translations for cocon-files package.
+# Copyright (C) 2026 THE cocon-files'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-files package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-files\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 06:29+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-files.c:93
+msgid "Copying"
+msgstr "コピー中"
+
+#: ../src/cocon-files.c:93
+msgid "Moving"
+msgstr "移動中"
+
+#: ../src/cocon-files.c:93
+msgid "Linking"
+msgstr "リンク作成中"
+
+#: ../src/cocon-files.c:93
+msgid "Moving to trash"
+msgstr "ゴミ箱へ移動中"
+
+#: ../src/cocon-files.c:94
+msgid "Deleting"
+msgstr "削除中"
+
+#: ../src/cocon-files.c:94
+msgid "Extracting"
+msgstr "展開中"
+
+#: ../src/cocon-files.c:94
+msgid "Compressing"
+msgstr "圧縮中"
+
+#: ../src/cocon-files.c:320 ../src/cocon-files.c:1643
+#: ../src/cocon-files.c:1671 ../src/cocon-files.c:1948
+#: ../src/cocon-files.c:2128
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: ../src/cocon-files.c:342 ../src/cocon-files.c:1308
+msgid "Home"
+msgstr "ホーム"
+
+#: ../src/cocon-files.c:351 ../src/cocon-files.c:1311
+#: ../src/cocon-files.c:5907
+msgid "Trash"
+msgstr "ゴミ箱"
+
+#: ../src/cocon-files.c:421 ../src/cocon-files.c:422
+msgid "copy"
+msgstr "コピー"
+
+#: ../src/cocon-files.c:892 ../src/cocon-files.c:930
+msgid "Loading…"
+msgstr "読み込み中…"
+
+#: ../src/cocon-files.c:894 ../src/cocon-files.c:3579
+#, c-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d 項目"
+
+#: ../src/cocon-files.c:912
+#, c-format
+msgid "“%s” selected"
+msgstr "「%s」を選択中"
+
+#: ../src/cocon-files.c:915
+#, c-format
+msgid "%d item selected"
+msgid_plural "%d items selected"
+msgstr[0] "%d 項目を選択中"
+
+#: ../src/cocon-files.c:917
+#, c-format
+msgid "%d item selected (%s)"
+msgid_plural "%d items selected (%s)"
+msgstr[0] "%d 項目を選択中 (%s)"
+
+#: ../src/cocon-files.c:932
+msgid "No results"
+msgstr "一致する項目はありません"
+
+#: ../src/cocon-files.c:932
+msgid "Folder is empty"
+msgstr "フォルダーは空です"
+
+#: ../src/cocon-files.c:1467 ../src/cocon-files.c:1651
+msgid "Not connected"
+msgstr "未接続"
+
+#: ../src/cocon-files.c:1599
+msgid "The server key changed while connecting"
+msgstr "接続中にサーバー鍵が変更されました"
+
+#: ../src/cocon-files.c:1617
+#, c-format
+msgid ""
+"The key of %s is not the one known: someone may be in between, or the server"
+" was reinstalled. If its administrator confirms a new key, remove the old "
+"line for %s from ~/.ssh/known_hosts."
+msgstr ""
+"%s の鍵が登録済みのものと一致しません。中間者攻撃の可能性があり、またはサーバーが再インストールされました。管理者が新しい鍵を確認している場合は、~/.ssh/known_hosts から %s の古い行を削除してください。"
+
+#: ../src/cocon-files.c:1621 ../src/cocon-files.c:1624
+msgid "The server key changed"
+msgstr "サーバー鍵が変更されました"
+
+#: ../src/cocon-files.c:1633
+#, c-format
+msgid "First connection to %s"
+msgstr "%s への初回接続"
+
+#: ../src/cocon-files.c:1640
+#, c-format
+msgid ""
+"The server identifies itself with this key:\n"
+"\n"
+"%s\n"
+"\n"
+"Connect if it is the one its administrator gave you. It is remembered for the next times."
+msgstr ""
+"サーバーは次の鍵を提示しています:\n"
+"\n"
+"%s\n"
+"\n"
+"管理者から通知された鍵と一致する場合は接続してください。次回以降も記憶されます。"
+
+#: ../src/cocon-files.c:1644 ../src/cocon-files.c:1671
+msgid "C_onnect"
+msgstr "接続(_O)"
+
+#: ../src/cocon-files.c:1669
+msgid "Connect to Server"
+msgstr "サーバーへ接続"
+
+#: ../src/cocon-files.c:1676
+msgid "Server _address"
+msgstr "サーバーアドレス(_A)"
+
+#: ../src/cocon-files.c:1685
+msgid ""
+"SSH servers (sftp://, the default) and ftp://. Add to Bookmarks (Ctrl+D) to "
+"come back later."
+msgstr ""
+"SSH サーバー (既定は sftp://) および ftp://。後で戻れるようブックマークに追加できます (Ctrl+D)。"
+
+#: ../src/cocon-files.c:1705
+msgid "Not a server address"
+msgstr "サーバーアドレスではありません"
+
+#: ../src/cocon-files.c:1738
+#, c-format
+msgid "%s on %s"
+msgstr "%s (%s)"
+
+#: ../src/cocon-files.c:1751
+msgid "Could not add the bookmark"
+msgstr "ブックマークを追加できませんでした"
+
+#: ../src/cocon-files.c:1898
+msgid "Could not open the file"
+msgstr "ファイルを開けませんでした"
+
+#: ../src/cocon-files.c:1934
+msgid "Could not run the program"
+msgstr "プログラムを実行できませんでした"
+
+#: ../src/cocon-files.c:1945
+#, c-format
+msgid "Run “%s” or display its content?"
+msgstr "「%s」を実行しますか、それとも内容を表示しますか？"
+
+#: ../src/cocon-files.c:1947
+msgid "This text file is executable."
+msgstr "このテキストファイルは実行可能です。"
+
+#: ../src/cocon-files.c:1948
+msgid "_Display"
+msgstr "表示(_D)"
+
+#: ../src/cocon-files.c:1949
+msgid "_Run"
+msgstr "実行(_R)"
+
+#: ../src/cocon-files.c:2061
+msgid "Could not open a terminal"
+msgstr "端末を開けませんでした"
+
+#: ../src/cocon-files.c:2121
+#, c-format
+msgid "A folder named “%s” already exists"
+msgstr "「%s」という名前のフォルダーはすでに存在します"
+
+#: ../src/cocon-files.c:2122
+#, c-format
+msgid "A file named “%s” already exists"
+msgstr "「%s」という名前のファイルはすでに存在します"
+
+#: ../src/cocon-files.c:2123
+#, c-format
+msgid "in %s"
+msgstr "%s 内"
+
+#: ../src/cocon-files.c:2124
+msgid "Apply to _all"
+msgstr "すべてに適用(_A)"
+
+#: ../src/cocon-files.c:2128 ../src/cocon-files.c:2184
+msgid "_Skip"
+msgstr "スキップ(_S)"
+
+#: ../src/cocon-files.c:2129
+msgid "_Keep Both"
+msgstr "両方残す(_K)"
+
+#: ../src/cocon-files.c:2130
+msgid "_Merge"
+msgstr "結合(_M)"
+
+#: ../src/cocon-files.c:2130
+msgid "_Replace"
+msgstr "置換(_R)"
+
+#: ../src/cocon-files.c:2174
+#, c-format
+msgid "Wrong password for “%s”"
+msgstr "「%s」のパスワードが違います"
+
+#: ../src/cocon-files.c:2174
+#, c-format
+msgid "“%s” is protected by a password"
+msgstr "「%s」はパスワードで保護されています"
+
+#: ../src/cocon-files.c:2177
+msgid "Enter the password to extract it."
+msgstr "展開するにはパスワードを入力してください。"
+
+#: ../src/cocon-files.c:2184
+msgid "E_xtract"
+msgstr "展開(_X)"
+
+#: ../src/cocon-files.c:2472
+msgid "Cannot extract this file"
+msgstr "このファイルを展開できません"
+
+#: ../src/cocon-files.c:2505 ../src/cocon-files.c:2605
+#: ../src/cocon-files.c:2644 ../src/cocon-files.c:2829
+msgid "The operation failed"
+msgstr "操作に失敗しました"
+
+#: ../src/cocon-files.c:2721
+msgid "Cannot copy a folder into itself"
+msgstr "フォルダーをそれ自身の中にコピーできません"
+
+#: ../src/cocon-files.c:2733
+msgid "Cannot move a folder into itself"
+msgstr "フォルダーをそれ自身の中に移動できません"
+
+#: ../src/cocon-files.c:2784
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ../src/cocon-files.c:2826
+#, c-format
+msgid "%d error during the operation"
+msgid_plural "%d errors during the operation"
+msgstr[0] "操作中に %d 件のエラーが発生しました"
+
+#: ../src/cocon-files.c:2836
+#, c-format
+msgid "%d item cannot be moved to the trash. Delete it permanently?"
+msgid_plural "%d items cannot be moved to the trash. Delete them permanently?"
+msgstr[0] "%d 項目をゴミ箱に移動できません。完全に削除しますか？"
+
+#: ../src/cocon-files.c:2838 ../src/cocon-files.c:2887
+#: ../src/cocon-files.c:2931
+msgid "Deleted items cannot be recovered."
+msgstr "削除した項目は復元できません。"
+
+#: ../src/cocon-files.c:2838 ../src/cocon-files.c:2888
+msgid "_Delete"
+msgstr "削除(_D)"
+
+#: ../src/cocon-files.c:2884
+#, c-format
+msgid "Permanently delete “%s”?"
+msgstr "「%s」を完全に削除しますか？"
+
+#: ../src/cocon-files.c:2885
+#, c-format
+msgid "Permanently delete %d item?"
+msgid_plural "Permanently delete %d items?"
+msgstr[0] "%d 項目を完全に削除しますか？"
+
+#: ../src/cocon-files.c:2906
+msgid "Could not restore the item"
+msgstr "項目を復元できませんでした"
+
+#: ../src/cocon-files.c:2930
+msgid "Empty the trash?"
+msgstr "ゴミ箱を空にしますか？"
+
+#: ../src/cocon-files.c:2931 ../src/cocon-files.c:3990
+#: ../src/cocon-files.c:5908
+msgid "_Empty Trash"
+msgstr "ゴミ箱を空にする(_E)"
+
+#: ../src/cocon-files.c:3118 ../src/cocon-files.c:3313
+msgid "Please enter a valid name."
+msgstr "有効な名前を入力してください。"
+
+#: ../src/cocon-files.c:3120 ../src/cocon-files.c:3315
+msgid "Names cannot contain “/”."
+msgstr "名前に「/」は使用できません。"
+
+#: ../src/cocon-files.c:3126 ../src/cocon-files.c:3323
+#, c-format
+msgid "“%s” already exists."
+msgstr "「%s」はすでに存在します。"
+
+#: ../src/cocon-files.c:3224
+msgid "Folder name"
+msgstr "フォルダー名"
+
+#: ../src/cocon-files.c:3225
+msgid "File name"
+msgstr "ファイル名"
+
+#: ../src/cocon-files.c:3225
+msgid "Rename"
+msgstr "名前の変更"
+
+#: ../src/cocon-files.c:3232 ../src/cocon-files.c:3384
+msgid "C_reate"
+msgstr "作成(_R)"
+
+#: ../src/cocon-files.c:3232
+msgid "_Rename"
+msgstr "名前の変更(_R)"
+
+#: ../src/cocon-files.c:3276
+msgid "New Folder"
+msgstr "新規フォルダー"
+
+#: ../src/cocon-files.c:3276
+msgid "New File"
+msgstr "新規ファイル"
+
+#: ../src/cocon-files.c:3355
+msgid "Archive"
+msgstr "アーカイブ"
+
+#: ../src/cocon-files.c:3370
+msgid "Archive name"
+msgstr "アーカイブ名"
+
+#: ../src/cocon-files.c:3469
+#, c-format
+msgid "%s, %d item inside"
+msgid_plural "%s, %d items inside"
+msgstr[0] "%s、内部に %d 項目"
+
+#: ../src/cocon-files.c:3528
+msgid "Could not change the permissions"
+msgstr "アクセス権を変更できませんでした"
+
+#: ../src/cocon-files.c:3544
+msgid "Executable"
+msgstr "実行可能"
+
+#: ../src/cocon-files.c:3547
+msgid "Allow running it as a program"
+msgstr "プログラムとしての実行を許可する"
+
+#: ../src/cocon-files.c:3569
+msgid "Properties"
+msgstr "プロパティ"
+
+#: ../src/cocon-files.c:3619 ../src/cocon-files.c:5679
+msgid "Type"
+msgstr "種類"
+
+#: ../src/cocon-files.c:3622 ../src/cocon-files.c:3625
+#: ../src/cocon-files.c:3648 ../src/cocon-files.c:5678
+msgid "Size"
+msgstr "サイズ"
+
+#: ../src/cocon-files.c:3625 ../src/cocon-files.c:3648
+msgid "Computing…"
+msgstr "計算中…"
+
+#: ../src/cocon-files.c:3628
+msgid "Link to"
+msgstr "リンク先"
+
+#: ../src/cocon-files.c:3629
+msgid "Location"
+msgstr "場所"
+
+#: ../src/cocon-files.c:3630
+msgid "Original location"
+msgstr "元の場所"
+
+#: ../src/cocon-files.c:3632 ../src/cocon-files.c:5680
+msgid "Modified"
+msgstr "更新日時"
+
+#: ../src/cocon-files.c:3633
+msgid "Permissions"
+msgstr "アクセス権"
+
+#: ../src/cocon-files.c:3735
+msgid "Could not open as root"
+msgstr "管理者として開けませんでした"
+
+#: ../src/cocon-files.c:3822
+msgid "Could not take a screenshot"
+msgstr "スクリーンショットを撮影できませんでした"
+
+#: ../src/cocon-files.c:3908
+msgid "_Restore"
+msgstr "復元(_R)"
+
+#: ../src/cocon-files.c:3910
+msgid "_Delete Permanently"
+msgstr "完全に削除(_D)"
+
+#: ../src/cocon-files.c:3912 ../src/cocon-files.c:3959
+#: ../src/cocon-files.c:4010
+msgid "_Properties"
+msgstr "プロパティ(_P)"
+
+#: ../src/cocon-files.c:3917
+msgid "_Open"
+msgstr "開く(_O)"
+
+#: ../src/cocon-files.c:3919
+msgid "Open in New _Window"
+msgstr "新しいウィンドウで開く(_W)"
+
+#: ../src/cocon-files.c:3921
+msgid "Open _With"
+msgstr "別のアプリで開く(_W)"
+
+#: ../src/cocon-files.c:3941
+msgid "Other _Application…"
+msgstr "その他のアプリケーション…(_A)"
+
+#: ../src/cocon-files.c:3946
+msgid "E_xtract Here"
+msgstr "ここに展開(_X)"
+
+#: ../src/cocon-files.c:3948
+msgid "Compr_ess…"
+msgstr "圧縮…(_E)"
+
+#: ../src/cocon-files.c:3950
+msgid "Cu_t"
+msgstr "切り取り(_T)"
+
+#: ../src/cocon-files.c:3951
+msgid "_Copy"
+msgstr "コピー(_C)"
+
+#: ../src/cocon-files.c:3953
+msgid "_Paste Into Folder"
+msgstr "フォルダー内に貼り付け(_P)"
+
+#: ../src/cocon-files.c:3956
+msgid "Rena_me…"
+msgstr "名前の変更…(_M)"
+
+#: ../src/cocon-files.c:3957
+msgid "Move to T_rash"
+msgstr "ゴミ箱へ移動(_R)"
+
+#: ../src/cocon-files.c:3967 ../src/cocon-files.c:3994
+#: ../src/cocon-files.c:5566
+msgid "New _Folder…"
+msgstr "新規フォルダー…(_F)"
+
+#: ../src/cocon-files.c:3969 ../src/cocon-files.c:3996
+#: ../src/cocon-files.c:5567
+msgid "New _Empty File…"
+msgstr "新規の空ファイル…(_E)"
+
+#: ../src/cocon-files.c:3970 ../src/cocon-files.c:3997
+msgid "_Paste"
+msgstr "貼り付け(_P)"
+
+#: ../src/cocon-files.c:3971 ../src/cocon-files.c:3999
+msgid "Select _All"
+msgstr "すべて選択(_A)"
+
+#: ../src/cocon-files.c:3973 ../src/cocon-files.c:4007
+#: ../src/cocon-files.c:5569
+msgid "Open _Terminal Here"
+msgstr "ここで端末を開く(_T)"
+
+#: ../src/cocon-files.c:3978
+msgid "Add a _Desktop"
+msgstr "デスクトップを追加(_D)"
+
+#: ../src/cocon-files.c:3980
+msgid "_Remove a Desktop"
+msgstr "デスクトップを削除(_R)"
+
+#: ../src/cocon-files.c:3983
+msgid "Desktop _Background…"
+msgstr "デスクトップの背景…(_B)"
+
+#: ../src/cocon-files.c:3985
+msgid "Take a _Screenshot…"
+msgstr "スクリーンショットを撮る…(_S)"
+
+#: ../src/cocon-files.c:4000 ../src/cocon-files.c:5582
+msgid "Show _Hidden Files"
+msgstr "隠しファイルを表示(_H)"
+
+#: ../src/cocon-files.c:4009 ../src/cocon-files.c:5571
+msgid "Open as _Root"
+msgstr "管理者として開く(_R)"
+
+#. TRANSLATORS: %s is a size, "16 GB Volume"
+#: ../src/cocon-files.c:4918
+#, c-format
+msgid "%s Volume"
+msgstr "%s ボリューム"
+
+#: ../src/cocon-files.c:4920
+msgid "Internal disk"
+msgstr "内蔵ディスク"
+
+#: ../src/cocon-files.c:4920
+msgid "USB drive"
+msgstr "USB ドライブ"
+
+#: ../src/cocon-files.c:5122 ../src/cocon-files.c:5140
+msgid "Could not mount the drive"
+msgstr "ドライブをマウントできませんでした"
+
+#: ../src/cocon-files.c:5123 ../src/cocon-files.c:5141
+msgid "Could not unmount the drive"
+msgstr "ドライブをアンマウントできませんでした"
+
+#: ../src/cocon-files.c:5191
+msgid "Unmount"
+msgstr "アンマウント"
+
+#: ../src/cocon-files.c:5513
+msgid "Simple and fast file manager for SliTaz"
+msgstr "SliTaz 向けのシンプルで高速なファイルマネージャー"
+
+#: ../src/cocon-files.c:5551
+msgid "Zoom Out"
+msgstr "縮小"
+
+#: ../src/cocon-files.c:5555
+msgid "Zoom In"
+msgstr "拡大"
+
+#: ../src/cocon-files.c:5568
+msgid "New _Window"
+msgstr "新しいウィンドウ(_W)"
+
+#: ../src/cocon-files.c:5576
+msgid "Add to _Bookmarks"
+msgstr "ブックマークに追加(_B)"
+
+#: ../src/cocon-files.c:5577
+msgid "Connect to _Server…"
+msgstr "サーバーへ接続…(_S)"
+
+#: ../src/cocon-files.c:5587
+msgid "Sort by _Name"
+msgstr "名前順に並べ替え(_N)"
+
+#: ../src/cocon-files.c:5588
+msgid "Sort by _Size"
+msgstr "サイズ順に並べ替え(_S)"
+
+#: ../src/cocon-files.c:5589
+msgid "Sort by _Date"
+msgstr "日付順に並べ替え(_D)"
+
+#: ../src/cocon-files.c:5590
+msgid "Sort by _Type"
+msgstr "種類順に並べ替え(_T)"
+
+#: ../src/cocon-files.c:5591
+msgid "_Reversed Order"
+msgstr "逆順(_R)"
+
+#: ../src/cocon-files.c:5596
+msgid "_About Cocon Files"
+msgstr "Cocon Files について(_A)"
+
+#: ../src/cocon-files.c:5677
+msgid "Name"
+msgstr "名前"
+
+#: ../src/cocon-files.c:5794
+msgid "Back"
+msgstr "戻る"
+
+#: ../src/cocon-files.c:5795
+msgid "Forward"
+msgstr "進む"
+
+#: ../src/cocon-files.c:5827
+msgid "Grid or list (Ctrl+1, Ctrl+2)"
+msgstr "グリッドまたはリスト表示 (Ctrl+1, Ctrl+2)"
+
+#: ../src/cocon-files.c:5833
+msgid "Search (Ctrl+F)"
+msgstr "検索 (Ctrl+F)"
+
+#: ../src/cocon-files.c:5842
+msgid "Root"
+msgstr "ルート"
+
+#: ../src/cocon-files.c:6525
+msgid "Desktop"
+msgstr "デスクトップ"
+
+#: ../src/cocon-files.c:6645
+msgid "Could not open the preferences"
+msgstr "設定を開けませんでした"
+
+#: ../src/cocon-files.c:6805
+msgid "Show the desktop icons and the wallpaper"
+msgstr "デスクトップアイコンと壁紙を表示"

@@ -1,0 +1,112 @@
+# Japanese translations for cocon-dash package.
+# Copyright (C) 2026 THE cocon-dash'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cocon-dash package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cocon-dash\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"PO-Revision-Date: 2026-12-25 05:24+0900\n"
+"Last-Translator: Yukio\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ../src/cocon-dash.c:71
+msgid "All"
+msgstr "すべて"
+
+#: ../src/cocon-dash.c:72
+msgid "Favorites"
+msgstr "お気に入り"
+
+#: ../src/cocon-dash.c:73
+msgid "Multimedia"
+msgstr "マルチメディア"
+
+#: ../src/cocon-dash.c:74
+msgid "Internet"
+msgstr "インターネット"
+
+#: ../src/cocon-dash.c:75
+msgid "Office"
+msgstr "オフィス"
+
+#: ../src/cocon-dash.c:76
+msgid "Graphics"
+msgstr "グラフィックス"
+
+#: ../src/cocon-dash.c:77
+msgid "Games"
+msgstr "ゲーム"
+
+#: ../src/cocon-dash.c:78
+msgid "Accessories"
+msgstr "アクセサリ"
+
+#: ../src/cocon-dash.c:79
+msgid "System"
+msgstr "システム"
+
+#: ../src/cocon-dash.c:80
+msgid "Preferences"
+msgstr "設定"
+
+#: ../src/cocon-dash.c:81
+msgid "Development"
+msgstr "開発"
+
+#: ../src/cocon-dash.c:82
+msgid "Documentation"
+msgstr "ドキュメント"
+
+#: ../src/cocon-dash.c:357
+#, c-format
+msgid ""
+"Unable to launch '%s':\n"
+"%s"
+msgstr ""
+"'%s' を起動できません:\n"
+"%s"
+
+#: ../src/cocon-dash.c:463
+msgid "Remove from favorites"
+msgstr "お気に入りから削除"
+
+#: ../src/cocon-dash.c:463
+msgid "Add to favorites"
+msgstr "お気に入りに追加"
+
+#: ../src/cocon-dash.c:610
+#, c-format
+msgid "%d application"
+msgid_plural "%d applications"
+msgstr[0] "%d件のアプリケーション"
+
+#: ../src/cocon-dash.c:618
+#, c-format
+msgid "Search \"%s\" in packages…"
+msgstr "パッケージ内で \"%s\" を検索…"
+
+#: ../src/cocon-dash.c:1036
+msgid "Type to search for an application…"
+msgstr "アプリケーションを検索…"
+
+#: ../src/cocon-dash.c:1044
+msgid "Packages"
+msgstr "パッケージ"
+
+#: ../src/cocon-dash.c:1052
+msgid "Log out, restart or shut down"
+msgstr "ログアウト、再起動、またはシャットダウン"
+
+#: ../src/cocon-dash.c:1132
+msgid ""
+"Super: open/close   •   Esc: close   •   Arrows: select   •   Enter: open"
+msgstr ""
+"Super: 開閉   •   Esc: 閉じる   •   矢印キー: 選択   •   Enter: 開く"
