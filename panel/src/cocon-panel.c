@@ -58,6 +58,8 @@
 #define APP_ID "org.slitaz.cocon.panel"
 #define MAX_PANELS 8
 #define ICON_PX 18
+#define TRAY_ICON_DEFAULT ICON_PX
+#define TRAY_ICON_MIN 16
 #define HEIGHT_MIN 24
 #define HEIGHT_MAX 48
 #define HEIGHT_DEFAULT 30
@@ -84,6 +86,7 @@ typedef struct {
     gboolean  all_desktops;  /* list windows of every desktop */
     gboolean  notify_enabled; /* own org.freedesktop.Notifications */
     int       notify_timeout; /* seconds, popups without their own */
+    int       tray_icon_px;   /* [tray] icon-size, independent of ICON_PX */
 } Config;
 
 typedef struct {
@@ -155,6 +158,23 @@ static char *user_conf(void) {
     return g_build_filename(g_get_user_config_dir(), "cocon", "panel.conf", NULL);
 }
 
+/* [tray] icon-size: 18px, 24, or 80% of the panel height. Percentages and
+ * pixels are clamped to 16..height-6; invalid values keep the old 18px look. */
+static int tray_icon_parse(const char *value, int height) {
+    int max = MAX(TRAY_ICON_MIN, height - 6);
+    char *end;
+    double n = value ? g_ascii_strtod(value, &end) : 0;
+
+    if (!value || end == value || !isfinite(n))
+        n = TRAY_ICON_DEFAULT;
+    else if (!strcmp(end, "%"))
+        n = height * n / 100.0;
+    else if (*end && strcmp(end, "px"))
+        n = TRAY_ICON_DEFAULT;
+    if (n <= 0) n = TRAY_ICON_DEFAULT;
+    return CLAMP((int)(n + 0.5), TRAY_ICON_MIN, max);
+}
+
 static void config_load(void) {
     GKeyFile *kf = g_key_file_new();
     char *path = user_conf();
@@ -164,6 +184,9 @@ static void config_load(void) {
 
     g_cfg.height = CLAMP(kf_int(kf, "panel", "height", HEIGHT_DEFAULT),
                          HEIGHT_MIN, HEIGHT_MAX);
+    char *tray_size = g_key_file_get_string(kf, "tray", "icon-size", NULL);
+    g_cfg.tray_icon_px = tray_icon_parse(tray_size, g_cfg.height);
+    g_free(tray_size);
     g_cfg.opacity = CLAMP(kf_int(kf, "panel", "opacity", 100), 0, 100);
     g_cfg.bottom = kf_bool(kf, "panel", "bottom", FALSE);
     g_cfg.date = kf_bool(kf, "clock", "date", TRUE);
@@ -3001,9 +3024,17 @@ static void sni_remove(Sni *s) {
     tray_visible();
 }
 
+/* Tray icons follow [tray] icon-size, not the 18px status-icon ICON_PX.
+ * The target is in device pixels when GTK reports a HiDPI scale factor. */
+static int tray_target_px(GtkWidget *w) {
+    int sc = w ? gtk_widget_get_scale_factor(w) : 1;
+    if (sc < 1) sc = 1;
+    return MAX(1, g_cfg.tray_icon_px * sc);
+}
+
 /* IconPixmap: a(iiay), ARGB32 in network byte order; take the smallest
- * one that is at least TRAY size, else the largest */
-static GdkPixbuf *sni_pixmap(GVariant *v) {
+ * source at least the target size, else the largest, then fit in apply. */
+static GdkPixbuf *sni_pixmap(GVariant *v, int target) {
     GVariantIter it;
     gint32 w, h;
     GVariant *data, *best = NULL;
@@ -3011,7 +3042,7 @@ static GdkPixbuf *sni_pixmap(GVariant *v) {
     g_variant_iter_init(&it, v);
     while (g_variant_iter_next(&it, "(ii@ay)", &w, &h, &data)) {
         gsize n = g_variant_get_size(data);
-        gboolean better = !best || (bw < ICON_PX ? w > bw : (w >= ICON_PX && w < bw));
+        gboolean better = !best || (bw < target ? w > bw : (w >= target && w < bw));
         if (w > 0 && h > 0 && n >= (gsize)w * h * 4 && better) {
             if (best) g_variant_unref(best);
             best = data; bw = w; bh = h;
@@ -3031,19 +3062,14 @@ static GdkPixbuf *sni_pixmap(GVariant *v) {
     GdkPixbuf *pb = gdk_pixbuf_new_from_data(rgba, GDK_COLORSPACE_RGB, TRUE, 8,
                                              bw, bh, bw * 4,
                                              (GdkPixbufDestroyNotify)g_free, NULL);
-    if (bw != ICON_PX || bh != ICON_PX) {
-        GdkPixbuf *sc = gdk_pixbuf_scale_simple(pb, ICON_PX, ICON_PX, GDK_INTERP_BILINEAR);
-        g_object_unref(pb);
-        pb = sc;
-    }
     return pb;
 }
 
 /* icon name (or file path), looked up in IconThemePath first */
-static GdkPixbuf *sni_icon_named(Sni *s, const char *name) {
+static GdkPixbuf *sni_icon_named(Sni *s, const char *name, int target) {
     if (!name || !*name) return NULL;
     if (*name == '/')
-        return gdk_pixbuf_new_from_file_at_size(name, ICON_PX, ICON_PX, NULL);
+        return gdk_pixbuf_new_from_file_at_size(name, target, target, NULL);
     GtkIconTheme *th = gtk_icon_theme_get_default();
     if (s->theme_path && *s->theme_path) {
         gchar **paths; gint n;
@@ -3054,17 +3080,27 @@ static GdkPixbuf *sni_icon_named(Sni *s, const char *name) {
         g_strfreev(paths);
         if (!have) gtk_icon_theme_append_search_path(th, s->theme_path);
     }
-    return gtk_icon_theme_load_icon(th, name, ICON_PX, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+    int sc = gtk_widget_get_scale_factor(s->img ? s->img : s->btn);
+    return gtk_icon_theme_load_icon_for_scale(th, name, target / (sc > 0 ? sc : 1),
+        sc > 0 ? sc : 1, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+}
+
+static GdkPixbuf *sni_fit(GdkPixbuf *pb, int target) {
+    if (pb == NULL) return NULL;
+    if (gdk_pixbuf_get_width(pb) == target && gdk_pixbuf_get_height(pb) == target)
+        return g_object_ref(pb);
+    return gdk_pixbuf_scale_simple(pb, target, target, GDK_INTERP_BILINEAR);
 }
 
 static void sni_apply(Sni *s) {
     if (!s->btn) return;
+    int target = tray_target_px(s->img ? s->img : s->btn);
     gboolean att = s->status && !strcmp(s->status, "NeedsAttention");
     GdkPixbuf *pb = NULL;
-    if (att) pb = sni_icon_named(s, s->att_icon);
-    if (!pb && att && s->att_pix) pb = g_object_ref(s->att_pix);
-    if (!pb) pb = sni_icon_named(s, s->icon);
-    if (!pb && s->pix) pb = g_object_ref(s->pix);
+    if (att) pb = sni_icon_named(s, s->att_icon, target);
+    if (!pb && att && s->att_pix) pb = sni_fit(s->att_pix, target);
+    if (!pb) pb = sni_icon_named(s, s->icon, target);
+    if (!pb && s->pix) pb = sni_fit(s->pix, target);
     if (pb) {
         gtk_image_set_from_pixbuf(GTK_IMAGE(s->img), pb);
         g_object_unref(pb);
@@ -3107,9 +3143,9 @@ static void on_sni_props(GObject *o, GAsyncResult *r, gpointer u) {
         else if (!strcmp(k, "ItemIsMenu") && g_variant_is_of_type(v, G_VARIANT_TYPE_BOOLEAN))
             s->item_is_menu = g_variant_get_boolean(v);
         else if (!strcmp(k, "IconPixmap") && g_variant_is_of_type(v, G_VARIANT_TYPE("a(iiay)"))) {
-            g_clear_object(&s->pix); s->pix = sni_pixmap(v);
+            g_clear_object(&s->pix); s->pix = sni_pixmap(v, tray_target_px(s->img));
         } else if (!strcmp(k, "AttentionIconPixmap") && g_variant_is_of_type(v, G_VARIANT_TYPE("a(iiay)"))) {
-            g_clear_object(&s->att_pix); s->att_pix = sni_pixmap(v);
+            g_clear_object(&s->att_pix); s->att_pix = sni_pixmap(v, tray_target_px(s->img));
         } else if (!strcmp(k, "ToolTip") && g_variant_is_of_type(v, G_VARIANT_TYPE("(sa(iiay)ss)"))) {
             const char *tt, *td;
             g_variant_get(v, "(&s@a(iiay)&s&s)", NULL, NULL, &tt, &td);
@@ -3741,6 +3777,9 @@ static void css_init(void) {
 
 static void reload(void) {
     config_load();
+    /* icon-size may have changed: re-read the pixmaps at the new target */
+    for (GList *l = g_snis; l; l = l->next)
+        sni_fetch(l->data);
     theme_css(NULL);
     rebuild_later();
 }

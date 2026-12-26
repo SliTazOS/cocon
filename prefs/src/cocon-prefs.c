@@ -155,6 +155,24 @@ static void key_set(const Key *k, gboolean boolean, int v) {
     g_free(user);
 }
 
+static char *key_get_string(const Key *k) {
+    char *user;
+    GKeyFile *kf = key_open(k, &user);
+    char *v = g_key_file_get_string(kf, k->group, k->key, NULL);
+    g_key_file_free(kf);
+    g_free(user);
+    return v;
+}
+
+static void key_set_string(const Key *k, const char *v) {
+    char *user;
+    GKeyFile *kf = key_open(k, &user);
+    g_key_file_set_string(kf, k->group, k->key, v);
+    kf_save(kf, user);
+    g_key_file_free(kf);
+    g_free(user);
+}
+
 /* ---------- page layout ---------- */
 
 /* A page: scrolled column of sections; a section: bold title over a
@@ -747,12 +765,80 @@ static const Key K_P_TITLES = { "panel.conf", NULL, "windows", "titles", TRUE };
 static const Key K_P_ALLDESK = { "panel.conf", NULL, "windows", "all-desktops", FALSE };
 static const Key K_P_NOTIFY = { "panel.conf", NULL, "notify", "enabled", TRUE };
 static const Key K_P_TIMEOUT = { "panel.conf", NULL, "notify", "timeout", 5 };
+static const Key K_P_TRAY_ICON = { "panel.conf", NULL, "tray", "icon-size", 18 };
+
+typedef struct {
+    GtkWidget *spin;
+    GtkWidget *unit;
+} TraySizeUI;
+
+static int tray_height_px(void) {
+    return CLAMP(key_get(&K_P_HEIGHT, FALSE), 24, 48);
+}
+
+static void tray_size_apply_range(TraySizeUI *u, gboolean percent) {
+    gint max = percent ? 100 : MAX(16, tray_height_px() - 6);
+    gint min = percent ? 10 : 16;
+    gtk_spin_button_set_range(GTK_SPIN_BUTTON(u->spin), min, max);
+}
+
+static void tray_size_write(TraySizeUI *u) {
+    if (g_syncing) return;
+    int v = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(u->spin));
+    gboolean percent = gtk_combo_box_get_active(GTK_COMBO_BOX(u->unit)) == 1;
+    char *value = percent ? g_strdup_printf("%d%%", v) : g_strdup_printf("%dpx", v);
+    key_set_string(&K_P_TRAY_ICON, value);
+    g_free(value);
+}
+
+static void on_tray_size_spin(GtkSpinButton *b, gpointer data) {
+    (void)b;
+    tray_size_write(data);
+}
+
+static void on_tray_size_unit(GtkComboBox *c, gpointer data) {
+    TraySizeUI *u = data;
+    gboolean percent = gtk_combo_box_get_active(c) == 1;
+    int old = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(u->spin));
+    int height = tray_height_px();
+    g_syncing = TRUE;
+    tray_size_apply_range(u, percent);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(u->spin),
+        percent ? (int)(old * 100.0 / height + 0.5) : (int)(height * old / 100.0 + 0.5));
+    g_syncing = FALSE;
+    tray_size_write(u);
+}
+
+static GtkWidget *tray_size_control(void) {
+    TraySizeUI *u = g_new0(TraySizeUI, 1);
+    char *value = key_get_string(&K_P_TRAY_ICON);
+    gboolean percent = value && strchr(value, '%') != NULL;
+    int n = value ? atoi(value) : 18;
+    if (n <= 0) n = 18;
+    u->spin = gtk_spin_button_new_with_range(16, 42, 1);
+    u->unit = gtk_combo_box_text_new();
+    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(u->unit), _("Pixels"));
+    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(u->unit), _("Percent of panel height"));
+    g_syncing = TRUE;
+    gtk_combo_box_set_active(GTK_COMBO_BOX(u->unit), percent ? 1 : 0);
+    tray_size_apply_range(u, percent);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(u->spin), CLAMP(n, percent ? 10 : 16, percent ? 100 : 42));
+    g_syncing = FALSE;
+    g_free(value);
+    g_signal_connect(u->spin, "value-changed", G_CALLBACK(on_tray_size_spin), u);
+    g_signal_connect(u->unit, "changed", G_CALLBACK(on_tray_size_unit), u);
+    GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_box_pack_start(GTK_BOX(h), u->spin, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(h), u->unit, FALSE, FALSE, 0);
+    return h;
+}
 
 static void page_panel(void) {
     GtkWidget *box, *list;
     page_new("panel", _("Panel"), &box);
     list = section(box, _("Panel"));
     row(list, _("Height"), _("In pixels"), key_spin(&K_P_HEIGHT, 24, 48, 2));
+    row(list, _("Tray icon size"), NULL, tray_size_control());
     row(list, _("Opacity"), _("0: wallpaper only, 100: opaque"),
         key_spin(&K_P_OPACITY, 0, 100, 5));
     row(list, _("At the bottom"), _("Off: at the top of the screen"),

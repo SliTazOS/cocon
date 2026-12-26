@@ -50,7 +50,29 @@ static void test_config_position(void) {
     write_conf(dir, "[panel]\nopacity=-5\n");
     config_load();
     g_assert_cmpint(g_cfg.opacity, ==, 0);
+
+    write_conf(dir, "[panel]\nheight=48\n[tray]\nicon-size=32px\n");
+    config_load();
+    g_assert_cmpint(g_cfg.tray_icon_px, ==, 32);
+
+    write_conf(dir, "[panel]\nheight=30\n[tray]\nicon-size=80%\n");
+    config_load();
+    g_assert_cmpint(g_cfg.tray_icon_px, ==, 24);
+
+    write_conf(dir, "[panel]\nheight=30\n[tray]\nicon-size=bogus\n");
+    config_load();
+    g_assert_cmpint(g_cfg.tray_icon_px, ==, 18);
     remove_conf(dir);
+}
+
+static void test_tray_icon_parse(void) {
+    g_assert_cmpint(tray_icon_parse(NULL, 30), ==, 18);
+    g_assert_cmpint(tray_icon_parse("24px", 30), ==, 24);
+    g_assert_cmpint(tray_icon_parse("32px", 30), ==, 24);
+    g_assert_cmpint(tray_icon_parse("80%", 48), ==, 38);
+    g_assert_cmpint(tray_icon_parse("16px", 24), ==, 16);
+    g_assert_cmpint(tray_icon_parse("", 30), ==, 18);
+    g_assert_cmpint(tray_icon_parse("bogus", 30), ==, 18);
 }
 
 static void test_opacity_alpha(void) {
@@ -128,6 +150,7 @@ static void test_panel_uses_alpha(void) {
 int main(int argc, char **argv) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/panel/config-position", test_config_position);
+    g_test_add_func("/panel/tray-icon-parse", test_tray_icon_parse);
     g_test_add_func("/panel/opacity-alpha", test_opacity_alpha);
     g_test_add_func("/panel/uses-alpha", test_panel_uses_alpha);
     g_test_add_func("/panel/panel-y", test_panel_y);

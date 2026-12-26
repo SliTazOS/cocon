@@ -2,6 +2,8 @@
 
 ## Unreleased (2026-12-21)
 
+- Panel page: "Tray icon size" row for `panel.conf` `[tray] icon-size`,
+  in pixels or percent of the panel height.
 - Panel page: "At the bottom" switch for `panel.conf` `[panel] bottom`
   and "Opacity" spin for `[panel] opacity`.
 

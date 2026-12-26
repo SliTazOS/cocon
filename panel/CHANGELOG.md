@@ -2,6 +2,9 @@
 
 ## Unreleased (2026-12-21)
 
+- StatusNotifier tray icon size: `[tray] icon-size=18px` (pixels or percent
+  of the panel height, clamped to 16..height-6). Legacy XEmbed icons keep
+  their 20px socket.
 - Optional bottom placement: `bottom=true` in `[panel]` moves the panel
   to the bottom edge (strut, calendar, notification popups and menus follow).
 - Panel background opacity: `opacity=0..100` in `[panel]` (default 100)

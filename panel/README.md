@@ -155,6 +155,11 @@ opacity=100
 # false = top of the screen, true = bottom
 bottom=false
 
+[tray]
+# StatusNotifier icon size: pixels, or percent of the panel height
+# (18px default; clamped to 16..height-6)
+icon-size=18px
+
 [clock]
 # short date before the time
 date=true
@@ -184,6 +189,10 @@ is blended with the root wallpaper pixmap (`_XROOTPMAP_ID`, published by
 `cocon-files --desktop`); wallpaper changes are followed live, and starting
 or stopping a compositor switches modes at once. At opacity 100 the panel
 uses the plain opaque background path.
+
+`[tray] icon-size` applies to StatusNotifier icons. It accepts pixels or a
+percentage of the panel height and is clamped to 16..height-6. Legacy XEmbed
+icons keep their 20px socket and 16px client image.
 
 Dates go through glibc `strftime`, not `g_date_time_format`: glibc 2.20
 has no standalone month names, GLib then falls back to its own catalogs
