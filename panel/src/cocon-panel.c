@@ -116,6 +116,7 @@ typedef struct {
 
 static GtkApplication *g_app;
 static gboolean        g_debug;
+static gboolean        g_composited; /* a compositor owns the screen */
 static Config          g_cfg;
 static Panel           g_panels[MAX_PANELS];
 static int             g_npanels;
@@ -190,6 +191,12 @@ static int panel_y(const GdkRectangle *geo, int height, gboolean bottom) {
 
 static double panel_opacity_alpha(int opacity) {
     return CLAMP(opacity, 0, 100) / 100.0;
+}
+
+/* RGBA visual + CSS alpha only when there is a compositor to blend with
+ * and an opacity below 100; opacity 100 keeps the plain opaque path. */
+static gboolean panel_uses_alpha(void) {
+    return g_composited && g_cfg.opacity < 100;
 }
 
 static int popup_y(const GdkRectangle *geo, int panel_h, int popup_h, int gap,
@@ -320,9 +327,20 @@ static cairo_surface_t *panel_bg_surface(const Panel *p, int w, int h) {
 }
 
 static void panel_set_bg(Panel *p) {
+    if (panel_uses_alpha()) return; /* CSS rgba + RGBA visual */
     if (!p->win || !gtk_widget_get_realized(p->win)) return;
     GdkWindow *gw = gtk_widget_get_window(p->win);
     if (!gw) return;
+    if (g_cfg.opacity >= 100) {
+        /* default setup: no image surface, just the theme colour */
+        if (p->bg_pat) { cairo_pattern_destroy(p->bg_pat); p->bg_pat = NULL; }
+        if (p->bg_surf) { cairo_surface_destroy(p->bg_surf); p->bg_surf = NULL; }
+        G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+        gdk_window_set_background_rgba(gw, &g_bgc);
+        G_GNUC_END_IGNORE_DEPRECATIONS
+        gtk_widget_queue_draw(p->win);
+        return;
+    }
     cairo_surface_t *surf = panel_bg_surface(p, p->geo.width, g_cfg.height);
     if (!surf) return;
     cairo_pattern_t *pat = cairo_pattern_create_for_surface(surf);
@@ -2841,7 +2859,16 @@ static void tray_start(void) {
     long orient = 0;                              /* horizontal */
     XChangeProperty(g_xdpy, o, xa("_NET_SYSTEM_TRAY_ORIENTATION"), XA_CARDINAL, 32,
                     PropModeReplace, (unsigned char *)&orient, 1);
-    long vid = XVisualIDFromVisual(DefaultVisual(g_xdpy, DefaultScreen(g_xdpy)));
+    /* Advertise the panel's visual: an RGBA panel with 32-bit ARGB lets a
+     * legacy XEmbed icon match the tray window instead of retrying forever. */
+    Visual *xvis = NULL;
+    if (panel_uses_alpha()) {
+        GdkScreen *scr = gdk_screen_get_default();
+        GdkVisual *gvis = scr ? gdk_screen_get_rgba_visual(scr) : NULL;
+        xvis = gvis ? gdk_x11_visual_get_xvisual(gvis) : NULL;
+    }
+    long vid = XVisualIDFromVisual(xvis ? xvis
+            : DefaultVisual(g_xdpy, DefaultScreen(g_xdpy)));
     XChangeProperty(g_xdpy, o, xa("_NET_SYSTEM_TRAY_VISUAL"), XA_VISUALID, 32,
                     PropModeReplace, (unsigned char *)&vid, 1);
     /* symbolic tray icons follow the panel text color */
@@ -3472,6 +3499,11 @@ static void panel_build(int i, GdkMonitor *mon) {
     gdk_monitor_get_geometry(mon, &p->geo);
 
     p->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    if (panel_uses_alpha()) {
+        GdkScreen *scr = gtk_widget_get_screen(p->win);
+        GdkVisual *vis = scr ? gdk_screen_get_rgba_visual(scr) : NULL;
+        if (vis) gtk_widget_set_visual(p->win, vis);
+    }
     gtk_widget_set_name(p->win, "cocon-panel");
     gtk_window_set_title(GTK_WINDOW(p->win), "Cocon Panel");
     gtk_window_set_decorated(GTK_WINDOW(p->win), FALSE);
@@ -3622,8 +3654,13 @@ static gboolean theme_css(gpointer u) {
     int br = bg.red * 255, bgg = bg.green * 255, bb = bg.blue * 255;
     int r = fg.red * 255, g = fg.green * 255, b = fg.blue * 255;
     int ar = ac.red * 255, ag = ac.green * 255, ab = ac.blue * 255;
+    int oa = (int)(panel_opacity_alpha(g_cfg.opacity) * 1000 + 0.5);
+    char *panel_bg = panel_uses_alpha()
+        ? g_strdup_printf("#cocon-panel { background: rgba(%d,%d,%d,%d.%03d); }",
+                          br, bgg, bb, oa / 1000, oa % 1000)
+        : g_strdup("#cocon-panel { background: transparent; }");
     char *css = g_strdup_printf(
-        "#cocon-panel { background: transparent; }"
+        "%s"
         "#cocon-panel, #cocon-panel label { color: rgb(%d,%d,%d); }"
         "#cocon-panel button:hover { background: rgba(%d,%d,%d,0.10); }"
         "#cocon-panel button.task.active { background: rgba(%d,%d,%d,0.16); }"
@@ -3640,13 +3677,14 @@ static gboolean theme_css(gpointer u) {
         "#cocon-panel-cal .hist-item { background: rgba(%d,%d,%d,0.06); border-radius: 8px; }"
         "#cocon-panel-cal .hist-item:hover { background: rgba(%d,%d,%d,0.10); }"
         "#cocon-notif.critical { border-left: 4px solid #e01b24; }",
-        r, g, b, r, g, b, r, g, b, r, g, b, ar, ag, ab,
+        panel_bg, r, g, b, r, g, b, r, g, b, r, g, b, ar, ag, ab,
         r, g, b, ar, ag, ab,
         br, bgg, bb, r, g, b, g_radius,
         ar, ag, ab, r, g, b,
         br, bgg, bb, r, g, b, g_radius, r, g, b, r, g, b, r, g, b);
     gtk_css_provider_load_from_data(g_theme_css, css, -1, NULL);
     g_free(css);
+    g_free(panel_bg);
     panels_bg_refresh();
     flat_reload();
     return G_SOURCE_REMOVE;
@@ -3703,6 +3741,7 @@ static void css_init(void) {
 
 static void reload(void) {
     config_load();
+    theme_css(NULL);
     rebuild_later();
 }
 
@@ -3740,6 +3779,13 @@ static void lxpanel_stop(void) {
     g_spawn_command_line_async("lxpanelctl exit", NULL);
 }
 
+static void on_composited_changed(GdkScreen *s, gpointer u) {
+    (void)u;
+    g_composited = gdk_screen_is_composited(s);
+    theme_css(NULL);
+    rebuild_later();
+}
+
 static void on_startup(GApplication *app, gpointer u) {
     (void)u;
     g_unsetenv("GDK_GL");   /* read by gtk_init, not for launched apps */
@@ -3763,6 +3809,8 @@ static void on_startup(GApplication *app, gpointer u) {
     A_ESETROOT = xa("ESETROOT_PMAP_ID");
 
     g_application_hold(app);          /* a daemon: never quit on window count */
+    GdkScreen *scr = gdk_screen_get_default();
+    g_composited = gdk_screen_is_composited(scr);
     config_load();
     css_init();
     conf_watch();
@@ -3774,6 +3822,8 @@ static void on_startup(GApplication *app, gpointer u) {
     g_signal_connect(d, "monitor-removed", G_CALLBACK(on_monitors_changed), NULL);
     g_signal_connect(gdk_screen_get_default(), "size-changed",
                      G_CALLBACK(on_monitors_changed), NULL);
+    g_signal_connect(scr, "composited-changed",
+                     G_CALLBACK(on_composited_changed), NULL);
     lxpanel_stop();
     panels_rebuild(NULL);
     status_start();

@@ -7,6 +7,10 @@
 - Panel background opacity: `opacity=0..100` in `[panel]` (default 100)
   blends the background with the root wallpaper pixmap without needing a
   compositor; icons and text stay opaque, wallpaper changes follow live.
+  With a compositor running, an RGBA visual + CSS alpha lets windows behind
+  the panel show through; compositor changes switch live. Opacity 100 keeps
+  the plain opaque `gdk_window_set_background_rgba` path (no image surface)
+  and legacy XEmbed tray icons get the tray visual matching the panel.
 - `cocon-ctrl` opens above the panel and `cocon-dock` sits above it when
   it sits at the bottom; the `cocon-prefs` Panel page has the "At the
   bottom" switch.

@@ -106,10 +106,30 @@ static void test_popup_y(void) {
     g_assert_cmpint(popup_y(&geo, 30, 200, 8, TRUE), ==, 842);
 }
 
+static void test_panel_uses_alpha(void) {
+    gboolean old_comp = g_composited;
+    int old_op = g_cfg.opacity;
+    g_composited = FALSE;
+    g_cfg.opacity = 30;
+    g_assert_false(panel_uses_alpha());
+    g_composited = TRUE;
+    g_cfg.opacity = 100;
+    g_assert_false(panel_uses_alpha());
+    g_composited = TRUE;
+    g_cfg.opacity = 99;
+    g_assert_true(panel_uses_alpha());
+    g_composited = TRUE;
+    g_cfg.opacity = 0;
+    g_assert_true(panel_uses_alpha());
+    g_composited = old_comp;
+    g_cfg.opacity = old_op;
+}
+
 int main(int argc, char **argv) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/panel/config-position", test_config_position);
     g_test_add_func("/panel/opacity-alpha", test_opacity_alpha);
+    g_test_add_func("/panel/uses-alpha", test_panel_uses_alpha);
     g_test_add_func("/panel/panel-y", test_panel_y);
     g_test_add_func("/panel/strut-fill", test_panel_strut_fill);
     g_test_add_func("/panel/popup-y", test_popup_y);
