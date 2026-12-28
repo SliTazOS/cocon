@@ -778,6 +778,15 @@ msgstr ""
 msgid "Cocon Desktop Preferences"
 msgstr "Cocon 데스크톱 설정"
 
+msgid "Tray icon size"
+msgstr "트레이 아이콘 크기"
+
+msgid "Pixels"
+msgstr "픽셀"
+
+msgid "Percent of panel height"
+msgstr "패널 높이 비율(%)"
+
 #~ msgid "Theme, icons and font"
 #~ msgstr "테마, 아이콘, 글꼴"
 
