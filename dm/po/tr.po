@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-dm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:14+0300\n"
+"POT-Creation-Date: 2026-12-15 14:43+0300\n"
 "PO-Revision-Date: 2026-12-03 08:26+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -18,48 +18,48 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: ../src/cocon-dm.c:259
+#: ../src/cocon-dm.c:278
 #, no-c-format
 msgid "%A %-d %B"
 msgstr "%-d %B %Y, %A"
 
-#: ../src/cocon-dm.c:305
+#: ../src/cocon-dm.c:439
 msgid "Enter a user name"
 msgstr "Bir kullanıcı adı girin"
 
-#: ../src/cocon-dm.c:311 ../src/cocon-dm.c:331
+#: ../src/cocon-dm.c:445 ../src/cocon-dm.c:465
 msgid "Wrong password"
 msgstr "Yanlış şifre"
 
-#: ../src/cocon-dm.c:321
+#: ../src/cocon-dm.c:455
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
-#: ../src/cocon-dm.c:395
+#: ../src/cocon-dm.c:529
 msgid "Session"
 msgstr "Oturum"
 
-#: ../src/cocon-dm.c:515
+#: ../src/cocon-dm.c:672
 msgid "User"
 msgstr "Kullanıcı"
 
-#: ../src/cocon-dm.c:524
+#: ../src/cocon-dm.c:681
 msgid "Password"
 msgstr "Şifre"
 
-#: ../src/cocon-dm.c:528
+#: ../src/cocon-dm.c:685
 msgid "Log in"
 msgstr "Giriş yap"
 
-#: ../src/cocon-dm.c:540
+#: ../src/cocon-dm.c:697
 #, c-format
 msgid "Live system: user %s, password %s"
 msgstr "Canlı sistem: kullanıcı %s, şifre %s"
 
-#: ../src/cocon-dm.c:557
+#: ../src/cocon-dm.c:714
 msgid "Shut down"
 msgstr "Kapat"
 
-#: ../src/cocon-dm.c:559
+#: ../src/cocon-dm.c:716
 msgid "Restart"
 msgstr "Yeniden başlat"

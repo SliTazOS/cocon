@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: cocon-prefs\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24 16:47+0100\n"
-"PO-Revision-Date: 2026-11-30 11:59+0300\n"
+"PO-Revision-Date: 2026-12-28 14:57+0300\n"
 "Last-Translator: Mehmet Akif <madanadam@slitaz.org>, <madanadam@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -238,19 +238,19 @@ msgstr "Piksel olarak"
 
 #: ../src/cocon-prefs.c:756
 msgid "Opacity"
-msgstr ""
+msgstr "Opasite"
 
 #: ../src/cocon-prefs.c:756
 msgid "0: wallpaper only, 100: opaque"
-msgstr ""
+msgstr "0: sadece duvar kağıdı, 100: opak"
 
 #: ../src/cocon-prefs.c:758
 msgid "At the bottom"
-msgstr ""
+msgstr "Alt kısımda"
 
 #: ../src/cocon-prefs.c:758
 msgid "Off: at the top of the screen"
-msgstr ""
+msgstr "Kapalı: ekranın üst kısmında"
 
 #: ../src/cocon-prefs.c:760
 msgid "Clock"
