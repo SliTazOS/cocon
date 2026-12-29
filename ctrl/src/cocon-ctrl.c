@@ -902,6 +902,17 @@ typedef struct {
     char status[32];
 } BatInfo;
 
+#define SYS_PS "/sys/class/power_supply"
+
+static char *bat_line(const char *dev, const char *file) {
+    char *path = g_build_filename(SYS_PS, dev, file, NULL);
+    char *l = read_first_line(path);
+    g_free(path);
+    return l;
+}
+
+/* The system battery: BAT0 on most laptops, BAT1 on others, the first by
+ * name when there are two. Scope Device is a mouse or a keyboard: skipped. */
 static BatInfo bat_info(void) {
     BatInfo b;
     memset(&b, 0, sizeof b);
@@ -910,23 +921,38 @@ static BatInfo bat_info(void) {
     const char *tb = getenv("COCON_CTRL_TEST_BAT");
     if (tb && *tb) {
         b.present = TRUE;
-        b.pct = atoi(tb);
+        b.pct = CLAMP(atoi(tb), 0, 100);
         strcpy(b.status, "Discharging");
         return b;
     }
-    char *cap = read_first_line("/sys/class/power_supply/BAT0/capacity");
-    if (!cap)
+    GDir *d = g_dir_open(SYS_PS, 0, NULL);
+    if (!d)
+        return b;
+    char *bat = NULL;
+    const char *n;
+    while ((n = g_dir_read_name(d))) {
+        char *type = bat_line(n, "type"), *scope = bat_line(n, "scope");
+        char *cap = bat_line(n, "capacity");
+        if (cap && type && !strcmp(type, "Battery")
+            && !(scope && !strcmp(scope, "Device"))
+            && (!bat || strcmp(n, bat) < 0)) {
+            g_free(bat);
+            bat = g_strdup(n);
+            /* some laptops say 101 or 102 % when full */
+            b.pct = CLAMP(atoi(cap), 0, 100);
+        }
+        g_free(cap);
+        g_free(scope);
+        g_free(type);
+    }
+    g_dir_close(d);
+    if (!bat)
         return b;
     b.present = TRUE;
-    b.pct = atoi(cap);
-    g_free(cap);
-    char *st = read_first_line("/sys/class/power_supply/BAT0/status");
-    if (st) {
-        g_strlcpy(b.status, st, sizeof b.status);
-        g_free(st);
-    } else {
-        strcpy(b.status, "Unknown");
-    }
+    char *st = bat_line(bat, "status");
+    g_strlcpy(b.status, st ? st : "Unknown", sizeof b.status);
+    g_free(st);
+    g_free(bat);
     return b;
 }
 

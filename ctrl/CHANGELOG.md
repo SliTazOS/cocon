@@ -3,6 +3,9 @@
 All notable changes to `lxtaz-ctrl` (package + binary).
 
 ## [Unreleased]
+- Battery: any system battery is found, not only `BAT0` (some laptops have
+  `BAT1`: no battery shown, no low battery alert), and the level is 100 % at
+  most (some laptops report 101 or 102 % when full).
 - Position follows `panel.conf`: with `[panel] bottom=true` the popup opens
   above the bottom panel instead of under a top panel.
 - Accent color: `--accent #rrggbb|default`, saved in `ctrl.conf`
