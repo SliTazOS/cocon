@@ -2468,6 +2468,7 @@ static gboolean on_bat_draw(GtkWidget *w, cairo_t *cr, gpointer u) {
 
 static GtkWidget *bat_area(void) {
     GtkWidget *da = gtk_drawing_area_new();
+    gtk_widget_set_has_window(da, FALSE);   /* clicks go to the button */
     gtk_widget_set_size_request(da, 26, 16);
     gtk_widget_set_valign(da, GTK_ALIGN_CENTER);
     g_signal_connect(da, "draw", G_CALLBACK(on_bat_draw), NULL);
@@ -3591,6 +3592,7 @@ static void panel_build(int i, GdkMonitor *mon) {
                                               GTK_ICON_SIZE_MENU);
     gtk_image_set_pixel_size(GTK_IMAGE(p->dnd_img), 14);
     p->dot = gtk_drawing_area_new();
+    gtk_widget_set_has_window(p->dot, FALSE);   /* clicks go to the clock */
     gtk_widget_set_size_request(p->dot, 14, 14);
     gtk_widget_set_valign(p->dot, GTK_ALIGN_CENTER);
     g_signal_connect(p->dot, "draw", G_CALLBACK(on_dot_draw), NULL);
