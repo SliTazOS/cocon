@@ -2611,9 +2611,33 @@ static void tip_build(void) {
     gtk_widget_show_all(g_tip);
 }
 
+/* Quick settings (cocon-ctrl) is open: its window is mapped, so it is
+ * in _NET_CLIENT_LIST (hidden, it is unmapped and leaves the list). */
+static gboolean ctrl_open(void) {
+    unsigned long n = 0;
+    Window *list = (Window *)xprop(g_root, A_CLIENT_LIST, XA_WINDOW, &n);
+    if (!list) return FALSE;
+    gboolean open = FALSE;
+    GdkDisplay *gd = gdk_display_get_default();
+    for (unsigned long i = 0; i < n && !open; i++) {
+        XClassHint ch = { NULL, NULL };
+        gdk_x11_display_error_trap_push(gd);
+        Status ok = XGetClassHint(g_xdpy, list[i], &ch);
+        gdk_x11_display_error_trap_pop_ignored(gd);
+        if (!ok) continue;
+        open = ch.res_name && strcmp(ch.res_name, "cocon-ctrl") == 0;
+        if (ch.res_class) XFree(ch.res_class);
+        if (ch.res_name) XFree(ch.res_name);
+    }
+    XFree(list);
+    return open;
+}
+
 static gboolean on_status_tooltip(GtkWidget *w, gint x, gint y, gboolean kbd,
                                   GtkTooltip *tip, gpointer u) {
     (void)w; (void)x; (void)y; (void)kbd; (void)u;
+    /* No tooltip over quick settings: it shows the same, larger */
+    if (ctrl_open()) return FALSE;
     StatusInfo *s = &g_st;
     if (!g_tip) tip_build();
 

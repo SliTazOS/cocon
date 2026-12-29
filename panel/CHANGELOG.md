@@ -5,6 +5,8 @@
 - A click on the battery icon opens `cocon-ctrl`, and with the clock on the
   right a click on its notification dot opens the calendar: both did
   nothing.
+- No status tooltip while `cocon-ctrl` is open: it covered quick settings
+  and repeated what they show.
 - StatusNotifier tray icon size: `[tray] icon-size=18px` (pixels or percent
   of the panel height, clamped to 16..height-6). Legacy XEmbed icons keep
   their 20px socket.
