@@ -1292,13 +1292,14 @@ static void build_window(GtkApplication *app) {
     gtk_window_set_default_size(GTK_WINDOW(g_win), 860, 600);
     gtk_widget_set_name(g_win, "cocon-mon");
 
+    /* theme_fg_color: every GTK 3 theme has it, fg_color is not in all */
     gtk_css_provider_load_from_data(css,
-        "#cocon-mon .card { background: alpha(@fg_color, 0.05); "
-        "border: 1px solid alpha(@fg_color, 0.08); border-radius: 10px; "
+        "#cocon-mon .card { background: alpha(@theme_fg_color, 0.05); "
+        "border: 1px solid alpha(@theme_fg_color, 0.08); border-radius: 10px; "
         "padding: 12px 14px; }"
-        "#cocon-mon .card-title { color: @fg_color; font-weight: bold; }"
-        "#cocon-mon .card-value { color: @fg_color; font-size: 20px; font-weight: bold; }"
-        "#cocon-mon .card-sub { color: @insensitive_fg_color; font-size: 12px; }", -1, NULL);
+        "#cocon-mon .card-title { color: @theme_fg_color; font-weight: bold; }"
+        "#cocon-mon .card-value { color: @theme_fg_color; font-size: 20px; font-weight: bold; }"
+        "#cocon-mon .card-sub { color: alpha(@theme_fg_color, 0.6); font-size: 12px; }", -1, NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     g_object_unref(css);
