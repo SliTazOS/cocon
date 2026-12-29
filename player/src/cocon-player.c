@@ -45,6 +45,14 @@
 #include <libavutil/channel_layout.h>
 #include <libswscale/swscale.h>
 #include <libswresample/swresample.h>
+
+/* FFmpeg 5.1 has AVChannelLayout and swr_alloc_set_opts2(); FFmpeg 7
+ * removed the old channel_layout and channels fields. */
+#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(59, 24, 100) && \
+    LIBSWRESAMPLE_VERSION_INT >= AV_VERSION_INT(4, 5, 100)
+#define CH_LAYOUT
+#endif
+
 #include <locale.h>
 #include <math.h>
 #include <stdlib.h>
@@ -478,7 +486,11 @@ static gpointer audio_thread(gpointer data) {
     AVRational tb = pl.fc->streams[pl.aidx]->time_base;
     AVFrame *f = av_frame_alloc();
     SwrContext *swr = NULL;
+#ifdef CH_LAYOUT
+    AVChannelLayout in_layout = { 0 };
+#else
     int64_t in_layout = 0;
+#endif
     int in_fmt = -1, in_rate = 0;
     uint8_t *out = NULL;
     int out_cap = 0, serial = -1;
@@ -521,23 +533,55 @@ static gpointer audio_thread(gpointer data) {
                 continue;
             }
 
+#ifdef CH_LAYOUT
+            /* A channel count without speaker positions: default layout. */
+            AVChannelLayout layout = { 0 };
+            if (f->ch_layout.order == AV_CHANNEL_ORDER_UNSPEC)
+                av_channel_layout_default(&layout, f->ch_layout.nb_channels);
+            else
+                av_channel_layout_copy(&layout, &f->ch_layout);
+            gboolean changed = av_channel_layout_compare(&layout, &in_layout) != 0;
+#else
             int64_t layout = f->channel_layout ? (int64_t)f->channel_layout :
                 av_get_default_channel_layout(f->channels);
-            if (!swr || layout != in_layout || f->format != in_fmt ||
+            gboolean changed = layout != in_layout;
+#endif
+            if (!swr || changed || f->format != in_fmt ||
                 f->sample_rate != in_rate) {
                 swr_free(&swr);
+#ifdef CH_LAYOUT
+                AVChannelLayout stereo = AV_CHANNEL_LAYOUT_STEREO;
+                if (swr_alloc_set_opts2(&swr, &stereo, AV_SAMPLE_FMT_S16,
+                                        OUT_RATE, &layout, f->format,
+                                        f->sample_rate, 0, NULL) < 0)
+                    swr_free(&swr);
+#else
                 swr = swr_alloc_set_opts(NULL, AV_CH_LAYOUT_STEREO,
                                          AV_SAMPLE_FMT_S16, OUT_RATE, layout,
                                          f->format, f->sample_rate, 0, NULL);
+#endif
                 if (!swr || swr_init(swr) < 0) {
                     swr_free(&swr);
+#ifdef CH_LAYOUT
+                    av_channel_layout_uninit(&layout);
+#endif
                     av_frame_unref(f);
                     continue;
                 }
+#ifdef CH_LAYOUT
+                /* in_layout takes over what layout holds */
+                av_channel_layout_uninit(&in_layout);
                 in_layout = layout;
+                layout = (AVChannelLayout){ 0 };
+#else
+                in_layout = layout;
+#endif
                 in_fmt = f->format;
                 in_rate = f->sample_rate;
             }
+#ifdef CH_LAYOUT
+            av_channel_layout_uninit(&layout);
+#endif
             int max = swr_get_out_samples(swr, f->nb_samples);
             if (max * 4 > out_cap) {
                 av_free(out);
@@ -593,6 +637,9 @@ static gpointer audio_thread(gpointer data) {
         t_ask = g_get_monotonic_time();
     }
     swr_free(&swr);
+#ifdef CH_LAYOUT
+    av_channel_layout_uninit(&in_layout);
+#endif
     av_free(out);
     av_frame_free(&f);
     return NULL;
