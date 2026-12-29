@@ -68,10 +68,48 @@ static void test_dock_zone_top(void) {
     g_assert_cmpint(dock_zone_top(1080, 48, TRUE), ==, 892);
 }
 
+static void test_rect_covers(void) {
+    GdkRectangle m = { 0, 0, 1920, 1080 };
+    g_assert_true(rect_covers(0, 0, 1920, 1080, &m));
+    g_assert_true(rect_covers(-1, -1, 1922, 1082, &m));
+    /* decorated maximized window: the client area is smaller */
+    g_assert_false(rect_covers(0, 20, 1920, 1060, &m));
+    /* full screen window on another monitor */
+    g_assert_false(rect_covers(1920, 0, 1920, 1080, &m));
+
+    GdkRectangle m2 = { 100, 40, 1280, 720 };
+    g_assert_true(rect_covers(100, 40, 1280, 720, &m2));
+    g_assert_false(rect_covers(100, 40, 1279, 720, &m2));
+    g_assert_false(rect_covers(0, 0, 1280, 720, &m2));
+}
+
+static void test_point_in_rect(void) {
+    g_assert_true(point_in_rect(10, 10, 10, 10, 20, 20));
+    g_assert_true(point_in_rect(29, 29, 10, 10, 20, 20));
+    g_assert_false(point_in_rect(30, 20, 10, 10, 20, 20));
+    g_assert_false(point_in_rect(9, 20, 10, 10, 20, 20));
+    g_assert_false(point_in_rect(20, 30, 10, 10, 20, 20));
+}
+
+static void test_fullscreen_state(void) {
+    /* EWMH fullscreen wins, even with a stale MAXIMIZED state */
+    g_assert_true(fullscreen_from_state(TRUE, TRUE, TRUE, FALSE));
+    /* a borderless window over the monitor is fullscreen */
+    g_assert_true(fullscreen_from_state(FALSE, FALSE, FALSE, TRUE));
+    /* maximized is never fullscreen, even when the client covers the
+     * monitor (undecorated maximize) */
+    g_assert_false(fullscreen_from_state(FALSE, TRUE, FALSE, TRUE));
+    g_assert_false(fullscreen_from_state(FALSE, FALSE, TRUE, TRUE));
+    g_assert_false(fullscreen_from_state(FALSE, FALSE, FALSE, FALSE));
+}
+
 int main(int argc, char **argv) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/dock/panel-bottom-read", test_panel_bottom_read);
     g_test_add_func("/dock/dock-y", test_dock_y);
     g_test_add_func("/dock/zone-top", test_dock_zone_top);
+    g_test_add_func("/dock/rect-covers", test_rect_covers);
+    g_test_add_func("/dock/point-in-rect", test_point_in_rect);
+    g_test_add_func("/dock/fullscreen-state", test_fullscreen_state);
     return g_test_run();
 }

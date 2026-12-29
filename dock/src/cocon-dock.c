@@ -6,14 +6,15 @@
  * - Autohide (daemon mode): shown when no normal window is mapped on the
  *   current desktop, hidden otherwise; touching the bottom edge with the
  *   pointer reveals it. Pure overlay: no strut, maximized windows keep
- *   their geometry (EWMH polling over Xlib, no extra dependency).
+ *   their geometry (EWMH polling over Xlib; XInput2 raw events only to
+ *   notice a click outside, through libXi which gtk+3 already pulls in).
  * - Single-instance via GtkApplication: `cocon-dock --toggle` etc.
  * - `cocon-dock --daemon`: background + autohide loop (XDG autostart).
  * - Settings (on/off, icon size, favorites) are in cocon-prefs, page Dock:
  *   `cocon-dock --prefs` and the right-click Preferences open it. Off is
  *   `enabled=false` in ~/.config/cocon/dock.conf: the daemon then exits.
  *
- * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11 (already on SliTaz).
+ * Build: see src/Makefile. Runtime deps: gtk+3, glib, X11, libXi.
  * Copyright (C) 2026 SliTaz GNU/Linux - BSD License
  * Author: Christophe Lincoln <pankso@slitaz.org>
  * AI assistant: OpenCode
@@ -28,6 +29,7 @@
 #include <malloc.h>
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
+#include <X11/extensions/XInput2.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -46,6 +48,7 @@
 #define HOLD_PX 140         /* dock zone: pointer this close to bottom keeps it */
 #define HOLD_MS 2500        /* grace period after the pointer leaves the zone */
 #define CLICK_HOLD_MS 600   /* bridge launch flicker after an icon click */
+#define CLICK_MOVE_PX 5     /* press and release further apart = a drag */
 #define SIZE_MIN 32
 #define SIZE_MAX 96
 #define SIZE_DEFAULT 48
@@ -89,12 +92,22 @@ static gboolean g_size_cli = FALSE; /* --size given: file changes ignored */
 static gboolean g_panel_bottom = FALSE; /* panel.conf [panel] bottom */
 static int g_panel_h = PANEL_HEIGHT_DEFAULT;
 static Display *g_xdpy = NULL;
+static int g_xi_opcode = -1;        /* XInput2 opcode, -1 when unavailable */
+static gboolean g_menu_open = FALSE; /* dock popup menu: ignore outside presses */
+static gboolean g_press_valid = FALSE; /* press outside, waiting for release */
+static int g_press_x, g_press_y;    /* root coords of that press */
+static gint64 g_press_time;         /* monotonic, to forget a lost release */
+static guint g_press_button;
+static int g_ptr_x, g_ptr_y;        /* last raw motion position */
+static gboolean g_ptr_known = FALSE;
 static GFileMonitor *g_fav_mon = NULL, *g_dir_mon = NULL, *g_conf_mon = NULL;
 static GFileMonitor *g_panel_mon[2] = { NULL, NULL };
 static guint g_fav_debounce = 0; /* coalesce monitor event bursts */
 static guint g_apps_debounce = 0; /* same, for installed apps changes */
 static void prefs_show(void);
 static void dock_position(void);
+static void dock_hide(void);
+static gboolean pointer_in_zone(void);
 static gboolean mapped_in_x(void);
 static void dock_shape(void);
 
@@ -419,6 +432,20 @@ static void on_btn_clicked(GtkButton *b, gpointer u) {
     launch_fav((CoconFav *)u);
 }
 
+/* Menu dismissed (item picked or click elsewhere): drop it and, in daemon
+ * mode, hide the bar now if the pointer is away and the poll would only
+ * wait for the hold to expire. */
+static void menu_done(GtkMenuShell *menu, gpointer u) {
+    (void)u;
+    g_menu_open = FALSE;
+    gtk_widget_destroy(GTK_WIDGET(menu));
+    if (g_daemon && g_shown && g_hold_until > g_get_monotonic_time()
+        && !pointer_in_zone()) {
+        g_hold_until = 0;
+        dock_hide();
+    }
+}
+
 /* Right-click a dock icon: remove it from favorites. */
 static gboolean on_btn_press(GtkWidget *w, GdkEventButton *e, gpointer u) {
     (void)w;
@@ -436,8 +463,11 @@ static gboolean on_btn_press(GtkWidget *w, GdkEventButton *e, gpointer u) {
         G_CALLBACK(favorites_remove), a->id);
     gtk_container_add(GTK_CONTAINER(menu), item);
     gtk_widget_show_all(menu);
-    /* One-shot menu: destroy it once dismissed (chosen or cancelled). */
-    g_signal_connect(menu, "selection-done", G_CALLBACK(gtk_widget_destroy), NULL);
+    /* One-shot menu: destroy it once dismissed (chosen or cancelled).
+     * While it is open, an outside press belongs to the menu and must
+     * not trigger the click-to-hide watch. */
+    g_menu_open = TRUE;
+    g_signal_connect(menu, "selection-done", G_CALLBACK(menu_done), NULL);
     gtk_menu_popup_at_pointer(GTK_MENU(menu), (GdkEvent *)e);
     return TRUE;
 }
@@ -747,8 +777,56 @@ static gboolean has_window_on_current(void) {
     return found;
 }
 
+/* Primary monitor geometry: the dock lives there, and so does the
+ * bottom-edge reveal. */
+static GdkRectangle monitor_geometry(void) {
+    GdkRectangle g = { 0, 0, 800, 600 };
+    GdkDisplay *d = gdk_display_get_default();
+    GdkMonitor *m = d ? gdk_display_get_primary_monitor(d) : NULL;
+    if (m) gdk_monitor_get_geometry(m, &g);
+    return g;
+}
+
+/* Does the rect (x, y, w, h) cover the whole monitor area? */
+static gboolean rect_covers(int x, int y, int w, int h, const GdkRectangle *m) {
+    return x <= m->x && y <= m->y &&
+           x + w >= m->x + m->width && y + h >= m->y + m->height;
+}
+
+/* Fullscreen decision from the EWMH state and geometry: the EWMH state
+ * wins, a maximized window is never fullscreen, and a borderless window
+ * sized over the whole monitor is (games and some players never set the
+ * EWMH state). */
+static gboolean fullscreen_from_state(gboolean ewmh, gboolean max_horz,
+        gboolean max_vert, gboolean covers) {
+    if (ewmh) return TRUE;
+    if (max_horz || max_vert) return FALSE;
+    return covers;
+}
+
+static gboolean window_is_fullscreen(Window w, XWindowAttributes *at) {
+    gboolean ewmh = window_has_state(w, "_NET_WM_STATE_FULLSCREEN");
+    gboolean max_horz = FALSE, max_vert = FALSE, covers = FALSE;
+    if (!ewmh) {
+        max_horz = window_has_state(w, "_NET_WM_STATE_MAXIMIZED_HORZ");
+        max_vert = window_has_state(w, "_NET_WM_STATE_MAXIMIZED_VERT");
+        if (!max_horz && !max_vert) {
+            GdkRectangle m = monitor_geometry();
+            Window child = 0;
+            int x = 0, y = 0;
+            if (XTranslateCoordinates(g_xdpy, w, DefaultRootWindow(g_xdpy),
+                    0, 0, &x, &y, &child))
+                covers = rect_covers(x, y, at->width, at->height, &m);
+        }
+    }
+    return fullscreen_from_state(ewmh, max_horz, max_vert, covers);
+}
+
 /* Fullscreen window on the current desktop? The dock stays off then:
- * revealing above a fullscreen app makes no sense. */
+ * revealing above a fullscreen app makes no sense. The EWMH state counts
+ * whatever monitor the window is on; the geometry fallback only looks at
+ * the primary monitor, where the dock lives. Skip-taskbar windows count
+ * here: fullscreen games and the dash set it. */
 static gboolean has_fullscreen_on_current(void) {
     if (!g_xdpy) return FALSE;
     Atom prop = xa("_NET_CLIENT_LIST");
@@ -771,32 +849,37 @@ static gboolean has_fullscreen_on_current(void) {
         if (at.map_state != IsViewable) continue;
         unsigned long d = window_desktop(wins[i], cur);
         if (d != cur && d != 0xFFFFFFFFUL) continue;
-        if (window_is_hidden(wins[i])) continue;
+        if (window_has_state(wins[i], "_NET_WM_STATE_HIDDEN")) continue;
         if (!window_is_normal(wins[i])) continue;
-        if (window_has_state(wins[i], "_NET_WM_STATE_FULLSCREEN"))
+        if (window_is_fullscreen(wins[i], &at))
             found = TRUE;
     }
     XFree(data);
     return found;
 }
 
-/* Pointer height (root Y) on the primary monitor, -1 on failure. */
-static int pointer_y(void) {
-    if (!g_xdpy) return -1;
+/* Root pointer coordinates, FALSE on failure. */
+static gboolean pointer_xy(int *x, int *y) {
+    if (!g_xdpy) return FALSE;
     Window root = DefaultRootWindow(g_xdpy), child = 0;
     int rx = 0, ry = 0, wx = 0, wy = 0;
     unsigned int mask = 0;
-    if (!XQueryPointer(g_xdpy, root, &root, &child,
-            &rx, &ry, &wx, &wy, &mask))
-        return -1;
-    return ry;
+    if (!XQueryPointer(g_xdpy, root, &root, &child, &rx, &ry, &wx, &wy,
+            &mask))
+        return FALSE;
+    *x = rx;
+    *y = ry;
+    return TRUE;
+}
+
+/* Pointer height (root Y) on the primary monitor, -1 on failure. */
+static int pointer_y(void) {
+    int x = 0, y = 0;
+    return pointer_xy(&x, &y) ? y : -1;
 }
 
 static int monitor_bottom(void) {
-    GdkDisplay *d = gdk_display_get_default();
-    GdkMonitor *m = d ? gdk_display_get_primary_monitor(d) : NULL;
-    GdkRectangle g = { 0, 0, 800, 600 };
-    if (m) gdk_monitor_get_geometry(m, &g);
+    GdkRectangle g = monitor_geometry();
     return g.y + g.height;
 }
 
@@ -819,15 +902,173 @@ static gboolean pointer_in_zone(void) {
                                          g_panel_bottom);
 }
 
+/* Is the root point (x, y) inside the bar window? */
+static gboolean point_in_rect(int px, int py, int x, int y, int w, int h) {
+    return px >= x && px < x + w && py >= y && py < y + h;
+}
+
+static gboolean click_in_dock(int x, int y) {
+    Window w = self_xid();
+    XWindowAttributes at;
+    Window child = 0;
+    int ox = 0, oy = 0;
+    if (!g_xdpy || !w) return FALSE;
+    if (!XGetWindowAttributes(g_xdpy, w, &at)) return FALSE;
+    if (!XTranslateCoordinates(g_xdpy, w, DefaultRootWindow(g_xdpy), 0, 0,
+            &ox, &oy, &child))
+        return FALSE;
+    return point_in_rect(x, y, ox, oy, at.width, at.height);
+}
+
+/* Raw pointer events on the display, through XInput2: a click outside the
+ * bar hides it at once, and the app still receives the click (no grab, no
+ * event replay). A press and release far apart is a drag (a file onto the
+ * bar, text selection), never a dismissal. An X server without XI2 keeps
+ * the timeout-only dismissal. */
+static int xi_ignore_error(Display *dpy, XErrorEvent *ev) {
+    (void)dpy; (void)ev;
+    return 0;
+}
+
+static void click_watch_drain(void);
+
+/* Process a raw press/release as soon as it arrives: the pointer is still
+ * where the click happened, which a 200 ms poll cannot promise. */
+static gboolean click_io_cb(GIOChannel *ch, GIOCondition cond, gpointer data) {
+    (void)ch; (void)data;
+    if (cond & (G_IO_HUP | G_IO_ERR))
+        return G_SOURCE_REMOVE;
+    click_watch_drain();
+    return G_SOURCE_CONTINUE;
+}
+
+static void click_watch_start(void) {
+    int ev = 0, err = 0;
+    if (!g_xdpy) return;
+    if (!XQueryExtension(g_xdpy, "XInputExtension", &g_xi_opcode, &ev, &err)) {
+        g_xi_opcode = -1;
+        return;
+    }
+    /* An XInput 1.x server answers XIQueryVersion with BadRequest: catch
+     * it here, the process default handler would end the dock. */
+    XErrorHandler old = XSetErrorHandler(xi_ignore_error);
+    int major = 2, minor = 0;
+    Status query = XIQueryVersion(g_xdpy, &major, &minor);
+    Status select = BadRequest;
+    if (query == Success) {
+        unsigned char bits[XIMaskLen(XI_LASTEVENT)] = { 0 };
+        XISetMask(bits, XI_RawButtonPress);
+        XISetMask(bits, XI_RawButtonRelease);
+        XISetMask(bits, XI_RawMotion);
+        /* XIAllDevices, not XIAllMasterDevices: this X server emits the
+         * master's raw press but not its raw release, so a master-only
+         * selection never sees the end of a click. Slave+master presses
+         * just overwrite the pending press; the slave release dismisses. */
+        XIEventMask mask = { XIAllDevices, sizeof(bits), bits };
+        select = XISelectEvents(g_xdpy, DefaultRootWindow(g_xdpy), &mask, 1);
+        if (dbg())
+            g_printerr("cocon-dock-debug: xi mask len=%d press=%d release=%d "
+                "select=%d\n", (int)sizeof(bits), XI_RawButtonPress,
+                XI_RawButtonRelease, select);
+    }
+    XSync(g_xdpy, False);
+    XSetErrorHandler(old);
+    if (query != Success || select != Success) {
+        g_xi_opcode = -1;
+        if (dbg())
+            g_printerr("cocon-dock-debug: XInput2 raw events unavailable\n");
+        return;
+    }
+    GIOChannel *ch = g_io_channel_unix_new(ConnectionNumber(g_xdpy));
+    g_io_add_watch(ch, G_IO_IN | G_IO_HUP | G_IO_ERR, click_io_cb, NULL);
+    g_io_channel_unref(ch);
+}
+
+static void click_watch_drain(void) {
+    if (!g_xdpy || g_xi_opcode < 0) return;
+    while (XPending(g_xdpy)) {
+        XEvent ev;
+        XNextEvent(g_xdpy, &ev);
+        if (ev.type != GenericEvent || ev.xcookie.extension != g_xi_opcode)
+            continue;
+        XGenericEventCookie *c = &ev.xcookie;
+        if (!XGetEventData(g_xdpy, c))
+            continue;
+        XIRawEvent *re = c->data;
+        if (dbg() && (c->evtype == XI_RawButtonPress ||
+                c->evtype == XI_RawButtonRelease))
+            g_printerr("cocon-dock-debug: raw %s detail=%d shown=%d\n",
+                c->evtype == XI_RawButtonPress ? "press" : "release",
+                re->detail, g_shown);
+        if (c->evtype == XI_RawMotion) {
+            /* Raw motion carries the absolute pointer position, raw button
+             * events carry none: keep the last one for press/release. */
+            XIValuatorState *v = &re->valuators;
+            if (v->mask && v->mask_len >= 1 && XIMaskIsSet(v->mask, 0)
+                && XIMaskIsSet(v->mask, 1)) {
+                g_ptr_x = (int)(v->values[0] + 0.5);
+                g_ptr_y = (int)(v->values[1] + 0.5);
+                g_ptr_known = TRUE;
+            }
+        } else if (c->evtype == XI_RawButtonPress && g_shown
+                   && g_hold_until > 0 && !g_menu_open
+                   && re->detail >= 1 && re->detail <= 3) {
+            int x = g_ptr_x, y = g_ptr_y;
+            gboolean has = g_ptr_known || pointer_xy(&x, &y);
+            if (has && !click_in_dock(x, y)) {
+                g_press_valid = TRUE;
+                g_press_x = x;
+                g_press_y = y;
+                g_press_time = g_get_monotonic_time();
+                g_press_button = re->detail;
+            }
+        } else if (c->evtype == XI_RawButtonRelease && g_press_valid
+                   && (guint)re->detail == g_press_button) {
+            int x = g_ptr_x, y = g_ptr_y;
+            gboolean has = g_ptr_known || pointer_xy(&x, &y);
+            g_press_valid = FALSE;
+            if (has
+                && abs(x - g_press_x) <= CLICK_MOVE_PX
+                && abs(y - g_press_y) <= CLICK_MOVE_PX
+                && !click_in_dock(x, y)) {
+                if (dbg())
+                    g_printerr("cocon-dock-debug: click outside at %d,%d, hide\n",
+                        x, y);
+                g_hold_until = 0;
+                dock_hide();
+            }
+        }
+        XFreeEventData(g_xdpy, c);
+    }
+}
+
 static gboolean poll_cb(gpointer u) {
     (void)u;
     if (!g_daemon) return G_SOURCE_CONTINUE;
-    gboolean busy = has_window_on_current();
+    click_watch_drain();
     gint64 now = g_get_monotonic_time();
+    if (g_press_valid && now - g_press_time > (gint64)2 * G_USEC_PER_SEC)
+        g_press_valid = FALSE; /* lost release: a grab or a crash */
+    if (g_menu_open) {
+        /* Keep the bar up while a dock menu is open: the menu can reach
+         * above the hold zone, and its own dismissal decides the hide. */
+        g_hold_until = now + (gint64)HOLD_MS * 1000;
+        return G_SOURCE_CONTINUE;
+    }
+    gboolean full = has_fullscreen_on_current();
+    gboolean busy = has_window_on_current();
     if (dbg())
-        g_printerr("cocon-dock-debug: busy=%d shown=%d size=%d n=%u\n",
-            busy, g_shown, g_icon_size, g_order ? g_order->len : 0);
-    if (!busy) {
+        g_printerr("cocon-dock-debug: busy=%d full=%d shown=%d size=%d n=%u "
+            "menu=%d y=%d hold=%d\n",
+            busy, full, g_shown, g_icon_size, g_order ? g_order->len : 0,
+            g_menu_open, pointer_y(), g_hold_until > now);
+    if (full) {
+        /* Fullscreen app: the dock stays off, no edge reveal. Checked
+         * before "empty desktop": a lone fullscreen window with
+         * skip-taskbar must not make the bar always visible. */
+        g_hold_until = 0;
+        if (g_shown) dock_hide();
+    } else if (!busy) {
         /* Empty desktop: always visible, hold irrelevant. */
         g_hold_until = 0;
         if (!g_shown || !mapped_in_x()) dock_show();
@@ -836,10 +1077,6 @@ static gboolean poll_cb(gpointer u) {
         /* Launched window mapped while the pointer left for it:
          * hide promptly instead of lingering on the click hold. */
         g_pending_hide = FALSE;
-        g_hold_until = 0;
-        if (g_shown) dock_hide();
-    } else if (has_fullscreen_on_current()) {
-        /* Fullscreen app: dock stays off, no edge reveal. */
         g_hold_until = 0;
         if (g_shown) dock_hide();
     } else if (pointer_at_bottom() || (g_shown && pointer_in_zone())) {
@@ -916,6 +1153,8 @@ static void daemon_start(void) {
         g_xdpy = XOpenDisplay(NULL);
         if (!g_xdpy)
             g_warning("cocon-dock: cannot open X display, no autohide");
+        else
+            click_watch_start();
     }
     if (!g_poll_id)
         g_poll_id = g_timeout_add(POLL_MS, poll_cb, NULL);

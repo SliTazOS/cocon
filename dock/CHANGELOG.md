@@ -1,6 +1,17 @@
 # CHANGELOG — cocon-dock
 
 ## [Unreleased]
+- A click outside the revealed bar hides it at once (XInput2 raw press
+  and release events on the root window, no grab: the app still gets the
+  click; a press and release far apart is a drag, not a click, so dropping
+  a file on the bar still works). The 2.5 s hold now only applies when
+  nobody clicks. A right-click menu keeps the bar up while it is open and
+  hides it on dismissal.
+- Fullscreen suppression covers apps that never set the EWMH state: a
+  borderless window sized over the whole monitor counts as fullscreen,
+  maximized windows do not. Skip-taskbar fullscreen windows (games, the
+  dash) suppress the dock too, and one alone no longer reads as an empty
+  desktop.
 - Follow `panel.conf` `[panel] bottom=true`: the dock sits 10 px above a
   bottom panel instead of covering it; the bottom-edge reveal stays and
   the hold zone grows by the panel height. Reloaded live on config change.

@@ -61,12 +61,13 @@ Three ways to manage them:
 
 ```sh
 # SliTaz: build dependencies
-sudo tazpkg get-install gtk+3-dev pkg-config gettext-tools
+sudo tazpkg get-install gtk+3-dev pkg-config gettext-tools xorg-libXi-dev
 cd src && make
 cd ../po && make   # .po -> .mo (msgfmt --check validates format strings)
 ```
 
-Runtime deps: `gtk+3`, X11, `cocon-prefs` (settings).
+Runtime deps: `gtk+3`, X11 (the binary links `libXi`, already a gtk+3
+dependency), `cocon-prefs` (settings).
 
 ## Use
 
@@ -93,7 +94,21 @@ the bar floats above them (`keep_above`). The bar never steals focus
 (`accept_focus=FALSE`): clicking an icon launches without focusing the dock.
 Poll every 200 ms: EWMH `_NET_CLIENT_LIST` / `_NET_CURRENT_DESKTOP` /
 `_NET_WM_DESKTOP` / `_NET_WM_WINDOW_TYPE` / `_NET_WM_STATE` (hidden and
-skip-taskbar windows don't count) + `XQueryPointer` for the bottom 4 px.
+skip-taskbar windows don't count as normal windows) + `XQueryPointer` for
+the bottom 4 px.
+
+Click elsewhere: a click outside a revealed bar hides it at once. XInput2
+raw press and release events on the root window: the app still receives
+the click (no grab, no event replay). A press and release far apart is a
+drag (a file onto the bar), not a click, so drop targets survive. The
+2.5 s hold only applies when nobody clicks. A right-click menu keeps the
+bar up while it is open.
+
+Fullscreen: no reveal over a fullscreen app. EWMH `_NET_WM_STATE_FULLSCREEN`,
+or a borderless window sized over the whole monitor for games and players
+that never set the EWMH state; maximized windows (`MAXIMIZED_*`) still
+reveal. A skip-taskbar fullscreen window (a game, the dash) suppresses the
+dock too, and one alone is not taken for an empty desktop.
 
 Bottom panel: `[panel] bottom=true` and `height=` in `panel.conf` are read
 too (defaults: top, 30); the dock sits 10 px above the panel instead of
