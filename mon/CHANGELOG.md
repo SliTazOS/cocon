@@ -2,8 +2,9 @@
 
 ## 1.0 (2026-10-31, unreleased)
 
-- Cards: text and borders use `theme_fg_color`, which every GTK 3 theme
-  defines. With a theme without `fg_color` they had wrong colors.
+- Cards: text and borders follow the text color of the theme
+  (`currentColor`), not `fg_color`, which not every GTK 3 theme defines:
+  without it the text was white, also on a light theme.
 - Memory: used RAM counted as free(1) does (total - free - buffers -
   cache), not total - MemAvailable, which showed 2 GiB where free said
   1.4 GiB.
