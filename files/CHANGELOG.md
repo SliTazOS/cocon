@@ -1,6 +1,12 @@
 # cocon-files changelog
 
 ## [Unreleased]
+- Desktop: repaint only the cells that change (hover, selection, a row
+  update, the rubber band) instead of the whole screen, and keep the
+  wallpaper's X pixmap off the desktop window's drawable: GTK expanded
+  every repaint to the full window after that. A hover on a 1080p screen
+  went from a full screen flush to about 9k pixels, which is what made the
+  desktop flicker on big screens (bug 1134).
 - Sidebar without gvfs-udisks2: the system partition is no longer offered
   as one more internal disk when the kernel mounts it as `/dev/root` and
   fstab has no line for `/`.

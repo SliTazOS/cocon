@@ -168,6 +168,7 @@ static const GtkTargetEntry drop_targets[] = { { "text/uri-list", 0, 0 } };
 static Win *win_new(GFile *loc);
 static int desk_index_at(Win *w, double x, double y);
 static void desk_cell_rect(Win *w, int i, GdkRectangle *r);
+static void desk_damage(Win *w, int i);
 static void desk_sel_changed(Win *w);
 static void act_background(Win *w);
 static void win_open(Win *w, GFile *dir, gboolean history);
@@ -735,12 +736,26 @@ static void desk_sel_set(Win *w, GtkTreePath *p, gboolean on) {
     if (!w->filter || !gtk_tree_model_get_iter(w->filter, &it, p))
         return;
     char *n = row_name(w->filter, &it);
+    gboolean was = n && g_hash_table_contains(w->dk_sel, n);
     if (n && on)
         g_hash_table_add(w->dk_sel, n);
     else if (n)
         g_hash_table_remove(w->dk_sel, n);
+    if (was != on)
+        desk_damage(w, gtk_tree_path_get_indices(p)[0]);
     if (!on)
         g_free(n);
+}
+
+/* Clear the selection, repainting the cells that were selected. */
+static void desk_sel_clear(Win *w) {
+    GtkTreeIter it;
+    int i = 0;
+    gboolean ok = w->filter && gtk_tree_model_get_iter_first(w->filter, &it);
+    for (; ok; ok = gtk_tree_model_iter_next(w->filter, &it), i++)
+        if (desk_iter_selected(w, &it))
+            desk_damage(w, i);
+    g_hash_table_remove_all(w->dk_sel);
 }
 
 static GList *sel_paths(Win *w) {
@@ -788,7 +803,7 @@ static gboolean path_selected(Win *w, GtkTreePath *p) {
 
 static void sel_none(Win *w) {
     if (w->desktop) {
-        g_hash_table_remove_all(w->dk_sel);
+        desk_sel_clear(w);
         desk_sel_changed(w);
     } else if (w->list)
         gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(w->tree_view)));
@@ -802,7 +817,7 @@ static void sel_all(Win *w) {
         gboolean ok = w->filter && gtk_tree_model_get_iter_first(w->filter, &it);
         for (; ok; ok = gtk_tree_model_iter_next(w->filter, &it))
             g_hash_table_add(w->dk_sel, row_name(w->filter, &it));
-        desk_sel_changed(w);
+        gtk_widget_queue_draw(w->desk);   /* everything is selected: repaint all */
     } else if (w->list)
         gtk_tree_selection_select_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(w->tree_view)));
     else
@@ -824,7 +839,7 @@ static void sel_path(Win *w, GtkTreePath *p, gboolean on) {
 
 static void select_only(Win *w, GtkTreePath *p) {
     if (w->desktop) {
-        g_hash_table_remove_all(w->dk_sel);
+        desk_sel_clear(w);
         desk_sel_set(w, p, TRUE);
         w->dk_cursor = gtk_tree_path_get_indices(p)[0];
         desk_sel_changed(w);
@@ -1108,17 +1123,35 @@ static void apply_sort(Win *w) {
     }
 }
 
+/* A row changed (icon arrived, thumbnail, name): repaint its cell. A filter
+ * model signals row-changed only for rows a view holds a reference on, and
+ * the desktop draws by hand, so the store is watched as well. */
+static void desk_row_changed(GtkTreeModel *m, GtkTreePath *p, GtkTreeIter *it, Win *w) {
+    (void)p;
+    if (!w || !w->filter)
+        return;
+    char *name = row_name(m, it);
+    int i = 0, hit = -1;
+    GtkTreeIter fit;
+    gboolean ok = name && gtk_tree_model_get_iter_first(w->filter, &fit);
+    for (; ok && hit < 0; ok = gtk_tree_model_iter_next(w->filter, &fit), i++) {
+        char *fn = row_name(w->filter, &fit);
+        if (g_strcmp0(fn, name) == 0)
+            hit = i;
+        g_free(fn);
+    }
+    if (hit >= 0)
+        desk_damage(w, hit);
+    g_free(name);
+}
+
 static void set_models(Win *w, GtkTreeModel *m) {
     if (w->desktop) {
-        /* any change in the model is a redraw of the desktop. A filter
-         * model signals row-changed only for rows a view holds a
-         * reference on, and the desktop draws by hand: thumbnails (set
-         * after the row came in) are caught on the store itself. */
         if (m) {
             GtkTreeModel *s = gtk_tree_model_filter_get_model(GTK_TREE_MODEL_FILTER(m));
-            g_signal_handlers_disconnect_by_func(s, gtk_widget_queue_draw, w->desk);
-            g_signal_connect_swapped(s, "row-changed", G_CALLBACK(gtk_widget_queue_draw), w->desk);
-            g_signal_connect_swapped(m, "row-changed", G_CALLBACK(gtk_widget_queue_draw), w->desk);
+            g_signal_handlers_disconnect_by_func(s, desk_row_changed, w);
+            g_signal_connect(s, "row-changed", G_CALLBACK(desk_row_changed), w);
+            g_signal_connect(m, "row-changed", G_CALLBACK(desk_row_changed), w);
             g_signal_connect_swapped(m, "row-inserted", G_CALLBACK(gtk_widget_queue_draw), w->desk);
             g_signal_connect_swapped(m, "row-deleted", G_CALLBACK(gtk_widget_queue_draw), w->desk);
             g_signal_connect_swapped(m, "rows-reordered", G_CALLBACK(gtk_widget_queue_draw), w->desk);
@@ -4237,11 +4270,14 @@ static gboolean view_release(GtkWidget *v, GdkEventButton *ev, Win *w) {
 
 static void desk_rubber(Win *w);
 static void desk_hover(Win *w, int i);
+static void desk_band(Win *w, double x0, double y0, double x1, double y1);
 
 static gboolean view_motion(GtkWidget *v, GdkEventMotion *ev, Win *w) {
     if (w->desktop && w->dk_rubber) {
+        desk_band(w, w->rx0, w->ry0, w->rx1, w->ry1);
         w->rx1 = ev->x;
         w->ry1 = ev->y;
+        desk_band(w, w->rx0, w->ry0, w->rx1, w->ry1);
         desk_rubber(w);
         return TRUE;
     }
@@ -6117,7 +6153,11 @@ static cairo_surface_t *to_pixmap(GtkWidget *da, cairo_surface_t *img, int W, in
     if (!xi)
         return img;
     Pixmap *pm = g_new(Pixmap, 1);
-    *pm = XCreatePixmap(dpy, GDK_WINDOW_XID(gw), W, H, depth);
+    /* From the root window, not from the desktop window: a pixmap created
+     * with the widget's own window as drawable makes GTK hand every later
+     * repaint the whole window as clip, which defeats the cell damage
+     * below (bug 1134). */
+    *pm = XCreatePixmap(dpy, DefaultRootWindow(dpy), W, H, depth);
     GC gc = XCreateGC(dpy, *pm, 0, NULL);
     XPutImage(dpy, *pm, gc, xi, 0, 0, 0, 0, W, H);   /* Xlib splits it */
     XFreeGC(dpy, gc);
@@ -6301,6 +6341,27 @@ static void desk_cell_rect(Win *w, int i, GdkRectangle *r) {
     r->height = w->dk_ch - 4;
 }
 
+/* Repaint one cell, not the whole desktop: a 1080p flush for a 92x98 change
+ * is what made the desktop flicker on big screens (bug 1134). */
+static void desk_damage(Win *w, int i) {
+    if (!w || !w->desk || i < 0 || !w->filter)
+        return;
+    if (i >= gtk_tree_model_iter_n_children(w->filter, NULL))
+        return;
+    GdkRectangle r;
+    desk_cell_rect(w, i, &r);
+    gtk_widget_queue_draw_area(w->desk, MAX(0, r.x), MAX(0, r.y), r.width, r.height);
+}
+
+/* The rubber band is drawn on the desktop: repaint the band, not the screen. */
+static void desk_band(Win *w, double x0, double y0, double x1, double y1) {
+    if (!w || !w->desk)
+        return;
+    int x = MAX(0, (int)MIN(x0, x1) - 2), y = MAX(0, (int)MIN(y0, y1) - 2);
+    gtk_widget_queue_draw_area(w->desk, x, y,
+                               (int)fabs(x1 - x0) + 5, (int)fabs(y1 - y0) + 5);
+}
+
 static int desk_index_at(Win *w, double x, double y) {
     x -= w->dk_ox;
     y -= w->dk_oy;
@@ -6316,14 +6377,15 @@ static int desk_index_at(Win *w, double x, double y) {
 }
 
 static void desk_sel_changed(Win *w) {
-    gtk_widget_queue_draw(w->desk);
     status_later(w);
 }
 
 static void desk_hover(Win *w, int i) {
     if (i != w->dk_hover) {
+        int old = w->dk_hover;
         w->dk_hover = i;
-        gtk_widget_queue_draw(w->desk);
+        desk_damage(w, old);
+        desk_damage(w, i);
     }
 }
 
@@ -6339,13 +6401,13 @@ static void desk_rubber(Win *w) {
                         (int)fabs(w->rx1 - w->rx0) + 1, (int)fabs(w->ry1 - w->ry0) + 1 };
     GtkTreeIter it;
     int i = 0;
-    g_hash_table_remove_all(w->dk_sel);
     gboolean ok = w->filter && gtk_tree_model_get_iter_first(w->filter, &it);
     for (; ok; ok = gtk_tree_model_iter_next(w->filter, &it), i++) {
         GdkRectangle r;
         desk_cell_rect(w, i, &r);
-        if (gdk_rectangle_intersect(&r, &rb, NULL))
-            g_hash_table_add(w->dk_sel, row_name(w->filter, &it));
+        GtkTreePath *p = gtk_tree_path_new_from_indices(i, -1);
+        desk_sel_set(w, p, gdk_rectangle_intersect(&r, &rb, NULL));
+        gtk_tree_path_free(p);
     }
     desk_sel_changed(w);
 }
