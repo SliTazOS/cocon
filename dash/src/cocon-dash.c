@@ -19,6 +19,7 @@
 #include <gdk/gdkx.h>
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
+#include <errno.h>
 #include <locale.h>
 #include <X11/Xlib.h>
 #include <X11/keysym.h>
@@ -27,6 +28,7 @@
 #include <pthread.h>
 #include <string.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #ifndef GETTEXT_PACKAGE
 #define GETTEXT_PACKAGE "cocon-dash"
@@ -1244,6 +1246,49 @@ static void debug_dump_counts(void) {
     g_words = save_words;
 }
 
+/* ---------- package upgrade ---------- */
+
+/* An upgrade replaces the binary under the running daemon, which would
+ * keep the old code until logout. Watch our own file: once it is a new
+ * one and the dash is hidden, exec it. Same pid, so cocon-session still
+ * knows its child, and it works in any session. */
+static GFileMonitor *g_exe_mon = NULL;
+static char *g_exe = NULL;
+static guint g_exe_timer = 0;
+
+static gboolean exe_restart(gpointer u) {
+    (void)u;
+    GStatBuf cur, now;
+    if (g_win && gtk_widget_is_visible(g_win))
+        return G_SOURCE_CONTINUE; /* in use: try again later */
+    g_exe_timer = 0;
+    /* same file, or package removed: nothing to run */
+    if (g_stat("/proc/self/exe", &cur) || g_stat(g_exe, &now)
+        || (cur.st_ino == now.st_ino && cur.st_dev == now.st_dev))
+        return G_SOURCE_REMOVE;
+    char *argv[] = { g_exe, "--daemon", NULL };
+    execv(g_exe, argv);
+    g_warning("cocon-dash: cannot restart %s: %s", g_exe, g_strerror(errno));
+    return G_SOURCE_REMOVE;
+}
+
+static void on_exe_changed(GFileMonitor *m, GFile *f, GFile *o,
+                           GFileMonitorEvent e, gpointer u) {
+    (void)m; (void)f; (void)o; (void)e; (void)u;
+    if (g_exe_timer) g_source_remove(g_exe_timer);
+    g_exe_timer = g_timeout_add_seconds(3, exe_restart, NULL); /* copy done */
+}
+
+static void exe_watch(void) {
+    g_exe = g_file_read_link("/proc/self/exe", NULL);
+    if (!g_exe) return;
+    GFile *f = g_file_new_for_path(g_exe);
+    g_exe_mon = g_file_monitor_file(f, G_FILE_MONITOR_NONE, NULL, NULL);
+    g_object_unref(f);
+    if (g_exe_mon)
+        g_signal_connect(g_exe_mon, "changed", G_CALLBACK(on_exe_changed), NULL);
+}
+
 /* ---------- application ---------- */
 
 static void on_activate(GApplication *app, gpointer u) {
@@ -1272,6 +1317,7 @@ static void on_startup(GApplication *app, gpointer u) {
         pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
         pthread_create(&th, &at, super_thread, NULL);
         pthread_attr_destroy(&at);
+        exe_watch();
         g_application_hold(G_APPLICATION(g_app)); /* stay alive while hidden */
     }
 }

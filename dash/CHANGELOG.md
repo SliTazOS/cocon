@@ -1,6 +1,9 @@
 # CHANGELOG — cocon-dash
 
 ## [Unreleased]
+- The daemon restarts itself after a package upgrade: it kept the old
+  binary until logout, so an update seemed to do nothing. It waits until
+  the dash is hidden and keeps its pid.
 - The selected application is highlighted and the arrow keys move the
   selection; Enter opens it, not always the first one. The focus stays in
   the search field, Left and Right move the text cursor unless it is at
