@@ -123,6 +123,9 @@ static gboolean        g_composited; /* a compositor owns the screen */
 static Config          g_cfg;
 static Panel           g_panels[MAX_PANELS];
 static int             g_npanels;
+static int             g_last_screen_w = -1;
+static int             g_last_screen_h = -1;
+static int             g_last_monitors = -1;
 static GList          *g_tasks;          /* Task*, _NET_CLIENT_LIST order */
 static Window          g_active;
 static unsigned long   g_cur_desk, g_ndesks = 1;
@@ -525,7 +528,59 @@ static Task *task_find(Window w) {
     return NULL;
 }
 
+/* A task is usable when at least half of its client area is on one of the
+ * current monitors.  A window left at the old position of a removed output
+ * may still have a few pixels on a remaining screen; that is not usable. */
+static gboolean win_visible(Window w) {
+    XWindowAttributes a;
+    int x = 0, y = 0;
+    Window child;
+    if (!XGetWindowAttributes(g_xdpy, w, &a) ||
+        !XTranslateCoordinates(g_xdpy, w, g_root, 0, 0, &x, &y, &child))
+        return TRUE;
+
+    GdkDisplay *d = gdk_display_get_default();
+    long visible = 0, area = (long)a.width * a.height;
+    for (int i = 0; i < gdk_display_get_n_monitors(d); i++) {
+        GdkMonitor *m = gdk_display_get_monitor(d, i);
+        GdkRectangle g;
+        if (!m) continue;
+        gdk_monitor_get_geometry(m, &g);
+        int ix = MAX(0, MIN(x + a.width, g.x + g.width) - MAX(x, g.x));
+        int iy = MAX(0, MIN(y + a.height, g.y + g.height) - MAX(y, g.y));
+        visible += (long)ix * iy;
+    }
+    return area > 0 && visible * 2 >= area;
+}
+
+static void win_reposition(Window w) {
+    XWindowAttributes a;
+    GdkDisplay *d = gdk_display_get_default();
+    GdkMonitor *m = gdk_display_get_primary_monitor(d);
+    GdkRectangle g;
+    if (!XGetWindowAttributes(g_xdpy, w, &a)) return;
+    if (!m) m = gdk_display_get_monitor(d, 0);
+    if (!m) return;
+    gdk_monitor_get_geometry(m, &g);
+    int x = g.x + 40;
+    int y = g.y + g_cfg.height + 40;
+    if (a.width >= g.width) x = g.x;
+    if (a.height + g_cfg.height >= g.height) y = g.y + g_cfg.height;
+    XMoveWindow(g_xdpy, w, x, y);
+    XFlush(g_xdpy);
+}
+
+static void tasks_rehome(void) {
+    for (GList *l = g_tasks; l; l = l->next) {
+        Task *t = l->data;
+        if (t->listed && !win_visible(t->xid))
+            win_reposition(t->xid);
+    }
+}
+
 static void win_activate(Window w) {
+    if (!win_visible(w))
+        win_reposition(w);
     xmsg(w, A_ACTIVE, 2, gtk_get_current_event_time(), 0);
 }
 
@@ -675,7 +730,7 @@ static void on_task_clicked(GtkButton *b, gpointer u) {
     Window w = GPOINTER_TO_SIZE(u);
     Task *t = task_find(w);
     if (!t) return;
-    if (w == g_active && !t->hidden)
+    if (w == g_active && !t->hidden && win_visible(w))
         win_minimize(w);
     else
         win_activate(w);
@@ -3664,7 +3719,15 @@ static gboolean panels_rebuild(gpointer u) {
     panels_destroy();
     if (g_cal) cal_hide();
     GdkDisplay *d = gdk_display_get_default();
+    int sw = DisplayWidth(g_xdpy, DefaultScreen(g_xdpy));
+    int sh = DisplayHeight(g_xdpy, DefaultScreen(g_xdpy));
     int n = MIN(gdk_display_get_n_monitors(d), MAX_PANELS);
+    gboolean rehome = g_last_screen_w >= 0 &&
+        (sw != g_last_screen_w || sh != g_last_screen_h ||
+         n != g_last_monitors);
+    g_last_screen_w = sw;
+    g_last_screen_h = sh;
+    g_last_monitors = n;
     for (int i = 0; i < n; i++)
         panel_build(i, gdk_display_get_monitor(d, i));
     g_npanels = n;
@@ -3677,6 +3740,8 @@ static gboolean panels_rebuild(gpointer u) {
     clock_update();
     clock_arm();
     tasks_sync(NULL);
+    if (rehome)
+        tasks_rehome();
     status_apply();
     clock_marks();
     DBG("%d panel(s), height %d\n", g_npanels, g_cfg.height);
