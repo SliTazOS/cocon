@@ -115,6 +115,11 @@ never push the clock.
   - **Battery**: cocon-icons battery glyph + percent, charging bolt, hidden
     without `BAT*`. Alerts and the 3 % halt stay in the cocon-ctrl daemon.
   - **Bluetooth**: shown only when powered.
+- **Updates**: a small dot when `spk-up --check` has packages to offer
+  (`/var/lib/tazpkg/packages.up` non-empty), watched live with GFileMonitor.
+  Click opens `spk-gui` through `cocon-su` (or `tazbox su`). The panel does
+  not poll the network or need root; the file is refreshed by `spk-up --check`
+  / `spk-gui`.
 - Removes the right launchbar and the cocon-ctrl launchbar button.
 
 ## Notifications
@@ -210,7 +215,6 @@ weather, plugins, several panels, a config dialog.
 
 ## Later (v2)
 
-- **Updates**: a dot when `spk up` has packages to offer, opens the update tool.
 - **Removable media**: icon when a USB key is mounted, Open / Eject.
 - **Keyboard layout** code, only when several layouts are set.
 - **Wayland backend** for tisse (gtk-layer-shell must be packaged first).

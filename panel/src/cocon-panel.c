@@ -68,6 +68,7 @@
 #define VOL_STEP 5          /* percent per scroll step */
 #define EDGE_PX 8           /* gap between the screen edges and the side zones */
 #define SYS_CONF "/etc/xdg/cocon/panel.conf"
+#define PKGS_UP "/var/lib/tazpkg/packages.up"
 
 #define DBG(...) do { if (g_debug) g_printerr("cocon-panel: " __VA_ARGS__); } while (0)
 
@@ -100,6 +101,7 @@ typedef struct {
     GtkWidget   *clock_lbl;
     GtkWidget   *dnd_img, *dot;   /* clock marks: Do Not Disturb, unseen */
     GtkWidget   *tray;       /* tray icons (primary monitor only) */
+    GtkWidget   *upd_btn;    /* update dot: opens spk-gui */
     GtkWidget   *st_btn;     /* status block: opens cocon-ctrl */
     GtkWidget   *net_img, *bt_img, *vol_img, *bat_img, *bat_lbl;
 } Panel;
@@ -135,6 +137,8 @@ static GdkRGBA         g_accent = { 0.91, 0.46, 0.17, 1.0 };  /* theme selected_
 static GdkRGBA         g_fgc = { 0.93, 0.93, 0.93, 1.0 };     /* theme fg */
 static GdkRGBA         g_bgc = { 0.08, 0.09, 0.10, 1.0 };     /* theme bg */
 static GFileMonitor   *g_conf_mon[2];
+static GFileMonitor   *g_upd_mon;
+static int             g_upd_count;
 
 static Display *g_xdpy;
 static Window   g_root;
@@ -223,6 +227,40 @@ static double panel_opacity_alpha(int opacity) {
  * and an opacity below 100; opacity 100 keeps the plain opaque path. */
 static gboolean panel_uses_alpha(void) {
     return g_composited && g_cfg.opacity < 100;
+}
+
+/* Number of non-empty lines in spk-up --check's packages.up (0 if missing). */
+static int updates_count(const char *path) {
+    char *data = NULL;
+    if (!path || !g_file_get_contents(path, &data, NULL, NULL))
+        return 0;
+    char **lines = g_strsplit(data, "\n", -1);
+    g_free(data);
+    int count = 0;
+    for (int i = 0; lines[i]; i++) {
+        g_strstrip(lines[i]);
+        if (*lines[i]) count++;
+    }
+    g_strfreev(lines);
+    return count;
+}
+
+static void panel_updates_apply(Panel *p) {
+    if (!p->upd_btn) return;
+    if (g_upd_count > 0) {
+        char *tip = g_strdup_printf(
+            ngettext("%d update available", "%d updates available", g_upd_count),
+            g_upd_count);
+        gtk_widget_set_tooltip_text(p->upd_btn, tip);
+        g_free(tip);
+    }
+    gtk_widget_set_visible(p->upd_btn, g_upd_count > 0);
+}
+
+static void updates_refresh(void) {
+    g_upd_count = updates_count(PKGS_UP);
+    for (int i = 0; i < g_npanels; i++)
+        panel_updates_apply(&g_panels[i]);
 }
 
 static int popup_y(const GdkRectangle *geo, int panel_h, int popup_h, int gap,
@@ -2013,6 +2051,32 @@ static void spawn(const char *cmd) {
 
 static void on_dash(GtkButton *b, gpointer u) { (void)b; (void)u; spawn("cocon-dash --toggle"); }
 
+static void on_updates_clicked(GtkButton *b, gpointer u) {
+    (void)b; (void)u;
+    char *su = g_find_program_in_path("cocon-su");
+    spawn(su ? "cocon-su spk-gui" : "tazbox su spk-gui");
+    g_free(su);
+}
+
+static void on_updates_changed(GFileMonitor *m, GFile *f, GFile *o,
+                               GFileMonitorEvent ev, gpointer u) {
+    (void)m; (void)f; (void)o; (void)u;
+    if (ev == G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT ||
+        ev == G_FILE_MONITOR_EVENT_CHANGED ||
+        ev == G_FILE_MONITOR_EVENT_CREATED ||
+        ev == G_FILE_MONITOR_EVENT_DELETED ||
+        ev == G_FILE_MONITOR_EVENT_MOVED_IN)
+        updates_refresh();
+}
+
+static void updates_watch(void) {
+    GFile *f = g_file_new_for_path(PKGS_UP);
+    g_upd_mon = g_file_monitor_file(f, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
+    if (g_upd_mon)
+        g_signal_connect(g_upd_mon, "changed", G_CALLBACK(on_updates_changed), NULL);
+    g_object_unref(f);
+}
+
 static gboolean on_start_scroll(GtkWidget *w, GdkEventScroll *e, gpointer u) {
     (void)w; (void)u;
     static double acc;
@@ -3690,6 +3754,19 @@ static void panel_build(int i, GdkMonitor *mon) {
     gtk_widget_set_margin_end(p->tray, 6);
     gtk_widget_set_no_show_all(p->tray, TRUE);
     gtk_box_pack_start(GTK_BOX(end), p->tray, FALSE, FALSE, 0);
+    p->upd_btn = gtk_button_new();
+    gtk_button_set_relief(GTK_BUTTON(p->upd_btn), GTK_RELIEF_NONE);
+    gtk_widget_set_can_focus(p->upd_btn, FALSE);
+    gtk_widget_set_valign(p->upd_btn, GTK_ALIGN_CENTER);
+    gtk_style_context_add_class(gtk_widget_get_style_context(p->upd_btn), "update");
+    GtkWidget *upd_dot = gtk_drawing_area_new();
+    gtk_widget_set_has_window(upd_dot, FALSE);
+    gtk_widget_set_size_request(upd_dot, 14, 14);
+    gtk_widget_set_valign(upd_dot, GTK_ALIGN_CENTER);
+    g_signal_connect(upd_dot, "draw", G_CALLBACK(on_dot_draw), NULL);
+    gtk_container_add(GTK_CONTAINER(p->upd_btn), upd_dot);
+    g_signal_connect(p->upd_btn, "clicked", G_CALLBACK(on_updates_clicked), NULL);
+    gtk_box_pack_start(GTK_BOX(end), p->upd_btn, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(end),
         status_build(p), FALSE, FALSE, 0);
     if (g_cfg.clock_right)
@@ -3698,6 +3775,7 @@ static void panel_build(int i, GdkMonitor *mon) {
 
     gtk_container_add(GTK_CONTAINER(p->win), bar);
     gtk_widget_show_all(p->win);
+    panel_updates_apply(p);
 }
 
 static void panels_destroy(void) {
@@ -3716,6 +3794,7 @@ static void panels_destroy(void) {
 static gboolean panels_rebuild(gpointer u) {
     (void)u;
     g_rebuild_id = 0;
+    g_upd_count = updates_count(PKGS_UP);
     panels_destroy();
     if (g_cal) cal_hide();
     GdkDisplay *d = gdk_display_get_default();
@@ -3835,6 +3914,7 @@ static void css_init(void) {
         "#cocon-panel button.clock { padding: 0 12px; }"
         "#cocon-panel button.clock.right { padding: 0 8px; }"
         "#cocon-panel button.status { padding: 0 10px; }"
+        "#cocon-panel button.update { padding: 0 4px; }"
         "#cocon-panel label.low { color: #e01b24; font-weight: bold; }"
         "label.tip-title { font-weight: bold; font-size: 105%; }"
         "label.tip-sub, label.tip-hint { font-size: 90%; opacity: 0.7; }"
@@ -3944,6 +4024,7 @@ static void on_startup(GApplication *app, gpointer u) {
     config_load();
     css_init();
     conf_watch();
+    updates_watch();
 
     GdkWindow *root = gdk_get_default_root_window();
     gdk_window_set_events(root, gdk_window_get_events(root) | GDK_PROPERTY_CHANGE_MASK);

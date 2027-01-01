@@ -1,5 +1,13 @@
 # cocon-panel — CHANGELOG
 
+## Unreleased (2026-12-26)
+
+- Updates indicator: a small dot in the status area when `spk-up --check`
+  reported upgradable packages (`/var/lib/tazpkg/packages.up` non-empty),
+  watched live with GFileMonitor; click runs `spk-gui` through `cocon-su`
+  (or `tazbox su`). The panel does not poll the network or need root; the
+  file is refreshed by `spk-up --check` / `spk-gui`.
+
 ## Unreleased (2026-12-21)
 
 - A click on the battery icon opens `cocon-ctrl`, and with the clock on the

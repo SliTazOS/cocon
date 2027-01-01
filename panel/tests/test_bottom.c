@@ -147,12 +147,36 @@ static void test_panel_uses_alpha(void) {
     g_cfg.opacity = old_op;
 }
 
+static void test_updates_count(void) {
+    char tmpl[] = "/tmp/cocon-panel-test-XXXXXX";
+    char *dir = g_mkdtemp(tmpl);
+    g_assert_nonnull(dir);
+    char *f = g_build_filename(dir, "packages.up", NULL);
+
+    g_assert_cmpint(updates_count(NULL), ==, 0);
+    g_assert_cmpint(updates_count(f), ==, 0);
+
+    g_assert_true(g_file_set_contents(f, "", -1, NULL));
+    g_assert_cmpint(updates_count(f), ==, 0);
+
+    g_assert_true(g_file_set_contents(f, "\n  \n\t\n", -1, NULL));
+    g_assert_cmpint(updates_count(f), ==, 0);
+
+    g_assert_true(g_file_set_contents(f, "foo\n\nbar\n baz \n", -1, NULL));
+    g_assert_cmpint(updates_count(f), ==, 3);
+
+    g_remove(f);
+    g_rmdir(dir);
+    g_free(f);
+}
+
 int main(int argc, char **argv) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/panel/config-position", test_config_position);
     g_test_add_func("/panel/tray-icon-parse", test_tray_icon_parse);
     g_test_add_func("/panel/opacity-alpha", test_opacity_alpha);
     g_test_add_func("/panel/uses-alpha", test_panel_uses_alpha);
+    g_test_add_func("/panel/updates-count", test_updates_count);
     g_test_add_func("/panel/panel-y", test_panel_y);
     g_test_add_func("/panel/strut-fill", test_panel_strut_fill);
     g_test_add_func("/panel/popup-y", test_popup_y);
