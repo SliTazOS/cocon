@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:57+0900\n"
+"POT-Creation-Date: 2026-12-26 14:21+0300\n"
 "PO-Revision-Date: 2026-12-25 04:51+0900\n"
 "Last-Translator: Yukio\n"
 "Language-Team: Japanese\n"
@@ -17,80 +17,86 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-panel.c:493
+#: ../src/cocon-panel.c:226
+#, c-format
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] ""
+
+#: ../src/cocon-panel.c:662
 msgid "Restore"
 msgstr "元に戻す"
 
-#: ../src/cocon-panel.c:493
+#: ../src/cocon-panel.c:662
 msgid "Minimize"
 msgstr "最小化"
 
-#: ../src/cocon-panel.c:495
+#: ../src/cocon-panel.c:664
 msgid "Unmaximize"
 msgstr "最大化を解除"
 
-#: ../src/cocon-panel.c:495
+#: ../src/cocon-panel.c:664
 msgid "Maximize"
 msgstr "最大化"
 
-#: ../src/cocon-panel.c:498
+#: ../src/cocon-panel.c:667
 msgid "Move to desktop"
 msgstr "デスクトップへ移動"
 
-#: ../src/cocon-panel.c:501 ../src/cocon-panel.c:600
+#: ../src/cocon-panel.c:670 ../src/cocon-panel.c:770
 #, c-format
 msgid "Desktop %lu"
 msgstr "デスクトップ %lu"
 
-#: ../src/cocon-panel.c:511
+#: ../src/cocon-panel.c:680
 msgid "Close"
 msgstr "閉じる"
 
 #. TRANSLATORS: strftime() date shown before the time in the
 #. panel clock. Keep the % codes, order them for your language:
 #. %a weekday, %-d day, %b month name, %-m month number.
-#: ../src/cocon-panel.c:765
+#: ../src/cocon-panel.c:937
 #, no-c-format
 msgid "%a %-d %b"
 msgstr "%-m月%-d日(%a)"
 
-#: ../src/cocon-panel.c:1390
+#: ../src/cocon-panel.c:1566
 msgid "Notifications"
 msgstr "通知"
 
-#: ../src/cocon-panel.c:1393
+#: ../src/cocon-panel.c:1569
 msgid "Clear"
 msgstr "消去"
 
-#: ../src/cocon-panel.c:1414
+#: ../src/cocon-panel.c:1590
 msgid "No notifications"
 msgstr "通知はありません"
 
-#: ../src/cocon-panel.c:1425
+#: ../src/cocon-panel.c:1601
 msgid "Do Not Disturb"
 msgstr "おやすみモード"
 
-#: ../src/cocon-panel.c:1497
+#: ../src/cocon-panel.c:1673
 #, no-c-format
 msgid "%B %Y"
 msgstr "%Y年%B"
 
-#: ../src/cocon-panel.c:1550
+#: ../src/cocon-panel.c:1726
 #, no-c-format
 msgid "%-d %B %Y"
 msgstr "%Y年%B%-d日"
 
-#: ../src/cocon-panel.c:1722
+#: ../src/cocon-panel.c:1898
 msgid "Today"
 msgstr "今日"
 
 #. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
-#: ../src/cocon-panel.c:2320
+#: ../src/cocon-panel.c:2523
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
-#: ../src/cocon-panel.c:2442
+#: ../src/cocon-panel.c:2645
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
@@ -98,65 +104,65 @@ msgstr ""
 "クリック: クイック設定\n"
 "スクロール: 音量   中クリック: ミュート"
 
-#: ../src/cocon-panel.c:2459
+#: ../src/cocon-panel.c:2662
 msgid "Offline"
 msgstr "オフライン"
 
-#: ../src/cocon-panel.c:2459
+#: ../src/cocon-panel.c:2662
 msgid "No network connection"
 msgstr "ネットワーク未接続"
 
-#: ../src/cocon-panel.c:2464
+#: ../src/cocon-panel.c:2667
 #, c-format
 msgid "Signal %d%%"
 msgstr "電波強度 %d%%"
 
-#: ../src/cocon-panel.c:2466
+#: ../src/cocon-panel.c:2669
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/cocon-panel.c:2470
+#: ../src/cocon-panel.c:2673
 msgid "Wired"
 msgstr "有線LAN"
 
-#: ../src/cocon-panel.c:2475
+#: ../src/cocon-panel.c:2678
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../src/cocon-panel.c:2475
+#: ../src/cocon-panel.c:2678
 msgid "On"
 msgstr "オン"
 
-#: ../src/cocon-panel.c:2478
+#: ../src/cocon-panel.c:2681
 #, c-format
 msgid "Volume %d%%"
 msgstr "音量 %d%%"
 
-#: ../src/cocon-panel.c:2479
+#: ../src/cocon-panel.c:2682
 msgid "Sound muted"
 msgstr "消音中"
 
-#: ../src/cocon-panel.c:2484
+#: ../src/cocon-panel.c:2687
 #, c-format
 msgid "Battery %d%%"
 msgstr "バッテリー %d%%"
 
-#: ../src/cocon-panel.c:2485
+#: ../src/cocon-panel.c:2688
 msgid "Charging"
 msgstr "充電中"
 
-#: ../src/cocon-panel.c:2486
+#: ../src/cocon-panel.c:2689
 msgid "Full"
 msgstr "充電完了"
 
-#: ../src/cocon-panel.c:2486
+#: ../src/cocon-panel.c:2689
 msgid "On battery"
 msgstr "バッテリー駆動中"
 
-#: ../src/cocon-panel.c:3323
+#: ../src/cocon-panel.c:3536
 msgid "Panel Preferences"
 msgstr "パネルの設定"
 
-#: ../src/cocon-panel.c:3381
+#: ../src/cocon-panel.c:3597
 msgid "Applications"
 msgstr "アプリケーション"

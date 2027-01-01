@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: cocon 167\n"
-"Report-Msgid-Bugs-To: pankso@slitaz.org\n"
-"POT-Creation-Date: 2026-11-29 00:00+0800\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 14:21+0300\n"
 "PO-Revision-Date: 2026-11-29 00:00+0800\n"
 "Last-Translator: SliTaz Chinese translation contributors\n"
 "Language-Team: Simplified Chinese\n"
@@ -17,124 +17,152 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-panel.c:481
+#: ../src/cocon-panel.c:226
+#, c-format
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] ""
+
+#: ../src/cocon-panel.c:662
 msgid "Restore"
 msgstr "还原"
 
-#: ../src/cocon-panel.c:481
+#: ../src/cocon-panel.c:662
 msgid "Minimize"
 msgstr "最小化"
 
-#: ../src/cocon-panel.c:483
+#: ../src/cocon-panel.c:664
 msgid "Unmaximize"
 msgstr "取消最大化"
 
-#: ../src/cocon-panel.c:483
+#: ../src/cocon-panel.c:664
 msgid "Maximize"
 msgstr "最大化"
 
-#: ../src/cocon-panel.c:486
+#: ../src/cocon-panel.c:667
 msgid "Move to desktop"
 msgstr "移至桌面"
 
-#: ../src/cocon-panel.c:489 ../src/cocon-panel.c:588
+#: ../src/cocon-panel.c:670 ../src/cocon-panel.c:770
 #, c-format
 msgid "Desktop %lu"
 msgstr "桌面 %lu"
 
-#: ../src/cocon-panel.c:499
+#: ../src/cocon-panel.c:680
 msgid "Close"
 msgstr "关闭"
 
 #. TRANSLATORS: strftime() date shown before the time in the
 #. panel clock. Keep the % codes, order them for your language:
 #. %a weekday, %-d day, %b month name, %-m month number.
-#: ../src/cocon-panel.c:750
+#: ../src/cocon-panel.c:937
 #, no-c-format
 msgid "%a %-d %b"
 msgstr "%-m月%-d日 %a"
 
-#: ../src/cocon-panel.c:1375
+#: ../src/cocon-panel.c:1566
 msgid "Notifications"
 msgstr "通知"
 
-#: ../src/cocon-panel.c:1378
+#: ../src/cocon-panel.c:1569
 msgid "Clear"
 msgstr "清除"
 
-#: ../src/cocon-panel.c:1399
+#: ../src/cocon-panel.c:1590
 msgid "No notifications"
 msgstr "没有通知"
 
-#: ../src/cocon-panel.c:1410
+#: ../src/cocon-panel.c:1601
 msgid "Do Not Disturb"
 msgstr "勿扰模式"
 
-#: ../src/cocon-panel.c:1701
+#: ../src/cocon-panel.c:1673
+#, no-c-format
+msgid "%B %Y"
+msgstr ""
+
+#: ../src/cocon-panel.c:1726
+#, no-c-format
+msgid "%-d %B %Y"
+msgstr ""
+
+#: ../src/cocon-panel.c:1898
 msgid "Today"
 msgstr "今天"
 
-#: ../src/cocon-panel.c:2417
+#. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
+#: ../src/cocon-panel.c:2523
+#, c-format
+msgid "%d%%"
+msgstr ""
+
+#: ../src/cocon-panel.c:2645
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
-msgstr "单击：快捷设置\n滚动：调节音量　中键：静音"
+msgstr ""
+"单击：快捷设置\n"
+"滚动：调节音量　中键：静音"
 
-#: ../src/cocon-panel.c:2434
+#: ../src/cocon-panel.c:2662
 msgid "Offline"
 msgstr "离线"
 
-#: ../src/cocon-panel.c:2434
+#: ../src/cocon-panel.c:2662
 msgid "No network connection"
 msgstr "没有网络连接"
 
-#: ../src/cocon-panel.c:2439
+#: ../src/cocon-panel.c:2667
 #, c-format
 msgid "Signal %d%%"
 msgstr "信号 %d%%"
 
-#: ../src/cocon-panel.c:2445
+#: ../src/cocon-panel.c:2669
+msgid "Wi-Fi"
+msgstr ""
+
+#: ../src/cocon-panel.c:2673
 msgid "Wired"
 msgstr "有线网络"
 
-#: ../src/cocon-panel.c:2450
+#: ../src/cocon-panel.c:2678
 msgid "Bluetooth"
 msgstr "蓝牙"
 
-#: ../src/cocon-panel.c:2450
+#: ../src/cocon-panel.c:2678
 msgid "On"
 msgstr "开启"
 
-#: ../src/cocon-panel.c:2453
+#: ../src/cocon-panel.c:2681
 #, c-format
 msgid "Volume %d%%"
 msgstr "音量 %d%%"
 
-#: ../src/cocon-panel.c:2454
+#: ../src/cocon-panel.c:2682
 msgid "Sound muted"
 msgstr "声音已静音"
 
-#: ../src/cocon-panel.c:2459
+#: ../src/cocon-panel.c:2687
 #, c-format
 msgid "Battery %d%%"
 msgstr "电量 %d%%"
 
-#: ../src/cocon-panel.c:2460
+#: ../src/cocon-panel.c:2688
 msgid "Charging"
 msgstr "正在充电"
 
-#: ../src/cocon-panel.c:2461
+#: ../src/cocon-panel.c:2689
 msgid "Full"
 msgstr "已充满"
 
-#: ../src/cocon-panel.c:2461
+#: ../src/cocon-panel.c:2689
 msgid "On battery"
 msgstr "使用电池供电"
 
-#: ../src/cocon-panel.c:2765
+#: ../src/cocon-panel.c:3536
 msgid "Panel Preferences"
 msgstr "面板首选项"
 
-#: ../src/cocon-panel.c:2823
+#: ../src/cocon-panel.c:3597
 msgid "Applications"
 msgstr "应用程序"

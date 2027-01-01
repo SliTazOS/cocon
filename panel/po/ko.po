@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 11:17+0900\n"
+"POT-Creation-Date: 2026-12-26 14:21+0300\n"
 "PO-Revision-Date: 2026-11-23 11:10+0900\n"
 "Last-Translator: Otrona <otrona@slitaz.org>\n"
 "Language-Team: Korean\n"
@@ -17,70 +17,86 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../src/cocon-panel.c:481
+#: ../src/cocon-panel.c:226
+#, c-format
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] ""
+
+#: ../src/cocon-panel.c:662
 msgid "Restore"
 msgstr "되돌리기"
 
-#: ../src/cocon-panel.c:481
+#: ../src/cocon-panel.c:662
 msgid "Minimize"
 msgstr "최소화"
 
-#: ../src/cocon-panel.c:483
+#: ../src/cocon-panel.c:664
 msgid "Unmaximize"
 msgstr "최대화 해제"
 
-#: ../src/cocon-panel.c:483
+#: ../src/cocon-panel.c:664
 msgid "Maximize"
 msgstr "최대화"
 
-#: ../src/cocon-panel.c:486
+#: ../src/cocon-panel.c:667
 msgid "Move to desktop"
 msgstr "다른 데스크톱으로 옮기기"
 
-#: ../src/cocon-panel.c:489 ../src/cocon-panel.c:588
+#: ../src/cocon-panel.c:670 ../src/cocon-panel.c:770
 #, c-format
 msgid "Desktop %lu"
 msgstr "데스크톱 %lu"
 
-#: ../src/cocon-panel.c:499
+#: ../src/cocon-panel.c:680
 msgid "Close"
 msgstr "닫기"
 
 #. TRANSLATORS: strftime() date shown before the time in the
 #. panel clock. Keep the % codes, order them for your language:
 #. %a weekday, %-d day, %b month name, %-m month number.
-#: ../src/cocon-panel.c:750
+#: ../src/cocon-panel.c:937
 #, no-c-format
 msgid "%a %-d %b"
 msgstr "%-m월 %-d일 (%a)"
 
-#: ../src/cocon-panel.c:1375
+#: ../src/cocon-panel.c:1566
 msgid "Notifications"
 msgstr "알림"
 
-#: ../src/cocon-panel.c:1378
+#: ../src/cocon-panel.c:1569
 msgid "Clear"
 msgstr "지우기"
 
-#: ../src/cocon-panel.c:1399
+#: ../src/cocon-panel.c:1590
 msgid "No notifications"
 msgstr "알림 없음"
 
-#: ../src/cocon-panel.c:1410
+#: ../src/cocon-panel.c:1601
 msgid "Do Not Disturb"
 msgstr "방해 금지"
 
-#: ../src/cocon-panel.c:1701
+#: ../src/cocon-panel.c:1673
+#, no-c-format
+msgid "%B %Y"
+msgstr "%Y년 %B"
+
+#: ../src/cocon-panel.c:1726
+#, no-c-format
+msgid "%-d %B %Y"
+msgstr "%Y년 %B %-d일"
+
+#: ../src/cocon-panel.c:1898
 msgid "Today"
 msgstr "오늘"
 
 #. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
-#: ../src/cocon-panel.c:2295
+#: ../src/cocon-panel.c:2523
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
 
-#: ../src/cocon-panel.c:2417
+#: ../src/cocon-panel.c:2645
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
@@ -88,73 +104,65 @@ msgstr ""
 "클릭: 빠른 설정\n"
 "스크롤: 음량   가운데 클릭: 음소거"
 
-#: ../src/cocon-panel.c:2434
+#: ../src/cocon-panel.c:2662
 msgid "Offline"
 msgstr "오프라인"
 
-#: ../src/cocon-panel.c:2434
+#: ../src/cocon-panel.c:2662
 msgid "No network connection"
 msgstr "네트워크 연결 없음"
 
-#: ../src/cocon-panel.c:2439
+#: ../src/cocon-panel.c:2667
 #, c-format
 msgid "Signal %d%%"
 msgstr "신호 %d%%"
 
-#: ../src/cocon-panel.c:2441
+#: ../src/cocon-panel.c:2669
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/cocon-panel.c:2445
+#: ../src/cocon-panel.c:2673
 msgid "Wired"
 msgstr "유선"
 
-#: ../src/cocon-panel.c:2450
+#: ../src/cocon-panel.c:2678
 msgid "Bluetooth"
 msgstr "블루투스"
 
-#: ../src/cocon-panel.c:2450
+#: ../src/cocon-panel.c:2678
 msgid "On"
 msgstr "켜짐"
 
-#: ../src/cocon-panel.c:2453
+#: ../src/cocon-panel.c:2681
 #, c-format
 msgid "Volume %d%%"
 msgstr "음량 %d%%"
 
-#: ../src/cocon-panel.c:2454
+#: ../src/cocon-panel.c:2682
 msgid "Sound muted"
 msgstr "소리 꺼짐"
 
-#: ../src/cocon-panel.c:2459
+#: ../src/cocon-panel.c:2687
 #, c-format
 msgid "Battery %d%%"
 msgstr "배터리 %d%%"
 
-#: ../src/cocon-panel.c:2460
+#: ../src/cocon-panel.c:2688
 msgid "Charging"
 msgstr "충전 중"
 
-#: ../src/cocon-panel.c:2461
+#: ../src/cocon-panel.c:2689
 msgid "Full"
 msgstr "완전 충전"
 
-#: ../src/cocon-panel.c:2461
+#: ../src/cocon-panel.c:2689
 msgid "On battery"
 msgstr "배터리 사용 중"
 
-#: ../src/cocon-panel.c:2765
+#: ../src/cocon-panel.c:3536
 msgid "Panel Preferences"
 msgstr "패널 설정"
 
-#: ../src/cocon-panel.c:2823
+#: ../src/cocon-panel.c:3597
 msgid "Applications"
 msgstr "프로그램"
-
-#, no-c-format
-msgid "%-d %B %Y"
-msgstr "%Y년 %B %-d일"
-
-#, no-c-format
-msgid "%B %Y"
-msgstr "%Y년 %B"

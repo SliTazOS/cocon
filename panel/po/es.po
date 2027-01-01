@@ -7,6 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cocon-panel 1.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 14:21+0300\n"
 "PO-Revision-Date: 2026-12-05\n"
 "Last-Translator: Christophe Lincoln <pankso@slitaz.org>\n"
 "Language-Team: Spanish\n"
@@ -16,80 +17,87 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../src/cocon-panel.c:493
+#: ../src/cocon-panel.c:226
+#, c-format
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../src/cocon-panel.c:662
 msgid "Restore"
 msgstr "Restaurar"
 
-#: ../src/cocon-panel.c:493
+#: ../src/cocon-panel.c:662
 msgid "Minimize"
 msgstr "Minimizar"
 
-#: ../src/cocon-panel.c:495
+#: ../src/cocon-panel.c:664
 msgid "Unmaximize"
 msgstr "Restaurar tamaño"
 
-#: ../src/cocon-panel.c:495
+#: ../src/cocon-panel.c:664
 msgid "Maximize"
 msgstr "Maximizar"
 
-#: ../src/cocon-panel.c:498
+#: ../src/cocon-panel.c:667
 msgid "Move to desktop"
 msgstr "Mover al escritorio"
 
-#: ../src/cocon-panel.c:501 ../src/cocon-panel.c:600
+#: ../src/cocon-panel.c:670 ../src/cocon-panel.c:770
 #, c-format
 msgid "Desktop %lu"
 msgstr "Escritorio %lu"
 
-#: ../src/cocon-panel.c:511
+#: ../src/cocon-panel.c:680
 msgid "Close"
 msgstr "Cerrar"
 
 #. TRANSLATORS: strftime() date shown before the time in the
 #. panel clock. Keep the % codes, order them for your language:
 #. %a weekday, %-d day, %b month name, %-m month number.
-#: ../src/cocon-panel.c:762
+#: ../src/cocon-panel.c:937
 #, no-c-format
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: ../src/cocon-panel.c:1387
+#: ../src/cocon-panel.c:1566
 msgid "Notifications"
 msgstr "Notificaciones"
 
-#: ../src/cocon-panel.c:1390
+#: ../src/cocon-panel.c:1569
 msgid "Clear"
 msgstr "Borrar"
 
-#: ../src/cocon-panel.c:1411
+#: ../src/cocon-panel.c:1590
 msgid "No notifications"
 msgstr "Sin notificaciones"
 
-#: ../src/cocon-panel.c:1422
+#: ../src/cocon-panel.c:1601
 msgid "Do Not Disturb"
 msgstr "No molestar"
 
-#: ../src/cocon-panel.c:1494
+#: ../src/cocon-panel.c:1673
 #, no-c-format
 msgid "%B %Y"
 msgstr "%B de %Y"
 
-#: ../src/cocon-panel.c:1547
+#: ../src/cocon-panel.c:1726
 #, no-c-format
 msgid "%-d %B %Y"
 msgstr "%-d de %B de %Y"
 
-#: ../src/cocon-panel.c:1719
+#: ../src/cocon-panel.c:1898
 msgid "Today"
 msgstr "Hoy"
 
 #. TRANSLATORS: battery percent in the panel, e.g. "82%" (fr: "82 %")
-#: ../src/cocon-panel.c:2317
+#: ../src/cocon-panel.c:2523
 #, c-format
 msgid "%d%%"
 msgstr "%d %%"
 
-#: ../src/cocon-panel.c:2439
+#: ../src/cocon-panel.c:2645
 msgid ""
 "Click: quick settings\n"
 "Scroll: volume   Middle click: mute"
@@ -97,65 +105,65 @@ msgstr ""
 "Clic: ajustes rápidos\n"
 "Rueda: volumen   Clic central: silenciar"
 
-#: ../src/cocon-panel.c:2456
+#: ../src/cocon-panel.c:2662
 msgid "Offline"
 msgstr "Sin conexión"
 
-#: ../src/cocon-panel.c:2456
+#: ../src/cocon-panel.c:2662
 msgid "No network connection"
 msgstr "Sin conexión de red"
 
-#: ../src/cocon-panel.c:2461
+#: ../src/cocon-panel.c:2667
 #, c-format
 msgid "Signal %d%%"
 msgstr "Señal %d %%"
 
-#: ../src/cocon-panel.c:2463
+#: ../src/cocon-panel.c:2669
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../src/cocon-panel.c:2467
+#: ../src/cocon-panel.c:2673
 msgid "Wired"
 msgstr "Por cable"
 
-#: ../src/cocon-panel.c:2472
+#: ../src/cocon-panel.c:2678
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../src/cocon-panel.c:2472
+#: ../src/cocon-panel.c:2678
 msgid "On"
 msgstr "Activado"
 
-#: ../src/cocon-panel.c:2475
+#: ../src/cocon-panel.c:2681
 #, c-format
 msgid "Volume %d%%"
 msgstr "Volumen %d %%"
 
-#: ../src/cocon-panel.c:2476
+#: ../src/cocon-panel.c:2682
 msgid "Sound muted"
 msgstr "Sonido silenciado"
 
-#: ../src/cocon-panel.c:2481
+#: ../src/cocon-panel.c:2687
 #, c-format
 msgid "Battery %d%%"
 msgstr "Batería %d %%"
 
-#: ../src/cocon-panel.c:2482
+#: ../src/cocon-panel.c:2688
 msgid "Charging"
 msgstr "Cargando"
 
-#: ../src/cocon-panel.c:2483
+#: ../src/cocon-panel.c:2689
 msgid "Full"
 msgstr "Completa"
 
-#: ../src/cocon-panel.c:2483
+#: ../src/cocon-panel.c:2689
 msgid "On battery"
 msgstr "Con batería"
 
-#: ../src/cocon-panel.c:3320
+#: ../src/cocon-panel.c:3536
 msgid "Panel Preferences"
 msgstr "Preferencias del panel"
 
-#: ../src/cocon-panel.c:3378
+#: ../src/cocon-panel.c:3597
 msgid "Applications"
 msgstr "Aplicaciones"
