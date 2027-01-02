@@ -21,7 +21,7 @@ msgstr ""
 #, c-format
 msgid "%d update available"
 msgid_plural "%d updates available"
-msgstr[0] ""
+msgstr[0] "업데이트 %d개 있음"
 
 #: ../src/cocon-panel.c:662
 msgid "Restore"
